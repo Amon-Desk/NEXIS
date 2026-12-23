@@ -1,0 +1,123 @@
+import { gradeExam } from "@/lib/grading";
+import type { ExamSubmissionResult, SubmitResponse } from "@/lib/types/studio";
+import type { ExamData, SubmitPayload, UserAnswersMap } from "@/types/exam";
+
+/**
+ * Lifecycle of sending a graded result to Teacher Studio.
+ * - `saved-with-sheets`: stored in Studio and forwarded to the teacher's Sheet.
+ * - `saved-no-sheets`: stored in Studio, the teacher has no Sheet linked.
+ * - `sheets-failed`: stored in Studio, Sheets push failed (score is still safe).
+ * - `teacher-mismatch`: name/code pair no longer matches a teacher.
+ * - `error`: retryable failure (network, 5xx, unexpected body).
+ */
+export type SubmitStatus =
+  | "idle"
+  | "sending"
+  | "saved-with-sheets"
+  | "saved-no-sheets"
+  | "sheets-failed"
+  | "teacher-mismatch"
+  | "error";
+
+/** Final status of one submission attempt plus any API message to show. */
+export interface SubmitOutcome {
+  status: Exclude<SubmitStatus, "idle" | "sending">;
+  message?: string;
+}
+
+/** Input for an official submission: who to credit and what was graded. */
+export interface OfficialSubmitInput {
+  teacherId: string;
+  reportCode: string;
+  result: ExamSubmissionResult;
+}
+
+export interface SubmitPayloadInput {
+  exam: ExamData;
+  answers: UserAnswersMap;
+  studentName: string;
+  className: string;
+  teacherName: string;
+  durationSec: number;
+}
+
+/** Builds the row sent to the Google Sheet, grading the exam client-side. */
+export function buildSubmitPayload({
+  exam,
+  answers,
+  studentName,
+  className,
+  teacherName,
+  durationSec,
+}: SubmitPayloadInput): SubmitPayload {
+  const grade = gradeExam(exam, answers);
+
+  return {
+    timestamp: new Date().toISOString(),
+    teacherName,
+    studentName,
+    className,
+    examId: exam.id,
+    examTitle: exam.title,
+    score: grade.score,
+    total: grade.total,
+    durationSec,
+    wrongQuestions: grade.wrongQuestions,
+  };
+}
+
+/** Stable id per exam attempt so retries never insert a duplicate Studio row. */
+export function createSubmissionId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  const random = Math.random().toString(36).slice(2, 12);
+  return `sub-${Date.now().toString(36)}-${random}`;
+}
+
+const MISMATCH_FALLBACK =
+  "Không tìm thấy giáo viên hoặc mã báo bài đã thay đổi. Hỏi giáo viên mã nộp bài mới.";
+
+/**
+ * Posts the graded result to `POST /api/student/submit`. The route stores the
+ * row in Teacher Studio and forwards it to the teacher's Google Sheet itself,
+ * so the browser never talks to a webhook directly.
+ */
+export async function submitOfficialResult(
+  input: OfficialSubmitInput,
+): Promise<SubmitOutcome> {
+  let response: Response;
+  try {
+    response = await fetch("/api/student/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+  } catch {
+    return { status: "error" };
+  }
+
+  let payload: SubmitResponse | null = null;
+  try {
+    payload = (await response.json()) as SubmitResponse;
+  } catch {
+    payload = null;
+  }
+
+  if (response.status === 404 && payload?.code === "TEACHER_MISMATCH") {
+    return {
+      status: "teacher-mismatch",
+      message: payload.error ?? MISMATCH_FALLBACK,
+    };
+  }
+
+  if (!response.ok || !payload?.ok || !payload.savedToStudio) {
+    return { status: "error" };
+  }
+
+  if (!payload.sheetsConfigured) {
+    return { status: "saved-no-sheets" };
+  }
+
+  return { status: payload.sentToSheets ? "saved-with-sheets" : "sheets-failed" };
+}

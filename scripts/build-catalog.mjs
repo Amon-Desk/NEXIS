@@ -1,0 +1,145 @@
+#!/usr/bin/env node
+/**
+ * Regenerates data/catalog/<level>.json from data/exams/<level>/*.json.
+ * Usage: node scripts/build-catalog.mjs
+ *
+ * questionCount and hasAudio are derived from each exam; `tags` are carried
+ * over from the existing catalog entry with the same id (ExamData has no tags).
+ */
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT_DIR = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
+const EXAMS_DIR = path.join(ROOT_DIR, "data", "exams");
+const CATALOG_DIR = path.join(ROOT_DIR, "data", "catalog");
+
+function readJsonFile(filePath) {
+  try {
+    return JSON.parse(readFileSync(filePath, "utf8"));
+  } catch (error) {
+    throw new Error(
+      `Failed to read JSON at ${path.relative(ROOT_DIR, filePath)}: ${error.message}`,
+    );
+  }
+}
+
+function validateExam(exam, filePath) {
+  const label = path.relative(ROOT_DIR, filePath);
+  if (!exam || typeof exam !== "object" || Array.isArray(exam)) {
+    throw new Error(`${label}: exam must be a JSON object`);
+  }
+  for (const field of ["id", "level", "title", "durationMin"]) {
+    if (exam[field] === undefined || exam[field] === null || exam[field] === "") {
+      throw new Error(`${label}: missing required field "${field}"`);
+    }
+  }
+  if (!Array.isArray(exam.parts)) {
+    throw new Error(`${label}: "parts" must be an array`);
+  }
+}
+
+function buildCatalogItem(exam, existing) {
+  const parts = exam.parts;
+  const questionCount = parts.reduce(
+    (sum, part) =>
+      sum + (Array.isArray(part?.questions) ? part.questions.length : 0),
+    0,
+  );
+  const hasAudio =
+    Boolean(exam.audioPath) || parts.some((part) => Boolean(part?.audioPath));
+
+  const item = {
+    id: exam.id,
+    level: exam.level,
+    title: exam.title,
+    durationMin: exam.durationMin,
+    questionCount,
+    hasAudio,
+  };
+
+  if (Array.isArray(existing?.tags) && existing.tags.length > 0) {
+    item.tags = existing.tags;
+  }
+
+  return item;
+}
+
+function buildLevelCatalog(level) {
+  const levelDir = path.join(EXAMS_DIR, level);
+  const catalogPath = path.join(CATALOG_DIR, `${level}.json`);
+  const existingCatalog = existsSync(catalogPath)
+    ? readJsonFile(catalogPath)
+    : [];
+  const existingItems = Array.isArray(existingCatalog) ? existingCatalog : [];
+  const existingById = new Map(existingItems.map((item) => [item.id, item]));
+
+  const examFiles = readdirSync(levelDir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
+    .map((entry) => entry.name)
+    .sort();
+
+  const items = examFiles
+    .map((fileName) => {
+      const filePath = path.join(levelDir, fileName);
+      const exam = readJsonFile(filePath);
+      validateExam(exam, filePath);
+      if (exam.level !== level) {
+        throw new Error(
+          `${path.relative(ROOT_DIR, filePath)}: level "${exam.level}" does not match folder "${level}"`,
+        );
+      }
+      return buildCatalogItem(exam, existingById.get(exam.id));
+    })
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+
+  const duplicateIds = items
+    .filter((item, index) => index > 0 && item.id === items[index - 1].id)
+    .map((item) => item.id);
+  if (duplicateIds.length > 0) {
+    throw new Error(
+      `Duplicate exam id(s) in ${level}: ${duplicateIds.join(", ")}`,
+    );
+  }
+
+  writeFileSync(catalogPath, `${JSON.stringify(items, null, 2)}\n`, "utf8");
+  console.log(
+    `[catalog] ${level}: ${items.length} item(s) -> ${path.relative(ROOT_DIR, catalogPath)}`,
+  );
+}
+
+function main() {
+  if (!existsSync(EXAMS_DIR)) {
+    console.error(
+      `No exams directory found at ${path.relative(ROOT_DIR, EXAMS_DIR)}`,
+    );
+    process.exit(1);
+  }
+
+  mkdirSync(CATALOG_DIR, { recursive: true });
+
+  const levels = readdirSync(EXAMS_DIR, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+
+  if (levels.length === 0) {
+    console.log("[catalog] No exam levels found; nothing to do.");
+    return;
+  }
+
+  for (const level of levels) {
+    buildLevelCatalog(level);
+  }
+}
+
+main();

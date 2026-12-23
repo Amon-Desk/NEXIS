@@ -1,0 +1,801 @@
+{
+  "id": "mv-01",
+  "level": "movers",
+  "title": "Movers 1 - Test 1: Listening & Reading and Writing",
+  "durationMin": 55,
+  "parts": [
+    {
+      "id": "mv-01-p1",
+      "title": "Listening - Part 1: Listen and draw lines",
+      "instruction": "Nghe và nối tên với đúng người trong bức tranh. Có một ví dụ: David là người đàn ông có bộ râu nâu dài, mặc áo sơ mi trắng.",
+      "audioPath": "movers/mv-01/listening.m4a",
+      "imagePath": "movers/mv-01/part1-scene.jpg",
+      "questions": [
+        {
+          "id": "mv-01-q1",
+          "type": "matching",
+          "number": 1,
+          "prompt": "Peter là ai trong bức tranh?",
+          "leftItems": [
+            { "id": "name-peter", "text": "Peter" }
+          ],
+          "rightItems": [
+            { "id": "man-blue-shirt", "text": "Người đàn ông áo xanh đang cười, tay giơ lên" },
+            { "id": "man-green-moustache", "text": "Người đàn ông áo xanh lá, ria đen, bưng đĩa bánh" },
+            { "id": "woman-green-apron", "text": "Người phụ nữ áo xanh lá, tạp dề đỏ, nấu ăn ở bếp" },
+            { "id": "woman-ponytail", "text": "Người phụ nữ tóc đuôi ngựa màu vàng, bưng khay bát" },
+            { "id": "woman-grey-hair", "text": "Người phụ nữ tóc xoăn màu xám, áo trắng, ngồi ở bàn" },
+            { "id": "man-red-sweater", "text": "Người đàn ông râu vàng, áo len đỏ, đang đứng" },
+            { "id": "woman-brown-hair", "text": "Người phụ nữ tóc nâu, áo trắng, cầm thìa" }
+          ],
+          "answers": { "name-peter": "man-blue-shirt" }
+        },
+        {
+          "id": "mv-01-q2",
+          "type": "matching",
+          "number": 2,
+          "prompt": "Jim là ai trong bức tranh?",
+          "leftItems": [
+            { "id": "name-jim", "text": "Jim" }
+          ],
+          "rightItems": [
+            { "id": "man-blue-shirt", "text": "Người đàn ông áo xanh đang cười, tay giơ lên" },
+            { "id": "man-green-moustache", "text": "Người đàn ông áo xanh lá, ria đen, bưng đĩa bánh" },
+            { "id": "woman-green-apron", "text": "Người phụ nữ áo xanh lá, tạp dề đỏ, nấu ăn ở bếp" },
+            { "id": "woman-ponytail", "text": "Người phụ nữ tóc đuôi ngựa màu vàng, bưng khay bát" },
+            { "id": "woman-grey-hair", "text": "Người phụ nữ tóc xoăn màu xám, áo trắng, ngồi ở bàn" },
+            { "id": "man-red-sweater", "text": "Người đàn ông râu vàng, áo len đỏ, đang đứng" },
+            { "id": "woman-brown-hair", "text": "Người phụ nữ tóc nâu, áo trắng, cầm thìa" }
+          ],
+          "answers": { "name-jim": "man-green-moustache" }
+        },
+        {
+          "id": "mv-01-q3",
+          "type": "matching",
+          "number": 3,
+          "prompt": "Daisy là ai trong bức tranh?",
+          "leftItems": [
+            { "id": "name-daisy", "text": "Daisy" }
+          ],
+          "rightItems": [
+            { "id": "man-blue-shirt", "text": "Người đàn ông áo xanh đang cười, tay giơ lên" },
+            { "id": "man-green-moustache", "text": "Người đàn ông áo xanh lá, ria đen, bưng đĩa bánh" },
+            { "id": "woman-green-apron", "text": "Người phụ nữ áo xanh lá, tạp dề đỏ, nấu ăn ở bếp" },
+            { "id": "woman-ponytail", "text": "Người phụ nữ tóc đuôi ngựa màu vàng, bưng khay bát" },
+            { "id": "woman-grey-hair", "text": "Người phụ nữ tóc xoăn màu xám, áo trắng, ngồi ở bàn" },
+            { "id": "man-red-sweater", "text": "Người đàn ông râu vàng, áo len đỏ, đang đứng" },
+            { "id": "woman-brown-hair", "text": "Người phụ nữ tóc nâu, áo trắng, cầm thìa" }
+          ],
+          "answers": { "name-daisy": "woman-green-apron" }
+        },
+        {
+          "id": "mv-01-q4",
+          "type": "matching",
+          "number": 4,
+          "prompt": "Jane là ai trong bức tranh?",
+          "leftItems": [
+            { "id": "name-jane", "text": "Jane" }
+          ],
+          "rightItems": [
+            { "id": "man-blue-shirt", "text": "Người đàn ông áo xanh đang cười, tay giơ lên" },
+            { "id": "man-green-moustache", "text": "Người đàn ông áo xanh lá, ria đen, bưng đĩa bánh" },
+            { "id": "woman-green-apron", "text": "Người phụ nữ áo xanh lá, tạp dề đỏ, nấu ăn ở bếp" },
+            { "id": "woman-ponytail", "text": "Người phụ nữ tóc đuôi ngựa màu vàng, bưng khay bát" },
+            { "id": "woman-grey-hair", "text": "Người phụ nữ tóc xoăn màu xám, áo trắng, ngồi ở bàn" },
+            { "id": "man-red-sweater", "text": "Người đàn ông râu vàng, áo len đỏ, đang đứng" },
+            { "id": "woman-brown-hair", "text": "Người phụ nữ tóc nâu, áo trắng, cầm thìa" }
+          ],
+          "answers": { "name-jane": "woman-grey-hair" }
+        },
+        {
+          "id": "mv-01-q5",
+          "type": "matching",
+          "number": 5,
+          "prompt": "Sally là ai trong bức tranh?",
+          "leftItems": [
+            { "id": "name-sally", "text": "Sally" }
+          ],
+          "rightItems": [
+            { "id": "man-blue-shirt", "text": "Người đàn ông áo xanh đang cười, tay giơ lên" },
+            { "id": "man-green-moustache", "text": "Người đàn ông áo xanh lá, ria đen, bưng đĩa bánh" },
+            { "id": "woman-green-apron", "text": "Người phụ nữ áo xanh lá, tạp dề đỏ, nấu ăn ở bếp" },
+            { "id": "woman-ponytail", "text": "Người phụ nữ tóc đuôi ngựa màu vàng, bưng khay bát" },
+            { "id": "woman-grey-hair", "text": "Người phụ nữ tóc xoăn màu xám, áo trắng, ngồi ở bàn" },
+            { "id": "man-red-sweater", "text": "Người đàn ông râu vàng, áo len đỏ, đang đứng" },
+            { "id": "woman-brown-hair", "text": "Người phụ nữ tóc nâu, áo trắng, cầm thìa" }
+          ],
+          "answers": { "name-sally": "woman-ponytail" }
+        }
+      ]
+    },
+    {
+      "id": "mv-01-p2",
+      "title": "Listening - Part 2: Listen and write",
+      "instruction": "Nghe và điền thông tin còn thiếu vào phiếu dưới đây. Có một ví dụ: tuổi của cậu bé - 11.",
+      "audioPath": "movers/mv-01/listening.m4a",
+      "imagePath": "movers/mv-01/part2-banner.jpg",
+      "passage": "SPORTS CENTRE\nVí dụ (Example): Tuổi của cậu bé - 11.",
+      "questions": [
+        {
+          "id": "mv-01-q6",
+          "type": "fill_blank",
+          "number": 6,
+          "prompt": "Môn thể thao yêu thích: ______",
+          "acceptedAnswers": ["tennis"]
+        },
+        {
+          "id": "mv-01-q7",
+          "type": "fill_blank",
+          "number": 7,
+          "prompt": "Sống ở: đường ______ (Street)",
+          "acceptedAnswers": ["river", "river street"]
+        },
+        {
+          "id": "mv-01-q8",
+          "type": "fill_blank",
+          "number": 8,
+          "prompt": "Chiều thứ Bảy: trận đấu ______ (match)",
+          "acceptedAnswers": ["basketball"]
+        },
+        {
+          "id": "mv-01-q9",
+          "type": "fill_blank",
+          "number": 9,
+          "prompt": "Cầu thủ yêu thích: ______ (chỉ viết tên)",
+          "acceptedAnswers": ["peter", "pete", "peter smith"]
+        },
+        {
+          "id": "mv-01-q10",
+          "type": "fill_blank",
+          "number": 10,
+          "prompt": "Muốn mua: ______ mới (giày)",
+          "acceptedAnswers": ["trainers", "sport shoes", "shoes"]
+        }
+      ]
+    },
+    {
+      "id": "mv-01-p3",
+      "title": "Listening - Part 3: What work do these people do?",
+      "instruction": "Nghe và chọn bức tranh đúng (A-H) cho công việc của từng người. Có một ví dụ: bố của bạn nhỏ (her dad) - A (nha sĩ).",
+      "audioPath": "movers/mv-01/listening.m4a",
+      "imagePath": "movers/mv-01/part3-options.jpg",
+      "questions": [
+        {
+          "id": "mv-01-q11",
+          "type": "mcq",
+          "number": 11,
+          "prompt": "Mẹ của bạn nhỏ (her mum) làm nghề gì?",
+          "options": [
+            { "id": "a", "text": "A - nha sĩ (dentist)" },
+            { "id": "b", "text": "B - ngôi sao điện ảnh (film star)" },
+            { "id": "c", "text": "C - giáo viên (teacher)" },
+            { "id": "d", "text": "D - nông dân (farmer)" },
+            { "id": "e", "text": "E - ca sĩ (singer)" },
+            { "id": "f", "text": "F - tài xế tàu (train driver)" },
+            { "id": "g", "text": "G - bác sĩ (doctor)" },
+            { "id": "h", "text": "H - đầu bếp (cook)" }
+          ],
+          "answer": "h"
+        },
+        {
+          "id": "mv-01-q12",
+          "type": "mcq",
+          "number": 12,
+          "prompt": "Chị gái của bạn nhỏ (her sister) làm nghề gì?",
+          "options": [
+            { "id": "a", "text": "A - nha sĩ (dentist)" },
+            { "id": "b", "text": "B - ngôi sao điện ảnh (film star)" },
+            { "id": "c", "text": "C - giáo viên (teacher)" },
+            { "id": "d", "text": "D - nông dân (farmer)" },
+            { "id": "e", "text": "E - ca sĩ (singer)" },
+            { "id": "f", "text": "F - tài xế tàu (train driver)" },
+            { "id": "g", "text": "G - bác sĩ (doctor)" },
+            { "id": "h", "text": "H - đầu bếp (cook)" }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "mv-01-q13",
+          "type": "mcq",
+          "number": 13,
+          "prompt": "Chú của bạn nhỏ (her uncle) làm nghề gì?",
+          "options": [
+            { "id": "a", "text": "A - nha sĩ (dentist)" },
+            { "id": "b", "text": "B - ngôi sao điện ảnh (film star)" },
+            { "id": "c", "text": "C - giáo viên (teacher)" },
+            { "id": "d", "text": "D - nông dân (farmer)" },
+            { "id": "e", "text": "E - ca sĩ (singer)" },
+            { "id": "f", "text": "F - tài xế tàu (train driver)" },
+            { "id": "g", "text": "G - bác sĩ (doctor)" },
+            { "id": "h", "text": "H - đầu bếp (cook)" }
+          ],
+          "answer": "d"
+        },
+        {
+          "id": "mv-01-q14",
+          "type": "mcq",
+          "number": 14,
+          "prompt": "Cô của bạn nhỏ (her aunt) làm nghề gì?",
+          "options": [
+            { "id": "a", "text": "A - nha sĩ (dentist)" },
+            { "id": "b", "text": "B - ngôi sao điện ảnh (film star)" },
+            { "id": "c", "text": "C - giáo viên (teacher)" },
+            { "id": "d", "text": "D - nông dân (farmer)" },
+            { "id": "e", "text": "E - ca sĩ (singer)" },
+            { "id": "f", "text": "F - tài xế tàu (train driver)" },
+            { "id": "g", "text": "G - bác sĩ (doctor)" },
+            { "id": "h", "text": "H - đầu bếp (cook)" }
+          ],
+          "answer": "g"
+        },
+        {
+          "id": "mv-01-q15",
+          "type": "mcq",
+          "number": 15,
+          "prompt": "Ông của bạn nhỏ (her grandpa) làm nghề gì?",
+          "options": [
+            { "id": "a", "text": "A - nha sĩ (dentist)" },
+            { "id": "b", "text": "B - ngôi sao điện ảnh (film star)" },
+            { "id": "c", "text": "C - giáo viên (teacher)" },
+            { "id": "d", "text": "D - nông dân (farmer)" },
+            { "id": "e", "text": "E - ca sĩ (singer)" },
+            { "id": "f", "text": "F - tài xế tàu (train driver)" },
+            { "id": "g", "text": "G - bác sĩ (doctor)" },
+            { "id": "h", "text": "H - đầu bếp (cook)" }
+          ],
+          "answer": "f"
+        }
+      ]
+    },
+    {
+      "id": "mv-01-p4",
+      "title": "Listening - Part 4: Listen and tick",
+      "instruction": "Nghe và chọn bức tranh đúng (A, B hoặc C). Có một ví dụ: điều ước sinh nhật của cô ấy - B.",
+      "audioPath": "movers/mv-01/listening.m4a",
+      "questions": [
+        {
+          "id": "mv-01-q16",
+          "type": "mcq",
+          "number": 16,
+          "prompt": "Hôm qua Anna đã làm gì?",
+          "imagePath": "movers/mv-01/part4-q1.jpg",
+          "options": [
+            { "id": "a", "text": "A - Cô ấy ăn ở quán cà phê với bạn bè." },
+            { "id": "b", "text": "B - Cô ấy đi xem phim ở rạp." },
+            { "id": "c", "text": "C - Cô ấy đi mua sắm với bạn bè." }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "mv-01-q17",
+          "type": "mcq",
+          "number": 17,
+          "prompt": "Chị của Tom làm nghề gì?",
+          "imagePath": "movers/mv-01/part4-q2.jpg",
+          "options": [
+            { "id": "a", "text": "A - Cô ấy lái xe cứu thương." },
+            { "id": "b", "text": "B - Cô ấy là bác sĩ." },
+            { "id": "c", "text": "C - Cô ấy là y tá." }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "mv-01-q18",
+          "type": "mcq",
+          "number": 18,
+          "prompt": "Alex đã làm gì trong kỳ nghỉ?",
+          "imagePath": "movers/mv-01/part4-q3.jpg",
+          "options": [
+            { "id": "a", "text": "A - Cậu ấy chơi quần vợt." },
+            { "id": "b", "text": "B - Cậu ấy học chèo thuyền buồm." },
+            { "id": "c", "text": "C - Cậu ấy đi câu cá." }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "mv-01-q19",
+          "type": "mcq",
+          "number": 19,
+          "prompt": "Jill đã giúp bố mẹ việc gì?",
+          "imagePath": "movers/mv-01/part4-q4.jpg",
+          "options": [
+            { "id": "a", "text": "A - Cô ấy cho đồ chơi vào hộp." },
+            { "id": "b", "text": "B - Cô ấy lau cửa sổ." },
+            { "id": "c", "text": "C - Cô ấy rửa tủ bếp." }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "mv-01-q20",
+          "type": "mcq",
+          "number": 20,
+          "prompt": "Jack đã mua đồ chơi gì cho em gái?",
+          "imagePath": "movers/mv-01/part4-q5.jpg",
+          "options": [
+            { "id": "a", "text": "A - Một chú hề." },
+            { "id": "b", "text": "B - Một búp bê." },
+            { "id": "c", "text": "C - Một con gấu trúc." }
+          ],
+          "answer": "a"
+        }
+      ]
+    },
+    {
+      "id": "mv-01-p5",
+      "title": "Listening - Part 5: Listen and colour and write",
+      "instruction": "Nghe cô giáo hướng dẫn rồi chọn màu/đồ vật đúng, hoặc điền từ còn thiếu. Có một ví dụ: con chim đang ăn trên mặt đất (the bird eating on the ground) - tô màu xanh lá (green).",
+      "audioPath": "movers/mv-01/listening.m4a",
+      "imagePath": "movers/mv-01/part5-scene.jpg",
+      "questions": [
+        {
+          "id": "mv-01-q21",
+          "type": "mcq",
+          "number": 21,
+          "prompt": "Cô giáo bảo tô màu gì cho cái cốc?",
+          "options": [
+            { "id": "a", "text": "A - Cái cốc cô giáo đang cầm - màu cam." },
+            { "id": "b", "text": "B - Cái bảng trên cây - màu cam." },
+            { "id": "c", "text": "C - Cái cốc cô giáo đang cầm - màu xanh dương." }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "mv-01-q22",
+          "type": "mcq",
+          "number": 22,
+          "prompt": "Cô giáo bảo tô màu chiếc khăn quàng nào và màu gì?",
+          "options": [
+            { "id": "a", "text": "A - Chiếc khăn ngắn hơn - màu xanh dương." },
+            { "id": "b", "text": "B - Chiếc khăn dài hơn - màu xanh dương." },
+            { "id": "c", "text": "C - Chiếc khăn dài hơn - màu vàng." }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "mv-01-q23",
+          "type": "mcq",
+          "number": 23,
+          "prompt": "Cô giáo bảo tô màu chiếc lá nào và màu gì?",
+          "options": [
+            { "id": "a", "text": "A - Chiếc lá cô bé đang nhảy lên để bắt - màu vàng." },
+            { "id": "b", "text": "B - Chiếc lá trên mặt đất gần ghế - màu vàng." },
+            { "id": "c", "text": "C - Chiếc lá cô bé đang nhảy lên để bắt - màu xanh dương." }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "mv-01-q24",
+          "type": "fill_blank",
+          "number": 24,
+          "prompt": "Viết từ còn thiếu vào ô trống phía trên cửa ngôi nhà nhỏ: ______",
+          "acceptedAnswers": ["stone"]
+        },
+        {
+          "id": "mv-01-q25",
+          "type": "mcq",
+          "number": 25,
+          "prompt": "Cô giáo bảo tô màu quả bóng nào và màu gì?",
+          "options": [
+            { "id": "a", "text": "A - Quả bóng nhỏ ở gần cô giáo - màu nâu." },
+            { "id": "b", "text": "B - Quả bóng to cậu bé đang đá - màu nâu." },
+            { "id": "c", "text": "C - Quả bóng to cậu bé đang đá - màu xanh dương." }
+          ],
+          "answer": "b"
+        }
+      ]
+    },
+    {
+      "id": "mv-01-p6",
+      "title": "Reading and Writing - Part 1: Find the words",
+      "instruction": "Đọc gợi ý và chọn từ đúng trong khung từ (8 từ, chỉ dùng 5 từ để trả lời). Có một ví dụ: \"This person helps people who aren't well in hospital.\" - a nurse.",
+      "imagePath": "movers/mv-01/rw-part1-words.jpg",
+      "passage": "Khung từ (Word box): a dentist - a milkshake - coffee - a nurse - a farmer - a shower - a lamp - a salad",
+      "questions": [
+        {
+          "id": "mv-01-q26",
+          "type": "mcq",
+          "number": 26,
+          "prompt": "This green food is often made with lettuce, tomatoes and cucumber.",
+          "options": [
+            { "id": "a", "text": "a dentist" },
+            { "id": "b", "text": "a milkshake" },
+            { "id": "c", "text": "coffee" },
+            { "id": "d", "text": "a nurse" },
+            { "id": "e", "text": "a farmer" },
+            { "id": "f", "text": "a shower" },
+            { "id": "g", "text": "a lamp" },
+            { "id": "h", "text": "a salad" }
+          ],
+          "answer": "h"
+        },
+        {
+          "id": "mv-01-q27",
+          "type": "mcq",
+          "number": 27,
+          "prompt": "You stand under this when you want to wash.",
+          "options": [
+            { "id": "a", "text": "a dentist" },
+            { "id": "b", "text": "a milkshake" },
+            { "id": "c", "text": "coffee" },
+            { "id": "d", "text": "a nurse" },
+            { "id": "e", "text": "a farmer" },
+            { "id": "f", "text": "a shower" },
+            { "id": "g", "text": "a lamp" },
+            { "id": "h", "text": "a salad" }
+          ],
+          "answer": "f"
+        },
+        {
+          "id": "mv-01-q28",
+          "type": "mcq",
+          "number": 28,
+          "prompt": "This person works outside in the fields.",
+          "options": [
+            { "id": "a", "text": "a dentist" },
+            { "id": "b", "text": "a milkshake" },
+            { "id": "c", "text": "coffee" },
+            { "id": "d", "text": "a nurse" },
+            { "id": "e", "text": "a farmer" },
+            { "id": "f", "text": "a shower" },
+            { "id": "g", "text": "a lamp" },
+            { "id": "h", "text": "a salad" }
+          ],
+          "answer": "e"
+        },
+        {
+          "id": "mv-01-q29",
+          "type": "mcq",
+          "number": 29,
+          "prompt": "Some people put milk in this brown drink.",
+          "options": [
+            { "id": "a", "text": "a dentist" },
+            { "id": "b", "text": "a milkshake" },
+            { "id": "c", "text": "coffee" },
+            { "id": "d", "text": "a nurse" },
+            { "id": "e", "text": "a farmer" },
+            { "id": "f", "text": "a shower" },
+            { "id": "g", "text": "a lamp" },
+            { "id": "h", "text": "a salad" }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "mv-01-q30",
+          "type": "mcq",
+          "number": 30,
+          "prompt": "This person helps people when their teeth hurt.",
+          "options": [
+            { "id": "a", "text": "a dentist" },
+            { "id": "b", "text": "a milkshake" },
+            { "id": "c", "text": "coffee" },
+            { "id": "d", "text": "a nurse" },
+            { "id": "e", "text": "a farmer" },
+            { "id": "f", "text": "a shower" },
+            { "id": "g", "text": "a lamp" },
+            { "id": "h", "text": "a salad" }
+          ],
+          "answer": "a"
+        }
+      ]
+    },
+    {
+      "id": "mv-01-p7",
+      "title": "Reading and Writing - Part 2: Choose the best answer",
+      "instruction": "Fred và Vicky đang nói về thú cưng của họ. Chọn câu trả lời phù hợp nhất cho mỗi chỗ trống. Có một ví dụ: Fred - \"Our new kitten is so funny!\" / Vicky - \"Is it?\" (B).",
+      "passage": "Ví dụ (Example):\nFred: \"Our new kitten is so funny!\"\nVicky: \"Is it?\"",
+      "questions": [
+        {
+          "id": "mv-01-q31",
+          "type": "mcq",
+          "number": 31,
+          "prompt": "Vicky: \"Why is your kitten funny?\"\nFred: ______",
+          "options": [
+            { "id": "a", "text": "You all smiled." },
+            { "id": "b", "text": "It loves hiding." },
+            { "id": "c", "text": "I can't tell them." }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "mv-01-q32",
+          "type": "mcq",
+          "number": 32,
+          "prompt": "Vicky: \"Does your kitten like playing games?\"\nFred: ______",
+          "options": [
+            { "id": "a", "text": "Yes, that's right." },
+            { "id": "b", "text": "No, I can't today." },
+            { "id": "c", "text": "OK, let's do that." }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "mv-01-q33",
+          "type": "mcq",
+          "number": 33,
+          "prompt": "Vicky: \"What's your kitten's favourite toy?\"\nFred: ______",
+          "options": [
+            { "id": "a", "text": "By that red blanket." },
+            { "id": "b", "text": "It's another one." },
+            { "id": "c", "text": "A big, round ball." }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "mv-01-q34",
+          "type": "mcq",
+          "number": 34,
+          "prompt": "Fred: \"How old is your puppy now, Vicky?\"\nVicky: ______",
+          "options": [
+            { "id": "a", "text": "It's the biggest one." },
+            { "id": "b", "text": "Twelve weeks." },
+            { "id": "c", "text": "It's great, thanks." }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "mv-01-q35",
+          "type": "mcq",
+          "number": 35,
+          "prompt": "Fred: \"Does your puppy sleep outside?\"\nVicky: ______",
+          "options": [
+            { "id": "a", "text": "Yes, we can do that." },
+            { "id": "b", "text": "Its bed is very small." },
+            { "id": "c", "text": "No, it's too young." }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "mv-01-q36",
+          "type": "mcq",
+          "number": 36,
+          "prompt": "Fred: \"I'd like to have another pet.\"\nVicky: ______",
+          "options": [
+            { "id": "a", "text": "Me too!" },
+            { "id": "b", "text": "How often?" },
+            { "id": "c", "text": "Well done!" }
+          ],
+          "answer": "a"
+        }
+      ]
+    },
+    {
+      "id": "mv-01-p8",
+      "title": "Reading and Writing - Part 3: Choose the words",
+      "instruction": "Chọn từ trong khung từ để điền vào 5 chỗ trống (1-5), sau đó chọn tiêu đề đúng nhất cho câu chuyện. Có một ví dụ (0): girls.",
+      "imagePath": "movers/mv-01/rw-part3-words.jpg",
+      "passage": "Khung từ (Word box): girls - listening - clouds - strong - drove - glasses - shouted - crying - long\n\nZoe is the youngest of the three girls (example) in her family. Sometimes her two older sisters called her 'baby Zoe'. 'I'm not a baby,' Zoe said. 'I'm ten now!'\n\nLast Sunday Zoe's family had a great day. They (1) ______ to the forest, went for a very (2) ______ walk and had a picnic. Then Zoe's dad read his book, her mother went to sleep and her sisters sat and talked.\n\nZoe climbed to the top of a tall tree. From the top of the tree, Zoe could see lots of big, black (3) ______ above the mountains.\n\n'Oh no!' she thought. 'Rain!' She climbed down the tree and ran to tell her family. 'Quickly! Come on! Back to the car!'\n\nWhen they all jumped up and started to put the (4) ______ and bowls back in the picnic bag, Zoe smiled. 'I'm not a baby. I'm talking like a grown-up and they're all (5) ______ to me!' she thought.",
+      "questions": [
+        {
+          "id": "mv-01-q37",
+          "type": "fill_blank",
+          "number": 37,
+          "prompt": "Gap (1): They ______ to the forest.",
+          "acceptedAnswers": ["drove"]
+        },
+        {
+          "id": "mv-01-q38",
+          "type": "fill_blank",
+          "number": 38,
+          "prompt": "Gap (2): They went for a very ______ walk.",
+          "acceptedAnswers": ["long"]
+        },
+        {
+          "id": "mv-01-q39",
+          "type": "fill_blank",
+          "number": 39,
+          "prompt": "Gap (3): Zoe could see lots of big, black ______ above the mountains.",
+          "acceptedAnswers": ["clouds"]
+        },
+        {
+          "id": "mv-01-q40",
+          "type": "fill_blank",
+          "number": 40,
+          "prompt": "Gap (4): They started to put the ______ and bowls back in the picnic bag.",
+          "acceptedAnswers": ["glasses"]
+        },
+        {
+          "id": "mv-01-q41",
+          "type": "fill_blank",
+          "number": 41,
+          "prompt": "Gap (5): They're all ______ to me!",
+          "acceptedAnswers": ["listening"]
+        },
+        {
+          "id": "mv-01-q42",
+          "type": "mcq",
+          "number": 42,
+          "prompt": "Choose the best title for the story.",
+          "options": [
+            { "id": "a", "text": "The baby's favourite tree" },
+            { "id": "b", "text": "What a windy day!" },
+            { "id": "c", "text": "Zoe helps her family" }
+          ],
+          "answer": "c"
+        }
+      ]
+    },
+    {
+      "id": "mv-01-p9",
+      "title": "Reading and Writing - Part 4: Choose the correct word",
+      "instruction": "Đọc đoạn văn về loài dơi và chọn từ đúng cho mỗi chỗ trống (1-5). Có một ví dụ (0): There (A).",
+      "passage": "Bats\n\nBats are small animals that can fly. There (0 - example) are many different kinds of bat and they live in many parts of the world. Some live in jungles, some live in trees (1) ______ inside houses, but you don't often see (2) ______.\n\nMost bats sleep in the day and only fly at night. Bats can't see very well with (3) ______ eyes, but they are all very good (4) ______ flying. They can fly very quickly.\n\nSmall bats sometimes eat mice, but bigger bats often eat fruit and drink juice that they (5) ______ in flowers.",
+      "questions": [
+        {
+          "id": "mv-01-q43",
+          "type": "mcq",
+          "number": 43,
+          "prompt": "Gap (1): Some live in jungles, some live in trees ______ inside houses.",
+          "options": [
+            { "id": "a", "text": "because" },
+            { "id": "b", "text": "or" },
+            { "id": "c", "text": "when" }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "mv-01-q44",
+          "type": "mcq",
+          "number": 44,
+          "prompt": "Gap (2): ...but you don't often see ______.",
+          "options": [
+            { "id": "a", "text": "it" },
+            { "id": "b", "text": "him" },
+            { "id": "c", "text": "them" }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "mv-01-q45",
+          "type": "mcq",
+          "number": 45,
+          "prompt": "Gap (3): Bats can't see very well with ______ eyes.",
+          "options": [
+            { "id": "a", "text": "its" },
+            { "id": "b", "text": "their" },
+            { "id": "c", "text": "our" }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "mv-01-q46",
+          "type": "mcq",
+          "number": 46,
+          "prompt": "Gap (4): ...they are all very good ______ flying.",
+          "options": [
+            { "id": "a", "text": "to" },
+            { "id": "b", "text": "at" },
+            { "id": "c", "text": "in" }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "mv-01-q47",
+          "type": "mcq",
+          "number": 47,
+          "prompt": "Gap (5): Bigger bats drink juice that they ______ in flowers.",
+          "options": [
+            { "id": "a", "text": "find" },
+            { "id": "b", "text": "finds" },
+            { "id": "c", "text": "finding" }
+          ],
+          "answer": "a"
+        }
+      ]
+    },
+    {
+      "id": "mv-01-p10",
+      "title": "Reading and Writing - Part 5: Complete the story",
+      "instruction": "Đọc câu chuyện \"Fishing in the lake\" và điền từ còn thiếu vào mỗi câu (1 từ hoặc cụm từ ngắn). Có hai ví dụ: (1) Sally and Peter enjoy swimming and fishing in the lake near their house. (2) The children fished in another part of the lake last Saturday.",
+      "passage": "Fishing in the lake\n\nSally and her brother, Peter, live next to a lake and they love swimming and fishing in it. They often fish from the end of their garden, but last Saturday, they went fishing in another part of the lake. But there were no fish there.\n\n'This is boring,' Sally said. She put her fishing things down and took off her shoes. Then she put her feet in the water because it was a hot and sunny day.\n\n'Sally, look!' Peter said. 'I think I can see a lake monster!' Sally jumped up to look, but when she did that, she dropped her shoes in the water!\n\nThen she got angry with Peter because there was no monster. 'Now I haven't got my shoes!' she said. 'It's not funny!'\n\nPeter looked down in the water. He could see Sally's orange shoes at the bottom of the lake.\n\n'Well, let's try to catch your shoes now!' Peter said. He fished them out of the lake.\n\nSally was happy again.\n\nWhen they got home, their mum was in the kitchen. 'Did you catch any fish?' she asked.\n\nShe laughed when Peter said, 'Yes we caught two Orange Shoe Fish!'",
+      "questions": [
+        {
+          "id": "mv-01-q48",
+          "type": "fill_blank",
+          "number": 48,
+          "prompt": "Sally stopped fishing because there were ______ in the water that day.",
+          "imagePath": "movers/mv-01/rw-part5-pic1.jpg",
+          "acceptedAnswers": ["no fish", "not any fish", "no fish there"]
+        },
+        {
+          "id": "mv-01-q49",
+          "type": "fill_blank",
+          "number": 49,
+          "prompt": "Because it was hot and sunny, Sally ______ in the lake.",
+          "imagePath": "movers/mv-01/rw-part5-pic1.jpg",
+          "acceptedAnswers": ["put her feet", "put feet"]
+        },
+        {
+          "id": "mv-01-q50",
+          "type": "fill_blank",
+          "number": 50,
+          "prompt": "Peter said he saw a ______ in the lake.",
+          "imagePath": "movers/mv-01/rw-part5-pic2.jpg",
+          "acceptedAnswers": ["lake monster", "monster"]
+        },
+        {
+          "id": "mv-01-q51",
+          "type": "fill_blank",
+          "number": 51,
+          "prompt": "When she jumped up, Sally ______ in the lake.",
+          "imagePath": "movers/mv-01/rw-part5-pic2.jpg",
+          "acceptedAnswers": ["dropped her shoes", "dropped the shoes", "dropped shoes"]
+        },
+        {
+          "id": "mv-01-q52",
+          "type": "fill_blank",
+          "number": 52,
+          "prompt": "Sally was angry because her shoes were at ______ of the lake.",
+          "imagePath": "movers/mv-01/rw-part5-pic2.jpg",
+          "acceptedAnswers": ["the bottom", "bottom"]
+        },
+        {
+          "id": "mv-01-q53",
+          "type": "fill_blank",
+          "number": 53,
+          "prompt": "Sally ______ when Peter caught her shoes.",
+          "imagePath": "movers/mv-01/rw-part5-pic3.jpg",
+          "acceptedAnswers": ["was happy again", "was happy", "felt happy", "became happy"]
+        },
+        {
+          "id": "mv-01-q54",
+          "type": "fill_blank",
+          "number": 54,
+          "prompt": "When the children told her about the two Orange Shoe Fish, their mum ______.",
+          "imagePath": "movers/mv-01/rw-part5-pic3.jpg",
+          "acceptedAnswers": ["laughed", "started laughing"]
+        }
+      ]
+    },
+    {
+      "id": "mv-01-p11",
+      "title": "Reading and Writing - Part 6: Write about the picture",
+      "instruction": "Nhìn bức tranh và trả lời câu hỏi. Câu 55-58: viết một từ hoặc cụm từ ngắn. Câu 59-60: tự viết hai câu mô tả bức tranh.",
+      "imagePath": "movers/mv-01/rw-part6-scene.jpg",
+      "passage": "Ví dụ (Examples):\n1. Where is the tree with purple leaves? - On the island\n2. The monkey is holding some watermelon.",
+      "questions": [
+        {
+          "id": "mv-01-q55",
+          "type": "fill_blank",
+          "number": 55,
+          "prompt": "The pink ______ is smaller than the white one.",
+          "acceptedAnswers": ["shell", "seashell", "sea shell"]
+        },
+        {
+          "id": "mv-01-q56",
+          "type": "fill_blank",
+          "number": 56,
+          "prompt": "There are two coconuts in ______.",
+          "acceptedAnswers": ["the tree", "the palm tree", "a tree", "the coconut tree", "tree"]
+        },
+        {
+          "id": "mv-01-q57",
+          "type": "fill_blank",
+          "number": 57,
+          "prompt": "What is the weather like?",
+          "acceptedAnswers": ["sunny", "it's sunny", "it is sunny", "hot", "it's hot", "it is hot", "hot and sunny", "sunny and hot", "nice", "fine", "warm"]
+        },
+        {
+          "id": "mv-01-q58",
+          "type": "fill_blank",
+          "number": 58,
+          "prompt": "What is the oldest pirate pointing at?",
+          "acceptedAnswers": ["a map", "the map", "map", "a treasure map", "the treasure map", "treasure map"]
+        },
+        {
+          "id": "mv-01-q59",
+          "type": "fill_blank",
+          "number": 59,
+          "prompt": "Write sentence 1 about the picture. (Gợi ý: một con vật đang nhảy khỏi mặt nước.)",
+          "acceptedAnswers": ["a dolphin is jumping out of the sea.", "a dolphin is jumping out of the sea", "a dolphin is jumping out of the water.", "a dolphin is jumping out of the water", "a dolphin is jumping", "a dolphin is jumping out of the sea"]
+        },
+        {
+          "id": "mv-01-q60",
+          "type": "fill_blank",
+          "number": 60,
+          "prompt": "Write sentence 2 about the picture. (Gợi ý: một tên cướp biển đang ngủ dưới gốc cây.)",
+          "acceptedAnswers": ["a pirate is sleeping under the tree.", "a pirate is sleeping under the tree", "a pirate is sleeping under a tree.", "a pirate is sleeping under a tree", "a pirate is sleeping under the palm tree.", "a pirate is sleeping under the palm tree", "a pirate is sleeping", "a pirate is sleeping in the sand", "a pirate is sleeping on the beach"]
+        }
+      ]
+    }
+  ]
+}

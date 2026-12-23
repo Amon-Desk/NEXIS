@@ -1,0 +1,25 @@
+# Project Rules: Static-First ESL Exam Web (v1)
+
+## Stack & Architecture
+- Framework: Next.js 16 App Router (`cacheComponents` enabled), React 19, TypeScript (strict), Tailwind CSS v4.
+- Path alias: `@/*` maps to `./src/*`.
+- Static-first architecture: exam data lives in `data/exams/<level>/<id>.json`, catalogs in `data/catalog/<level>.json`.
+- Media is hosted externally (Cloudflare R2) via `NEXT_PUBLIC_MEDIA_BASE_URL` and resolved through `src/lib/media.ts`.
+
+## Strict Constraints
+- Do NOT install any external npm packages unless explicitly requested.
+- Do NOT add a database, CMS, or authentication/login system.
+- Keep every source file concise and under 250 lines. Split into smaller components/modules if needed.
+- All user-facing UI text must be in natural Vietnamese.
+- Code, comments, types, and variable names must be in English.
+
+## Next.js 16 & Environment Rules
+- `cacheComponents` is enabled: for server-side file reads (`node:fs/promises`), use inline `"use cache"` with `cacheLife("days")` (like `src/lib/catalog.ts`) or wrap dynamic route access in `<Suspense>` so prerendering never fails.
+- Always reference `process.env.NEXT_PUBLIC_*` variables literally (never dynamically) so Next.js inlines them into client bundles.
+- Always guard `localStorage` and `window` access for SSR safety.
+
+## Validation & Terminal Rules
+- Always verify changes with `npx tsc --noEmit` and `npm run lint` before finishing.
+- Do NOT run `npm run build` or start background dev servers unless explicitly asked in the prompt.
+- NEVER use `Start-Sleep` polling loops or redirect build logs into `.next/`.
+- On Windows PowerShell, keep commands simple and single-purpose.
