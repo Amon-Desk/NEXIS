@@ -1,0 +1,451 @@
+{
+  "id": "st-03",
+  "title": "Cambridge Pre A1 Starters 1 - Test 3",
+  "level": "starters",
+  "durationMinutes": 40,
+  "sections": [
+    {
+      "id": "st03-listening",
+      "title": "Listening",
+      "audio": "starters/st-03/audio.mp3",
+      "parts": [
+        {
+          "id": "st03-l1",
+          "partNumber": 1,
+          "title": "Listening Part 1",
+          "instruction": "Listen and draw lines. There is one example.",
+          "type": "image_pin_matching",
+          "image": "starters/st-03/page-31.png",
+          "labels": ["Matt", "Tom", "Hugo", "Lucy", "Sue", "Jill", "Alex"],
+          "items": [
+            {
+              "id": "st03-l1-ex",
+              "number": 0,
+              "isExample": true,
+              "prompt": "Hugo",
+              "answer": "Hugo",
+              "x": 45,
+              "y": 35,
+              "note": "boy looking at the poster on the wall"
+            },
+            {
+              "id": "st03-l1-q1",
+              "number": 1,
+              "prompt": "Sue",
+              "answer": "Sue",
+              "x": 31,
+              "y": 44,
+              "note": "girl wearing a baseball cap, opening the cupboard"
+            },
+            {
+              "id": "st03-l1-q2",
+              "number": 2,
+              "prompt": "Alex",
+              "answer": "Alex",
+              "x": 49,
+              "y": 64,
+              "note": "boy painting a picture of a donkey"
+            },
+            {
+              "id": "st03-l1-q3",
+              "number": 3,
+              "prompt": "Lucy",
+              "answer": "Lucy",
+              "x": 83,
+              "y": 37,
+              "note": "girl wearing shorts, standing next to the door"
+            },
+            {
+              "id": "st03-l1-q4",
+              "number": 4,
+              "prompt": "Matt",
+              "answer": "Matt",
+              "x": 15,
+              "y": 66,
+              "note": "boy holding a big box of crayons"
+            },
+            {
+              "id": "st03-l1-q5",
+              "number": 5,
+              "prompt": "Jill",
+              "answer": "Jill",
+              "x": 75,
+              "y": 57,
+              "note": "girl talking to the teacher"
+            }
+          ]
+        },
+        {
+          "id": "st03-l2",
+          "partNumber": 2,
+          "title": "Listening Part 2",
+          "instruction": "Read the question. Listen and write a name or a number.",
+          "type": "fill_blank",
+          "image": "starters/st-03/page-32.png",
+          "items": [
+            {
+              "id": "st03-l2-ex1",
+              "number": 0,
+              "isExample": true,
+              "prompt": "What is the boy's name?",
+              "answer": "Bill"
+            },
+            {
+              "id": "st03-l2-ex2",
+              "number": 0,
+              "isExample": true,
+              "prompt": "How many arms has the monster got?",
+              "answer": "6"
+            },
+            {
+              "id": "st03-l2-q1",
+              "number": 1,
+              "prompt": "What is the monster's name?",
+              "answer": "Ugly",
+              "accept": ["Ugly", "ugly"]
+            },
+            {
+              "id": "st03-l2-q2",
+              "number": 2,
+              "prompt": "How many drawings of monsters has Bill got?",
+              "answer": "15",
+              "accept": ["15", "fifteen"]
+            },
+            {
+              "id": "st03-l2-q3",
+              "number": 3,
+              "prompt": "What is Bill's teacher's name? (Mrs ___)",
+              "answer": "Rice",
+              "accept": ["Rice", "rice"]
+            },
+            {
+              "id": "st03-l2-q4",
+              "number": 4,
+              "prompt": "How many boys are in Bill's class?",
+              "answer": "20",
+              "accept": ["20", "twenty"]
+            },
+            {
+              "id": "st03-l2-q5",
+              "number": 5,
+              "prompt": "Which school does Bill go to? (___ School)",
+              "answer": "Park",
+              "accept": ["Park", "park"]
+            }
+          ]
+        },
+        {
+          "id": "st03-l3",
+          "partNumber": 3,
+          "title": "Listening Part 3",
+          "instruction": "Listen and tick the box. There is one example.",
+          "type": "mcq",
+          "image": "starters/st-03/page-34.png",
+          "secondaryImage": "starters/st-03/page-35.png",
+          "items": [
+            {
+              "id": "st03-l3-ex",
+              "number": 0,
+              "isExample": true,
+              "prompt": "What does Kim want?",
+              "options": ["A", "B", "C"],
+              "answer": "B"
+            },
+            {
+              "id": "st03-l3-q1",
+              "number": 1,
+              "prompt": "What can Tom have for dinner?",
+              "options": ["A", "B", "C"],
+              "answer": "C"
+            },
+            {
+              "id": "st03-l3-q2",
+              "number": 2,
+              "prompt": "Where is Anna?",
+              "options": ["A", "B", "C"],
+              "answer": "A"
+            },
+            {
+              "id": "st03-l3-q3",
+              "number": 3,
+              "prompt": "Which is May's mouse?",
+              "options": ["A", "B", "C"],
+              "answer": "A"
+            },
+            {
+              "id": "st03-l3-q4",
+              "number": 4,
+              "prompt": "Which sport is Ben doing today?",
+              "options": ["A", "B", "C"],
+              "answer": "B"
+            },
+            {
+              "id": "st03-l3-q5",
+              "number": 5,
+              "prompt": "What is Alex doing now?",
+              "options": ["A", "B", "C"],
+              "answer": "C"
+            }
+          ]
+        },
+        {
+          "id": "st03-l4",
+          "partNumber": 4,
+          "title": "Listening Part 4",
+          "instruction": "Listen and colour. There is one example.",
+          "type": "image_color_drop",
+          "image": "starters/st-03/page-36.png",
+          "colors": ["black", "blue", "brown", "green", "grey", "orange", "pink", "purple", "red", "yellow"],
+          "items": [
+            {
+              "id": "st03-l4-ex",
+              "number": 0,
+              "isExample": true,
+              "prompt": "bird on the car",
+              "answer": "blue",
+              "x": 85,
+              "y": 42
+            },
+            {
+              "id": "st03-l4-q1",
+              "number": 1,
+              "prompt": "bird under the tree",
+              "answer": "yellow",
+              "x": 22,
+              "y": 38
+            },
+            {
+              "id": "st03-l4-q2",
+              "number": 2,
+              "prompt": "bird on the dog's head",
+              "answer": "pink",
+              "x": 52,
+              "y": 34
+            },
+            {
+              "id": "st03-l4-q3",
+              "number": 3,
+              "prompt": "bird behind the girl",
+              "answer": "red",
+              "x": 94,
+              "y": 87
+            },
+            {
+              "id": "st03-l4-q4",
+              "number": 4,
+              "prompt": "bird in the flowers",
+              "answer": "brown",
+              "x": 16,
+              "y": 76
+            },
+            {
+              "id": "st03-l4-q5",
+              "number": 5,
+              "prompt": "bird that's flying",
+              "answer": "green",
+              "x": 45,
+              "y": 11
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st03-rw",
+      "title": "Reading and Writing",
+      "parts": [
+        {
+          "id": "st03-rw1",
+          "partNumber": 1,
+          "title": "Reading & Writing Part 1",
+          "instruction": "Look and read. Put a tick (✓) or a cross (✗) in the box.",
+          "type": "mcq",
+          "image": "starters/st-03/page-37.png",
+          "secondaryImage": "starters/st-03/page-38.png",
+          "items": [
+            {
+              "id": "st03-rw1-ex1",
+              "number": 0,
+              "isExample": true,
+              "prompt": "These are shoes.",
+              "options": ["✓", "✗"],
+              "answer": "✓"
+            },
+            {
+              "id": "st03-rw1-ex2",
+              "number": 0,
+              "isExample": true,
+              "prompt": "This is a keyboard.",
+              "options": ["✓", "✗"],
+              "answer": "✗"
+            },
+            {
+              "id": "st03-rw1-q1",
+              "number": 1,
+              "prompt": "This is a kite.",
+              "options": ["✓", "✗"],
+              "answer": "✗"
+            },
+            {
+              "id": "st03-rw1-q2",
+              "number": 2,
+              "prompt": "These are crayons.",
+              "options": ["✓", "✗"],
+              "answer": "✓"
+            },
+            {
+              "id": "st03-rw1-q3",
+              "number": 3,
+              "prompt": "This is a lemon.",
+              "options": ["✓", "✗"],
+              "answer": "✗"
+            },
+            {
+              "id": "st03-rw1-q4",
+              "number": 4,
+              "prompt": "This is a spider.",
+              "options": ["✓", "✗"],
+              "answer": "✗"
+            },
+            {
+              "id": "st03-rw1-q5",
+              "number": 5,
+              "prompt": "These are ships.",
+              "options": ["✓", "✗"],
+              "answer": "✓"
+            }
+          ]
+        },
+        {
+          "id": "st03-rw2",
+          "partNumber": 2,
+          "title": "Reading & Writing Part 2",
+          "instruction": "Look and read. Write yes or no.",
+          "type": "mcq",
+          "image": "starters/st-03/page-39.png",
+          "items": [
+            {
+              "id": "st03-rw2-ex1",
+              "number": 0,
+              "isExample": true,
+              "prompt": "The boy and girl are waving.",
+              "options": ["yes", "no"],
+              "answer": "yes"
+            },
+            {
+              "id": "st03-rw2-ex2",
+              "number": 0,
+              "isExample": true,
+              "prompt": "Some birds are sitting in a tree.",
+              "options": ["yes", "no"],
+              "answer": "no"
+            },
+            {
+              "id": "st03-rw2-q1",
+              "number": 1,
+              "prompt": "The man with black hair is taking a photo.",
+              "options": ["yes", "no"],
+              "answer": "yes"
+            },
+            {
+              "id": "st03-rw2-q2",
+              "number": 2,
+              "prompt": "The door of the house is open.",
+              "options": ["yes", "no"],
+              "answer": "no"
+            },
+            {
+              "id": "st03-rw2-q3",
+              "number": 3,
+              "prompt": "A baby is playing with his toys.",
+              "options": ["yes", "no"],
+              "answer": "no"
+            },
+            {
+              "id": "st03-rw2-q4",
+              "number": 4,
+              "prompt": "The woman in the garden is wearing a red dress.",
+              "options": ["yes", "no"],
+              "answer": "yes"
+            },
+            {
+              "id": "st03-rw2-q5",
+              "number": 5,
+              "prompt": "The brown horse has a white tail.",
+              "options": ["yes", "no"],
+              "answer": "no"
+            }
+          ]
+        },
+        {
+          "id": "st03-rw3",
+          "partNumber": 3,
+          "title": "Reading & Writing Part 3",
+          "instruction": "Look at the pictures. Look at the letters. Write the words.",
+          "type": "fill_blank",
+          "image": "starters/st-03/page-40.png",
+          "items": [
+            {
+              "id": "st03-rw3-ex",
+              "number": 0,
+              "isExample": true,
+              "prompt": "htab",
+              "answer": "bath"
+            },
+            {
+              "id": "st03-rw3-q1",
+              "number": 1,
+              "prompt": "mapl",
+              "answer": "lamp"
+            },
+            {
+              "id": "st03-rw3-q2",
+              "number": 2,
+              "prompt": "aofs",
+              "answer": "sofa"
+            },
+            {
+              "id": "st03-rw3-q3",
+              "number": 3,
+              "prompt": "kclco",
+              "answer": "clock"
+            },
+            {
+              "id": "st03-rw3-q4",
+              "number": 4,
+              "prompt": "rmiro r",
+              "answer": "mirror"
+            },
+            {
+              "id": "st03-rw3-q5",
+              "number": 5,
+              "prompt": "cmopuert",
+              "answer": "computer"
+            }
+          ]
+        },
+        {
+          "id": "st03-rw4",
+          "partNumber": 4,
+          "title": "Reading & Writing Part 4",
+          "instruction": "Read this. Choose a word from the box. Write the correct word next to numbers 1–5.",
+          "type": "fill_blank",
+          "image": "starters/st-03/page-41.png",
+          "wordBank": ["sea", "pencil", "fish", "books", "hippo", "hats", "football", "sand"],
+          "items": [
+            {
+              "id": "st03-rw4-q1",
+              "number": 1,
+              "prompt": "They wear (1) ___ on their heads.",
+              "answer": "hats"
+            },
+            {
+              "id": "st03-rw4-q2",
+              "number": 2,
+              "prompt": "Some people go to sleep and some sit and read (2) ___ there.",
+              "answer": "books"
+            },
+            {
+              "id": "st03-rw4-q3",
+              "number": 3,
+              "prompt

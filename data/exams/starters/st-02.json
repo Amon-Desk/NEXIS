@@ -1,0 +1,406 @@
+{
+  "id": "st-02",
+  "title": "Cambridge Pre A1 Starters 1 - Test 2",
+  "level": "starters",
+  "durationMinutes": 40,
+  "sections": [
+    {
+      "id": "st02-listening",
+      "title": "Listening",
+      "audio": "starters/st-02/audio.mp3",
+      "parts": [
+        {
+          "id": "st02-l1",
+          "partNumber": 1,
+          "title": "Listening Part 1",
+          "instruction": "Listen and draw lines. There is one example.",
+          "type": "image_pin_matching",
+          "image": "starters/st-02/page-18.png",
+          "labels": ["Mark", "Jill", "Pat", "Alice", "Tom", "Grace", "Hugo"],
+          "items": [
+            {
+              "id": "st02-l1-ex",
+              "number": 0,
+              "isExample": true,
+              "prompt": "Tom",
+              "answer": "Tom",
+              "x": 60,
+              "y": 60,
+              "note": "boy playing badminton, wearing a baseball cap"
+            },
+            {
+              "id": "st02-l1-q1",
+              "number": 1,
+              "prompt": "Grace",
+              "answer": "Grace",
+              "x": 85,
+              "y": 78,
+              "note": "girl eating fries"
+            },
+            {
+              "id": "st02-l1-q2",
+              "number": 2,
+              "prompt": "Hugo",
+              "answer": "Hugo",
+              "x": 84,
+              "y": 35,
+              "note": "boy standing in the sea, eating a burger"
+            },
+            {
+              "id": "st02-l1-q3",
+              "number": 3,
+              "prompt": "Alice",
+              "answer": "Alice",
+              "x": 16,
+              "y": 70,
+              "note": "girl reading under the tree"
+            },
+            {
+              "id": "st02-l1-q4",
+              "number": 4,
+              "prompt": "Mark",
+              "answer": "Mark",
+              "x": 50,
+              "y": 24,
+              "note": "boy fishing in the boat"
+            },
+            {
+              "id": "st02-l1-q5",
+              "number": 5,
+              "prompt": "Jill",
+              "answer": "Jill",
+              "x": 15,
+              "y": 42,
+              "note": "girl in the orange dress"
+            }
+          ]
+        },
+        {
+          "id": "st02-l2",
+          "partNumber": 2,
+          "title": "Listening Part 2",
+          "instruction": "Read the question. Listen and write a name or a number.",
+          "type": "fill_blank",
+          "image": "starters/st-02/page-19.png",
+          "items": [
+            {
+              "id": "st02-l2-ex1",
+              "number": 0,
+              "isExample": true,
+              "prompt": "What is the name of May's toy monster?",
+              "answer": "Pink"
+            },
+            {
+              "id": "st02-l2-ex2",
+              "number": 0,
+              "isExample": true,
+              "prompt": "How old is the monster?",
+              "answer": "2"
+            },
+            {
+              "id": "st02-l2-q1",
+              "number": 1,
+              "prompt": "What number is Pink's bus?",
+              "answer": "12",
+              "accept": ["12", "twelve"]
+            },
+            {
+              "id": "st02-l2-q2",
+              "number": 2,
+              "prompt": "What is the name of Pink's school? (___ School)",
+              "answer": "Robot",
+              "accept": ["Robot", "robot"]
+            },
+            {
+              "id": "st02-l2-q3",
+              "number": 3,
+              "prompt": "How many legs has Pink got?",
+              "answer": "6",
+              "accept": ["6", "six"]
+            },
+            {
+              "id": "st02-l2-q4",
+              "number": 4,
+              "prompt": "What is the name of the chicken?",
+              "answer": "Lucy",
+              "accept": ["Lucy", "lucy"]
+            },
+            {
+              "id": "st02-l2-q5",
+              "number": 5,
+              "prompt": "How many eggs has the chicken got?",
+              "answer": "3",
+              "accept": ["3", "three"]
+            }
+          ]
+        },
+        {
+          "id": "st02-l3",
+          "partNumber": 3,
+          "title": "Listening Part 3",
+          "instruction": "Listen and tick the box. There is one example.",
+          "type": "mcq",
+          "image": "starters/st-02/page-21.png",
+          "secondaryImage": "starters/st-02/page-22.png",
+          "items": [
+            {
+              "id": "st02-l3-ex",
+              "number": 0,
+              "isExample": true,
+              "prompt": "What is Bill wearing?",
+              "options": ["A", "B", "C"],
+              "answer": "A"
+            },
+            {
+              "id": "st02-l3-q1",
+              "number": 1,
+              "prompt": "What is Pat's favourite animal?",
+              "options": ["A", "B", "C"],
+              "answer": "A"
+            },
+            {
+              "id": "st02-l3-q2",
+              "number": 2,
+              "prompt": "What is Anna's grandmother doing?",
+              "options": ["A", "B", "C"],
+              "answer": "C"
+            },
+            {
+              "id": "st02-l3-q3",
+              "number": 3,
+              "prompt": "What can the baby do?",
+              "options": ["A", "B", "C"],
+              "answer": "B"
+            },
+            {
+              "id": "st02-l3-q4",
+              "number": 4,
+              "prompt": "What does Sam want?",
+              "options": ["A", "B", "C"],
+              "answer": "B"
+            },
+            {
+              "id": "st02-l3-q5",
+              "number": 5,
+              "prompt": "Where is the computer?",
+              "options": ["A", "B", "C"],
+              "answer": "A"
+            }
+          ]
+        },
+        {
+          "id": "st02-l4",
+          "partNumber": 4,
+          "title": "Listening Part 4",
+          "instruction": "Listen and colour. There is one example.",
+          "type": "image_color_drop",
+          "image": "starters/st-02/page-23.png",
+          "colors": ["black", "blue", "brown", "green", "grey", "orange", "pink", "purple", "red", "yellow"],
+          "items": [
+            {
+              "id": "st02-l4-ex",
+              "number": 0,
+              "isExample": true,
+              "prompt": "car on the mat",
+              "answer": "brown",
+              "x": 31,
+              "y": 90
+            },
+            {
+              "id": "st02-l4-q1",
+              "number": 1,
+              "prompt": "car on the truck",
+              "answer": "blue",
+              "x": 14,
+              "y": 24
+            },
+            {
+              "id": "st02-l4-q2",
+              "number": 2,
+              "prompt": "car next to the flowers",
+              "answer": "yellow",
+              "x": 12,
+              "y": 56
+            },
+            {
+              "id": "st02-l4-q3",
+              "number": 3,
+              "prompt": "car behind the bike",
+              "answer": "green",
+              "x": 47,
+              "y": 28
+            },
+            {
+              "id": "st02-l4-q4",
+              "number": 4,
+              "prompt": "car in the dog's mouth",
+              "answer": "purple",
+              "x": 60,
+              "y": 82
+            },
+            {
+              "id": "st02-l4-q5",
+              "number": 5,
+              "prompt": "car between the bag and the tree",
+              "answer": "red",
+              "x": 68,
+              "y": 50
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st02-rw",
+      "title": "Reading and Writing",
+      "parts": [
+        {
+          "id": "st02-rw1",
+          "partNumber": 1,
+          "title": "Reading & Writing Part 1",
+          "instruction": "Look and read. Put a tick (✓) or a cross (✗) in the box.",
+          "type": "mcq",
+          "image": "starters/st-02/page-24.png",
+          "secondaryImage": "starters/st-02/page-25.png",
+          "items": [
+            {
+              "id": "st02-rw1-ex1",
+              "number": 0,
+              "isExample": true,
+              "prompt": "These are hands.",
+              "options": ["✓", "✗"],
+              "answer": "✓"
+            },
+            {
+              "id": "st02-rw1-ex2",
+              "number": 0,
+              "isExample": true,
+              "prompt": "This is a radio.",
+              "options": ["✓", "✗"],
+              "answer": "✗"
+            },
+            {
+              "id": "st02-rw1-q1",
+              "number": 1,
+              "prompt": "This is a handbag.",
+              "options": ["✓", "✗"],
+              "answer": "✓"
+            },
+            {
+              "id": "st02-rw1-q2",
+              "number": 2,
+              "prompt": "This is a lamp.",
+              "options": ["✓", "✗"],
+              "answer": "✗"
+            },
+            {
+              "id": "st02-rw1-q3",
+              "number": 3,
+              "prompt": "These are polar bears.",
+              "options": ["✓", "✗"],
+              "answer": "✓"
+            },
+            {
+              "id": "st02-rw1-q4",
+              "number": 4,
+              "prompt": "This is a robot.",
+              "options": ["✓", "✗"],
+              "answer": "✓"
+            },
+            {
+              "id": "st02-rw1-q5",
+              "number": 5,
+              "prompt": "This is a motorbike.",
+              "options": ["✓", "✗"],
+              "answer": "✗"
+            }
+          ]
+        },
+        {
+          "id": "st02-rw2",
+          "partNumber": 2,
+          "title": "Reading & Writing Part 2",
+          "instruction": "Look and read. Write yes or no.",
+          "type": "mcq",
+          "image": "starters/st-02/page-26.png",
+          "items": [
+            {
+              "id": "st02-rw2-ex1",
+              "number": 0,
+              "isExample": true,
+              "prompt": "There is a mirror on the wall.",
+              "options": ["yes", "no"],
+              "answer": "yes"
+            },
+            {
+              "id": "st02-rw2-ex2",
+              "number": 0,
+              "isExample": true,
+              "prompt": "The baby is having a bath.",
+              "options": ["yes", "no"],
+              "answer": "no"
+            },
+            {
+              "id": "st02-rw2-q1",
+              "number": 1,
+              "prompt": "Some clothes are on the chair.",
+              "options": ["yes", "no"],
+              "answer": "no"
+            },
+            {
+              "id": "st02-rw2-q2",
+              "number": 2,
+              "prompt": "The boy has got brown hair.",
+              "options": ["yes", "no"],
+              "answer": "yes"
+            },
+            {
+              "id": "st02-rw2-q3",
+              "number": 3,
+              "prompt": "There are three boats in the water.",
+              "options": ["yes", "no"],
+              "answer": "no"
+            },
+            {
+              "id": "st02-rw2-q4",
+              "number": 4,
+              "prompt": "There is a rug on the floor.",
+              "options": ["yes", "no"],
+              "answer": "yes"
+            },
+            {
+              "id": "st02-rw2-q5",
+              "number": 5,
+              "prompt": "The girl is wearing green socks.",
+              "options": ["yes", "no"],
+              "answer": "yes"
+            }
+          ]
+        },
+        {
+          "id": "st02-rw3",
+          "partNumber": 3,
+          "title": "Reading & Writing Part 3",
+          "instruction": "Look at the pictures. Look at the letters. Write the words.",
+          "type": "fill_blank",
+          "image": "starters/st-02/page-27.png",
+          "items": [
+            {
+              "id": "st02-rw3-ex",
+              "number": 0,
+              "isExample": true,
+              "prompt": "arpe",
+              "answer": "pear"
+            },
+            {
+              "id": "st02-rw3-q1",
+              "number": 1,
+              "prompt": "shif",
+              "answer": "fish"
+            },
+            {
+              "id": "st02-rw3-q2",
+              "number": 2,
+              "prompt": "adber",
+              "answer": "bread"
+            },
