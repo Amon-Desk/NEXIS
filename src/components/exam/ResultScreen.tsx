@@ -11,6 +11,8 @@ import { buildAnswerReview } from "@/lib/review";
 import type { SubmitStatus } from "@/lib/submit";
 import { formatTime } from "@/lib/time";
 import type { ExamData, ExamMode, UserAnswersMap } from "@/types/exam";
+import ResultReturnSlide from "./ResultReturnSlide";
+import ReviewAnswerCard from "./ReviewAnswerCard";
 
 interface ResultScreenProps {
   exam: ExamData;
@@ -72,126 +74,104 @@ export default function ResultScreen({
   ];
 
   return (
-    <section className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
-      <header className="space-y-1">
-        <p className="text-xs font-semibold tracking-[0.2em] text-emerald-400 uppercase">
-          Hoàn thành
-        </p>
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-100">
-          Kết quả bài làm
-        </h1>
-        <p className="text-sm text-zinc-400">{exam.title}</p>
+    <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 space-y-1">
+          <p className="text-xs font-semibold tracking-[0.2em] text-emerald-400 uppercase">
+            Hoàn thành
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-zinc-100">
+            Kết quả bài làm
+          </h1>
+          <p className="text-sm text-zinc-400">{exam.title}</p>
+        </div>
+        <ResultReturnSlide />
       </header>
 
-      <div className={`${cardClass} p-6 text-center`}>
-        <p className="text-xs font-semibold tracking-[0.2em] text-zinc-400 uppercase">
-          Điểm số
-        </p>
-        <p className="mt-2 text-5xl font-bold tracking-tight text-emerald-400">
-          {formatScore(grade.score)}
-          <span className="text-2xl font-semibold text-zinc-500">
-            {" / "}
-            {formatScore(grade.total)}
-          </span>
-        </p>
-        <p
-          className={`mt-3 text-sm ${
-            grade.wrongQuestions
-              ? "text-zinc-400"
-              : "font-medium text-emerald-300"
-          }`}
-        >
-          {grade.wrongQuestions
-            ? `Các câu làm sai: ${grade.wrongQuestions}`
-            : "Xuất sắc! Bạn làm đúng tất cả các câu."}
-        </p>
-      </div>
-
-      <dl
-        className={`${cardClass} grid grid-cols-2 gap-x-4 gap-y-3 p-4 text-sm`}
-      >
-        {infoItems.map((item) => (
-          <div key={item.label} className="min-w-0">
-            <dt className="text-xs text-zinc-400">{item.label}</dt>
-            <dd title={item.value} className="truncate font-medium text-zinc-100">
-              {item.value}
-            </dd>
-          </div>
-        ))}
-      </dl>
-
-      {mode === "mock" ? (
+      <div className="grid gap-4 lg:grid-cols-2">
         <div
-          role="status"
-          className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm font-medium text-amber-200"
+          className={`${cardClass} flex flex-col items-center justify-center p-6 text-center`}
         >
-          Chế độ luyện tập: kết quả chỉ được chấm trên máy này và không gửi cho
-          giáo viên.
+          <p className="text-xs font-semibold tracking-[0.2em] text-zinc-400 uppercase">
+            Điểm số
+          </p>
+          <p className="mt-2 text-5xl font-bold tracking-tight text-emerald-400">
+            {formatScore(grade.score)}
+            <span className="text-2xl font-semibold text-zinc-500">
+              {" / "}
+              {formatScore(grade.total)}
+            </span>
+          </p>
+          <p
+            className={`mt-3 text-sm ${
+              grade.wrongQuestions
+                ? "text-zinc-400"
+                : "font-medium text-emerald-300"
+            }`}
+          >
+            {grade.wrongQuestions
+              ? `Các câu làm sai: ${grade.wrongQuestions}`
+              : "Xuất sắc! Bạn làm đúng tất cả các câu."}
+          </p>
         </div>
-      ) : (
-        <div
-          role="status"
-          className={`flex flex-col gap-3 rounded-xl border px-4 py-3 text-sm font-medium sm:flex-row sm:items-center sm:justify-between ${STATUS_STYLES[submitStatus]}`}
-        >
-          <span>
-            {submitStatus === "teacher-mismatch" && submitMessage
-              ? submitMessage
-              : STATUS_LABELS[submitStatus]}
-          </span>
-          {submitStatus === "error" && (
-            <button
-              type="button"
-              onClick={onRetrySubmit}
-              className={`${secondaryButtonClass} w-full sm:w-auto`}
+
+        <div className="flex min-w-0 flex-col gap-4">
+          <dl
+            className={`${cardClass} grid flex-1 grid-cols-2 gap-x-4 gap-y-3 p-4 text-sm`}
+          >
+            {infoItems.map((item) => (
+              <div key={item.label} className="min-w-0">
+                <dt className="text-xs text-zinc-400">{item.label}</dt>
+                <dd
+                  title={item.value}
+                  className="truncate font-medium text-zinc-100"
+                >
+                  {item.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          {mode === "mock" ? (
+            <div
+              role="status"
+              className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm font-medium text-amber-200"
             >
-              Thử gửi lại
-            </button>
+              Chế độ luyện tập: kết quả chỉ được chấm trên máy này và không gửi
+              cho giáo viên.
+            </div>
+          ) : (
+            <div
+              role="status"
+              className={`flex flex-col gap-3 rounded-xl border px-4 py-3 text-sm font-medium sm:flex-row sm:items-center sm:justify-between ${STATUS_STYLES[submitStatus]}`}
+            >
+              <span>
+                {submitStatus === "teacher-mismatch" && submitMessage
+                  ? submitMessage
+                  : STATUS_LABELS[submitStatus]}
+              </span>
+              {submitStatus === "error" && (
+                <button
+                  type="button"
+                  onClick={onRetrySubmit}
+                  className={`${secondaryButtonClass} w-full sm:w-auto`}
+                >
+                  Thử gửi lại
+                </button>
+              )}
+            </div>
           )}
         </div>
-      )}
+      </div>
 
       {SHOW_CORRECT_ANSWERS && (
-        <section className="space-y-2">
+        <section className="space-y-3">
           <h2 className="text-lg font-semibold text-zinc-100">
             Xem lại đáp án
           </h2>
-          <ul className="space-y-2">
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {review.map((item) => (
-              <li
-                key={item.id}
-                className="relative overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/90 p-4 pl-5 text-sm"
-              >
-                <span
-                  aria-hidden="true"
-                  className={`absolute inset-y-0 left-0 w-1 ${
-                    item.isCorrect ? "bg-emerald-500" : "bg-rose-500"
-                  }`}
-                />
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-zinc-100">
-                    Câu {item.number}
-                  </span>
-                  <span
-                    className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${
-                      item.isCorrect
-                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-                        : "border-rose-500/40 bg-rose-500/10 text-rose-300"
-                    }`}
-                  >
-                    {item.isCorrect ? "Đúng" : "Sai"}
-                  </span>
-                </div>
-                <p className="mt-2 text-zinc-400">
-                  Trả lời của bạn:{" "}
-                  <span className="text-zinc-100">{item.userAnswer}</span>
-                </p>
-                <p className="text-zinc-400">
-                  Đáp án đúng:{" "}
-                  <span className="font-medium text-emerald-300">
-                    {item.correctAnswer}
-                  </span>
-                </p>
-              </li>
+              <ReviewAnswerCard key={item.id} item={item} />
             ))}
           </ul>
         </section>

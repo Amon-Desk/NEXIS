@@ -15,6 +15,18 @@ const COMPLETE_THRESHOLD = 0.8;
 /** Arrow-key step as a fraction of the full travel. */
 const KEY_STEP = 0.25;
 
+/** Drag direction: `ltr` parks the thumb on the left, `rtl` on the right. */
+export type SlideDirection = "ltr" | "rtl";
+
+/**
+ * Track insets that keep the label in the free space beside the thumb, keyed by
+ * the side the thumb currently rests on.
+ */
+const LABEL_INSET: Record<SlideDirection, { start: string; end: string }> = {
+  ltr: { start: "left-9 right-1.5", end: "left-1.5 right-9" },
+  rtl: { start: "left-1.5 right-9", end: "left-9 right-1.5" },
+};
+
 interface SlideActionButtonProps {
   /** Text shown inside the track until the thumb passes halfway. */
   label: string;
@@ -26,6 +38,11 @@ interface SlideActionButtonProps {
   thumbTitle: string;
   /** Tailwind width class for the track, e.g. `w-20`. */
   widthClass: string;
+  /**
+   * Drag direction; defaults to `ltr` (thumb starts left, dragged rightwards).
+   * `rtl` starts the thumb on the right so it is dragged leftwards.
+   */
+  direction?: SlideDirection;
   /** True while the action is running: blocks input and shows `label`. */
   busy?: boolean;
   /** Runs once the thumb is dragged past the completion threshold. */
@@ -44,6 +61,7 @@ export default function SlideActionButton({
   thumbLabel,
   thumbTitle,
   widthClass,
+  direction = "ltr",
   busy = false,
   onComplete,
 }: SlideActionButtonProps) {
@@ -51,6 +69,7 @@ export default function SlideActionButton({
   const dragRef = useRef<{ startX: number; maxOffset: number } | null>(null);
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const rtl = direction === "rtl";
 
   // The thumb position lives in React state, so a bfcache restore would hand
   // back a parked thumb: snap it to the start whenever the page returns.
@@ -77,6 +96,12 @@ export default function SlideActionButton({
     return Math.min(Math.max(0, value), limit);
   }
 
+  /** Turns two pointer positions into a clamped travel offset for this direction. */
+  function travelFrom(startX: number, clientX: number, limit: number): number {
+    const raw = rtl ? startX - clientX : clientX - startX;
+    return clampOffset(raw, limit);
+  }
+
   function handlePointerDown(event: PointerEvent<HTMLButtonElement>) {
     if (busy) return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
@@ -93,7 +118,7 @@ export default function SlideActionButton({
     const drag = dragRef.current;
     if (!drag) return;
 
-    setOffset(clampOffset(event.clientX - drag.startX, drag.maxOffset));
+    setOffset(travelFrom(drag.startX, event.clientX, drag.maxOffset));
   }
 
   function handlePointerEnd(event: PointerEvent<HTMLButtonElement>) {
@@ -111,7 +136,7 @@ export default function SlideActionButton({
     const released =
       event.type === "pointercancel"
         ? 0
-        : clampOffset(event.clientX - drag.startX, drag.maxOffset);
+        : travelFrom(drag.startX, event.clientX, drag.maxOffset);
 
     if (released >= drag.maxOffset * COMPLETE_THRESHOLD) {
       setOffset(drag.maxOffset);
@@ -131,13 +156,11 @@ export default function SlideActionButton({
       onComplete();
       return;
     }
-    if (event.key === "Home" || event.key === "ArrowLeft") {
-      event.preventDefault();
-      const travel = maxTravel();
-      setOffset(Math.max(0, offset - Math.round(travel * KEY_STEP)));
-      return;
-    }
-    if (event.key === "ArrowRight") {
+    // The forward arrow follows the drag direction, so it always advances.
+    const forwardKey = rtl ? "ArrowLeft" : "ArrowRight";
+    const backwardKey = rtl ? "ArrowRight" : "ArrowLeft";
+
+    if (event.key === forwardKey) {
       event.preventDefault();
       const travel = maxTravel();
       const next = Math.min(travel, offset + travel * KEY_STEP);
@@ -147,11 +170,18 @@ export default function SlideActionButton({
         return;
       }
       setOffset(next);
+      return;
+    }
+    if (event.key === "Home" || event.key === backwardKey) {
+      event.preventDefault();
+      const travel = maxTravel();
+      setOffset(Math.max(0, offset - Math.round(travel * KEY_STEP)));
     }
   }
 
   const thumbAtEnd = offset > THUMB_SIZE / 2;
   const labelHidden = !busy && thumbAtEnd;
+  const labelInset = LABEL_INSET[direction][busy && thumbAtEnd ? "end" : "start"];
 
   return (
     <div
@@ -163,9 +193,9 @@ export default function SlideActionButton({
     >
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-y-0 flex items-center justify-center overflow-hidden text-[11px] font-semibold tracking-tight text-zinc-400 transition-opacity ${
-          busy && thumbAtEnd ? "right-9 left-1.5" : "right-1.5 left-9"
-        } ${labelHidden ? "opacity-0" : "opacity-100"}`}
+        className={`pointer-events-none absolute inset-y-0 flex items-center justify-center overflow-hidden text-[11px] font-semibold tracking-tight text-zinc-400 transition-opacity ${labelInset} ${
+          labelHidden ? "opacity-0" : "opacity-100"
+        }`}
       >
         <span className="min-w-0 truncate">{label}</span>
       </span>
@@ -180,14 +210,14 @@ export default function SlideActionButton({
         onPointerUp={handlePointerEnd}
         onPointerCancel={handlePointerEnd}
         onKeyDown={handleKeyDown}
-        style={{ transform: `translateX(${offset}px)` }}
-        className={`absolute top-0 left-0 flex h-8 w-8 touch-none items-center justify-center rounded-full bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-inset focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-70 ${
+        style={{ transform: `translateX(${rtl ? -offset : offset}px)` }}
+        className={`absolute top-0 ${rtl ? "right-0" : "left-0"} flex h-8 w-8 touch-none items-center justify-center rounded-full bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-inset focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-70 ${
           dragging
             ? "cursor-grabbing transition-none"
             : "cursor-grab transition-transform duration-200 ease-out"
         }`}
       >
-        <span aria-hidden="true">»</span>
+        <span aria-hidden="true">{rtl ? "«" : "»"}</span>
       </button>
     </div>
   );
