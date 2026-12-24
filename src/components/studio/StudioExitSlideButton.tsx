@@ -10,9 +10,10 @@ interface StudioExitSlideButtonProps {
 }
 
 /**
- * "Slide to exit" control for the Studio header. It mirrors the hub's
- * {@link StudioSlideButton} and hands the actual sign-out to the dashboard so
- * both logout paths stay identical.
+ * Compact "slide to sign out" control for the Studio header. It is the only
+ * sign-out control in the dashboard: the dashboard owns the request and
+ * remounts this control (via `key`) when signing out fails, so the thumb
+ * always returns to the start.
  */
 export default function StudioExitSlideButton({
   busy = false,
@@ -20,11 +21,11 @@ export default function StudioExitSlideButton({
 }: StudioExitSlideButtonProps) {
   return (
     <SlideActionButton
-      label={busy ? "Signing out..." : "Slide to exit"}
-      groupLabel="Exit Teacher Studio"
+      label={busy ? "Signing out..." : "Slide to sign out"}
+      groupLabel="Sign out of Teacher Studio"
       thumbLabel="Drag right or press Enter to sign out of Teacher Studio"
       thumbTitle="Drag right to sign out"
-      widthClass="w-40"
+      widthClass="w-32"
       busy={busy}
       onComplete={onComplete}
     />

@@ -6,8 +6,25 @@ import StudioExitSlideButton from "@/components/studio/StudioExitSlideButton";
 import StudioResultsTable from "@/components/studio/StudioResultsTable";
 import StudioSettingsCard from "@/components/studio/StudioSettingsCard";
 import { cardClass, secondaryButtonClass } from "@/components/ui/styles";
-import { loadStudioData, type StudioLoadOutcome } from "@/lib/studioClient";
+import {
+  loadStudioData,
+  readApiError,
+  STUDIO_NETWORK_ERROR,
+  type StudioLoadOutcome,
+} from "@/lib/studioClient";
 import type { ExamResultRow, TeacherProfile } from "@/lib/types/studio";
+
+const LOGOUT_FALLBACK_ERROR = "Could not sign out. Please try again.";
+
+/**
+ * Leaves the dashboard with a full document load. Unlike `router.replace`, this
+ * discards the App Router's client cache, so the signed-in payload (and the
+ * stacked thumb of the sign-out control) can never be restored afterwards.
+ */
+function hardNavigateToLogin() {
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  window.location.assign("/studio/login");
+}
 
 type LoadState =
   | { phase: "loading" }
@@ -20,6 +37,10 @@ export default function StudioDashboard() {
   const [loadState, setLoadState] = useState<LoadState>({ phase: "loading" });
   const [results, setResults] = useState<ExamResultRow[]>([]);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
+  // Bumped after a failed sign-out to remount the slide control, which is the
+  // only way to drop its internal thumb offset without an extra effect.
+  const [slideKey, setSlideKey] = useState(0);
 
   const applyOutcome = useCallback(
     (outcome: StudioLoadOutcome) => {
@@ -51,6 +72,20 @@ export default function StudioDashboard() {
     };
   }, [applyOutcome]);
 
+  // Sign-out state must never outlive the view: a bfcache restore would bring
+  // back the busy flag and the parked thumb, so clear both when the page
+  // returns (the fresh initial state already covers the first mount).
+  useEffect(() => {
+    function resetSignOut() {
+      setLoggingOut(false);
+      setLogoutError("");
+      setSlideKey((key) => key + 1);
+    }
+
+    window.addEventListener("pageshow", resetSignOut);
+    return () => window.removeEventListener("pageshow", resetSignOut);
+  }, []);
+
   async function handleRetry() {
     setLoadState({ phase: "loading" });
     applyOutcome(await loadStudioData());
@@ -59,13 +94,26 @@ export default function StudioDashboard() {
   async function handleLogout() {
     if (loggingOut) return;
     setLoggingOut(true);
+    setLogoutError("");
+
+    let signedOut = false;
     try {
-      await fetch("/api/studio/logout", { method: "POST" });
+      const response = await fetch("/api/studio/logout", { method: "POST" });
+      signedOut = response.ok;
+      if (!signedOut) {
+        setLogoutError(await readApiError(response, LOGOUT_FALLBACK_ERROR));
+      }
     } catch {
-      // Network failure: still send the teacher back to the login screen.
+      setLogoutError(STUDIO_NETWORK_ERROR);
+    } finally {
+      if (signedOut) {
+        hardNavigateToLogin();
+      } else {
+        // Failed sign-out: release the control so the teacher can slide again.
+        setLoggingOut(false);
+        setSlideKey((key) => key + 1);
+      }
     }
-    router.replace("/studio/login");
-    router.refresh();
   }
 
   function handleTeacherUpdated(teacher: TeacherProfile) {
@@ -75,8 +123,8 @@ export default function StudioDashboard() {
   }
 
   function handleAccountDeleted() {
-    router.replace("/studio/login");
-    router.refresh();
+    // Same hard navigation as signing out: the session cookie is already gone.
+    hardNavigateToLogin();
   }
 
   function handleResultsDeleted(deletedIds: string[]) {
@@ -135,15 +183,16 @@ export default function StudioDashboard() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 sm:shrink-0">
-          <StudioExitSlideButton busy={loggingOut} onComplete={handleLogout} />
-          <button
-            type="button"
-            onClick={handleLogout}
-            disabled={loggingOut}
-            className={secondaryButtonClass}
-          >
-            {loggingOut ? "Signing out..." : "Sign out"}
-          </button>
+          <StudioExitSlideButton
+            key={slideKey}
+            busy={loggingOut}
+            onComplete={handleLogout}
+          />
+          {logoutError && (
+            <p role="alert" className="text-xs font-medium text-rose-400">
+              {logoutError}
+            </p>
+          )}
         </div>
       </header>
 

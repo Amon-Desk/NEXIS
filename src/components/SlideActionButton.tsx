@@ -1,14 +1,15 @@
 "use client";
 
 import {
+  useEffect,
   useRef,
   useState,
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
 
-/** Width of the draggable thumb in px (h-11 w-11). */
-const THUMB_SIZE = 44;
+/** Width of the draggable thumb in px (h-8 w-8). */
+const THUMB_SIZE = 32;
 /** Fraction of the track that must be crossed to run the action. */
 const COMPLETE_THRESHOLD = 0.8;
 /** Arrow-key step as a fraction of the full travel. */
@@ -23,17 +24,19 @@ interface SlideActionButtonProps {
   thumbLabel: string;
   /** Tooltip shown on the draggable thumb. */
   thumbTitle: string;
-  /** Tailwind width class for the track, e.g. `w-32`. */
+  /** Tailwind width class for the track, e.g. `w-20`. */
   widthClass: string;
-  /** True while the action is running: blocks input and dims the track. */
+  /** True while the action is running: blocks input and shows `label`. */
   busy?: boolean;
   /** Runs once the thumb is dragged past the completion threshold. */
   onComplete: () => void;
 }
 
 /**
- * Tactile "slide to confirm" control. Dragging the thumb past 80% of the track,
- * or pressing Enter / Space / End on it, runs `onComplete`.
+ * Compact tactile "slide to confirm" control. Dragging the thumb past 80% of
+ * the track, or pressing Enter / Space / End on it, runs `onComplete`. While
+ * the action runs (`busy`) the thumb parks at the end and the label moves into
+ * the free space beside it, so "Signing out..." stays readable.
  */
 export default function SlideActionButton({
   label,
@@ -49,11 +52,29 @@ export default function SlideActionButton({
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
 
+  // The thumb position lives in React state, so a bfcache restore would hand
+  // back a parked thumb: snap it to the start whenever the page returns.
+  useEffect(() => {
+    function resetThumb() {
+      dragRef.current = null;
+      setDragging(false);
+      setOffset(0);
+    }
+
+    window.addEventListener("pageshow", resetThumb);
+    return () => window.removeEventListener("pageshow", resetThumb);
+  }, []);
+
   /** Full thumb travel in px, measured from the rendered track. */
   function maxTravel(): number {
     const track = trackRef.current;
     if (!track) return 0;
     return Math.max(0, track.getBoundingClientRect().width - THUMB_SIZE);
+  }
+
+  /** Keeps a pointer position inside the track. */
+  function clampOffset(value: number, limit: number): number {
+    return Math.min(Math.max(0, value), limit);
   }
 
   function handlePointerDown(event: PointerEvent<HTMLButtonElement>) {
@@ -72,8 +93,7 @@ export default function SlideActionButton({
     const drag = dragRef.current;
     if (!drag) return;
 
-    const next = event.clientX - drag.startX;
-    setOffset(Math.min(Math.max(0, next), drag.maxOffset));
+    setOffset(clampOffset(event.clientX - drag.startX, drag.maxOffset));
   }
 
   function handlePointerEnd(event: PointerEvent<HTMLButtonElement>) {
@@ -86,10 +106,14 @@ export default function SlideActionButton({
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
 
-    if (
-      event.type !== "pointercancel" &&
-      offset >= drag.maxOffset * COMPLETE_THRESHOLD
-    ) {
+    // Read the release point from the pointer: a fast flick can end without a
+    // final move event, and a stale offset must never complete the action.
+    const released =
+      event.type === "pointercancel"
+        ? 0
+        : clampOffset(event.clientX - drag.startX, drag.maxOffset);
+
+    if (released >= drag.maxOffset * COMPLETE_THRESHOLD) {
       setOffset(drag.maxOffset);
       onComplete();
       return;
@@ -126,21 +150,24 @@ export default function SlideActionButton({
     }
   }
 
+  const thumbAtEnd = offset > THUMB_SIZE / 2;
+  const labelHidden = !busy && thumbAtEnd;
+
   return (
     <div
       ref={trackRef}
       role="group"
       aria-label={groupLabel}
       aria-busy={busy}
-      className={`relative h-11 ${widthClass} shrink-0 overflow-hidden rounded-full border border-zinc-700 bg-zinc-900 shadow-[0_2px_0_0_rgba(0,0,0,0.5)] select-none`}
+      className={`relative h-8 ${widthClass} shrink-0 overflow-hidden rounded-full border border-zinc-700 bg-zinc-900 shadow-[0_2px_0_0_rgba(0,0,0,0.5)] select-none`}
     >
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 flex items-center justify-center pr-2 pl-10 text-xs font-semibold tracking-wide text-zinc-400 transition-opacity ${
-          offset > THUMB_SIZE / 2 ? "opacity-0" : "opacity-100"
-        }`}
+        className={`pointer-events-none absolute inset-y-0 flex items-center justify-center overflow-hidden text-[11px] font-semibold tracking-tight text-zinc-400 transition-opacity ${
+          busy && thumbAtEnd ? "right-9 left-1.5" : "right-1.5 left-9"
+        } ${labelHidden ? "opacity-0" : "opacity-100"}`}
       >
-        {label}
+        <span className="min-w-0 truncate">{label}</span>
       </span>
 
       <button
@@ -154,7 +181,7 @@ export default function SlideActionButton({
         onPointerCancel={handlePointerEnd}
         onKeyDown={handleKeyDown}
         style={{ transform: `translateX(${offset}px)` }}
-        className={`absolute top-0 left-0 flex h-11 w-11 touch-none items-center justify-center rounded-full bg-emerald-600 text-lg font-semibold text-white hover:bg-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-inset focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-70 ${
+        className={`absolute top-0 left-0 flex h-8 w-8 touch-none items-center justify-center rounded-full bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-inset focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-70 ${
           dragging
             ? "cursor-grabbing transition-none"
             : "cursor-grab transition-transform duration-200 ease-out"
