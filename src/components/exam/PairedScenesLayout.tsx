@@ -63,6 +63,7 @@ export default function PairedScenesLayout({
                 items={scene.items}
                 answers={answers}
                 onAnswerChange={onAnswerChange}
+                pinnedPaths={scene.imagePath ? [scene.imagePath] : undefined}
               />
             </div>
           </section>

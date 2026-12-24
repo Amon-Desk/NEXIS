@@ -37,8 +37,8 @@ export default function PictureMcqRow({
   media,
 }: ChoiceRowProps) {
   // Text-only sections still use the A/B/C strip, so the option text stands in
-  // for the missing picture.
-  const hasPicture = Boolean(media.path);
+  // for the missing picture. A shared page keeps the strip picture-only.
+  const hasPicture = Boolean(media.path) || Boolean(media.sharedPage);
 
   return (
     <li className="space-y-2.5 px-3 py-3 sm:px-4">

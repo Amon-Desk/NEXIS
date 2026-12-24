@@ -57,6 +57,7 @@ export default function SplitMediaLayout({
             answers={answers}
             onAnswerChange={onAnswerChange}
             footer={footer}
+            pinnedPaths={part.imagePath ? [part.imagePath] : undefined}
           />
         </div>
       </div>

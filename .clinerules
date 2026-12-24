@@ -9,7 +9,7 @@
 ## Strict Constraints
 - Do NOT install any external npm packages unless explicitly requested.
 - Do NOT add a database, CMS, or authentication/login system.
-- Keep every source file concise and under 250 lines. Split into smaller components/modules if needed.
+- Keep every source file concise and under **500 lines** — see Project Speed Rules.
 - All user-facing UI text must be in natural Vietnamese.
 - Code, comments, types, and variable names must be in English.
 
@@ -19,7 +19,19 @@
 - Always guard `localStorage` and `window` access for SSR safety.
 
 ## Validation & Terminal Rules
-- Always verify changes with `npx tsc --noEmit` and `npm run lint` before finishing.
-- Do NOT run `npm run build` or start background dev servers unless explicitly asked in the prompt.
+- Always verify changes with `npx tsc --noEmit` before finishing.
+- Do NOT run `npm run build` or `npm run lint` unless explicitly asked; run `npx tsc --noEmit` only.
+- Do NOT start background dev servers unless explicitly asked in the prompt.
 - NEVER use `Start-Sleep` polling loops or redirect build logs into `.next/`.
 - On Windows PowerShell, keep commands simple and single-purpose.
+
+## Project Speed Rules
+- File size limit: keep files under **500 lines** (do NOT over-split small helpers or styles into extra files).
+- Do NOT scan `node_modules`, `.next`, `.agents`, `work`, or `docs`.
+- On Windows, if a targeted replace (`replace_in_file`) fails due to CRLF, write the full file (`write_to_file`) directly. Never run PowerShell line-ending checks.
+
+## Exam UI File Map (open ONLY what you need)
+- Split layout & routing: `src/components/exam/PartContent.tsx`, `src/components/exam/SplitMediaLayout.tsx`, `src/components/exam/PairedScenesLayout.tsx`
+- Right-side answer sheet & rows: `src/components/exam/AnswerSheet.tsx`, `src/components/exam/ChoiceRows.tsx`, `src/components/exam/WrittenRows.tsx`
+- Part 1 / Part 4 canvas: `src/components/exam/PinTarget.tsx` (do not touch unless requested)
+- Image cropping: `src/components/exam/CroppedImage.tsx`, `src/lib/cropCoords.ts`, `src/components/studio/CropOverlayEditor.tsx`

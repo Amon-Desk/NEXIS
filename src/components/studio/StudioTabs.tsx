@@ -2,11 +2,12 @@
 
 import { focusRingClass } from "@/components/ui/styles";
 
-export type StudioTab = "results" | "coords";
+export type StudioTab = "results" | "coords" | "crop";
 
 const TABS: readonly { id: StudioTab; label: string }[] = [
   { id: "results", label: "Kết quả" },
   { id: "coords", label: "Chỉnh toạ độ" },
+  { id: "crop", label: "Cắt ảnh" },
 ];
 
 interface StudioTabsProps {
@@ -14,7 +15,7 @@ interface StudioTabsProps {
   onChange: (tab: StudioTab) => void;
 }
 
-/** Tab strip that switches the Studio between results and the coordinate editor. */
+/** Tab strip that switches the Studio between results, coordinates and crops. */
 export default function StudioTabs({ active, onChange }: StudioTabsProps) {
   return (
     <div

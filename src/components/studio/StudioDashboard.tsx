@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import StudioCoordinateEditor from "@/components/studio/StudioCoordinateEditor";
+import StudioCropEditor from "@/components/studio/StudioCropEditor";
 import StudioExitSlideButton from "@/components/studio/StudioExitSlideButton";
 import StudioResultsTable from "@/components/studio/StudioResultsTable";
 import StudioSettingsCard from "@/components/studio/StudioSettingsCard";
@@ -220,13 +221,21 @@ export default function StudioDashboard() {
             onDeleted={handleResultsDeleted}
           />
         </div>
-      ) : (
+      ) : activeTab === "coords" ? (
         <div
           role="tabpanel"
           id="studio-tabpanel-coords"
           aria-labelledby="studio-tab-coords"
         >
           <StudioCoordinateEditor />
+        </div>
+      ) : (
+        <div
+          role="tabpanel"
+          id="studio-tabpanel-crop"
+          aria-labelledby="studio-tab-crop"
+        >
+          <StudioCropEditor />
         </div>
       )}
     </div>

@@ -13,7 +13,7 @@ import type { ImageCrop, ImageSize } from "@/types/exam";
 export const DEFAULT_CROP: ImageCrop = { x: 0, y: 0, w: 100, h: 100 };
 
 /** Smallest crop span in percent so conversions never divide by zero. */
-const MIN_CROP_SPAN = 1;
+export const MIN_CROP_SIZE = 1;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -31,11 +31,35 @@ function finiteOr(value: number, fallback: number): number {
 export function normalizeCrop(crop?: ImageCrop): ImageCrop {
   if (!crop) return { ...DEFAULT_CROP };
 
-  const w = clamp(finiteOr(crop.w, DEFAULT_CROP.w), MIN_CROP_SPAN, 100);
-  const h = clamp(finiteOr(crop.h, DEFAULT_CROP.h), MIN_CROP_SPAN, 100);
+  const w = clamp(finiteOr(crop.w, DEFAULT_CROP.w), MIN_CROP_SIZE, 100);
+  const h = clamp(finiteOr(crop.h, DEFAULT_CROP.h), MIN_CROP_SIZE, 100);
   const x = clamp(finiteOr(crop.x, DEFAULT_CROP.x), 0, 100 - w);
   const y = clamp(finiteOr(crop.y, DEFAULT_CROP.y), 0, 100 - h);
 
+  return { x, y, w, h };
+}
+
+function roundSpan(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
+function floorOrigin(value: number): number {
+  return Math.floor(value * 10) / 10;
+}
+
+/**
+ * Normalized crop rounded to one decimal place, safe to store: `0 <= x`,
+ * `0 <= y`, `w, h >= MIN_CROP_SIZE`, `x + w <= 100` and `y + h <= 100`.
+ * Used by the Teacher Studio crop tool, since the catalog build rejects a
+ * stored crop whose edges leave the image.
+ */
+export function clampCrop(crop?: ImageCrop): ImageCrop {
+  const region = normalizeCrop(crop);
+  const w = clamp(roundSpan(region.w), MIN_CROP_SIZE, 100);
+  const h = clamp(roundSpan(region.h), MIN_CROP_SIZE, 100);
+  // Floor the origin so rounding the span can never push the box past 100%.
+  const x = floorOrigin(Math.min(region.x, 100 - w));
+  const y = floorOrigin(Math.min(region.y, 100 - h));
   return { x, y, w, h };
 }
 

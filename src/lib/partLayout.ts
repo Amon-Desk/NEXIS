@@ -26,6 +26,8 @@ export interface RowMedia {
   crop?: ImageCrop;
   size?: ImageSize;
   zoomable?: boolean;
+  /** True when the row's page is already drawn beside it, so it has no thumb. */
+  sharedPage?: boolean;
 }
 
 /**
