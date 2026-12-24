@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import ColorZoneEditorPanel from "@/components/studio/ColorZoneEditorPanel";
 import CoordinateCanvas from "@/components/studio/CoordinateCanvas";
 import ExamFileTree from "@/components/studio/ExamFileTree";
 import PinEditorPanel from "@/components/studio/PinEditorPanel";
+import StudioSaveConfirmModal from "@/components/studio/StudioSaveConfirmModal";
 import { useCoordinateEditor } from "@/components/studio/useCoordinateEditor";
 import {
   cardClass,
@@ -17,6 +19,7 @@ import { getMediaUrl } from "@/lib/media";
 /** Teacher Studio panel for editing image pins and colour zones of an exam. */
 export default function StudioCoordinateEditor() {
   const editor = useCoordinateEditor();
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const { exam, activeEntry, replaceQuestion } = editor;
   const question = activeEntry?.question ?? null;
   const partIndex = activeEntry ? Number(activeEntry.key.split(":")[0]) : -1;
@@ -34,6 +37,11 @@ export default function StudioCoordinateEditor() {
   function handleZoneRect(id: string, rect: PercentRect) {
     if (!question || question.type !== "image_color_drop") return;
     replaceQuestion(updateZoneRect(question, id, rect));
+  }
+
+  function handleConfirmSave() {
+    setConfirmOpen(false);
+    editor.save();
   }
 
   return (
@@ -158,7 +166,7 @@ export default function StudioCoordinateEditor() {
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={editor.save}
+                  onClick={() => setConfirmOpen(true)}
                   disabled={
                     !editor.dirty || editor.saving || editor.issues.length > 0
                   }
@@ -196,6 +204,13 @@ export default function StudioCoordinateEditor() {
         <p role="status" className="text-sm font-medium text-emerald-400">
           {editor.status}
         </p>
+      )}
+
+      {confirmOpen && (
+        <StudioSaveConfirmModal
+          onConfirm={handleConfirmSave}
+          onCancel={() => setConfirmOpen(false)}
+        />
       )}
     </section>
   );
