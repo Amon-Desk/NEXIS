@@ -49,11 +49,11 @@ def pdf_to_trimmed_images(
 if __name__ == "__main__":
     pdf_file = "raw images/cambridge_english_starters_1_SB_2018.pdf"
 
+    # Test 1: trang 5 -> 17
+    pdf_to_trimmed_images(pdf_file, "raw images/st-01", pages=list(range(5, 18)))
+
     # Test 2: trang 18 -> 30
     pdf_to_trimmed_images(pdf_file, "raw images/st-02", pages=list(range(18, 31)))
 
     # Test 3: trang 31 -> 43
     pdf_to_trimmed_images(pdf_file, "raw images/st-03", pages=list(range(31, 44)))
-
-    # Test 1: trang 5 -> 17 (đang tạm tắt để không đè ảnh st-01 đã căn tọa độ; bỏ dấu # nếu muốn xuất)
-     pdf_to_trimmed_images(pdf_file, "raw images/st-01", pages=list(range(5, 18)))
