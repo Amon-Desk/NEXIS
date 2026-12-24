@@ -18,6 +18,12 @@ import type {
 const NOT_ANSWERED = "Chưa trả lời";
 const PART_SEPARATOR = " · ";
 
+/**
+ * Name of a pin in the review. Unlike `zone.note` (which only names a zone and
+ * is teacher-only), a pin note describes the picture location that is the
+ * answer itself — the same role the accepted colour/text plays for a zone — so
+ * students keep seeing it after submitting.
+ */
 function targetDescription(
   question: ImagePinMatchingQuestion,
   targetId: string | undefined,
