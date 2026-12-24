@@ -81,6 +81,9 @@ export async function PUT(request: Request, { params }: RouteContext) {
       return badRequest(`Exam data is invalid: ${errors[0]}`);
     }
 
+    // Writes the JSON file when the disk is writable (local dev) and upserts a
+    // Supabase `exam_overrides` row; the save fails only when both fail.
+
     const result = await writeExamFile(level, id, exam);
     if (!result.ok) {
       return Response.json(

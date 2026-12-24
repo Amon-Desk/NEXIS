@@ -1,7 +1,11 @@
-import { readFile, readdir, writeFile } from "node:fs/promises";
+import { access, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { LEVELS } from "@/lib/catalog";
 import { isExamData } from "@/lib/exams";
+import {
+  readExamOverrideData,
+  saveExamOverride,
+} from "@/lib/server/examOverrides";
 import type { ExamData, LevelId } from "@/types/exam";
 
 const SAFE_EXAM_ID = /^[a-z0-9][a-z0-9_-]*$/i;
@@ -69,12 +73,30 @@ export async function listExamFiles(): Promise<ExamFileEntry[]> {
   return entries;
 }
 
-/** Reads one exam file for the Teacher Studio editor. */
-export async function readExamFile(
-  level: string,
+/** True when the bundled exam JSON file exists on disk. */
+async function examFileExists(level: LevelId, id: string): Promise<boolean> {
+  try {
+    await access(examFilePath(level, id));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Reads the Supabase override row for one exam, if it holds valid data. */
+async function readOverride(
+  level: LevelId,
   id: string,
 ): Promise<ExamData | null> {
-  if (!isLevelId(level) || !isSafeExamId(id)) return null;
+  const data = await readExamOverrideData(level, id);
+  return isExamData(data) ? data : null;
+}
+
+/** Reads the bundled exam JSON file from disk. */
+async function readBundledExam(
+  level: LevelId,
+  id: string,
+): Promise<ExamData | null> {
   try {
     const raw = await readFile(examFilePath(level, id), "utf8");
     const parsed: unknown = JSON.parse(raw);
@@ -84,7 +106,47 @@ export async function readExamFile(
   }
 }
 
-/** Overwrites an existing exam file; never creates new exams. */
+/** Writes the bundled exam JSON file; false when the disk is read-only. */
+async function writeBundledExam(
+  level: LevelId,
+  id: string,
+  exam: ExamData,
+): Promise<boolean> {
+  try {
+    await writeFile(
+      examFilePath(level, id),
+      `${JSON.stringify(exam, null, 2)}\n`,
+      "utf8",
+    );
+    return true;
+  } catch (error) {
+    console.warn(
+      `[studio/exams] Disk write skipped for "${level}/${id}" (read-only filesystem?):`,
+      error,
+    );
+    return false;
+  }
+}
+
+/** Reads one exam for the Teacher Studio editor; overrides win over disk. */
+export async function readExamFile(
+  level: string,
+  id: string,
+): Promise<ExamData | null> {
+  if (!isLevelId(level) || !isSafeExamId(id)) return null;
+
+  const override = await readOverride(level, id);
+  if (override) return override;
+
+  return readBundledExam(level, id);
+}
+
+/**
+ * Saves an edited exam; never creates new exams. Local dev writes the JSON file
+ * on disk while read-only hosts (Vercel) keep the edit in Supabase. The
+ * override is written even when the disk write succeeds because readers check
+ * Supabase first, so every deployment serves the same version.
+ */
 export async function writeExamFile(
   level: string,
   id: string,
@@ -94,22 +156,32 @@ export async function writeExamFile(
     return { ok: false, error: "Invalid exam path." };
   }
 
-  const filePath = examFilePath(level, id);
-  try {
-    await readFile(filePath, "utf8");
-  } catch {
+  const hasFile = await examFileExists(level, id);
+  if (!hasFile && !(await readOverride(level, id))) {
     return { ok: false, error: "Exam file not found." };
   }
 
-  try {
-    await writeFile(filePath, `${JSON.stringify(exam, null, 2)}\n`, "utf8");
+  const diskSaved = hasFile ? await writeBundledExam(level, id, exam) : false;
+  const override = await saveExamOverride(level, id, exam);
+
+  if (diskSaved || override.status === "saved") {
+    if (diskSaved && override.status === "failed") {
+      console.warn(
+        `[studio/exams] Saved "${level}/${id}" to disk but the Supabase override failed: ${override.error}`,
+      );
+    }
     return { ok: true };
-  } catch (error) {
-    console.error(`[studio/exams] Could not write "${level}/${id}":`, error);
-    return {
-      ok: false,
-      error:
-        "Could not write the exam file (the server may be read-only). Use the Copy JSON button instead.",
-    };
   }
+
+  console.error(
+    `[studio/exams] Could not save "${level}/${id}":`,
+    override.status === "failed"
+      ? override.error
+      : "Supabase is not configured.",
+  );
+  return {
+    ok: false,
+    error:
+      "Could not save the exam: the server filesystem is read-only and the Supabase override could not be written. Please try again or use the Copy JSON button.",
+  };
 }

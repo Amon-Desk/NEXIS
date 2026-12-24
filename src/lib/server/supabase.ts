@@ -20,6 +20,15 @@ interface SupabaseConfig {
   key: string;
 }
 
+/** True when the Supabase env vars are present. Server-side only. */
+export function isSupabaseConfigured(): boolean {
+  // Literal `NEXT_PUBLIC_*` access keeps the value explicit and inlinable.
+  return Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() &&
+      process.env.SUPABASE_SERVICE_ROLE_KEY?.trim(),
+  );
+}
+
 function readConfig(): SupabaseConfig {
   // Literal `NEXT_PUBLIC_*` access keeps the value explicit and inlinable.
   const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
