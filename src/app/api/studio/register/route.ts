@@ -14,6 +14,9 @@ import {
 } from "@/lib/server/validation";
 import type { TeacherResponse } from "@/lib/types/studio";
 
+const EMAIL_TAKEN = "This email is already registered.";
+const CREATE_FAILED = "Could not create the account. Please try again.";
+
 /** Compares the invite code case-insensitively in constant time. */
 function isValidInviteCode(inviteCode: string): boolean {
   const expected = process.env.TEACHER_INVITE_CODE?.trim() ?? "";
@@ -32,7 +35,7 @@ function badRequest(error: string): Response {
 
 export async function POST(request: Request) {
   const body = await parseJsonBody(request);
-  if (!body) return badRequest("Dữ liệu gửi lên không hợp lệ.");
+  if (!body) return badRequest("Invalid request.");
 
   const name = normalizeName(body.name);
   const email = normalizeEmail(body.email);
@@ -40,29 +43,26 @@ export async function POST(request: Request) {
   const inviteCode =
     typeof body.inviteCode === "string" ? body.inviteCode.trim() : "";
 
-  if (!name) return badRequest("Vui lòng nhập họ tên giáo viên.");
-  if (name.length > 120) return badRequest("Họ tên giáo viên quá dài.");
-  if (!email) return badRequest("Email không hợp lệ.");
-  if (!isValidPin(pin)) return badRequest("Mã PIN phải gồm đúng 4 chữ số.");
+  if (!name) return badRequest("Enter your full name.");
+  if (name.length > 120) return badRequest("Teacher name is too long.");
+  if (!email) return badRequest("Invalid email.");
+  if (!isValidPin(pin)) return badRequest("PIN must be exactly 4 digits.");
   if (!isValidInviteCode(inviteCode)) {
     return Response.json(
-      { error: "Mã mời không đúng. Vui lòng kiểm tra lại." },
+      { error: "Wrong invite code. Check it and try again." },
       { status: 403 },
     );
   }
 
   try {
     if (await isEmailTaken(email)) {
-      return Response.json(
-        { error: "Email này đã được đăng ký." },
-        { status: 409 },
-      );
+      return Response.json({ error: EMAIL_TAKEN }, { status: 409 });
     }
 
     const reportCode = await generateUniqueReportCode();
     if (!reportCode) {
       return Response.json(
-        { error: "Không tạo được mã báo bài, vui lòng thử lại." },
+        { error: "Could not create a report code. Please try again." },
         { status: 500 },
       );
     }
@@ -74,10 +74,7 @@ export async function POST(request: Request) {
       reportCode,
     });
     if (!teacher) {
-      return Response.json(
-        { error: "Không thể tạo tài khoản. Vui lòng thử lại." },
-        { status: 500 },
-      );
+      return Response.json({ error: CREATE_FAILED }, { status: 500 });
     }
 
     await setSessionCookie(teacher.id);
@@ -89,17 +86,14 @@ export async function POST(request: Request) {
       return Response.json(
         {
           error: isReportCode
-            ? "Mã báo bài vừa bị trùng, vui lòng thử lại."
-            : "Email này đã được đăng ký.",
+            ? "Report code was just taken. Please try again."
+            : EMAIL_TAKEN,
         },
         { status: 409 },
       );
     }
 
     console.error("[studio/register] Failed:", error);
-    return Response.json(
-      { error: "Không thể tạo tài khoản. Vui lòng thử lại." },
-      { status: 500 },
-    );
+    return Response.json({ error: CREATE_FAILED }, { status: 500 });
   }
 }

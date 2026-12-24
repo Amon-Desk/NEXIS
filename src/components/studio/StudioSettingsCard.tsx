@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import StudioDeleteAccountSection from "@/components/studio/StudioDeleteAccountSection";
 import {
   cardClass,
-  dangerButtonClass,
   inputClass,
   labelClass,
   primaryButtonClass,
@@ -16,10 +16,7 @@ import {
 import type { TeacherProfile, TeacherResponse } from "@/lib/types/studio";
 
 const REPORT_CODE_PATTERN = /^[A-Z0-9]{3}$/;
-const SAVE_FALLBACK_ERROR = "Không thể lưu thay đổi. Vui lòng thử lại.";
-const DELETE_FALLBACK_ERROR = "Không thể xoá tài khoản. Vui lòng thử lại.";
-const DELETE_CONFIRM =
-  "Xoá tài khoản Teacher Studio và toàn bộ bài nộp đã lưu? Hành động này không thể hoàn tác.";
+const SAVE_FALLBACK_ERROR = "Could not save changes. Please try again.";
 
 interface StudioSettingsCardProps {
   teacher: TeacherProfile;
@@ -39,7 +36,6 @@ export default function StudioSettingsCard({
   const [reportCode, setReportCode] = useState(teacher.report_code);
   const [webhook, setWebhook] = useState(teacher.sheets_webhook_url ?? "");
   const [saving, setSaving] = useState(false);
-  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -53,11 +49,11 @@ export default function StudioSettingsCard({
     const trimmedName = name.trim();
     const code = reportCode.trim().toUpperCase();
     if (!trimmedName) {
-      setError("Tên giáo viên không được để trống.");
+      setError("Teacher name is required.");
       return;
     }
     if (!REPORT_CODE_PATTERN.test(code)) {
-      setError("Mã báo bài phải gồm đúng 3 ký tự chữ hoặc số.");
+      setError("Report code must be exactly 3 letters or digits.");
       return;
     }
 
@@ -81,7 +77,7 @@ export default function StudioSettingsCard({
       setName(payload.teacher.name);
       setReportCode(payload.teacher.report_code);
       setWebhook(payload.teacher.sheets_webhook_url ?? "");
-      setNotice("Đã lưu thay đổi.");
+      setNotice("Changes saved.");
       onUpdated(payload.teacher);
     } catch {
       setError(STUDIO_NETWORK_ERROR);
@@ -90,35 +86,14 @@ export default function StudioSettingsCard({
     }
   }
 
-  async function handleDelete() {
-    if (deleting) return;
-    if (!window.confirm(DELETE_CONFIRM)) return;
-
-    setError("");
-    setNotice("");
-    setDeleting(true);
-    try {
-      const response = await fetch("/api/studio/me", { method: "DELETE" });
-      if (!response.ok) {
-        setError(await readApiError(response, DELETE_FALLBACK_ERROR));
-        return;
-      }
-      onDeleted();
-    } catch {
-      setError(STUDIO_NETWORK_ERROR);
-    } finally {
-      setDeleting(false);
-    }
-  }
-
   return (
     <section className={`${cardClass} space-y-5 p-5 sm:p-6`}>
       <div className="space-y-1">
         <h2 className="text-lg font-semibold text-zinc-100">
-          Cài đặt giáo viên
+          Teacher settings
         </h2>
         <p className="text-sm text-zinc-400">
-          Học sinh cần tên của bạn và mã báo bài để nộp bài chính thức.
+          Students need your name and report code to submit an official exam.
         </p>
       </div>
 
@@ -126,7 +101,7 @@ export default function StudioSettingsCard({
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <label htmlFor="settings-name" className={labelClass}>
-              Tên giáo viên
+              Teacher name
             </label>
             <input
               id="settings-name"
@@ -141,7 +116,7 @@ export default function StudioSettingsCard({
 
           <div className="space-y-1.5">
             <label htmlFor="settings-code" className={labelClass}>
-              Mã báo bài
+              Report code
             </label>
             <input
               id="settings-code"
@@ -165,7 +140,7 @@ export default function StudioSettingsCard({
 
         <div className="space-y-1.5">
           <label htmlFor="settings-webhook" className={labelClass}>
-            Liên kết Google Sheets (không bắt buộc)
+            Google Sheets link (optional)
           </label>
           <input
             id="settings-webhook"
@@ -178,8 +153,8 @@ export default function StudioSettingsCard({
             className={inputClass}
           />
           <p className="text-xs text-zinc-500">
-            Dán liên kết Apps Script (kết thúc bằng /exec) để tự động ghi điểm
-            vào Google Sheets. Để trống nếu bạn không dùng.
+            Paste your Apps Script link (ending in /exec) to write scores to
+            Google Sheets automatically. Leave empty if you do not use it.
           </p>
         </div>
 
@@ -199,25 +174,11 @@ export default function StudioSettingsCard({
           disabled={saving}
           className={primaryButtonClass}
         >
-          {saving ? "Đang lưu..." : "Lưu thay đổi"}
+          {saving ? "Saving..." : "Save changes"}
         </button>
       </form>
 
-      <div className="space-y-2 border-t border-zinc-800 pt-4">
-        <h3 className="text-sm font-semibold text-zinc-200">Xoá tài khoản</h3>
-        <p className="text-xs text-zinc-500">
-          Toàn bộ bài nộp đã lưu sẽ bị xoá và học sinh không thể nộp bài cho bạn
-          nữa.
-        </p>
-        <button
-          type="button"
-          onClick={handleDelete}
-          disabled={deleting}
-          className={dangerButtonClass}
-        >
-          {deleting ? "Đang xoá..." : "Xoá tài khoản"}
-        </button>
-      </div>
+      <StudioDeleteAccountSection onDeleted={onDeleted} />
     </section>
   );
 }

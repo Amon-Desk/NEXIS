@@ -15,7 +15,7 @@ import {
 } from "@/lib/studioFormat";
 import type { ExamResultRow } from "@/lib/types/studio";
 
-const DELETE_FALLBACK_ERROR = "Không thể xoá bài nộp. Vui lòng thử lại.";
+const DELETE_FALLBACK_ERROR = "Could not delete submissions. Please try again.";
 
 interface StudioResultsTableProps {
   results: ExamResultRow[];
@@ -66,7 +66,7 @@ export default function StudioResultsTable({
   async function handleDelete() {
     if (deleting || selectedIds.length === 0) return;
     const confirmed = window.confirm(
-      `Xoá ${selectedIds.length} bài nộp đã chọn? Hành động này không thể hoàn tác.`,
+      `Delete ${selectedIds.length} selected submissions? This cannot be undone.`,
     );
     if (!confirmed) return;
 
@@ -96,23 +96,23 @@ export default function StudioResultsTable({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           <h2 className="text-lg font-semibold text-zinc-100">
-            Bài nộp của học sinh
+            Student submissions
           </h2>
           <p className="text-sm text-zinc-400">
             {results.length > 0
-              ? `${results.length} bài đã lưu.`
-              : "Chưa có bài nộp nào."}
+              ? `${results.length} saved submissions.`
+              : "No submissions yet."}
           </p>
         </div>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <label htmlFor="results-search" className="sr-only">
-            Tìm học sinh hoặc đề thi
+            Search students or exams
           </label>
           <input
             id="results-search"
             type="search"
-            placeholder="Tìm học sinh, lớp, đề thi..."
+            placeholder="Search student, class, exam..."
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             className={`${inputClass} sm:w-64`}
@@ -124,10 +124,10 @@ export default function StudioResultsTable({
             className={dangerButtonClass}
           >
             {deleting
-              ? "Đang xoá..."
+              ? "Deleting..."
               : selectedIds.length > 0
-                ? `Xoá đã chọn (${selectedIds.length})`
-                : "Xoá đã chọn"}
+                ? `Delete selected (${selectedIds.length})`
+                : "Delete selected"}
           </button>
         </div>
       </div>
@@ -141,8 +141,8 @@ export default function StudioResultsTable({
       {visible.length === 0 ? (
         <p className="py-6 text-center text-sm text-zinc-400">
           {results.length === 0
-            ? "Chưa có học sinh nào nộp bài chính thức cho bạn."
-            : "Không tìm thấy bài nộp phù hợp."}
+            ? "No student has submitted an exam to you yet."
+            : "No submissions match your search."}
         </p>
       ) : (
         <div className="-mx-5 overflow-x-auto sm:-mx-6">
@@ -152,26 +152,26 @@ export default function StudioResultsTable({
                 <th scope="col" className="w-12 px-5 py-3 sm:px-6">
                   <input
                     type="checkbox"
-                    aria-label="Chọn tất cả bài nộp đang hiển thị"
+                    aria-label="Select all visible submissions"
                     checked={allVisibleSelected}
                     onChange={toggleAllVisible}
                     className="h-4 w-4 accent-emerald-500"
                   />
                 </th>
                 <th scope="col" className="px-3 py-3 font-semibold">
-                  Học sinh
+                  Student
                 </th>
                 <th scope="col" className="px-3 py-3 font-semibold">
-                  Đề thi
+                  Exam
                 </th>
                 <th scope="col" className="px-3 py-3 font-semibold">
-                  Điểm
+                  Score
                 </th>
                 <th scope="col" className="px-3 py-3 font-semibold">
-                  Thời gian
+                  Time
                 </th>
                 <th scope="col" className="px-3 py-3 font-semibold sm:pr-6">
-                  Nộp lúc
+                  Submitted
                 </th>
               </tr>
             </thead>
@@ -184,7 +184,7 @@ export default function StudioResultsTable({
                   <td className="px-5 py-3 sm:px-6">
                     <input
                       type="checkbox"
-                      aria-label={`Chọn bài nộp của ${row.student_name}`}
+                      aria-label={`Select submission by ${row.student_name}`}
                       checked={selectedIds.includes(row.id)}
                       onChange={() => toggleRow(row.id)}
                       className="h-4 w-4 accent-emerald-500"
@@ -196,7 +196,7 @@ export default function StudioResultsTable({
                     </p>
                     {row.student_class && (
                       <p className="text-xs text-zinc-500">
-                        Lớp {row.student_class}
+                        Class {row.student_class}
                       </p>
                     )}
                   </td>

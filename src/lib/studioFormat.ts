@@ -2,24 +2,24 @@ import type { ExamResultRow } from "@/lib/types/studio";
 
 /** Formatting helpers for the Teacher Studio results table. */
 
-const dateFormatter = new Intl.DateTimeFormat("vi-VN", {
+const dateFormatter = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "short",
   timeStyle: "short",
 });
 
-/** "dd/mm/yyyy hh:mm" in Vietnamese locale, or an em dash for bad input. */
+/** "dd/mm/yyyy, hh:mm" in English locale, or an em dash for bad input. */
 export function formatSubmittedAt(value: string): string {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "—" : dateFormatter.format(date);
 }
 
-/** Human-readable duration such as "2 phút 30 giây". */
+/** Human-readable duration such as "2 min 30 s". */
 export function formatDuration(seconds: number | null): string {
   if (seconds === null || !Number.isFinite(seconds)) return "—";
   const total = Math.max(0, Math.round(seconds));
   const minutes = Math.floor(total / 60);
   const rest = total % 60;
-  return minutes > 0 ? `${minutes} phút ${rest} giây` : `${rest} giây`;
+  return minutes > 0 ? `${minutes} min ${rest} s` : `${rest} s`;
 }
 
 /** Stored percentage, falling back to score / total when the column is null. */

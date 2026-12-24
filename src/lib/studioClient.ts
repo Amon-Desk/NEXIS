@@ -6,14 +6,14 @@ import type {
 
 /**
  * Client-side helpers shared by the Teacher Studio screens: fetch options,
- * Vietnamese error extraction and the dashboard's initial data load.
+ * plain-English error extraction and the dashboard's initial data load.
  */
 
 export const STUDIO_NETWORK_ERROR =
-  "Không kết nối được máy chủ. Vui lòng kiểm tra mạng và thử lại.";
+  "Could not reach the server. Check your connection and try again.";
 
-const ACCOUNT_FALLBACK_ERROR = "Không thể tải thông tin tài khoản.";
-const RESULTS_FALLBACK_ERROR = "Không thể tải danh sách bài nộp.";
+const ACCOUNT_FALLBACK_ERROR = "Could not load your account.";
+const RESULTS_FALLBACK_ERROR = "Could not load submissions.";
 
 export interface ResultsResponse {
   results?: ExamResultRow[];
@@ -39,7 +39,7 @@ export function jsonRequest(method: string, body?: unknown): RequestInit {
   };
 }
 
-/** Reads the Vietnamese `error` field from a response body, else the fallback. */
+/** Reads the `error` field from a response body, else the fallback. */
 export async function readApiError(
   response: Response,
   fallback: string,

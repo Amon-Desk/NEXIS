@@ -14,9 +14,10 @@ import {
 } from "@/lib/server/validation";
 import type { TeacherResponse } from "@/lib/types/studio";
 
-const SESSION_EXPIRED = "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
+const SESSION_EXPIRED = "Your session has expired. Please sign in again.";
 const INVALID_WEBHOOK =
-  "Đường dẫn Google Sheets không hợp lệ. Chỉ chấp nhận liên kết https://script.google.com/.../exec.";
+  "Invalid Google Sheets link. Only https://script.google.com/.../exec links are allowed.";
+const REPORT_CODE_TAKEN = "This report code is already taken by another teacher.";
 
 function unauthorized(): Response {
   return Response.json({ error: SESSION_EXPIRED }, { status: 401 });
@@ -28,7 +29,7 @@ function badRequest(error: string): Response {
 
 function serverError(): Response {
   return Response.json(
-    { error: "Máy chủ gặp sự cố. Vui lòng thử lại." },
+    { error: "Something went wrong on the server. Please try again." },
     { status: 500 },
   );
 }
@@ -58,27 +59,24 @@ export async function PATCH(request: Request) {
     if (!session) return unauthorized();
 
     const body = await parseJsonBody(request);
-    if (!body) return badRequest("Dữ liệu gửi lên không hợp lệ.");
+    if (!body) return badRequest("Invalid request.");
 
     const patch: Record<string, string | null> = {};
 
     if ("name" in body) {
       const name = normalizeName(body.name);
-      if (!name) return badRequest("Tên giáo viên không được để trống.");
-      if (name.length > 120) return badRequest("Tên giáo viên quá dài.");
+      if (!name) return badRequest("Teacher name is required.");
+      if (name.length > 120) return badRequest("Teacher name is too long.");
       patch.name = name;
     }
 
     if ("reportCode" in body) {
       const reportCode = normalizeReportCode(body.reportCode);
       if (!reportCode) {
-        return badRequest("Mã báo bài phải gồm đúng 3 ký tự chữ hoặc số.");
+        return badRequest("Report code must be exactly 3 letters or digits.");
       }
       if (await isReportCodeTaken(reportCode, session.teacherId)) {
-        return Response.json(
-          { error: "Mã báo bài này đã có giáo viên khác dùng." },
-          { status: 409 },
-        );
+        return Response.json({ error: REPORT_CODE_TAKEN }, { status: 409 });
       }
       patch.report_code = reportCode;
     }
@@ -90,7 +88,7 @@ export async function PATCH(request: Request) {
     }
 
     if (Object.keys(patch).length === 0) {
-      return badRequest("Không có thông tin nào để cập nhật.");
+      return badRequest("There is nothing to update.");
     }
 
     const teacher = await updateTeacherProfile(session.teacherId, patch);
@@ -103,10 +101,7 @@ export async function PATCH(request: Request) {
     return Response.json(payload);
   } catch (error) {
     if (error instanceof SupabaseError && error.code === "23505") {
-      return Response.json(
-        { error: "Mã báo bài này đã có giáo viên khác dùng." },
-        { status: 409 },
-      );
+      return Response.json({ error: REPORT_CODE_TAKEN }, { status: 409 });
     }
 
     console.error("[studio/me] PATCH failed:", error);

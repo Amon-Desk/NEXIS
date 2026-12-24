@@ -25,7 +25,7 @@ async function StudioGate() {
 function StudioLoading() {
   return (
     <p className="py-10 text-center text-sm text-zinc-400">
-      Đang tải Teacher Studio...
+      Loading Teacher Studio...
     </p>
   );
 }

@@ -8,7 +8,7 @@ import { focusRingClass } from "@/components/ui/styles";
 import { getSession } from "@/lib/server/auth";
 
 export const metadata: Metadata = {
-  title: "Đăng nhập Teacher Studio",
+  title: "Teacher Studio sign in",
 };
 
 /**
@@ -27,7 +27,7 @@ async function LoginGate() {
 function LoginLoading() {
   return (
     <p className="py-6 text-center text-sm text-zinc-400">
-      Đang kiểm tra phiên đăng nhập...
+      Checking your session...
     </p>
   );
 }
@@ -40,11 +40,11 @@ export default function StudioLoginPage() {
           Teacher Studio
         </p>
         <h1 className="text-2xl font-bold tracking-tight text-zinc-100 sm:text-3xl">
-          Khu vực giáo viên
+          Teacher sign in
         </h1>
         <p className="text-sm text-zinc-400">
-          Đăng nhập để quản lý mã báo bài, cài đặt Google Sheets và xem bài nộp
-          của học sinh.
+          Sign in to manage report codes, Google Sheets settings and student
+          submissions.
         </p>
       </header>
 
@@ -57,7 +57,7 @@ export default function StudioLoginPage() {
           href="/"
           className={`rounded text-sm text-zinc-400 underline-offset-4 hover:text-zinc-200 hover:underline ${focusRingClass}`}
         >
-          ← Quay lại trang chủ
+          ← Back to home
         </Link>
       </div>
     </main>

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import StudioExitSlideButton from "@/components/studio/StudioExitSlideButton";
 import StudioResultsTable from "@/components/studio/StudioResultsTable";
 import StudioSettingsCard from "@/components/studio/StudioSettingsCard";
 import { cardClass, secondaryButtonClass } from "@/components/ui/styles";
@@ -87,7 +88,7 @@ export default function StudioDashboard() {
   if (loadState.phase === "loading") {
     return (
       <p className="py-10 text-center text-sm text-zinc-400">
-        Đang tải Teacher Studio...
+        Loading Teacher Studio...
       </p>
     );
   }
@@ -105,7 +106,7 @@ export default function StudioDashboard() {
           onClick={handleRetry}
           className={secondaryButtonClass}
         >
-          Thử lại
+          Try again
         </button>
       </div>
     );
@@ -126,21 +127,24 @@ export default function StudioDashboard() {
             {teacher.name}
           </h1>
           <p className="text-sm text-zinc-400">
-            {teacher.email} · Mã báo bài:{" "}
+            {teacher.email} · Report code:{" "}
             <span className="font-mono font-semibold tracking-[0.2em] text-emerald-300">
               {teacher.report_code}
             </span>
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleLogout}
-          disabled={loggingOut}
-          className={`${secondaryButtonClass} sm:shrink-0`}
-        >
-          {loggingOut ? "Đang thoát..." : "Đăng xuất"}
-        </button>
+        <div className="flex flex-wrap items-center gap-3 sm:shrink-0">
+          <StudioExitSlideButton busy={loggingOut} onComplete={handleLogout} />
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={loggingOut}
+            className={secondaryButtonClass}
+          >
+            {loggingOut ? "Signing out..." : "Sign out"}
+          </button>
+        </div>
       </header>
 
       <StudioSettingsCard

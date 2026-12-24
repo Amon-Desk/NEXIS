@@ -9,7 +9,7 @@ const RESULT_COLUMNS =
 
 function unauthorized(): Response {
   return Response.json(
-    { error: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại." },
+    { error: "Your session has expired. Please sign in again." },
     { status: 401 },
   );
 }
@@ -20,7 +20,7 @@ function badRequest(error: string): Response {
 
 function serverError(): Response {
   return Response.json(
-    { error: "Máy chủ gặp sự cố. Vui lòng thử lại." },
+    { error: "Something went wrong on the server. Please try again." },
     { status: 500 },
   );
 }
@@ -48,11 +48,11 @@ export async function DELETE(request: Request) {
     if (!session) return unauthorized();
 
     const body = await parseJsonBody(request);
-    if (!body) return badRequest("Dữ liệu gửi lên không hợp lệ.");
+    if (!body) return badRequest("Invalid request.");
 
     const ids = normalizeUuidList(body.ids);
     if (!ids) {
-      return badRequest("Danh sách kết quả cần xóa không hợp lệ.");
+      return badRequest("Invalid list of results to delete.");
     }
 
     // Both filters are applied so a teacher can never delete another's rows.

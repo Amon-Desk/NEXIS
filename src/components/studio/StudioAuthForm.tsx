@@ -19,12 +19,12 @@ import type { TeacherResponse } from "@/lib/types/studio";
 type AuthMode = "login" | "register";
 
 const TABS: { mode: AuthMode; label: string }[] = [
-  { mode: "login", label: "Đăng nhập" },
-  { mode: "register", label: "Đăng ký" },
+  { mode: "login", label: "Sign in" },
+  { mode: "register", label: "Register" },
 ];
 
 const PIN_PATTERN = /^\d{4}$/;
-const FALLBACK_ERROR = "Không thể xác thực. Vui lòng thử lại.";
+const FALLBACK_ERROR = "Could not sign in. Please try again.";
 
 /** Login / register card for Teacher Studio, switching with two tabs. */
 export default function StudioAuthForm() {
@@ -52,19 +52,19 @@ export default function StudioAuthForm() {
     const trimmedInvite = inviteCode.trim();
 
     if (isRegister && !trimmedName) {
-      setError("Vui lòng nhập tên giáo viên.");
+      setError("Enter your teacher name.");
       return;
     }
     if (!trimmedEmail) {
-      setError("Vui lòng nhập email.");
+      setError("Enter your email.");
       return;
     }
     if (!PIN_PATTERN.test(pin)) {
-      setError("Mã PIN phải gồm đúng 4 chữ số.");
+      setError("PIN must be exactly 4 digits.");
       return;
     }
     if (isRegister && !trimmedInvite) {
-      setError("Vui lòng nhập mã giới thiệu.");
+      setError("Enter your invite code.");
       return;
     }
 
@@ -134,7 +134,7 @@ export default function StudioAuthForm() {
         {isRegister && (
           <div className="space-y-1.5">
             <label htmlFor="studio-name" className={labelClass}>
-              Tên giáo viên
+              Teacher name
             </label>
             <input
               id="studio-name"
@@ -165,7 +165,7 @@ export default function StudioAuthForm() {
 
         <div className="space-y-1.5">
           <label htmlFor="studio-pin" className={labelClass}>
-            Mã PIN (4 số)
+            PIN (4 digits)
           </label>
           <input
             id="studio-pin"
@@ -186,7 +186,7 @@ export default function StudioAuthForm() {
         {isRegister && (
           <div className="space-y-1.5">
             <label htmlFor="studio-invite" className={labelClass}>
-              Mã giới thiệu
+              Invite code
             </label>
             <input
               id="studio-invite"
@@ -211,7 +211,7 @@ export default function StudioAuthForm() {
           disabled={submitting}
           className={`${primaryButtonClass} w-full`}
         >
-          {submitting ? "Đang xử lý..." : isRegister ? "Đăng ký" : "Đăng nhập"}
+          {submitting ? "Please wait..." : isRegister ? "Register" : "Sign in"}
         </button>
       </form>
     </div>
