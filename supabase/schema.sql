@@ -59,3 +59,22 @@ create trigger trg_teachers_updated_at
 -- Bật RLS nhưng không mở quyền public để chỉ API server (sb_secret_...) đọc/ghi được
 alter table public.teachers enable row level security;
 alter table public.exam_results enable row level security;
+
+-- Teacher Studio edits saved from a read-only host (Vercel cannot write
+-- data/exams), keyed `${level}:${examId}`. Readers check this table first.
+create table if not exists public.exam_overrides (
+  id text primary key,
+  level text not null,
+  exam_id text not null,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_exam_overrides_level_exam
+  on public.exam_overrides (level, exam_id);
+
+alter table public.exam_overrides enable row level security;
+
+-- The server uses the service_role key, which needs table privileges for every
+-- statement the API can issue (deleting an override needs DELETE as well).
+grant select, insert, update, delete on public.exam_overrides to service_role;
