@@ -5,6 +5,8 @@ import { isExamData } from "@/lib/exams";
 import {
   readExamOverrideData,
   saveExamOverride,
+  type OverrideSaveOutcome,
+  type OverrideSaveStatus,
 } from "@/lib/server/examOverrides";
 import type { ExamData, LevelId } from "@/types/exam";
 
@@ -20,6 +22,20 @@ export interface ExamFileEntry {
 export interface WriteExamResult {
   ok: boolean;
   error?: string;
+  /** Outcome of the Supabase override upsert; set on the failure path. */
+  overrideStatus?: OverrideSaveStatus;
+  overrideHttpStatus?: number;
+  overrideDetail?: string;
+}
+
+/** One-line label for an override outcome, reused in logs and JSON bodies. */
+function describeOverride(outcome: OverrideSaveOutcome): string {
+  const parts = [`status=${outcome.status}`];
+  if (outcome.httpStatus !== undefined) {
+    parts.push(`httpStatus=${outcome.httpStatus}`);
+  }
+  if (outcome.detail) parts.push(`detail=${outcome.detail}`);
+  return parts.join(" ");
 }
 
 export function isLevelId(value: string): value is LevelId {
@@ -165,23 +181,25 @@ export async function writeExamFile(
   const override = await saveExamOverride(level, id, exam);
 
   if (diskSaved || override.status === "saved") {
-    if (diskSaved && override.status === "failed") {
+    if (diskSaved && override.status !== "saved") {
       console.warn(
-        `[studio/exams] Saved "${level}/${id}" to disk but the Supabase override failed: ${override.error}`,
+        `[studio/exams] Saved "${level}/${id}" to disk but the Supabase override was not written (${describeOverride(override)}).`,
       );
     }
     return { ok: true };
   }
 
+  // Both targets failed: keep the HTTP status and detail so production saves
+  // can be diagnosed from the response body or the function logs.
   console.error(
-    `[studio/exams] Could not save "${level}/${id}":`,
-    override.status === "failed"
-      ? override.error
-      : "Supabase is not configured.",
+    `[studio/exams] Could not save "${level}/${id}": ${describeOverride(override)}`,
   );
   return {
     ok: false,
     error:
       "Could not save the exam: the server filesystem is read-only and the Supabase override could not be written. Please try again or use the Copy JSON button.",
+    overrideStatus: override.status,
+    overrideHttpStatus: override.httpStatus,
+    overrideDetail: override.detail,
   };
 }

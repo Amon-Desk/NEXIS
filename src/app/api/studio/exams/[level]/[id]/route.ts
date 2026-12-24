@@ -32,6 +32,31 @@ function serverError(): Response {
   );
 }
 
+interface SaveFailureFields {
+  overrideStatus?: string;
+  overrideHttpStatus?: number;
+  overrideDetail?: string;
+}
+
+/**
+ * 500 body for a failed save. Always carries the Supabase override status,
+ * HTTP status and short detail so production saves are diagnosable.
+ */
+function saveFailure(error: string, fields: SaveFailureFields): Response {
+  const payload = {
+    error,
+    overrideStatus: fields.overrideStatus ?? "not_attempted",
+    overrideHttpStatus: fields.overrideHttpStatus ?? null,
+    overrideDetail: fields.overrideDetail ?? "No Supabase detail was reported.",
+  };
+
+  console.error(
+    `[studio/exams] Save failed: overrideStatus=${payload.overrideStatus} overrideHttpStatus=${payload.overrideHttpStatus ?? "n/a"} overrideDetail=${payload.overrideDetail} error=${payload.error}`,
+  );
+
+  return Response.json(payload, { status: 500 });
+}
+
 export async function GET(_request: Request, { params }: RouteContext) {
   try {
     const session = await getSession();
@@ -86,10 +111,11 @@ export async function PUT(request: Request, { params }: RouteContext) {
 
     const result = await writeExamFile(level, id, exam);
     if (!result.ok) {
-      return Response.json(
-        { error: result.error ?? "Could not save the exam file." },
-        { status: 500 },
-      );
+      return saveFailure(result.error ?? "Could not save the exam file.", {
+        overrideStatus: result.overrideStatus,
+        overrideHttpStatus: result.overrideHttpStatus,
+        overrideDetail: result.overrideDetail,
+      });
     }
 
     // Expire the cached exam immediately so students see the saved version.
@@ -97,6 +123,8 @@ export async function PUT(request: Request, { params }: RouteContext) {
     return Response.json({ ok: true, exam });
   } catch (error) {
     console.error("[studio/exams] PUT failed:", error);
-    return serverError();
+    return saveFailure("Something went wrong on the server. Please try again.", {
+      overrideDetail: "Unhandled server error; see function logs.",
+    });
   }
 }

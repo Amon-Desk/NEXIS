@@ -66,15 +66,23 @@ function parseErrorText(text: string, status: number): SupabaseError {
 }
 
 /**
- * Performs one PostgREST request. `sb_secret_...` keys are not JWTs, so the key
- * travels only in the `apikey` header and never in `Authorization`.
+ * Auth headers for one PostgREST call. `sb_secret_...`/`sb_publishable_...`
+ * keys are not JWTs, so they travel only in `apikey` (Supabase rejects them on
+ * `Authorization: Bearer`). Legacy `eyJ...` JWT keys are sent on both headers
+ * so PostgREST resolves `service_role` instead of falling back to `anon`.
  */
+function authHeaders(key: string): Record<string, string> {
+  if (key.startsWith("sb_")) return { apikey: key };
+  return { apikey: key, Authorization: `Bearer ${key}` };
+}
+
+/** Performs one PostgREST request; non-2xx responses throw `SupabaseError`. */
 export async function supabaseRequest<T>(
   options: SupabaseRequestOptions,
 ): Promise<T> {
   const { url, key } = readConfig();
   const headers: Record<string, string> = {
-    apikey: key,
+    ...authHeaders(key),
     "Content-Type": "application/json",
     Accept: "application/json",
   };
