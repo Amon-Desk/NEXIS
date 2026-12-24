@@ -1,13 +1,13 @@
-{
+﻿{
   "id": "st-01",
   "level": "starters",
-  "title": "Starters 1 – Test 1",
+  "title": "Starters 1 - Test 1",
   "durationMin": 40,
   "audioPath": "starters/st-01/STARTERS-1-1.m4a",
   "parts": [
     {
       "id": "l-p1",
-      "title": "Listening – Part 1",
+      "title": "Listening - Part 1",
       "instruction": "Listen and draw lines. Drag each name to the correct person. Mark is an example.",
       "audioPath": "starters/st-01/STARTERS-1-1.m4a",
       "imagePath": "starters/st-01/page-05.jpg",
@@ -33,12 +33,12 @@
             { "id": "alex", "text": "Alex" }
           ],
           "targets": [
-            { "id": "t_mark", "x": 69, "y": 46, "note": "Mark – boy fishing" },
-            { "id": "t_grace", "x": 93, "y": 40, "note": "Grace – girl reading under the tree" },
-            { "id": "t_dan", "x": 40, "y": 34, "note": "Dan – boy waving and holding a bat" },
-            { "id": "t_alex", "x": 49, "y": 67, "note": "Alex – boy skateboarding" },
-            { "id": "t_eva", "x": 12, "y": 50, "note": "Eva – girl with purple boots, flying a kite" },
-            { "id": "t_alice", "x": 9, "y": 31, "note": "Alice – girl with black hair, playing a board game" }
+            { "id": "t_mark", "x": 69, "y": 46, "note": "Mark - boy fishing" },
+            { "id": "t_grace", "x": 93, "y": 40, "note": "Grace - girl reading under the tree" },
+            { "id": "t_dan", "x": 40, "y": 34, "note": "Dan - boy waving and holding a bat" },
+            { "id": "t_alex", "x": 49, "y": 67, "note": "Alex - boy skateboarding" },
+            { "id": "t_eva", "x": 12, "y": 50, "note": "Eva - girl with purple boots, flying a kite" },
+            { "id": "t_alice", "x": 9, "y": 31, "note": "Alice - girl with black hair, playing a board game" }
           ],
           "answers": {
             "mark": "t_mark",
@@ -53,7 +53,7 @@
     },
     {
       "id": "l-p2",
-      "title": "Listening – Part 2",
+      "title": "Listening - Part 2",
       "instruction": "Read the question. Listen and write a name or a number. (Examples: Tom, 11)",
       "audioPath": "starters/st-01/STARTERS-1-1.m4a",
       "imagePath": "starters/st-01/page-06.jpg",
@@ -100,7 +100,7 @@
     },
     {
       "id": "l-p3",
-      "title": "Listening – Part 3",
+      "title": "Listening - Part 3",
       "instruction": "Listen and tick (✓) the box. There is one example (Kim's bag: A).",
       "audioPath": "starters/st-01/STARTERS-1-1.m4a",
       "layout": "split_media_left",
@@ -181,7 +181,7 @@
     },
     {
       "id": "l-p4",
-      "title": "Listening – Part 4",
+      "title": "Listening - Part 4",
       "instruction": "Listen and colour the cakes. The brown cake in the cupboard is an example.",
       "audioPath": "starters/st-01/STARTERS-1-1.m4a",
       "imagePath": "starters/st-01/page-10.jpg",
@@ -283,7 +283,7 @@
     },
     {
       "id": "rw-p1",
-      "title": "Reading & Writing – Part 1",
+      "title": "Reading & Writing - Part 1",
       "instruction": "Look and read. Put a tick (✓) or a cross (✗) in the box.",
       "layout": "split_media_left",
       "optionStyle": "tick_cross_right",
@@ -343,7 +343,7 @@
     },
     {
       "id": "rw-p2",
-      "title": "Reading & Writing – Part 2",
+      "title": "Reading & Writing - Part 2",
       "instruction": "Look and read. Choose yes or no. (Examples: A young child is waving → yes; The woman's bag is in her hand → no)",
       "imagePath": "starters/st-01/page-13.jpg",
       "imageSize": { "width": 1654, "height": 2339 },
@@ -395,7 +395,7 @@
     },
     {
       "id": "rw-p3",
-      "title": "Reading & Writing – Part 3",
+      "title": "Reading & Writing - Part 3",
       "instruction": "Look at the pictures. Look at the letters. Write the words. (Example: lime)",
       "imagePath": "starters/st-01/page-14.jpg",
       "imageSize": { "width": 1654, "height": 2339 },
@@ -442,8 +442,8 @@
     },
     {
       "id": "rw-p4",
-      "title": "Reading & Writing – Part 4",
-      "instruction": "Read this. Choose a word from the box and write the correct word next to numbers 1–5.",
+      "title": "Reading & Writing - Part 4",
+      "instruction": "Read this. Choose a word from the box and write the correct word next to numbers 1-5.",
       "imagePath": "starters/st-01/page-15.jpg",
       "imageSize": { "width": 1654, "height": 2339 },
       "layout": "split_media_left",
@@ -490,7 +490,7 @@
     },
     {
       "id": "rw-p5",
-      "title": "Reading & Writing – Part 5",
+      "title": "Reading & Writing - Part 5",
       "instruction": "Look at the pictures and read the questions. Write one-word answers. (Examples: hippo, painting)",
       "layout": "paired_scenes",
       "zoomable": true,
