@@ -1,6 +1,7 @@
 "use client";
 
 import { cardClass } from "@/components/ui/styles";
+import { isImageQuestion } from "@/lib/imageScoring";
 import { getMediaUrl } from "@/lib/media";
 import type { ExamPart, UserAnswer, UserAnswersMap } from "@/types/exam";
 import QuestionCard from "./QuestionCard";
@@ -18,6 +19,8 @@ export default function PartContent({
   onAnswerChange,
 }: PartContentProps) {
   const imageUrl = getMediaUrl(part.imagePath);
+  // Image questions render their own overlay canvas, so hide the plain banner.
+  const hasImageQuestion = part.questions.some(isImageQuestion);
 
   return (
     <section className="space-y-4">
@@ -32,7 +35,7 @@ export default function PartContent({
         </div>
       )}
 
-      {imageUrl && (
+      {imageUrl && !hasImageQuestion && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={imageUrl}
@@ -48,6 +51,7 @@ export default function PartContent({
               question={question}
               value={answers[question.id]}
               onChange={(value) => onAnswerChange(question.id, value)}
+              fallbackImagePath={part.imagePath}
             />
           </li>
         ))}

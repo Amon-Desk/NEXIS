@@ -1,4 +1,6 @@
 import { isQuestionCorrect } from "@/lib/grading";
+import { isPinAnswerMap } from "@/lib/imageScoring";
+import { buildColorReview, buildPinReview } from "@/lib/reviewImage";
 import type {
   ExamData,
   MatchingQuestion,
@@ -76,9 +78,14 @@ function describeUserAnswer(
     }
 
     case "matching":
-      return typeof answer === "object" && answer !== null
+      return isPinAnswerMap(answer)
         ? describeMatching(question, answer)
         : NOT_ANSWERED;
+
+    case "image_pin_matching":
+    case "image_color_drop":
+      // Expanded into per-item rows by buildPinReview / buildColorReview.
+      return NOT_ANSWERED;
   }
 }
 
@@ -104,6 +111,10 @@ function describeCorrectAnswer(question: Question): string {
           return `${left.text} → ${right ? right.text : ""}`;
         })
         .join(PAIR_SEPARATOR);
+
+    case "image_pin_matching":
+    case "image_color_drop":
+      return "";
   }
 }
 
@@ -117,6 +128,14 @@ export function buildAnswerReview(
   for (const part of exam.parts) {
     for (const question of part.questions) {
       const answer = answers[question.id];
+      if (question.type === "image_pin_matching") {
+        review.push(...buildPinReview(question, answer));
+        continue;
+      }
+      if (question.type === "image_color_drop") {
+        review.push(...buildColorReview(question, answer));
+        continue;
+      }
       review.push({
         id: question.id,
         number: question.number,

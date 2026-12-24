@@ -2,9 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import StudioCoordinateEditor from "@/components/studio/StudioCoordinateEditor";
 import StudioExitSlideButton from "@/components/studio/StudioExitSlideButton";
 import StudioResultsTable from "@/components/studio/StudioResultsTable";
 import StudioSettingsCard from "@/components/studio/StudioSettingsCard";
+import StudioTabs, { type StudioTab } from "@/components/studio/StudioTabs";
 import { cardClass, secondaryButtonClass } from "@/components/ui/styles";
 import {
   loadStudioData,
@@ -41,6 +43,7 @@ export default function StudioDashboard() {
   // Bumped after a failed sign-out to remount the slide control, which is the
   // only way to drop its internal thumb offset without an extra effect.
   const [slideKey, setSlideKey] = useState(0);
+  const [activeTab, setActiveTab] = useState<StudioTab>("results");
 
   const applyOutcome = useCallback(
     (outcome: StudioLoadOutcome) => {
@@ -175,7 +178,7 @@ export default function StudioDashboard() {
             {teacher.name}
           </h1>
           <p className="text-sm text-zinc-400">
-            {teacher.email} · Report code:{" "}
+            {teacher.email} Â· Report code:{" "}
             <span className="font-mono font-semibold tracking-[0.2em] text-emerald-300">
               {teacher.report_code}
             </span>
@@ -196,17 +199,36 @@ export default function StudioDashboard() {
         </div>
       </header>
 
-      <StudioSettingsCard
-        teacher={teacher}
-        onUpdated={handleTeacherUpdated}
-        onDeleted={handleAccountDeleted}
-      />
+      <StudioTabs active={activeTab} onChange={setActiveTab} />
 
-      <StudioResultsTable
-        results={results}
-        error={resultsError}
-        onDeleted={handleResultsDeleted}
-      />
+      {activeTab === "results" ? (
+        <div
+          role="tabpanel"
+          id="studio-tabpanel-results"
+          aria-labelledby="studio-tab-results"
+          className="space-y-6"
+        >
+          <StudioSettingsCard
+            teacher={teacher}
+            onUpdated={handleTeacherUpdated}
+            onDeleted={handleAccountDeleted}
+          />
+
+          <StudioResultsTable
+            results={results}
+            error={resultsError}
+            onDeleted={handleResultsDeleted}
+          />
+        </div>
+      ) : (
+        <div
+          role="tabpanel"
+          id="studio-tabpanel-coords"
+          aria-labelledby="studio-tab-coords"
+        >
+          <StudioCoordinateEditor />
+        </div>
+      )}
     </div>
   );
 }

@@ -1,18 +1,19 @@
 "use client";
 
-import { useState } from "react";
-import { cardClass, dangerButtonClass, inputClass } from "@/components/ui/styles";
+import { Fragment, useState } from "react";
+import StudioResultRow from "@/components/studio/StudioResultRow";
+import StudioSubmissionDetail from "@/components/studio/StudioSubmissionDetail";
+import {
+  cardClass,
+  dangerButtonClass,
+  inputClass,
+} from "@/components/ui/styles";
 import {
   jsonRequest,
   readApiError,
   STUDIO_NETWORK_ERROR,
 } from "@/lib/studioClient";
-import {
-  formatDuration,
-  formatPercentage,
-  formatSubmittedAt,
-  matchesQuery,
-} from "@/lib/studioFormat";
+import { matchesQuery } from "@/lib/studioFormat";
 import type { ExamResultRow } from "@/lib/types/studio";
 
 const DELETE_FALLBACK_ERROR = "Could not delete submissions. Please try again.";
@@ -33,6 +34,7 @@ export default function StudioResultsTable({
 }: StudioResultsTableProps) {
   const [query, setQuery] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [actionError, setActionError] = useState("");
 
@@ -61,6 +63,10 @@ export default function StudioResultsTable({
         ? previous.filter((id) => !visibleIds.includes(id))
         : [...new Set([...previous, ...visibleIds])],
     );
+  }
+
+  function toggleDetails(id: string) {
+    setExpandedId((current) => (current === id ? null : id));
   }
 
   async function handleDelete() {
@@ -146,7 +152,7 @@ export default function StudioResultsTable({
         </p>
       ) : (
         <div className="-mx-5 overflow-x-auto sm:-mx-6">
-          <table className="w-full min-w-[720px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[760px] border-collapse text-left text-sm">
             <thead className="text-xs tracking-wide text-zinc-400 uppercase">
               <tr className="border-y border-zinc-800">
                 <th scope="col" className="w-12 px-5 py-3 sm:px-6">
@@ -170,56 +176,36 @@ export default function StudioResultsTable({
                 <th scope="col" className="px-3 py-3 font-semibold">
                   Time
                 </th>
-                <th scope="col" className="px-3 py-3 font-semibold sm:pr-6">
+                <th scope="col" className="px-3 py-3 font-semibold">
                   Submitted
+                </th>
+                <th scope="col" className="px-3 py-3 text-right font-semibold sm:pr-6">
+                  <span className="sr-only">Review</span>
                 </th>
               </tr>
             </thead>
             <tbody>
-              {visible.map((row) => (
-                <tr
-                  key={row.id}
-                  className="border-b border-zinc-800/70 last:border-b-0 hover:bg-zinc-800/40"
-                >
-                  <td className="px-5 py-3 sm:px-6">
-                    <input
-                      type="checkbox"
-                      aria-label={`Select submission by ${row.student_name}`}
-                      checked={selectedIds.includes(row.id)}
-                      onChange={() => toggleRow(row.id)}
-                      className="h-4 w-4 accent-emerald-500"
+              {visible.map((row) => {
+                const expanded = expandedId === row.id;
+                return (
+                  <Fragment key={row.id}>
+                    <StudioResultRow
+                      row={row}
+                      selected={selectedIds.includes(row.id)}
+                      onToggleSelect={toggleRow}
+                      expanded={expanded}
+                      onToggleDetails={toggleDetails}
                     />
-                  </td>
-                  <td className="px-3 py-3">
-                    <p className="font-medium text-zinc-100">
-                      {row.student_name}
-                    </p>
-                    {row.student_class && (
-                      <p className="text-xs text-zinc-500">
-                        Class {row.student_class}
-                      </p>
+                    {expanded && (
+                      <tr className="border-b border-zinc-800/70 last:border-b-0">
+                        <td colSpan={7} className="p-0">
+                          <StudioSubmissionDetail row={row} />
+                        </td>
+                      </tr>
                     )}
-                  </td>
-                  <td className="px-3 py-3 text-zinc-300">
-                    {row.exam_title ?? row.exam_id}
-                  </td>
-                  <td className="px-3 py-3 whitespace-nowrap text-zinc-100">
-                    <span className="font-semibold">{row.score}</span>
-                    <span className="text-zinc-500">
-                      /{row.total_questions}
-                    </span>
-                    <span className="ml-2 text-xs text-emerald-400">
-                      {formatPercentage(row)}
-                    </span>
-                  </td>
-                  <td className="px-3 py-3 whitespace-nowrap text-zinc-400">
-                    {formatDuration(row.duration_seconds)}
-                  </td>
-                  <td className="px-3 py-3 whitespace-nowrap text-zinc-400 sm:pr-6">
-                    {formatSubmittedAt(row.submitted_at)}
-                  </td>
-                </tr>
-              ))}
+                  </Fragment>
+                );
+              })}
             </tbody>
           </table>
         </div>

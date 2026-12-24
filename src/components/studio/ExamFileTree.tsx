@@ -1,0 +1,232 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { cardClass, focusRingClass } from "@/components/ui/styles";
+import type { ExamFileSummary } from "@/lib/studioClient";
+import type { LevelId } from "@/types/exam";
+
+/** Top-level folders shown in the tree, in display order. */
+const LEVEL_FOLDERS: readonly LevelId[] = ["starters", "movers", "flyers"];
+
+interface TreeTest {
+  key: string;
+  level: LevelId;
+  id: string;
+  label: string;
+  order: number;
+}
+
+interface TreeBook {
+  key: string;
+  label: string;
+  tests: TreeTest[];
+}
+
+interface TreeFolder {
+  key: string;
+  level: LevelId;
+  books: TreeBook[];
+  loose: TreeTest[];
+}
+
+/**
+ * Reads the book and test numbers from an exam title. Matches both
+ * "Cambridge Pre A1 Starters 1 - Test 1" and "Movers 1 - Test 1: ...".
+ */
+function parseBookTest(title: string): { book: number; test: number } | null {
+  const match =
+    /\bbook\s*(\d+)\D{0,12}\btest\s*(\d+)\b/i.exec(title) ??
+    /(\d+)\s*[-–—:]?\s*\btest\s*(\d+)\b/i.exec(title);
+  if (!match) return null;
+  return { book: Number(match[1]), test: Number(match[2]) };
+}
+
+/** Groups the flat exam list into level -> book -> test folders. */
+function buildTree(files: ExamFileSummary[]): TreeFolder[] {
+  return LEVEL_FOLDERS.map((level) => {
+    const books = new Map<number, TreeTest[]>();
+    const loose: TreeTest[] = [];
+
+    for (const file of files) {
+      if (file.level !== level) continue;
+      const key = `${file.level}:${file.id}`;
+      const parsed = parseBookTest(file.title);
+      if (!parsed) {
+        // Unknown title shape: keep the exam directly under its level folder.
+        loose.push({ key, level, id: file.id, label: file.id, order: 0 });
+        continue;
+      }
+      const tests = books.get(parsed.book) ?? [];
+      tests.push({
+        key,
+        level,
+        id: file.id,
+        label: `Test ${parsed.test}`,
+        order: parsed.test,
+      });
+      books.set(parsed.book, tests);
+    }
+
+    const bookNodes: TreeBook[] = [...books.entries()]
+      .sort(([left], [right]) => left - right)
+      .map(([book, tests]) => ({
+        key: `book:${level}:${book}`,
+        label: `Book ${book}`,
+        tests: [...tests].sort((left, right) => left.order - right.order),
+      }));
+    loose.sort((left, right) => left.id.localeCompare(right.id));
+
+    return { key: `level:${level}`, level, books: bookNodes, loose };
+  });
+}
+
+interface ExamFileTreeProps {
+  files: ExamFileSummary[];
+  /** Selected exam as `level:id`, matching the editor's `selectedFile`. */
+  selectedFile: string;
+  onSelect: (level: LevelId, id: string) => void;
+}
+
+/** Collapsible exam tree built purely from the `/api/studio/exams` response. */
+export default function ExamFileTree({
+  files,
+  selectedFile,
+  onSelect,
+}: ExamFileTreeProps) {
+  const folders = useMemo(() => buildTree(files), [files]);
+  // Folders stay open by default so the selected test is always visible.
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+
+  function toggle(key: string) {
+    setCollapsed((previous) => {
+      const next = new Set(previous);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }
+
+  return (
+    <nav aria-label="Thư mục đề thi" className={`${cardClass} space-y-3 p-4`}>
+      <div className="space-y-1">
+        <h3 className="text-sm font-semibold text-zinc-100">Thư mục đề thi</h3>
+        <p className="text-xs text-zinc-500">
+          Mở thư mục và chọn một đề để chỉnh toạ độ.
+        </p>
+      </div>
+
+      <ul className="space-y-1">
+        {folders.map((folder) => {
+          const open = !collapsed.has(folder.key);
+          const total =
+            folder.loose.length +
+            folder.books.reduce((sum, book) => sum + book.tests.length, 0);
+          return (
+            <li key={folder.key}>
+              <FolderButton
+                label={folder.level}
+                count={total}
+                open={open}
+                onClick={() => toggle(folder.key)}
+              />
+              {open && (
+                <ul className="mt-1 space-y-1 border-l border-zinc-800 pl-3">
+                  {total === 0 && (
+                    <li className="px-2 py-1 text-xs text-zinc-500">
+                      Chưa có đề
+                    </li>
+                  )}
+                  {folder.books.map((book) => {
+                    const bookOpen = !collapsed.has(book.key);
+                    return (
+                      <li key={book.key}>
+                        <FolderButton
+                          label={book.label}
+                          count={book.tests.length}
+                          open={bookOpen}
+                          onClick={() => toggle(book.key)}
+                        />
+                        {bookOpen && (
+                          <ul className="mt-1 space-y-1 border-l border-zinc-800 pl-3">
+                            {book.tests.map((test) => (
+                              <TestButton
+                                key={test.key}
+                                test={test}
+                                selected={test.key === selectedFile}
+                                onSelect={onSelect}
+                              />
+                            ))}
+                          </ul>
+                        )}
+                      </li>
+                    );
+                  })}
+                  {folder.loose.map((test) => (
+                    <TestButton
+                      key={test.key}
+                      test={test}
+                      selected={test.key === selectedFile}
+                      onSelect={onSelect}
+                    />
+                  ))}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+interface FolderButtonProps {
+  label: string;
+  count: number;
+  open: boolean;
+  onClick: () => void;
+}
+
+function FolderButton({ label, count, open, onClick }: FolderButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-expanded={open}
+      className={`flex min-h-[36px] w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm font-medium text-zinc-200 transition hover:bg-zinc-800/70 ${focusRingClass}`}
+    >
+      <span aria-hidden="true" className="w-3 shrink-0 text-xs text-zinc-500">
+        {open ? "▾" : "▸"}
+      </span>
+      <span className="truncate">{label}</span>
+      <span className="ml-auto shrink-0 text-xs font-normal text-zinc-500">
+        {count}
+      </span>
+    </button>
+  );
+}
+
+interface TestButtonProps {
+  test: TreeTest;
+  selected: boolean;
+  onSelect: (level: LevelId, id: string) => void;
+}
+
+function TestButton({ test, selected, onSelect }: TestButtonProps) {
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={() => onSelect(test.level, test.id)}
+        aria-current={selected ? "true" : undefined}
+        title={`${test.level}/${test.id}`}
+        className={`flex min-h-[36px] w-full items-center rounded-lg border px-2 py-1.5 text-left text-sm transition ${focusRingClass} ${
+          selected
+            ? "border-emerald-400 bg-emerald-600/20 text-emerald-200"
+            : "border-transparent text-zinc-300 hover:border-zinc-700 hover:bg-zinc-800/60"
+        }`}
+      >
+        <span className="truncate">{test.label}</span>
+      </button>
+    </li>
+  );
+}

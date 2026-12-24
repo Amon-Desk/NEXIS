@@ -1,3 +1,4 @@
+import type { ExamData, LevelId } from "@/types/exam";
 import type {
   ExamResultRow,
   TeacherProfile,
@@ -93,5 +94,108 @@ export async function loadStudioData(): Promise<StudioLoadOutcome> {
     };
   } catch {
     return { kind: "error", message: STUDIO_NETWORK_ERROR };
+  }
+}
+
+/** One exam file offered by the coordinate editor. */
+export interface ExamFileSummary {
+  level: LevelId;
+  id: string;
+  title: string;
+}
+
+export interface ExamListOutcome {
+  unauthorized: boolean;
+  exams: ExamFileSummary[];
+  error: string;
+}
+
+export type ExamLoadOutcome =
+  | { kind: "unauthorized" }
+  | { kind: "error"; message: string }
+  | { kind: "ready"; exam: ExamData };
+
+export type ExamSaveOutcome =
+  | { ok: true; exam: ExamData }
+  | { ok: false; unauthorized?: boolean; error: string };
+
+const EXAM_LIST_FALLBACK_ERROR = "Could not load the exam list.";
+const EXAM_FALLBACK_ERROR = "Could not load the exam file.";
+const EXAM_SAVE_FALLBACK_ERROR = "Could not save the exam file.";
+
+/** Lists exam files for the coordinate editor; 401 sets `unauthorized`. */
+export async function loadExamFiles(): Promise<ExamListOutcome> {
+  try {
+    const response = await fetch("/api/studio/exams", { cache: "no-store" });
+    if (response.status === 401) {
+      return { unauthorized: true, exams: [], error: "" };
+    }
+    if (!response.ok) {
+      return {
+        unauthorized: false,
+        exams: [],
+        error: await readApiError(response, EXAM_LIST_FALLBACK_ERROR),
+      };
+    }
+    const payload = (await response.json()) as { exams?: ExamFileSummary[] };
+    return { unauthorized: false, exams: payload.exams ?? [], error: "" };
+  } catch {
+    return {
+      unauthorized: false,
+      exams: [],
+      error: STUDIO_NETWORK_ERROR,
+    };
+  }
+}
+
+/** Loads one exam file by level and id. */
+export async function loadExamFile(
+  level: LevelId,
+  id: string,
+): Promise<ExamLoadOutcome> {
+  try {
+    const response = await fetch(
+      `/api/studio/exams/${encodeURIComponent(level)}/${encodeURIComponent(id)}`,
+      { cache: "no-store" },
+    );
+    if (response.status === 401) return { kind: "unauthorized" };
+    if (!response.ok) {
+      return {
+        kind: "error",
+        message: await readApiError(response, EXAM_FALLBACK_ERROR),
+      };
+    }
+    const payload = (await response.json()) as { exam?: ExamData };
+    if (!payload.exam) return { kind: "error", message: EXAM_FALLBACK_ERROR };
+    return { kind: "ready", exam: payload.exam };
+  } catch {
+    return { kind: "error", message: STUDIO_NETWORK_ERROR };
+  }
+}
+
+/** Saves an edited exam file back to disk (server validates first). */
+export async function saveExamFile(
+  level: LevelId,
+  id: string,
+  exam: ExamData,
+): Promise<ExamSaveOutcome> {
+  try {
+    const response = await fetch(
+      `/api/studio/exams/${encodeURIComponent(level)}/${encodeURIComponent(id)}`,
+      jsonRequest("PUT", { exam }),
+    );
+    if (response.status === 401) {
+      return { ok: false, unauthorized: true, error: "Session expired." };
+    }
+    if (!response.ok) {
+      return {
+        ok: false,
+        error: await readApiError(response, EXAM_SAVE_FALLBACK_ERROR),
+      };
+    }
+    const payload = (await response.json()) as { exam?: ExamData };
+    return { ok: true, exam: payload.exam ?? exam };
+  } catch {
+    return { ok: false, error: STUDIO_NETWORK_ERROR };
   }
 }

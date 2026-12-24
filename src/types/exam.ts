@@ -53,11 +53,80 @@ export interface MatchingQuestion extends QuestionBase {
   answers: Record<string, string>;
 }
 
+/** One name chip of a listen-and-draw-lines picture task. */
+export interface ImagePinLabel {
+  id: string;
+  text: string;
+  /** Example names are pre-placed on the picture and locked. */
+  isExample?: boolean;
+}
+
+export interface ImagePinTarget {
+  id: string;
+  /** Center of the pin in percent of image width/height (0-100, origin top-left). */
+  x: number;
+  y: number;
+  /** Optional description shown in review instead of "Vị trí B". */
+  note?: string;
+}
+
+/**
+ * YLE Listening Part 1: `labels` include the example and any unused
+ * distractors. `answers` maps tested (and example) label ids -> target ids;
+ * labels omitted from `answers` are distractors and never scored.
+ */
+export interface ImagePinMatchingQuestion extends QuestionBase {
+  type: "image_pin_matching";
+  labels: ImagePinLabel[];
+  targets: ImagePinTarget[];
+  answers: Record<string, string>;
+}
+
+export interface ColorPaletteEntry {
+  id: string;
+  label: string;
+  /** "#rrggbb" hex colour. */
+  hex: string;
+}
+
+/** "color" = drop a colour, "text" = type a word, "both" = colour and word. */
+export type ColorZoneKind = "color" | "text" | "both";
+
+export interface ImageColorZone {
+  id: string;
+  /** Top-left corner in percent of image width/height (0-100, origin top-left). */
+  x: number;
+  y: number;
+  /** Size in percent; must satisfy x + w <= 100 and y + h <= 100. */
+  w: number;
+  h: number;
+  kind: ColorZoneKind;
+  /** Palette ids accepted for "color"/"both" zones (ignored for distractors). */
+  acceptedColors?: string[];
+  /** Accepted words for "text"/"both" zones (ignored for distractors). */
+  acceptedTexts?: string[];
+  isExample?: boolean;
+  exampleColor?: string;
+  exampleText?: string;
+  /** Decoy object that must stay untouched; never scored. */
+  isDistractor?: boolean;
+  note?: string;
+}
+
+/** YLE Listening Part 4/5: listen, colour and write. */
+export interface ImageColorDropQuestion extends QuestionBase {
+  type: "image_color_drop";
+  palette: ColorPaletteEntry[];
+  zones: ImageColorZone[];
+}
+
 export type Question =
   | McqQuestion
   | FillBlankQuestion
   | TrueFalseQuestion
-  | MatchingQuestion;
+  | MatchingQuestion
+  | ImagePinMatchingQuestion
+  | ImageColorDropQuestion;
 
 export interface ExamPart {
   id: string;
@@ -79,8 +148,21 @@ export interface ExamData {
   parts: ExamPart[];
 }
 
-/** Answer for a single question; keyed by question id inside `UserAnswersMap`. */
-export type UserAnswer = string | Record<string, string>;
+/** One colour-drop zone answer: a palette colour id and/or typed text. */
+export interface ColorZoneAnswer {
+  color?: string;
+  text?: string;
+}
+
+/** Keyed by zone id; only non-example zones are stored. */
+export type ColorDropAnswer = Record<string, ColorZoneAnswer>;
+
+/**
+ * Answer for a single question; keyed by question id inside `UserAnswersMap`.
+ * Pin matching uses `Record<string, string>` (labelId -> targetId); colour
+ * drop uses `ColorDropAnswer` (zoneId -> { color, text }).
+ */
+export type UserAnswer = string | Record<string, string> | ColorDropAnswer;
 
 export type UserAnswersMap = Record<string, UserAnswer>;
 

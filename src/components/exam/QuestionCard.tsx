@@ -1,8 +1,16 @@
 "use client";
 
 import { isAnswerFilled } from "@/lib/answers";
+import {
+  formatQuestionRange,
+  isColorDropAnswer,
+  isImageQuestion,
+  isPinAnswerMap,
+} from "@/lib/imageScoring";
 import { getMediaUrl } from "@/lib/media";
 import type { Question, UserAnswer } from "@/types/exam";
+import ImageColorDropInput from "./ImageColorDropInput";
+import ImagePinMatchingInput from "./ImagePinMatchingInput";
 import {
   FillBlankInput,
   MatchingInput,
@@ -14,12 +22,8 @@ interface QuestionCardProps {
   question: Question;
   value: UserAnswer | undefined;
   onChange: (value: UserAnswer) => void;
-}
-
-function isRecord(
-  value: UserAnswer | undefined,
-): value is Record<string, string> {
-  return typeof value === "object" && value !== null;
+  /** Part-level image used by image questions without their own `imagePath`. */
+  fallbackImagePath?: string;
 }
 
 /** Renders one question with the input widget matching its type. */
@@ -27,10 +31,16 @@ export default function QuestionCard({
   question,
   value,
   onChange,
+  fallbackImagePath,
 }: QuestionCardProps) {
-  const imageUrl = getMediaUrl(question.imagePath);
+  const isImageType = isImageQuestion(question);
+  const imagePath = question.imagePath ?? (isImageType ? fallbackImagePath : undefined);
+  const imageUrl = getMediaUrl(imagePath);
   const stringValue = typeof value === "string" ? value : "";
   const answered = isAnswerFilled(value);
+  const numberLabel = isImageType
+    ? formatQuestionRange(question)
+    : `Câu ${question.number}`;
 
   return (
     <article
@@ -43,7 +53,7 @@ export default function QuestionCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <p className="text-xs font-semibold tracking-wide text-emerald-400 uppercase">
-            Câu {question.number}
+            {numberLabel}
           </p>
           <p className="text-zinc-100">{question.prompt}</p>
         </div>
@@ -55,7 +65,7 @@ export default function QuestionCard({
         )}
       </div>
 
-      {imageUrl && (
+      {imageUrl && !isImageType && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={imageUrl}
@@ -80,7 +90,23 @@ export default function QuestionCard({
       {question.type === "matching" && (
         <MatchingInput
           question={question}
-          value={isRecord(value) ? value : {}}
+          value={isPinAnswerMap(value) ? value : {}}
+          onChange={onChange}
+        />
+      )}
+      {question.type === "image_pin_matching" && (
+        <ImagePinMatchingInput
+          question={question}
+          imageUrl={imageUrl}
+          value={isPinAnswerMap(value) ? value : {}}
+          onChange={onChange}
+        />
+      )}
+      {question.type === "image_color_drop" && (
+        <ImageColorDropInput
+          question={question}
+          imageUrl={imageUrl}
+          value={isColorDropAnswer(value) ? value : {}}
           onChange={onChange}
         />
       )}

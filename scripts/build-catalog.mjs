@@ -48,11 +48,40 @@ function validateExam(exam, filePath) {
   }
 }
 
+/** Image questions score one point per item; others use `points` (default 1). */
+function questionPoints(question) {
+  if (question?.type === "image_pin_matching") {
+    const labels = Array.isArray(question.labels) ? question.labels : [];
+    const answers =
+      question.answers && typeof question.answers === "object"
+        ? question.answers
+        : {};
+    return labels.filter(
+      (label) =>
+        !label?.isExample &&
+        Object.prototype.hasOwnProperty.call(answers, label?.id),
+    ).length;
+  }
+  if (question?.type === "image_color_drop") {
+    const zones = Array.isArray(question.zones) ? question.zones : [];
+    return zones.filter((zone) => !zone?.isExample && !zone?.isDistractor).length;
+  }
+  return typeof question?.points === "number" ? question.points : 1;
+}
+
+function countQuestions(part) {
+  if (!Array.isArray(part?.questions)) return 0;
+  return part.questions.reduce(
+    (sum, question) => sum + questionPoints(question),
+    0,
+  );
+}
+
 function buildCatalogItem(exam, existing) {
   const parts = exam.parts;
   const questionCount = parts.reduce(
     (sum, part) =>
-      sum + (Array.isArray(part?.questions) ? part.questions.length : 0),
+      sum + countQuestions(part),
     0,
   );
   const hasAudio =
