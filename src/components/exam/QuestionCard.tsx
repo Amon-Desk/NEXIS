@@ -8,6 +8,7 @@ import {
   isPinAnswerMap,
   questionPointCount,
 } from "@/lib/imageScoring";
+import { studentText } from "@/lib/questionText";
 import MediaImage from "@/components/ui/MediaImage";
 import type { Question, UserAnswer } from "@/types/exam";
 import ImageColorDropInput from "./ImageColorDropInput";
@@ -41,7 +42,7 @@ export default function QuestionCard({
   const imagePath = question.imagePath ?? (isImageType ? fallbackImagePath : undefined);
   const stringValue = typeof value === "string" ? value : "";
   const answered = isAnswerFilled(value);
-  const numberLabel = `Câu ${formatLocalNumber(ordinal, questionPointCount(question))}`;
+  const numberLabel = `Question ${formatLocalNumber(ordinal, questionPointCount(question))}`;
 
   return (
     <article
@@ -56,12 +57,12 @@ export default function QuestionCard({
           <p className="text-xs font-semibold tracking-wide text-emerald-400">
             {numberLabel}
           </p>
-          <p className="text-zinc-100">{question.prompt}</p>
+          <p className="text-zinc-100">{studentText(question.prompt)}</p>
         </div>
 
         {answered && (
           <span className="shrink-0 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-300">
-            Đã trả lời
+            Answered
           </span>
         )}
       </div>
@@ -69,7 +70,7 @@ export default function QuestionCard({
       {imagePath && !isImageType && (
         <MediaImage
           path={imagePath}
-          alt={`Hình minh hoạ cho ${numberLabel}`}
+          alt={`Picture for ${numberLabel}`}
           className="max-h-64 w-auto rounded-lg border border-zinc-800"
         />
       )}

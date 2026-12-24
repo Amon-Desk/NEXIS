@@ -20,8 +20,8 @@ interface SubmitCheckDialogProps {
 /** Title of the dialog, based on whether anything is still unanswered. */
 function dialogTitle(missingParts: MissingPart[]): string {
   return missingParts.length > 0
-    ? "Bạn còn câu chưa làm"
-    : "Bạn đã làm hết các câu";
+    ? "You still have unanswered questions"
+    : "You have answered every question";
 }
 
 /**
@@ -68,8 +68,8 @@ export default function SubmitCheckDialog({
             {dialogTitle(missingParts)}
           </h2>
           <p className="text-sm text-zinc-400">
-            Đã làm {answeredCount}/{totalQuestions} câu. Bạn vẫn có thể quay lại
-            làm tiếp trước khi nộp.
+            Answered {answeredCount}/{totalQuestions}. You can still go back and
+            finish before you submit.
           </p>
         </div>
 
@@ -82,9 +82,9 @@ export default function SubmitCheckDialog({
                   onClick={() => onGoToPart(part.index)}
                   className={`${secondaryButtonClass} w-full justify-between text-sm`}
                 >
-                  <span>Phần {part.index + 1}</span>
+                  <span>Part {part.index + 1}</span>
                   <span className="font-mono text-xs tabular-nums text-amber-300">
-                    còn {part.missing}/{part.total} câu
+                    {part.missing}/{part.total} left
                   </span>
                 </button>
               </li>
@@ -99,14 +99,14 @@ export default function SubmitCheckDialog({
             onClick={onClose}
             className={`${secondaryButtonClass} text-sm`}
           >
-            Làm tiếp
+            Keep working
           </button>
 
           <SlideActionButton
-            label="Trượt để nộp"
-            groupLabel="Xác nhận nộp bài"
-            thumbLabel="Trượt để nộp bài"
-            thumbTitle="Kéo sang phải để nộp bài"
+            label="Slide to submit"
+            groupLabel="Confirm submission"
+            thumbLabel="Slide to submit"
+            thumbTitle="Drag to the right to submit"
             widthClass="w-40"
             onComplete={onConfirm}
           />

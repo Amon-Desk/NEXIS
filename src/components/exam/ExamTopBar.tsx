@@ -13,6 +13,8 @@ interface ExamTopBarProps {
   audio?: ReactNode;
   /** False when the active part has no audio: the slot collapses, playback continues. */
   audioVisible?: boolean;
+  /** Matches the wider book-first body so the chrome lines up with the sheet. */
+  wide?: boolean;
 }
 
 const TIMER_WARN_SEC = 5 * 60;
@@ -40,11 +42,12 @@ export default function ExamTopBar({
   onSubmit,
   audio,
   audioVisible = false,
+  wide = false,
 }: ExamTopBarProps) {
   return (
     <header className="shrink-0 border-b border-zinc-800 bg-zinc-950">
       <div
-        className={`mx-auto flex w-full max-w-4xl items-center gap-1 px-2 sm:gap-2 sm:px-4 ${examTopRowClass}`}
+        className={`mx-auto flex w-full ${wide ? "max-w-6xl" : "max-w-4xl"} items-center gap-1 px-2 sm:gap-2 sm:px-4 ${examTopRowClass}`}
       >
         {/* Phones drop the title so the audio controls get the whole free width. */}
         <h1
@@ -67,19 +70,19 @@ export default function ExamTopBar({
         )}
 
         <span
-          title={`Đã làm ${answeredCount}/${totalQuestions} câu`}
+          title={`Answered ${answeredCount}/${totalQuestions} questions`}
           className="ml-auto shrink-0 rounded-md border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-zinc-300"
         >
-          <span className="sr-only sm:not-sr-only">Đã làm </span>
+          <span className="sr-only sm:not-sr-only">Answered </span>
           <span className="font-mono tabular-nums">
             {answeredCount}/{totalQuestions}
           </span>
-          <span className="sr-only sm:not-sr-only"> câu</span>
+          <span className="sr-only sm:not-sr-only"> questions</span>
         </span>
 
         <span
           role="timer"
-          aria-label="Thời gian còn lại"
+          aria-label="Time remaining"
           className={`shrink-0 rounded-md border px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums sm:text-sm ${timerToneClass(remainingSec)}`}
         >
           {formatTime(remainingSec)}
@@ -91,7 +94,7 @@ export default function ExamTopBar({
           onClick={onSubmit}
           className={`${compactPrimaryButtonClass} shrink-0`}
         >
-          Nộp bài
+          Submit
         </button>
       </div>
     </header>

@@ -23,7 +23,7 @@ interface ImageColorDropInputProps {
 }
 
 function zoneTitle(zone: ImageColorZone, index: number): string {
-  return zone.note?.trim() || `Vùng ${index + 1}`;
+  return zone.note?.trim() || `Zone ${index + 1}`;
 }
 
 /** Listen, colour and write task: drag colours onto zones and type words. */
@@ -129,7 +129,7 @@ export default function ImageColorDropInput({
   if (!imagePath) {
     return (
       <div className="rounded-lg border border-dashed border-zinc-700 p-6 text-center text-sm text-zinc-400">
-        Thiếu hình minh hoạ cho câu này.
+        Missing picture for this question.
       </div>
     );
   }
@@ -137,8 +137,8 @@ export default function ImageColorDropInput({
   return (
     <div className="space-y-3">
       <p className="text-sm text-zinc-400">
-        Kéo một màu vào vùng cần tô, hoặc chạm vào màu rồi chạm vào vùng. Chạm
-        vào vùng có chữ để gõ từ.
+        Drag a colour onto a zone, or tap a colour and then tap a zone. Tap a
+        text zone to type a word.
       </p>
 
       <ColorPaletteBar
@@ -155,7 +155,7 @@ export default function ImageColorDropInput({
       <div className="relative w-full rounded-lg border border-zinc-800 bg-zinc-950">
         <MediaImage
           path={imagePath}
-          alt="Hình minh hoạ của câu hỏi"
+          alt="Picture for this question"
           draggable={false}
           className="block h-auto w-full rounded-lg select-none"
         />
@@ -188,7 +188,7 @@ export default function ImageColorDropInput({
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-medium text-zinc-400">
-          Đã điền {filledCount}/{scorableTotal} vùng
+          Filled {filledCount}/{scorableTotal} zones
         </p>
         {filledCount > 0 && (
           <button
@@ -200,7 +200,7 @@ export default function ImageColorDropInput({
             }}
             className={`rounded text-xs font-medium text-zinc-400 underline decoration-dotted underline-offset-4 transition hover:text-zinc-200 ${focusRingClass}`}
           >
-            Xoá tất cả
+            Clear all
           </button>
         )}
       </div>

@@ -19,14 +19,22 @@ interface ColorZoneItemProps {
 }
 
 function zoneStyle(hex: string | null, hovered: boolean): CSSProperties {
+  if (hex) {
+    // A dark halo keeps the coloured outline crisp over bright photos.
+    return {
+      backgroundColor: `${hex}33`,
+      borderColor: hex,
+      borderStyle: "solid",
+      boxShadow: "0 0 0 1px rgba(0,0,0,0.35)",
+    };
+  }
+  // Uncoloured zones keep the photo visible, so the outline is white with a
+  // dark halo to stay readable on light and dark artwork alike.
   return {
-    backgroundColor: hex
-      ? `${hex}33`
-      : hovered
-        ? "rgba(16,185,129,0.14)"
-        : "rgba(24,24,27,0.08)",
-    borderColor: hex ?? (hovered ? "#34d399" : "rgba(161,161,170,0.85)"),
-    borderStyle: hex ? "solid" : "dashed",
+    backgroundColor: hovered ? "rgba(16,185,129,0.18)" : "rgba(255,255,255,0.06)",
+    borderColor: hovered ? "#34d399" : "rgba(255,255,255,0.95)",
+    borderStyle: "dashed",
+    boxShadow: "0 0 0 1px rgba(0,0,0,0.45), 0 1px 2px rgba(0,0,0,0.35)",
   };
 }
 
@@ -62,7 +70,7 @@ export default function ColorZoneItem({
       role={isExample ? undefined : "button"}
       tabIndex={isExample ? -1 : 0}
       aria-disabled={isExample}
-      aria-label={isExample ? `Ví dụ: ${label}` : `${label}. Chạm để chọn`}
+      aria-label={isExample ? `Example: ${label}` : `${label}. Tap to choose`}
       onClick={() => onActivate(zone)}
       onKeyDown={handleKeyDown}
       onDragOver={(event) => {
@@ -84,7 +92,7 @@ export default function ColorZoneItem({
       }}
     >
       <span className="pointer-events-none flex flex-wrap items-center justify-center gap-1 px-1">
-        <span className="text-[11px] leading-none font-bold text-zinc-800">
+        <span className="rounded bg-white/85 px-1 text-[11px] leading-none font-bold text-zinc-800">
           {index + 1}.
         </span>
         {colorHex && (
@@ -100,13 +108,13 @@ export default function ColorZoneItem({
           </span>
         )}
         {!colorEntry && !text && (
-          <span className="text-[11px] leading-tight font-medium text-zinc-800">
+          <span className="rounded bg-white/85 px-1 text-[11px] leading-tight font-medium text-zinc-800">
             {label}
           </span>
         )}
         {isExample && (
           <span className="rounded bg-amber-300 px-1 text-[10px] font-bold text-amber-950">
-            Ví dụ
+            Example
           </span>
         )}
       </span>
@@ -114,7 +122,7 @@ export default function ColorZoneItem({
       {showTextButton && (
         <button
           type="button"
-          aria-label={`Gõ chữ cho ${label}`}
+          aria-label={`Type text for ${label}`}
           onClick={(event) => {
             event.stopPropagation();
             onOpenEditor(zone);

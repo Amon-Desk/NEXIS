@@ -10,7 +10,7 @@ import { formatTime } from "@/lib/time";
 
 interface AudioPlayerProps {
   src?: string;
-  /** Start of the active part in seconds; enables the "Nghe phần này" jump. */
+  /** Start of the active part in seconds; enables the "Play this part" jump. */
   partStartSec?: number;
 }
 
@@ -109,8 +109,8 @@ export default function AudioPlayer({ src, partStartSec }: AudioPlayerProps) {
       <button
         type="button"
         onClick={togglePlayback}
-        aria-label={playing ? "Tạm dừng bài nghe" : "Phát bài nghe"}
-        title={playing ? "Tạm dừng" : "Phát"}
+        aria-label={playing ? "Pause listening audio" : "Play listening audio"}
+        title={playing ? "Pause" : "Play"}
         className={compactIconButtonClass}
       >
         {playing ? <PauseIcon /> : <PlayIcon />}
@@ -119,8 +119,8 @@ export default function AudioPlayer({ src, partStartSec }: AudioPlayerProps) {
       <button
         type="button"
         onClick={rewind}
-        aria-label="Lùi 5 giây"
-        title="Lùi 5 giây"
+        aria-label="Rewind 5 seconds"
+        title="Rewind 5 seconds"
         className={`${compactIconButtonClass} text-[10px]`}
       >
         -5s
@@ -133,7 +133,7 @@ export default function AudioPlayer({ src, partStartSec }: AudioPlayerProps) {
         step={1}
         value={Math.min(currentSec, maxSec)}
         onChange={(event) => seekTo(Number(event.target.value))}
-        aria-label="Tua bài nghe"
+        aria-label="Seek audio"
         className={`h-1 min-w-4 flex-1 cursor-pointer accent-emerald-500 ${focusRingClass}`}
       />
 
@@ -146,12 +146,12 @@ export default function AudioPlayer({ src, partStartSec }: AudioPlayerProps) {
         <button
           type="button"
           onClick={playPart}
-          aria-label="Nghe phần này"
-          title="Nghe phần này"
+          aria-label="Play this part"
+          title="Play this part"
           className={`inline-flex h-9 shrink-0 items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-1.5 text-[11px] font-medium whitespace-nowrap text-emerald-200 transition hover:border-emerald-400 hover:bg-emerald-500/20 active:translate-y-px sm:px-2 ${focusRingClass}`}
         >
           <SkipBackIcon />
-          <span className="hidden lg:inline">Nghe phần này</span>
+          <span className="hidden lg:inline">Play this part</span>
         </button>
       )}
     </div>
@@ -176,7 +176,7 @@ function PauseIcon() {
   );
 }
 
-/** Skip-to-start icon for the "Nghe phần này" jump. */
+/** Skip-to-start icon for the "Play this part" jump. */
 function SkipBackIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 12 12" className="h-3 w-3 fill-current">

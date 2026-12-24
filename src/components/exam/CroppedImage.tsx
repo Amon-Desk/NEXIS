@@ -45,6 +45,13 @@ interface CroppedImageProps {
   zoomTrigger?: "image" | "button";
   /** Draws a light neutral matte behind transparent artwork. */
   softMatte?: boolean;
+  /**
+   * `width` fills the available width (book page column), `height` fills the
+   * available height (pinned mobile strip). Defaults to `width`.
+   */
+  fit?: "width" | "height";
+  /** Icon-only zoom badge for small thumbnails. */
+  compact?: boolean;
 }
 
 function isFullFrame(crop: ImageCrop): boolean {
@@ -85,6 +92,8 @@ export default function CroppedImage({
   zoomable = true,
   zoomTrigger = "image",
   softMatte = true,
+  fit = "width",
+  compact = false,
 }: CroppedImageProps) {
   const [measured, setMeasured] = useState<{
     key: string;
@@ -130,13 +139,15 @@ export default function CroppedImage({
       }
     : undefined;
 
-  const frameClass = `relative mx-auto w-full overflow-hidden rounded-lg border border-zinc-800 select-none ${
-    softMatte ? MATTE_CLASS : "bg-zinc-950"
-  } ${className ?? ""}`.trim();
+  const frameClass = `relative mx-auto overflow-hidden rounded-lg border border-zinc-800 select-none ${
+    fit === "height" ? "h-full w-auto max-w-full" : "w-full"
+  } ${softMatte ? MATTE_CLASS : "bg-zinc-950"} ${className ?? ""}`.trim();
   const imageClass = `${
     showCrop
       ? "pointer-events-none absolute max-w-none select-none"
-      : "block h-auto w-full select-none"
+      : fit === "height"
+        ? "block h-full w-auto max-w-none select-none"
+        : "block h-auto w-full select-none"
   } ${softMatte ? MATTE_BRIGHTNESS_CLASS : ""}`.trim();
 
   function openZoom() {
@@ -155,12 +166,21 @@ export default function CroppedImage({
     />
   );
 
-  const badge = (
+  const badge = compact ? (
+    <span className="pointer-events-none absolute right-1.5 bottom-1.5 inline-flex h-6 w-6 items-center justify-center rounded-md border border-zinc-700 bg-zinc-950/85 text-zinc-100 transition group-hover:border-emerald-500 group-hover:text-emerald-300">
+      <ZoomIcon />
+    </span>
+  ) : (
     <span className="pointer-events-none absolute right-2 bottom-2 inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-950/75 px-2.5 py-1.5 text-xs font-semibold text-zinc-100 opacity-90 backdrop-blur-sm transition group-hover:border-emerald-500 group-hover:text-emerald-300">
       <ZoomIcon />
-      Phóng to
+      Zoom in
     </span>
   );
+  const triggerClass = showCrop
+    ? "absolute inset-0"
+    : fit === "height"
+      ? "block h-full w-full"
+      : "relative block w-full";
 
   return (
     <>
@@ -168,11 +188,9 @@ export default function CroppedImage({
         {zoomable && zoomTrigger === "image" ? (
           <button
             type="button"
-            aria-label={`Phóng to hình: ${alt}`}
+            aria-label={`Zoom in on the picture: ${alt}`}
             onClick={openZoom}
-            className={`group cursor-zoom-in border-0 p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400 ${
-              showCrop ? "absolute inset-0" : "relative block w-full"
-            }`}
+            className={`group cursor-zoom-in border-0 p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400 ${triggerClass}`}
           >
             {image}
             {badge}
@@ -186,12 +204,12 @@ export default function CroppedImage({
         {zoomable && zoomTrigger === "button" && (
           <button
             type="button"
-            aria-label={`Phóng to hình: ${alt}`}
+            aria-label={`Zoom in on the picture: ${alt}`}
             onClick={openZoom}
             className={`absolute top-2 right-2 z-10 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-950/80 px-3 text-xs font-semibold text-zinc-100 backdrop-blur-sm transition hover:border-emerald-500 hover:text-emerald-300 active:translate-y-px ${focusRingClass}`}
           >
             <ZoomIcon />
-            Phóng to
+            Zoom in
           </button>
         )}
       </div>

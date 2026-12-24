@@ -167,7 +167,7 @@ export default function ImageZoomModal({
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label={alt ? `Xem ảnh phóng to: ${alt}` : "Xem ảnh phóng to"}
+      aria-label={alt ? `Zoomed picture: ${alt}` : "Zoomed picture"}
       tabIndex={-1}
       className="fixed inset-0 z-50 flex flex-col bg-zinc-950/95 outline-none backdrop-blur-sm"
     >
@@ -177,34 +177,34 @@ export default function ImageZoomModal({
             {zoom.scalePercent}%
           </span>
           <span className="hidden truncate text-xs text-zinc-400 sm:inline">
-            Cuộn hoặc chụm hai ngón để phóng to · Kéo để di chuyển
+            Scroll or pinch to zoom · Drag to move
           </span>
         </div>
 
         <div className="flex items-center gap-1.5">
           <ToolButton
-            label="Thu nhỏ"
+            label="Zoom out"
             disabled={!zoom.canZoomOut}
             onClick={zoom.zoomOut}
           >
             −
           </ToolButton>
           <ToolButton
-            label="Phóng to"
+            label="Zoom in"
             disabled={!zoom.canZoomIn}
             onClick={zoom.zoomIn}
           >
             +
           </ToolButton>
           <ToolButton
-            label="Đặt lại tỉ lệ"
+            label="Reset zoom"
             disabled={!zoom.canReset}
             onClick={zoom.reset}
           >
-            Đặt lại
+            Reset
           </ToolButton>
-          <ToolButton label="Đóng ảnh phóng to" onClick={onClose}>
-            Đóng
+          <ToolButton label="Close zoomed picture" onClick={onClose}>
+            Close
           </ToolButton>
         </div>
       </div>

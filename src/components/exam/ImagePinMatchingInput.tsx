@@ -107,7 +107,7 @@ export default function ImagePinMatchingInput({
   if (!imagePath) {
     return (
       <div className="rounded-lg border border-dashed border-zinc-700 p-6 text-center text-sm text-zinc-400">
-        Thiếu hình minh hoạ cho câu này.
+        Missing picture for this question.
       </div>
     );
   }
@@ -115,14 +115,14 @@ export default function ImagePinMatchingInput({
   return (
     <div className="space-y-3">
       <p className="text-sm text-zinc-400">
-        Kéo tên vào vị trí trên hình, hoặc chạm vào tên rồi chạm vào vị trí. Chạm
-        lại vào tên hoặc vị trí đã đặt để bỏ ra.
+        Drag a name onto a pin on the picture, or tap a name and then tap a pin.
+        Tap a name or a placed pin again to take it back.
       </p>
 
       <div className="relative w-full rounded-lg border border-zinc-800 bg-zinc-950">
         <MediaImage
           path={imagePath}
-          alt="Hình minh hoạ của câu hỏi"
+          alt="Picture for this question"
           draggable={false}
           className="block h-auto w-full rounded-lg select-none"
         />
@@ -162,7 +162,7 @@ export default function ImagePinMatchingInput({
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs font-medium text-zinc-400">
-            Đã đặt {placedCount}/{scorableCount} tên
+            Placed {placedCount}/{scorableCount} names
           </p>
           {placedCount > 0 && (
             <button
@@ -173,7 +173,7 @@ export default function ImagePinMatchingInput({
               }}
               className={`rounded text-xs font-medium text-zinc-400 underline decoration-dotted underline-offset-4 transition hover:text-zinc-200 ${focusRingClass}`}
             >
-              Xoá tất cả
+              Clear all
             </button>
           )}
         </div>

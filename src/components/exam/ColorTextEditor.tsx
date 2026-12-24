@@ -6,6 +6,7 @@ import {
   primaryButtonClass,
   secondaryButtonClass,
 } from "@/components/ui/styles";
+import ExamTextInput from "./ExamTextInput";
 
 interface ColorTextEditorProps {
   inputId: string;
@@ -36,25 +37,24 @@ export default function ColorTextEditor({
       className="space-y-2 rounded-lg border border-emerald-500/40 bg-zinc-950/80 p-3"
     >
       <label htmlFor={inputId} className="block text-sm font-medium text-zinc-200">
-        {label} — gõ từ em nghe được
+        {label} — type the word you hear
       </label>
       <div className="flex flex-wrap gap-2">
-        <input
+        <ExamTextInput
           id={inputId}
           autoFocus
           value={value}
-          onChange={(event) => onChange(event.target.value)}
-          placeholder="Nhập một từ tiếng Anh"
-          autoComplete="off"
+          onValueChange={onChange}
+          advanceOnEnter={false}
+          placeholder="Type one English word"
           autoCapitalize="off"
-          spellCheck={false}
-          className={`${inputClass} min-w-0 flex-1`}
+          boxClassName={`${inputClass} min-w-0 flex-1`}
         />
         <button type="submit" className={primaryButtonClass}>
-          Lưu
+          Save
         </button>
         <button type="button" onClick={onClose} className={secondaryButtonClass}>
-          Đóng
+          Close
         </button>
       </div>
     </form>

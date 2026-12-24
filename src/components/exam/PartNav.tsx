@@ -12,6 +12,8 @@ interface PartNavProps {
 interface PartTabsProps extends PartNavProps {
   /** Completion of each part, in the same order as `parts`. */
   progress: PartProgress[];
+  /** Matches the wider book-first body so the tabs line up with the sheet. */
+  wide?: boolean;
 }
 
 const tabBaseClass =
@@ -34,14 +36,15 @@ export function PartTabs({
   progress,
   currentIndex,
   onSelect,
+  wide = false,
 }: PartTabsProps) {
   return (
     <nav
-      aria-label="Các phần thi"
+      aria-label="Exam parts"
       className="shrink-0 border-b border-zinc-800 bg-zinc-950"
     >
       <div
-        className={`mx-auto flex w-full max-w-4xl items-center gap-1.5 overflow-x-auto px-2 [scrollbar-width:none] sm:px-4 [&::-webkit-scrollbar]:hidden ${examPartRowClass}`}
+        className={`mx-auto flex w-full ${wide ? "max-w-6xl" : "max-w-4xl"} items-center gap-1.5 overflow-x-auto px-2 [scrollbar-width:none] sm:px-4 [&::-webkit-scrollbar]:hidden ${examPartRowClass}`}
       >
         {parts.map((part, index) => {
           const active = index === currentIndex;
@@ -58,7 +61,7 @@ export function PartTabs({
               onClick={() => onSelect(index)}
               className={`${tabBaseClass} ${focusRingClass} ${tabToneClass(active, complete)}`}
             >
-              <span>Phần {index + 1}</span>
+              <span>Part {index + 1}</span>
               <span
                 className={`font-mono text-[10px] tabular-nums ${
                   active
@@ -90,7 +93,7 @@ export function PartPager({ parts, currentIndex, onSelect }: PartNavProps) {
         disabled={currentIndex <= 0}
         onClick={() => onSelect(currentIndex - 1)}
       >
-        Phần trước
+        Previous part
       </button>
       <button
         type="button"
@@ -98,7 +101,7 @@ export function PartPager({ parts, currentIndex, onSelect }: PartNavProps) {
         disabled={currentIndex >= lastIndex}
         onClick={() => onSelect(currentIndex + 1)}
       >
-        Phần tiếp
+        Next part
       </button>
     </div>
   );

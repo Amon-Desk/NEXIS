@@ -9,6 +9,7 @@ import {
   findMissingParts,
   getPartProgress,
 } from "@/lib/answers";
+import { isBookFirstLayout, resolvePartLayout } from "@/lib/partLayout";
 import type {
   ExamData,
   ExamPart,
@@ -59,9 +60,9 @@ export default function ActiveExamView({
         <h1 className="text-2xl font-bold tracking-tight text-zinc-100">
           {exam.title}
         </h1>
-        <p className="text-zinc-400">Đề thi này chưa có phần nào để làm.</p>
+        <p className="text-zinc-400">This exam has no parts to work on yet.</p>
         <Link href="/" className={secondaryButtonClass}>
-          ← Quay lại trang chủ
+          ← Back to home
         </Link>
       </section>
     );
@@ -75,6 +76,15 @@ export default function ActiveExamView({
   const examHasAudio =
     Boolean(exam.audioPath) ||
     exam.parts.some((item) => Boolean(item.audioPath));
+  // Book-first sections scroll their own panes, so they need the full height.
+  const bookFirst = isBookFirstLayout(resolvePartLayout(part));
+  const pager = (
+    <PartPager
+      parts={exam.parts}
+      currentIndex={currentPartIndex}
+      onSelect={onGoToPart}
+    />
+  );
 
   function jumpToPart(index: number) {
     onGoToPart(index);
@@ -90,6 +100,7 @@ export default function ActiveExamView({
         totalQuestions={totalQuestions}
         onSubmit={() => setSubmitOpen(true)}
         audioVisible={Boolean(audioSrc)}
+        wide={bookFirst}
         audio={
           examHasAudio ? (
             <AudioPlayer src={audioSrc} partStartSec={part.audioStartSec} />
@@ -102,24 +113,26 @@ export default function ActiveExamView({
         progress={partProgress}
         currentIndex={currentPartIndex}
         onSelect={onGoToPart}
+        wide={bookFirst}
       />
 
       {/* Single scroll container: the chrome stays put while the part scrolls. */}
       <div className={examBodyClass}>
-        <div className="mx-auto w-full max-w-4xl px-3 py-3 sm:px-6 sm:py-4">
+        <div
+          className={
+            bookFirst
+              ? "mx-auto flex w-full max-w-6xl flex-col px-3 py-3 sm:px-6 sm:py-4 lg:h-full lg:min-h-0"
+              : "mx-auto w-full max-w-4xl px-3 py-3 sm:px-6 sm:py-4"
+          }
+        >
           <PartContent
             part={part}
             answers={answers}
             onAnswerChange={onAnswerChange}
+            footer={bookFirst ? pager : undefined}
           />
 
-          <div className="mt-4">
-            <PartPager
-              parts={exam.parts}
-              currentIndex={currentPartIndex}
-              onSelect={onGoToPart}
-            />
-          </div>
+          {!bookFirst && <div className="mt-4">{pager}</div>}
         </div>
       </div>
 

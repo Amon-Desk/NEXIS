@@ -7,6 +7,7 @@ import type {
   McqQuestion,
   TrueFalseQuestion,
 } from "@/types/exam";
+import ExamTextInput from "./ExamTextInput";
 
 /** Shared props for every question input widget. */
 export interface QuestionInputProps<T> {
@@ -50,7 +51,7 @@ export function McqInput({
               {option.imagePath && (
                 <MediaImage
                   path={option.imagePath}
-                  alt={`Lựa chọn ${option.text || option.id}`}
+                  alt={`Choice ${option.text || option.id}`}
                   className="h-16 w-16 rounded object-cover"
                 />
               )}
@@ -63,13 +64,13 @@ export function McqInput({
   );
 }
 
-/** Two toggle buttons using custom labels or Đúng/Sai. */
+/** Two toggle buttons using custom labels or True/False. */
 export function TrueFalseInput({
   question,
   value,
   onChange,
 }: QuestionInputProps<string> & { question: TrueFalseQuestion }) {
-  const labels: [string, string] = question.labels ?? ["Đúng", "Sai"];
+  const labels: [string, string] = question.labels ?? ["True", "False"];
   const choices: { id: "true" | "false"; label: string }[] = [
     { id: "true", label: labels[0] },
     { id: "false", label: labels[1] },
@@ -105,14 +106,12 @@ export function FillBlankInput({
   onChange,
 }: QuestionInputProps<string>) {
   return (
-    <input
-      type="text"
+    <ExamTextInput
       value={value}
-      onChange={(event) => onChange(event.target.value)}
-      placeholder="Nhập câu trả lời..."
-      aria-label="Câu trả lời"
-      autoComplete="off"
-      className={`${inputClass} sm:max-w-md`}
+      onValueChange={onChange}
+      placeholder="Type your answer..."
+      aria-label="Answer"
+      boxClassName={`${inputClass} sm:max-w-md`}
     />
   );
 }
@@ -150,12 +149,12 @@ export function MatchingInput({
           >
             <span className="font-medium text-zinc-200">{left.text}</span>
             <select
-              aria-label={`Ghép cho ${left.text}`}
+              aria-label={`Match for ${left.text}`}
               value={value[left.id] ?? ""}
               onChange={(event) => handleSelect(left.id, event.target.value)}
               className={`${inputClass} sm:w-64 sm:shrink-0`}
             >
-              <option value="">-- Chọn --</option>
+              <option value="">-- Choose --</option>
               {question.rightItems.map((right) => (
                 <option key={right.id} value={right.id}>
                   {right.text}

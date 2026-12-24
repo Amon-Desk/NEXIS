@@ -20,19 +20,25 @@ interface PinTargetProps {
   onDrop: (event: DragEvent<HTMLButtonElement>) => void;
 }
 
+/**
+ * HUD visibility over busy photos: opaque pins by default, a bright emerald
+ * ring while a name is waiting to be placed, solid jade once assigned.
+ */
 function pinClass(
   isExample: boolean,
   occupied: boolean,
   hovered: boolean,
   awaitingLabel: boolean,
 ): string {
-  if (isExample) return "border-amber-400 bg-amber-400/90 text-amber-950";
-  if (occupied) return "border-emerald-400 bg-emerald-500 text-white";
-  if (hovered) return "border-sky-300 bg-sky-500/30 text-sky-50";
-  if (awaitingLabel) {
-    return "border-emerald-400 border-dashed bg-emerald-500/15 text-emerald-200";
+  if (isExample) return "border-amber-300 bg-amber-400 text-amber-950";
+  if (occupied) return "border-emerald-200 bg-emerald-500 text-white";
+  if (hovered) {
+    return "border-sky-200 bg-sky-500 text-white ring-4 ring-sky-400/40";
   }
-  return "border-zinc-300 bg-zinc-950/75 text-zinc-100 hover:border-emerald-400";
+  if (awaitingLabel) {
+    return "border-emerald-100 bg-emerald-500 text-emerald-950 ring-4 ring-emerald-400/50";
+  }
+  return "border-zinc-500 bg-zinc-900 text-zinc-100 hover:border-emerald-300";
 }
 
 /** One numbered pin positioned over the picture. */
@@ -51,10 +57,12 @@ export default function PinTarget({
   const isExample = exampleText !== undefined;
   const letter = targetLetter(index);
   const label = isExample
-    ? `Ví dụ: ${exampleText} tại vị trí ${letter}`
+    ? `Example: ${exampleText} at position ${letter}`
     : occupiedText
-      ? `Vị trí ${letter}: ${occupiedText}. Nhấn để bỏ tên`
-      : `Vị trí ${letter}`;
+      ? `Position ${letter}: ${occupiedText}. Press to remove the name`
+      : `Position ${letter}`;
+  // Awaiting pins pulse and grow so the student sees where a name can go.
+  const raised = hovered || awaitingLabel;
 
   return (
     <button
@@ -72,12 +80,14 @@ export default function PinTarget({
         if (isExample) return;
         onDrop(event);
       }}
-      className={`absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 text-xs font-bold shadow transition select-none ${pinClass(
+      className={`absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 text-xs font-bold shadow-md transition select-none ${
+        raised ? "z-10 scale-110" : "z-0"
+      } ${awaitingLabel ? "animate-pulse" : ""} ${pinClass(
         isExample,
         Boolean(occupiedText),
         hovered,
         awaitingLabel,
-      )} ${hovered ? "scale-110" : ""} ${focusRingClass}`}
+      )} ${focusRingClass}`}
       style={{ left: `${target.x}%`, top: `${target.y}%` }}
     >
       {letter}
@@ -85,12 +95,12 @@ export default function PinTarget({
         <span
           className={`absolute top-full left-1/2 mt-1 max-w-36 -translate-x-1/2 truncate rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap shadow ${
             isExample
-              ? "border-amber-400/70 bg-amber-950/90 text-amber-200"
-              : "border-emerald-400/70 bg-emerald-950/90 text-emerald-200"
+              ? "border-amber-300 bg-amber-950 text-amber-100"
+              : "border-emerald-300 bg-emerald-950 text-emerald-100"
           }`}
         >
           {occupiedText}
-          {isExample ? " · Ví dụ" : ""}
+          {isExample ? " · Example" : ""}
         </span>
       )}
     </button>
