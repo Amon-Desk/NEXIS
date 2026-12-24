@@ -87,14 +87,24 @@ function describeAccepted(
   return parts.join(PART_SEPARATOR) || NOT_ANSWERED;
 }
 
+export interface ColorReviewOptions {
+  /**
+   * Teacher Studio shows `zone.note`; students only ever see "Vùng N" because
+   * the note spells out the expected answer.
+   */
+  showZoneNotes?: boolean;
+}
+
 /** One review row per scorable zone; examples and distractors are skipped. */
 export function buildColorReview(
   question: ImageColorDropQuestion,
   answer: UserAnswer | undefined,
+  options: ColorReviewOptions = {},
 ): QuestionReview[] {
   const given = isColorDropAnswer(answer) ? answer : {};
   return scorableColorZones(question).map((zone, index) => {
-    const zoneName = zone.note?.trim() || `Vùng ${index + 1}`;
+    const note = options.showZoneNotes ? zone.note?.trim() : "";
+    const zoneName = note || `Vùng ${index + 1}`;
     return {
       id: `${question.id}:${zone.id}`,
       number: question.number + index,

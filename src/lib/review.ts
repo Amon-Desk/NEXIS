@@ -118,10 +118,16 @@ function describeCorrectAnswer(question: Question): string {
   }
 }
 
+export interface AnswerReviewOptions {
+  /** Shows teacher-only zone notes; off for the student result screen. */
+  showZoneNotes?: boolean;
+}
+
 /** Builds a per-question review of the student's answers for the result screen. */
 export function buildAnswerReview(
   exam: ExamData,
   answers: UserAnswersMap,
+  options: AnswerReviewOptions = {},
 ): QuestionReview[] {
   const review: QuestionReview[] = [];
 
@@ -133,7 +139,7 @@ export function buildAnswerReview(
         continue;
       }
       if (question.type === "image_color_drop") {
-        review.push(...buildColorReview(question, answer));
+        review.push(...buildColorReview(question, answer, options));
         continue;
       }
       review.push({

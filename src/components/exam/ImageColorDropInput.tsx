@@ -22,8 +22,12 @@ interface ImageColorDropInputProps {
   onChange: (value: ColorDropAnswer) => void;
 }
 
-function zoneTitle(zone: ImageColorZone, index: number): string {
-  return zone.note?.trim() || `Zone ${index + 1}`;
+/**
+ * Student-facing name of a zone. `zone.note` describes the expected answer and
+ * is teacher-only, so it is never rendered here.
+ */
+function zoneLabel(index: number): string {
+  return `Vùng ${index + 1}`;
 }
 
 /** Listen, colour and write task: drag colours onto zones and type words. */
@@ -141,80 +145,90 @@ export default function ImageColorDropInput({
         text zone to type a word.
       </p>
 
-      <ColorPaletteBar
-        palette={question.palette}
-        selectedId={selectedColorId}
-        onSelect={setSelectedColorId}
-        onDragStartColor={(id) => {
-          setDragColorId(id);
-          setSelectedColorId(null);
-        }}
-        onDragEndColor={() => setDragColorId(null)}
-      />
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-4">
+        <div className="order-2 min-w-0 flex-1 space-y-3 lg:order-1">
+          <div className="relative w-full rounded-lg border border-zinc-800 bg-zinc-950">
+            <MediaImage
+              path={imagePath}
+              alt="Picture for this question"
+              draggable={false}
+              className="block h-auto w-full rounded-lg select-none"
+            />
 
-      <div className="relative w-full rounded-lg border border-zinc-800 bg-zinc-950">
-        <MediaImage
-          path={imagePath}
-          alt="Picture for this question"
-          draggable={false}
-          className="block h-auto w-full rounded-lg select-none"
-        />
+            <div className="absolute inset-0">
+              {question.zones.map((zone, index) => {
+                const answer = answerFor(zone);
+                return (
+                  <ColorZoneItem
+                    key={zone.id}
+                    zone={zone}
+                    index={index}
+                    label={zoneLabel(index)}
+                    colorHex={
+                      (answer.color
+                        ? paletteById.get(answer.color)?.hex
+                        : undefined) ?? null
+                    }
+                    text={(answer.text ?? "").trim()}
+                    hovered={dragOverZoneId === zone.id}
+                    onActivate={handleZoneClick}
+                    onOpenEditor={openEditor}
+                    onDragOverZone={(item) => setDragOverZoneId(item.id)}
+                    onDragLeaveZone={handleDragLeave}
+                    onDropZone={handleDrop}
+                  />
+                );
+              })}
+            </div>
+          </div>
 
-        <div className="absolute inset-0">
-          {question.zones.map((zone, index) => {
-            const answer = answerFor(zone);
-            return (
-              <ColorZoneItem
-                key={zone.id}
-                zone={zone}
-                index={index}
-                label={zoneTitle(zone, index)}
-                colorHex={
-                  (answer.color ? paletteById.get(answer.color)?.hex : undefined) ??
-                  null
-                }
-                text={(answer.text ?? "").trim()}
-                hovered={dragOverZoneId === zone.id}
-                onActivate={handleZoneClick}
-                onOpenEditor={openEditor}
-                onDragOverZone={(item) => setDragOverZoneId(item.id)}
-                onDragLeaveZone={handleDragLeave}
-                onDropZone={handleDrop}
-              />
-            );
-          })}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-medium text-zinc-400">
+              Filled {filledCount}/{scorableTotal} zones
+            </p>
+            {filledCount > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  closeEditor();
+                  setSelectedColorId(null);
+                  onChange({});
+                }}
+                className={`rounded text-xs font-medium text-zinc-400 underline decoration-dotted underline-offset-4 transition hover:text-zinc-200 ${focusRingClass}`}
+              >
+                Clear all
+              </button>
+            )}
+          </div>
+
+          {editingZone && (
+            <ColorTextEditor
+              inputId={editorInputId}
+              label={zoneLabel(editingIndex)}
+              value={draftText}
+              onChange={setDraftText}
+              onSubmit={handleEditorSubmit}
+              onClose={closeEditor}
+            />
+          )}
         </div>
-      </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-medium text-zinc-400">
-          Filled {filledCount}/{scorableTotal} zones
-        </p>
-        {filledCount > 0 && (
-          <button
-            type="button"
-            onClick={() => {
-              closeEditor();
+        {/* Colour palette: beside the picture on desktop, sticky while the
+            long picture scrolls; a wrapping bar above it on small screens. */}
+        <aside className="order-1 lg:sticky lg:top-2 lg:order-2 lg:w-40 lg:shrink-0">
+          <ColorPaletteBar
+            stacked
+            palette={question.palette}
+            selectedId={selectedColorId}
+            onSelect={setSelectedColorId}
+            onDragStartColor={(id) => {
+              setDragColorId(id);
               setSelectedColorId(null);
-              onChange({});
             }}
-            className={`rounded text-xs font-medium text-zinc-400 underline decoration-dotted underline-offset-4 transition hover:text-zinc-200 ${focusRingClass}`}
-          >
-            Clear all
-          </button>
-        )}
+            onDragEndColor={() => setDragColorId(null)}
+          />
+        </aside>
       </div>
-
-      {editingZone && (
-        <ColorTextEditor
-          inputId={editorInputId}
-          label={zoneTitle(editingZone, editingIndex)}
-          value={draftText}
-          onChange={setDraftText}
-          onSubmit={handleEditorSubmit}
-          onClose={closeEditor}
-        />
-      )}
     </div>
   );
 }

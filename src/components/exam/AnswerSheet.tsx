@@ -34,13 +34,21 @@ const TRUE_FALSE_LABELS: [string, string] = ["True", "False"];
 
 /**
  * Picture of one row. Rows of a shared page read the copy drawn beside them,
- * so only a question with its own cropped region keeps a thumbnail.
+ * so only a question with its own cropped region keeps a thumbnail. A page the
+ * surrounding layout already draws (a pinned part page or a scene) counts as
+ * drawn too, so scene questions never repeat their picture.
  */
-function rowMediaFor(question: Question, pagePath?: string): RowMedia {
+function rowMediaFor(
+  question: Question,
+  pagePath: string | undefined,
+  pinned: ReadonlySet<string>,
+): RowMedia {
+  const path = question.imagePath;
   const readsPage =
-    pagePath !== undefined &&
-    question.imagePath === pagePath &&
-    !question.imageCrop;
+    path !== undefined &&
+    path !== "" &&
+    !question.imageCrop &&
+    (path === pagePath || pinned.has(path));
   if (!readsPage) return rowMedia(question);
   return { zoomable: question.zoomable ?? true, sharedPage: true };
 }
@@ -81,6 +89,7 @@ export default function AnswerSheet({
   const rows = items.filter((item) => !clozeIds.has(item.question.id));
   const segments = groupPageRows(rows, { pinnedPaths });
   const hasSharedPage = segments.some((segment) => segment.page !== undefined);
+  const pinned = new Set(pinnedPaths ?? []);
 
   function renderRow(
     { question, ordinal }: NumberedQuestion,
@@ -89,7 +98,7 @@ export default function AnswerSheet({
     const raw = answers[question.id];
     const value = typeof raw === "string" ? raw : "";
     const onChange = (next: string) => onAnswerChange(question.id, next);
-    const media = rowMediaFor(question, pagePath);
+    const media = rowMediaFor(question, pagePath, pinned);
     const style = resolveOptionStyle(question, part);
 
     if (question.type === "mcq") {

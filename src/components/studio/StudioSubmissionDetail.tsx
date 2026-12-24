@@ -77,7 +77,9 @@ export default function StudioSubmissionDetail({
       }
       setState({
         phase: "ready",
-        review: buildAnswerReview(outcome.exam, asAnswersMap(answersJson)),
+        review: buildAnswerReview(outcome.exam, asAnswersMap(answersJson), {
+          showZoneNotes: true,
+        }),
       });
     }
 
