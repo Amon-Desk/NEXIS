@@ -1,0 +1,7 @@
+# Dependencies for scripts/pdf_prep.py (Cambridge PDF/audio preparation).
+# Install: pip install -r scripts/requirements-pdf.txt
+pymupdf>=1.24
+Pillow>=10.0
+
+# Optional: OCR for scanned pages (header detection on non-text PDFs).
+# rapidocr-onnxruntime>=1.3
