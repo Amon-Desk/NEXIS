@@ -215,6 +215,7 @@
               "kind": "color",
               "isExample": true,
               "exampleColor": "brown",
+              "acceptedColors": ["brown"],
               "note": "Example: cake in the cupboard (brown)"
             },
             {
