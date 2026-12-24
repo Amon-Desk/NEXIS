@@ -10,7 +10,7 @@ def pdf_to_trimmed_images(
     zoom=2.0,
     padding=12,
     white_threshold=235,
-    top_cut_ratio=0.10,
+    top_cut_ratio=0.07,
     bottom_cut_ratio=0.04,
 ):
     os.makedirs(output_dir, exist_ok=True)
@@ -49,18 +49,11 @@ def pdf_to_trimmed_images(
 if __name__ == "__main__":
     pdf_file = "raw images/cambridge_english_starters_1_SB_2018.pdf"
 
-    # (output_dir, first_page, end_page_exclusive, enabled)
-    jobs = [
-        # Test 1: trang 5 -> 17 (tạm tắt để không đè ảnh st-01 đã căn tọa độ)
-        ("raw images/st-01", 5, 18, False),
-        # Test 2: trang 18 -> 30
-        ("raw images/st-02", 18, 31, True),
-        # Test 3: trang 31 -> 43
-        ("raw images/st-03", 31, 44, True),
-    ]
+    # Test 2: trang 18 -> 30
+    pdf_to_trimmed_images(pdf_file, "raw images/st-02", pages=list(range(18, 31)))
 
-    for output_dir, start_page, end_page, enabled in jobs:
-        if not enabled:
-            print(f"Bỏ qua (đang tắt): {output_dir}")
-            continue
-        pdf_to_trimmed_images(pdf_file, output_dir, pages=list(range(start_page, end_page)))
+    # Test 3: trang 31 -> 43
+    pdf_to_trimmed_images(pdf_file, "raw images/st-03", pages=list(range(31, 44)))
+
+    # Test 1: trang 5 -> 17 (đang tạm tắt để không đè ảnh st-01 đã căn tọa độ; bỏ dấu # nếu muốn xuất)
+     pdf_to_trimmed_images(pdf_file, "raw images/st-01", pages=list(range(5, 18)))
