@@ -2,13 +2,15 @@
 
 import { useState, type DragEvent } from "react";
 import PinTarget from "@/components/exam/PinTarget";
+import MediaImage from "@/components/ui/MediaImage";
 import { focusRingClass } from "@/components/ui/styles";
 import { scorablePinLabels, targetLetter } from "@/lib/imageScoring";
 import type { ImagePinMatchingQuestion } from "@/types/exam";
 
 interface ImagePinMatchingInputProps {
   question: ImagePinMatchingQuestion;
-  imageUrl: string | undefined;
+  /** Storage key or resolved URL of the picture; resolved by `MediaImage`. */
+  imagePath: string | undefined;
   value: Record<string, string>;
   onChange: (value: Record<string, string>) => void;
 }
@@ -16,7 +18,7 @@ interface ImagePinMatchingInputProps {
 /** Listen-and-draw-lines picture task: drag name chips onto numbered pins. */
 export default function ImagePinMatchingInput({
   question,
-  imageUrl,
+  imagePath,
   value,
   onChange,
 }: ImagePinMatchingInputProps) {
@@ -102,7 +104,7 @@ export default function ImagePinMatchingInput({
     if (labelId) placeLabel(labelId, targetId);
   }
 
-  if (!imageUrl) {
+  if (!imagePath) {
     return (
       <div className="rounded-lg border border-dashed border-zinc-700 p-6 text-center text-sm text-zinc-400">
         Thiếu hình minh hoạ cho câu này.
@@ -118,9 +120,8 @@ export default function ImagePinMatchingInput({
       </p>
 
       <div className="relative w-full rounded-lg border border-zinc-800 bg-zinc-950">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={imageUrl}
+        <MediaImage
+          path={imagePath}
           alt="Hình minh hoạ của câu hỏi"
           draggable={false}
           className="block h-auto w-full rounded-lg select-none"

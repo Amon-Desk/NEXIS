@@ -4,6 +4,7 @@ import { useState, type DragEvent } from "react";
 import ColorPaletteBar from "@/components/exam/ColorPaletteBar";
 import ColorTextEditor from "@/components/exam/ColorTextEditor";
 import ColorZoneItem from "@/components/exam/ColorZoneItem";
+import MediaImage from "@/components/ui/MediaImage";
 import { focusRingClass } from "@/components/ui/styles";
 import { isZoneFilled, scorableColorZones } from "@/lib/imageScoring";
 import type {
@@ -15,7 +16,8 @@ import type {
 
 interface ImageColorDropInputProps {
   question: ImageColorDropQuestion;
-  imageUrl: string | undefined;
+  /** Storage key or resolved URL of the picture; resolved by `MediaImage`. */
+  imagePath: string | undefined;
   value: ColorDropAnswer;
   onChange: (value: ColorDropAnswer) => void;
 }
@@ -27,7 +29,7 @@ function zoneTitle(zone: ImageColorZone, index: number): string {
 /** Listen, colour and write task: drag colours onto zones and type words. */
 export default function ImageColorDropInput({
   question,
-  imageUrl,
+  imagePath,
   value,
   onChange,
 }: ImageColorDropInputProps) {
@@ -124,7 +126,7 @@ export default function ImageColorDropInput({
     setDragOverZoneId((current) => (current === zone.id ? null : current));
   }
 
-  if (!imageUrl) {
+  if (!imagePath) {
     return (
       <div className="rounded-lg border border-dashed border-zinc-700 p-6 text-center text-sm text-zinc-400">
         Thiếu hình minh hoạ cho câu này.
@@ -151,9 +153,8 @@ export default function ImageColorDropInput({
       />
 
       <div className="relative w-full rounded-lg border border-zinc-800 bg-zinc-950">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={imageUrl}
+        <MediaImage
+          path={imagePath}
           alt="Hình minh hoạ của câu hỏi"
           draggable={false}
           className="block h-auto w-full rounded-lg select-none"

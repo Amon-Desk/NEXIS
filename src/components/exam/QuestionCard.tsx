@@ -8,7 +8,7 @@ import {
   isPinAnswerMap,
   questionPointCount,
 } from "@/lib/imageScoring";
-import { getMediaUrl } from "@/lib/media";
+import MediaImage from "@/components/ui/MediaImage";
 import type { Question, UserAnswer } from "@/types/exam";
 import ImageColorDropInput from "./ImageColorDropInput";
 import ImagePinMatchingInput from "./ImagePinMatchingInput";
@@ -39,7 +39,6 @@ export default function QuestionCard({
 }: QuestionCardProps) {
   const isImageType = isImageQuestion(question);
   const imagePath = question.imagePath ?? (isImageType ? fallbackImagePath : undefined);
-  const imageUrl = getMediaUrl(imagePath);
   const stringValue = typeof value === "string" ? value : "";
   const answered = isAnswerFilled(value);
   const numberLabel = `Câu ${formatLocalNumber(ordinal, questionPointCount(question))}`;
@@ -67,10 +66,9 @@ export default function QuestionCard({
         )}
       </div>
 
-      {imageUrl && !isImageType && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={imageUrl}
+      {imagePath && !isImageType && (
+        <MediaImage
+          path={imagePath}
           alt={`Hình minh hoạ cho ${numberLabel}`}
           className="max-h-64 w-auto rounded-lg border border-zinc-800"
         />
@@ -99,7 +97,7 @@ export default function QuestionCard({
       {question.type === "image_pin_matching" && (
         <ImagePinMatchingInput
           question={question}
-          imageUrl={imageUrl}
+          imagePath={imagePath}
           value={isPinAnswerMap(value) ? value : {}}
           onChange={onChange}
         />
@@ -107,7 +105,7 @@ export default function QuestionCard({
       {question.type === "image_color_drop" && (
         <ImageColorDropInput
           question={question}
-          imageUrl={imageUrl}
+          imagePath={imagePath}
           value={isColorDropAnswer(value) ? value : {}}
           onChange={onChange}
         />

@@ -8,6 +8,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import MediaImage from "@/components/ui/MediaImage";
 import { focusRingClass } from "@/components/ui/styles";
 import {
   croppedAspectRatio,
@@ -20,7 +21,8 @@ import { useImageZoom } from "./useImageZoom";
 const STAGE_PADDING_PX = 12;
 
 interface ImageZoomModalProps {
-  src: string;
+  /** Storage key, root-relative `public/` path or absolute URL of the picture. */
+  path: string;
   alt: string;
   /** Visible window in percent of the original image; full image when omitted. */
   crop?: ImageCrop;
@@ -56,7 +58,7 @@ function ToolButton({ label, disabled, onClick, children }: ToolButtonProps) {
  * shown; wheel, pinch, drag and double tap are handled by `useImageZoom`.
  */
 export default function ImageZoomModal({
-  src,
+  path,
   alt,
   crop,
   naturalSize,
@@ -68,13 +70,13 @@ export default function ImageZoomModal({
 
   const [viewportBox, setViewportBox] = useState({ width: 0, height: 0 });
   const [measured, setMeasured] = useState<{
-    src: string;
+    key: string;
     width: number;
     height: number;
   } | null>(null);
 
   const measuredSize =
-    measured && measured.src === src
+    measured && measured.key === path
       ? { width: measured.width, height: measured.height }
       : undefined;
   const aspect = croppedAspectRatio(
@@ -99,10 +101,10 @@ export default function ImageZoomModal({
       const { naturalWidth: width, naturalHeight: height } = img;
       if (width <= 0 || height <= 0) return;
       setMeasured((current) =>
-        current && current.src === src ? current : { src, width, height },
+        current && current.key === path ? current : { key: path, width, height },
       );
     },
-    [src],
+    [path],
   );
 
   useEffect(() => {
@@ -217,10 +219,9 @@ export default function ImageZoomModal({
           className="absolute overflow-hidden rounded-lg bg-[#f3f3ef] shadow-2xl shadow-black/60"
           style={stageStyle}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <MediaImage
             ref={captureImage}
-            src={src}
+            path={path}
             alt={alt}
             draggable={false}
             onLoad={(event) => captureImage(event.currentTarget)}

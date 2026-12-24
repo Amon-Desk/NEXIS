@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type PointerEvent as ReactPointerEvent } from "react";
+import MediaImage from "@/components/ui/MediaImage";
 import {
   MIN_ZONE_SIZE,
   clampPercent,
@@ -11,7 +12,8 @@ import type { ImageQuestion } from "@/lib/examEdit";
 import { targetLetter } from "@/lib/imageScoring";
 
 interface CoordinateCanvasProps {
-  imageUrl: string;
+  /** Storage key, root-relative `public/` path or absolute URL of the picture. */
+  imagePath: string;
   question: ImageQuestion;
   selectedId: string | null;
   onSelect: (id: string | null) => void;
@@ -38,7 +40,7 @@ function percentAt(frame: HTMLDivElement, clientX: number, clientY: number) {
 
 /** Image with a percent-coordinate overlay for editing pins and colour zones. */
 export default function CoordinateCanvas({
-  imageUrl,
+  imagePath,
   question,
   selectedId,
   onSelect,
@@ -107,9 +109,8 @@ export default function CoordinateCanvas({
   return (
     <div className="space-y-2">
       <div className="relative w-full overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={imageUrl}
+        <MediaImage
+          path={imagePath}
           alt="Exam picture"
           draggable={false}
           className="pointer-events-none block h-auto w-full select-none"

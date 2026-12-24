@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import MediaImage from "@/components/ui/MediaImage";
 import { focusRingClass } from "@/components/ui/styles";
 import {
   croppedAspectRatio,
@@ -21,8 +22,8 @@ const MATTE_CLASS = "bg-[#f3f3ef]";
 const MATTE_BRIGHTNESS_CLASS = "brightness-[0.97]";
 
 interface CroppedImageProps {
-  /** Resolved media URL (`getMediaUrl(...)`), not the raw storage path. */
-  src: string;
+  /** Storage key, root-relative `public/` path or absolute URL of the picture. */
+  path: string;
   alt: string;
   /** Visible window in percent of the original image; full image when omitted. */
   crop?: ImageCrop;
@@ -75,7 +76,7 @@ function ZoomIcon() {
  * corner button) opens the zoom lightbox.
  */
 export default function CroppedImage({
-  src,
+  path,
   alt,
   crop,
   naturalSize,
@@ -86,7 +87,7 @@ export default function CroppedImage({
   softMatte = true,
 }: CroppedImageProps) {
   const [measured, setMeasured] = useState<{
-    src: string;
+    key: string;
     width: number;
     height: number;
   } | null>(null);
@@ -98,15 +99,15 @@ export default function CroppedImage({
       const { naturalWidth: width, naturalHeight: height } = img;
       if (width <= 0 || height <= 0) return;
       setMeasured((current) =>
-        current && current.src === src ? current : { src, width, height },
+        current && current.key === path ? current : { key: path, width, height },
       );
     },
-    [src],
+    [path],
   );
 
   const region = normalizeCrop(crop);
   const measuredSize =
-    measured && measured.src === src
+    measured && measured.key === path
       ? { width: measured.width, height: measured.height }
       : undefined;
   const size = usableImageSize(naturalSize) ?? measuredSize;
@@ -143,10 +144,9 @@ export default function CroppedImage({
   }
 
   const image = (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <MediaImage
       ref={captureImage}
-      src={src}
+      path={path}
       alt={alt}
       draggable={false}
       onLoad={(event) => captureImage(event.currentTarget)}
@@ -200,7 +200,7 @@ export default function CroppedImage({
         typeof document !== "undefined" &&
         createPortal(
           <ImageZoomModal
-            src={src}
+            path={path}
             alt={alt}
             crop={region}
             naturalSize={size}

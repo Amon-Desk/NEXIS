@@ -5,7 +5,7 @@ import {
   compactIconButtonClass,
   focusRingClass,
 } from "@/components/ui/styles";
-import { getMediaUrl } from "@/lib/media";
+import { getMediaFallbackUrl, getMediaUrl } from "@/lib/media";
 import { formatTime } from "@/lib/time";
 
 interface AudioPlayerProps {
@@ -23,15 +23,21 @@ const REWIND_SEC = 5;
  */
 export default function AudioPlayer({ src, partStartSec }: AudioPlayerProps) {
   const resolvedSrc = getMediaUrl(src);
+  const fallbackSrc = getMediaFallbackUrl(src);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   // A part without audio must not clear the source of the running element, so
   // the last resolved source is kept until another part provides one.
   const [activeSrc, setActiveSrc] = useState<string | undefined>(resolvedSrc);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [currentSec, setCurrentSec] = useState(0);
   const [durationSec, setDurationSec] = useState(0);
 
-  if (resolvedSrc && resolvedSrc !== activeSrc) setActiveSrc(resolvedSrc);
+  // A key the bucket does not carry yet retries the bundled `public/` copy
+  // once, so one half-uploaded bucket cannot silence a whole listening test.
+  const targetSrc =
+    failedSrc && failedSrc === resolvedSrc ? fallbackSrc : resolvedSrc;
+  if (targetSrc && targetSrc !== activeSrc) setActiveSrc(targetSrc);
 
   function startPlayback() {
     const audio = audioRef.current;
@@ -84,6 +90,11 @@ export default function AudioPlayer({ src, partStartSec }: AudioPlayerProps) {
           setPlaying(false);
           setCurrentSec(0);
           setDurationSec(0);
+        }}
+        onError={() => {
+          if (resolvedSrc && resolvedSrc !== failedSrc) {
+            setFailedSrc(resolvedSrc);
+          }
         }}
         onDurationChange={(event) =>
           setDurationSec(event.currentTarget.duration || 0)

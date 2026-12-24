@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/styles";
 import type { PercentRect } from "@/lib/coords";
 import { movePin, updateZoneRect } from "@/lib/examEdit";
-import { getMediaUrl } from "@/lib/media";
 
 /** Teacher Studio panel for editing image pins and colour zones of an exam. */
 export default function StudioCoordinateEditor() {
@@ -25,9 +24,8 @@ export default function StudioCoordinateEditor() {
   const partIndex = activeEntry ? Number(activeEntry.key.split(":")[0]) : -1;
   const partImage =
     exam && partIndex >= 0 ? exam.parts[partIndex]?.imagePath : undefined;
-  const imageUrl = question
-    ? getMediaUrl(question.imagePath ?? partImage)
-    : undefined;
+  // Raw path of the picture; `CoordinateCanvas` resolves it for display.
+  const imagePath = question ? (question.imagePath ?? partImage) : undefined;
 
   function handleMovePin(id: string, x: number, y: number) {
     if (!question || question.type !== "image_pin_matching") return;
@@ -117,9 +115,9 @@ export default function StudioCoordinateEditor() {
 
               <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
                 <div>
-                  {imageUrl ? (
+                  {imagePath ? (
                     <CoordinateCanvas
-                      imageUrl={imageUrl}
+                      imagePath={imagePath}
                       question={question}
                       selectedId={editor.selectedMarkerId}
                       onSelect={editor.selectMarker}

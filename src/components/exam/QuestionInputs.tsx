@@ -1,7 +1,7 @@
 "use client";
 
+import MediaImage from "@/components/ui/MediaImage";
 import { inputClass, optionBaseClass } from "@/components/ui/styles";
-import { getMediaUrl } from "@/lib/media";
 import type {
   MatchingQuestion,
   McqQuestion,
@@ -24,7 +24,6 @@ export function McqInput({
     <ul className="space-y-2">
       {question.options.map((option) => {
         const selected = value === option.id;
-        const imageUrl = getMediaUrl(option.imagePath);
 
         return (
           <li key={option.id}>
@@ -48,10 +47,9 @@ export function McqInput({
                   <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
                 )}
               </span>
-              {imageUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={imageUrl}
+              {option.imagePath && (
+                <MediaImage
+                  path={option.imagePath}
                   alt={`Lựa chọn ${option.text || option.id}`}
                   className="h-16 w-16 rounded object-cover"
                 />

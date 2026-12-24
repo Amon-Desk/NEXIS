@@ -1,9 +1,9 @@
 "use client";
 
 import { useId, useState } from "react";
+import MediaImage from "@/components/ui/MediaImage";
 import { cardClass, focusRingClass } from "@/components/ui/styles";
 import { isImageQuestion, questionPointCount } from "@/lib/imageScoring";
-import { getMediaUrl } from "@/lib/media";
 import type {
   ExamPart,
   Question,
@@ -51,7 +51,6 @@ export default function PartContent({
 }: PartContentProps) {
   const [expanded, setExpanded] = useState(false);
   const instructionId = useId();
-  const imageUrl = getMediaUrl(part.imagePath);
   // Image questions render their own overlay canvas, so hide the plain banner.
   const hasImageQuestion = part.questions.some(isImageQuestion);
   const instruction = part.instruction;
@@ -94,10 +93,9 @@ export default function PartContent({
         </div>
       )}
 
-      {imageUrl && !hasImageQuestion && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={imageUrl}
+      {part.imagePath && !hasImageQuestion && (
+        <MediaImage
+          path={part.imagePath}
           alt={`Hình minh hoạ cho ${part.title}`}
           className="max-h-72 w-auto rounded-lg border border-zinc-800"
         />
