@@ -55,11 +55,12 @@ export default function StartScreen({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    // Only the student name is required; class and teacher fields are optional.
     const name = studentName.trim();
     const klass = className.trim();
 
-    if (!name || !klass) {
-      setError("Vui lòng nhập đầy đủ họ tên và lớp.");
+    if (!name) {
+      setError("Vui lòng nhập họ và tên.");
       return;
     }
 
@@ -134,7 +135,8 @@ export default function StartScreen({
                 Đã tìm thấy bài làm dở
               </p>
               <p className="text-xs text-amber-200/80">
-                {savedDraft.studentName} · {savedDraft.className}
+                {savedDraft.studentName}
+                {savedDraft.className ? ` · ${savedDraft.className}` : ""}
               </p>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row">
@@ -181,7 +183,6 @@ export default function StartScreen({
               id="class-name"
               name="className"
               type="text"
-              required
               value={className}
               onChange={(event) => setClassName(event.target.value)}
               className={inputClass}
@@ -189,6 +190,11 @@ export default function StartScreen({
           </div>
 
           <TeacherAccessFields access={access} />
+
+          <p className="text-xs text-zinc-400">
+            Chỉ bắt buộc nhập Họ và tên. Lớp, Tên giáo viên và Mã báo bài có thể
+            để trống.
+          </p>
 
           {error && (
             <p role="alert" className="text-sm font-medium text-rose-400">

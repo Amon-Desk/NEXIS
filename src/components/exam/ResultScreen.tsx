@@ -66,7 +66,7 @@ export default function ResultScreen({
   const review = SHOW_CORRECT_ANSWERS ? buildAnswerReview(exam, answers) : [];
   const infoItems = [
     { label: "Học sinh", value: studentName },
-    { label: "Lớp", value: className },
+    { label: "Lớp", value: className || "—" },
     { label: "Giáo viên", value: teacherName || "—" },
     { label: "Thời gian làm bài", value: formatTime(durationSec) },
   ];

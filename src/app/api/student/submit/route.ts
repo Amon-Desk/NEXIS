@@ -36,11 +36,16 @@ function invalid(error: string): Response {
   return Response.json(payload, { status: 400 });
 }
 
-/** Validates the graded result payload; null when required fields are missing. */
+/**
+ * Validates the graded result payload; null when the required `studentName`
+ * or the structural `examId` is missing.
+ */
 function parseSubmission(raw: unknown): SubmissionFields | null {
   const result = asPlainObject(raw);
   if (!result) return null;
 
+  // `studentName` is the only field the student must fill in. Class and
+  // teacher name stay optional and fall back to empty strings.
   const studentName = normalizeText(result.studentName, 120);
   const examId = normalizeText(result.examId, 120);
   if (!studentName || !examId) return null;
