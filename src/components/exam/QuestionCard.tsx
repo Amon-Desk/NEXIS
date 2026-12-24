@@ -2,10 +2,11 @@
 
 import { isAnswerFilled } from "@/lib/answers";
 import {
-  formatQuestionRange,
+  formatLocalNumber,
   isColorDropAnswer,
   isImageQuestion,
   isPinAnswerMap,
+  questionPointCount,
 } from "@/lib/imageScoring";
 import { getMediaUrl } from "@/lib/media";
 import type { Question, UserAnswer } from "@/types/exam";
@@ -20,6 +21,8 @@ import {
 
 interface QuestionCardProps {
   question: Question;
+  /** Part-local number of this question, e.g. `1` or `1–5` for an image task. */
+  ordinal: number;
   value: UserAnswer | undefined;
   onChange: (value: UserAnswer) => void;
   /** Part-level image used by image questions without their own `imagePath`. */
@@ -29,6 +32,7 @@ interface QuestionCardProps {
 /** Renders one question with the input widget matching its type. */
 export default function QuestionCard({
   question,
+  ordinal,
   value,
   onChange,
   fallbackImagePath,
@@ -38,13 +42,11 @@ export default function QuestionCard({
   const imageUrl = getMediaUrl(imagePath);
   const stringValue = typeof value === "string" ? value : "";
   const answered = isAnswerFilled(value);
-  const numberLabel = isImageType
-    ? formatQuestionRange(question)
-    : `Câu ${question.number}`;
+  const numberLabel = `Câu ${formatLocalNumber(ordinal, questionPointCount(question))}`;
 
   return (
     <article
-      className={`space-y-4 rounded-xl border p-4 transition-colors sm:p-5 ${
+      className={`space-y-3 rounded-xl border p-3.5 transition-colors sm:p-4 ${
         answered
           ? "border-emerald-500/40 bg-zinc-900/90 shadow-[0_0_0_1px_rgba(16,185,129,0.12)]"
           : "border-zinc-800 bg-zinc-900/90"
@@ -52,7 +54,7 @@ export default function QuestionCard({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
-          <p className="text-xs font-semibold tracking-wide text-emerald-400 uppercase">
+          <p className="text-xs font-semibold tracking-wide text-emerald-400">
             {numberLabel}
           </p>
           <p className="text-zinc-100">{question.prompt}</p>
@@ -69,7 +71,7 @@ export default function QuestionCard({
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={imageUrl}
-          alt={`Hình minh hoạ cho câu ${question.number}`}
+          alt={`Hình minh hoạ cho ${numberLabel}`}
           className="max-h-64 w-auto rounded-lg border border-zinc-800"
         />
       )}

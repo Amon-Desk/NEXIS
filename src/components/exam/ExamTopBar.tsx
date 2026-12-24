@@ -1,5 +1,7 @@
-import { primaryButtonClass } from "@/components/ui/styles";
+import type { ReactNode } from "react";
+import { compactPrimaryButtonClass } from "@/components/ui/styles";
 import { formatTime } from "@/lib/time";
+import { examTopRowClass } from "./examLayout";
 
 interface ExamTopBarProps {
   title: string;
@@ -7,6 +9,10 @@ interface ExamTopBarProps {
   answeredCount: number;
   totalQuestions: number;
   onSubmit: () => void;
+  /** Middle slot: the inline mini audio player. */
+  audio?: ReactNode;
+  /** False when the active part has no audio: the slot collapses, playback continues. */
+  audioVisible?: boolean;
 }
 
 const TIMER_WARN_SEC = 5 * 60;
@@ -22,45 +28,71 @@ function timerToneClass(remainingSec: number): string {
   return "border-zinc-800 bg-zinc-900 text-zinc-100";
 }
 
-/** Sticky exam bar: title, progress, countdown timer and submit button. */
+/**
+ * Fixed 48px exam bar: truncated title, inline mini audio player, total
+ * progress, countdown timer and submit button all on one row.
+ */
 export default function ExamTopBar({
   title,
   remainingSec,
   answeredCount,
   totalQuestions,
   onSubmit,
+  audio,
+  audioVisible = false,
 }: ExamTopBarProps) {
   return (
-    <header className="sticky top-0 z-20 border-b border-zinc-800 bg-zinc-950/90 backdrop-blur">
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-1.5 px-4 py-2.5 sm:px-6">
-        <div className="flex items-center gap-3">
-          <h1
-            title={title}
-            className="min-w-0 flex-1 truncate text-sm font-semibold text-zinc-100 sm:text-base"
-          >
-            {title}
-          </h1>
+    <header className="shrink-0 border-b border-zinc-800 bg-zinc-950">
+      <div
+        className={`mx-auto flex w-full max-w-4xl items-center gap-1 px-2 sm:gap-2 sm:px-4 ${examTopRowClass}`}
+      >
+        {/* Phones drop the title so the audio controls get the whole free width. */}
+        <h1
+          title={title}
+          className="hidden min-w-0 max-w-[32%] flex-1 truncate text-sm font-semibold text-zinc-100 sm:block lg:max-w-[240px] lg:flex-none"
+        >
+          {title}
+        </h1>
 
-          <span
-            role="timer"
-            aria-label="Thời gian còn lại"
-            className={`shrink-0 rounded-md border px-2 py-1 font-mono text-base font-semibold tabular-nums sm:text-lg ${timerToneClass(remainingSec)}`}
+        {audio && (
+          <div
+            className={
+              audioVisible
+                ? "flex min-w-0 flex-1 items-center justify-center"
+                : "hidden"
+            }
           >
-            {formatTime(remainingSec)}
+            {audio}
+          </div>
+        )}
+
+        <span
+          title={`Đã làm ${answeredCount}/${totalQuestions} câu`}
+          className="ml-auto shrink-0 rounded-md border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-zinc-300"
+        >
+          <span className="sr-only sm:not-sr-only">Đã làm </span>
+          <span className="font-mono tabular-nums">
+            {answeredCount}/{totalQuestions}
           </span>
+          <span className="sr-only sm:not-sr-only"> câu</span>
+        </span>
 
-          <button
-            type="button"
-            onClick={onSubmit}
-            className={`${primaryButtonClass} shrink-0`}
-          >
-            Nộp bài
-          </button>
-        </div>
+        <span
+          role="timer"
+          aria-label="Thời gian còn lại"
+          className={`shrink-0 rounded-md border px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums sm:text-sm ${timerToneClass(remainingSec)}`}
+        >
+          {formatTime(remainingSec)}
+        </span>
 
-        <p className="text-xs text-zinc-400">
-          Đã làm {answeredCount}/{totalQuestions} câu
-        </p>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={onSubmit}
+          className={`${compactPrimaryButtonClass} shrink-0`}
+        >
+          Nộp bài
+        </button>
       </div>
     </header>
   );

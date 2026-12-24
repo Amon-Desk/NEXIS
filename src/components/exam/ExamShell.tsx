@@ -34,9 +34,6 @@ export default function ExamShell({ exam }: ExamShellProps) {
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [currentPartIndex, setCurrentPartIndex] = useState(0);
   const [durationSec, setDurationSec] = useState(0);
-  const [seek, setSeek] = useState<{ sec?: number; trigger: number }>({
-    trigger: 0,
-  });
 
   const deadlineRef = useRef<number | null>(null);
   const submittedRef = useRef(false);
@@ -148,11 +145,6 @@ export default function ExamShell({ exam }: ExamShellProps) {
     setPhase("active");
   }
 
-  function submitExam() {
-    if (!window.confirm("Bạn chắc chắn muốn nộp bài?")) return;
-    finishExam();
-  }
-
   function restartExam() {
     submittedRef.current = false;
     deadlineRef.current = null;
@@ -166,7 +158,6 @@ export default function ExamShell({ exam }: ExamShellProps) {
     setStartedAt(null);
     setCurrentPartIndex(0);
     setDurationSec(0);
-    setSeek({ trigger: 0 });
   }
 
   function updateAnswer(questionId: string, value: UserAnswer) {
@@ -175,13 +166,6 @@ export default function ExamShell({ exam }: ExamShellProps) {
 
   function goToPart(index: number) {
     setCurrentPartIndex(Math.min(Math.max(0, index), Math.max(0, partCount - 1)));
-    // Clear the pending seek so a new part's audio never inherits it.
-    setSeek((prev) => ({ ...prev, sec: undefined }));
-  }
-
-  function jumpToPartAudio(sec: number | undefined) {
-    if (sec === undefined) return;
-    setSeek((prev) => ({ sec, trigger: prev.trigger + 1 }));
   }
 
   if (phase === "start") {
@@ -220,11 +204,9 @@ export default function ExamShell({ exam }: ExamShellProps) {
       currentPartIndex={currentPartIndex}
       answers={answers}
       remainingSec={remainingSec}
-      seek={seek}
-      onSubmit={submitExam}
+      onSubmit={finishExam}
       onAnswerChange={updateAnswer}
       onGoToPart={goToPart}
-      onJumpToPartAudio={jumpToPartAudio}
     />
   );
 }

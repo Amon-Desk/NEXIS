@@ -154,7 +154,7 @@ export default function ImageColorDropInput({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={imageUrl}
-          alt={`Hình minh hoạ cho câu ${question.number}`}
+          alt="Hình minh hoạ của câu hỏi"
           draggable={false}
           className="block h-auto w-full rounded-lg select-none"
         />

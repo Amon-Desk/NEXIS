@@ -17,11 +17,48 @@ export interface CatalogItem {
   tags?: string[];
 }
 
+/** Crop rectangle in percent of the original image (0-100, origin top-left). */
+export interface ImageCrop {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** Natural pixel size of the original image; lets layouts reserve space. */
+export interface ImageSize {
+  width: number;
+  height: number;
+}
+
+/** Responsive layout used to render one exam section (part). */
+export type SectionLayout =
+  | "interactive_canvas"
+  | "split_media_left"
+  | "question_list"
+  | "paired_scenes";
+
+/** Visual style of a question's answer choices. */
+export type OptionStyle =
+  | "abc_horizontal"
+  | "tick_cross_right"
+  | "yes_no_toggle"
+  | "unscramble_side"
+  | "inline_cloze";
+
 interface QuestionBase {
   id: string;
   number: number;
   prompt: string;
   imagePath?: string;
+  /** Crop of `imagePath`; coordinates stay relative to the original image. */
+  imageCrop?: ImageCrop;
+  imageSize?: ImageSize;
+  /** Overrides the section `optionStyle` for this question. */
+  optionStyle?: OptionStyle;
+  /** Scene id shared by questions rendered together ("paired_scenes" layout). */
+  sceneGroupId?: string;
+  zoomable?: boolean;
   /** Defaults to 1 when omitted. */
   points?: number;
 }
@@ -136,6 +173,15 @@ export interface ExamPart {
   audioStartSec?: number;
   passage?: string;
   imagePath?: string;
+  /** Crop of `imagePath`; inherited by questions without their own crop. */
+  imageCrop?: ImageCrop;
+  imageSize?: ImageSize;
+  /** Responsive layout for this section; defaults to a plain question list. */
+  layout?: SectionLayout;
+  /** Default answer-choice style for the section's questions. */
+  optionStyle?: OptionStyle;
+  showHintText?: boolean;
+  zoomable?: boolean;
   questions: Question[];
 }
 

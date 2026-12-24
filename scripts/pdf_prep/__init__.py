@@ -14,6 +14,7 @@ from typing import Any
 __version__ = "1.0.0"
 
 AUDIO_EXTENSIONS = (".mp3", ".m4a", ".wav", ".ogg")
+MIN_RENDER_DPI = 180
 MIN_TEXT_CHARS = 20
 TOP_BAND_RATIO = 0.2
 SPREAD_RATIO = 1.2
@@ -72,6 +73,14 @@ def write_text(path: str | Path, content: str) -> None:
 def as_posix(value: str | Path) -> str:
     """Normalise a path for plan/manifest files (forward slashes everywhere)."""
     return Path(value).as_posix()
+
+
+def relative_posix(path: str | Path, root: str | Path) -> str:
+    """Posix path relative to root when possible, otherwise the full path."""
+    try:
+        return as_posix(Path(path).relative_to(Path(root)))
+    except ValueError:
+        return as_posix(path)
 
 
 def iso_now() -> str:

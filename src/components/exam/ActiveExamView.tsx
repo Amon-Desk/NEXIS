@@ -1,8 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useCallback, useState } from "react";
 import { secondaryButtonClass } from "@/components/ui/styles";
-import { countAnswered, countQuestions } from "@/lib/answers";
+import {
+  countAnswered,
+  countQuestions,
+  findMissingParts,
+  getPartProgress,
+} from "@/lib/answers";
 import type {
   ExamData,
   ExamPart,
@@ -13,6 +19,8 @@ import AudioPlayer from "./AudioPlayer";
 import ExamTopBar from "./ExamTopBar";
 import PartContent from "./PartContent";
 import { PartPager, PartTabs } from "./PartNav";
+import SubmitCheckDialog from "./SubmitCheckDialog";
+import { examBodyClass, examShellClass } from "./examLayout";
 
 interface ActiveExamViewProps {
   exam: ExamData;
@@ -21,26 +29,30 @@ interface ActiveExamViewProps {
   currentPartIndex: number;
   answers: UserAnswersMap;
   remainingSec: number;
-  seek: { sec?: number; trigger: number };
+  /** Final submission; the submit check dialog already asked the student. */
   onSubmit: () => void;
   onAnswerChange: (questionId: string, value: UserAnswer) => void;
   onGoToPart: (index: number) => void;
-  onJumpToPartAudio: (sec: number | undefined) => void;
 }
 
-/** The running exam: top bar, part tabs, shared audio and question content. */
+/** The running exam: compact chrome rows above a single scrolling body. */
 export default function ActiveExamView({
   exam,
   part,
   currentPartIndex,
   answers,
   remainingSec,
-  seek,
   onSubmit,
   onAnswerChange,
   onGoToPart,
-  onJumpToPartAudio,
 }: ActiveExamViewProps) {
+  const [submitOpen, setSubmitOpen] = useState(false);
+  const closeSubmit = useCallback(() => setSubmitOpen(false), []);
+  const confirmSubmit = useCallback(() => {
+    setSubmitOpen(false);
+    onSubmit();
+  }, [onSubmit]);
+
   if (!part) {
     return (
       <section className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-start gap-4 px-4 py-10 sm:px-6">
@@ -57,52 +69,70 @@ export default function ActiveExamView({
 
   const totalQuestions = countQuestions(exam);
   const answeredCount = countAnswered(exam, answers);
+  const partProgress = exam.parts.map((item) => getPartProgress(item, answers));
+  const missingParts = findMissingParts(exam, answers);
   const audioSrc = part.audioPath ?? exam.audioPath;
-  const partAudioStartSec = part.audioStartSec;
-  const canJumpToPartAudio = partAudioStartSec !== undefined && Boolean(audioSrc);
+  const examHasAudio =
+    Boolean(exam.audioPath) ||
+    exam.parts.some((item) => Boolean(item.audioPath));
+
+  function jumpToPart(index: number) {
+    onGoToPart(index);
+    setSubmitOpen(false);
+  }
 
   return (
-    <div className="flex w-full flex-1 flex-col">
+    <div className={examShellClass}>
       <ExamTopBar
         title={exam.title}
         remainingSec={remainingSec}
         answeredCount={answeredCount}
         totalQuestions={totalQuestions}
-        onSubmit={onSubmit}
+        onSubmit={() => setSubmitOpen(true)}
+        audioVisible={Boolean(audioSrc)}
+        audio={
+          examHasAudio ? (
+            <AudioPlayer src={audioSrc} partStartSec={part.audioStartSec} />
+          ) : undefined
+        }
       />
 
-      <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6">
-        <PartTabs
-          parts={exam.parts}
-          currentIndex={currentPartIndex}
-          onSelect={onGoToPart}
-        />
+      <PartTabs
+        parts={exam.parts}
+        progress={partProgress}
+        currentIndex={currentPartIndex}
+        onSelect={onGoToPart}
+      />
 
-        {/* One audio element for the whole shell so switching parts never interrupts playback. */}
-        <AudioPlayer
-          src={audioSrc}
-          seekToSec={seek.sec}
-          seekTrigger={seek.trigger}
-        >
-          {canJumpToPartAudio && (
-            <button
-              type="button"
-              className={`${secondaryButtonClass} w-full sm:w-auto`}
-              onClick={() => onJumpToPartAudio(partAudioStartSec)}
-            >
-              Nghe từ đầu phần này
-            </button>
-          )}
-        </AudioPlayer>
+      {/* Single scroll container: the chrome stays put while the part scrolls. */}
+      <div className={examBodyClass}>
+        <div className="mx-auto w-full max-w-4xl px-3 py-3 sm:px-6 sm:py-4">
+          <PartContent
+            part={part}
+            answers={answers}
+            onAnswerChange={onAnswerChange}
+          />
 
-        <PartContent part={part} answers={answers} onAnswerChange={onAnswerChange} />
-
-        <PartPager
-          parts={exam.parts}
-          currentIndex={currentPartIndex}
-          onSelect={onGoToPart}
-        />
+          <div className="mt-4">
+            <PartPager
+              parts={exam.parts}
+              currentIndex={currentPartIndex}
+              onSelect={onGoToPart}
+            />
+          </div>
+        </div>
       </div>
+
+      {submitOpen && (
+        <SubmitCheckDialog
+          missingParts={missingParts}
+          answeredCount={answeredCount}
+          totalQuestions={totalQuestions}
+          onGoToPart={jumpToPart}
+          onConfirm={confirmSubmit}
+          onClose={closeSubmit}
+        />
+      )}
     </div>
   );
 }

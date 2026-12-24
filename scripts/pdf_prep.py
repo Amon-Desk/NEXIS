@@ -6,7 +6,9 @@ Examples (run from the repository root):
     python scripts/pdf_prep.py run --plan work/movers/plan.json
 
 Only the output folder is ever written: the source PDFs/audio and the app
-folders (src/, data/, public/) are read-only for this tool.
+folders (src/, data/, public/) are read-only for this tool. Media goes to
+<out>/r2/ (uploaded), review packs to <out>/ai-pack/ and coordinate-grid
+overlays to <out>/_ai_grid/ (both local-only).
 """
 from __future__ import annotations
 
@@ -24,7 +26,7 @@ from pdf_prep import (  # noqa: E402
 from pdf_prep import exporter, scanner  # noqa: E402
 
 DEFAULT_LEVEL = "movers"
-DEFAULT_DPI = 150
+DEFAULT_DPI = 200
 DEFAULT_QUALITY = 82
 LEVEL_PREFIX = {"starters": "st", "movers": "mv", "flyers": "fl"}
 PLAN_HELP = {
@@ -41,6 +43,13 @@ EPILOG = """steps:
      flip pages[].split for two-page spreads, fix exams[].pages / keys_pages / audio
   3. run   -> writes <out>/r2/<level>/<exam-id>/ media and <out>/ai-pack/<exam-id>/
              (exam.pdf, keys.pdf, text.txt, media-manifest.json)
+             plus local-only grid copies in <out>/_ai_grid/<level>/<exam-id>/
+
+manifest pages carry exact geometry for AI exam generation:
+  width / height   -> pixel size of the exported JPG (rendered at >= 180 DPI)
+  detectedBoxes    -> embedded illustrations as {id: box_1.., x, y, w, h} in % (0-100)
+  grid             -> matching <out>/_ai_grid/... overlay (5%/10% grid + box outlines)
+_ai_grid/ is never uploaded: only the files under <out>/r2/ go to the bucket.
 """
 
 
@@ -150,7 +159,7 @@ def build_parser() -> argparse.ArgumentParser:
     scan_cmd.add_argument("--prefix", help="exam id prefix, e.g. mv (default: derived from --level)")
     scan_cmd.add_argument("--start-num", type=int, default=1, help="first exam number (default: 1)")
     scan_cmd.add_argument("--out", help="output folder (default: work/<level>)")
-    scan_cmd.add_argument("--dpi", type=int, default=DEFAULT_DPI, help="render DPI saved into the plan")
+    scan_cmd.add_argument("--dpi", type=int, default=DEFAULT_DPI, help="render DPI saved into the plan (raised to 180 minimum)")
     scan_cmd.add_argument("--quality", type=int, default=DEFAULT_QUALITY, help="JPEG quality saved into the plan")
     scan_cmd.set_defaults(func=cmd_scan)
 

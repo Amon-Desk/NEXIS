@@ -1,77 +1,175 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
-import { cardClass } from "@/components/ui/styles";
+import { useRef, useState } from "react";
+import {
+  compactIconButtonClass,
+  focusRingClass,
+} from "@/components/ui/styles";
 import { getMediaUrl } from "@/lib/media";
+import { formatTime } from "@/lib/time";
 
 interface AudioPlayerProps {
   src?: string;
-  seekToSec?: number;
-  seekTrigger?: number;
-  /** Extra actions rendered inside the audio card, e.g. the rewind button. */
-  children?: ReactNode;
+  /** Start of the active part in seconds; enables the "Nghe phần này" jump. */
+  partStartSec?: number;
 }
 
+/** Seconds skipped by the rewind button. */
+const REWIND_SEC = 5;
+
 /**
- * The single audio element of the exam room. Mounted once at shell level so
- * switching between parts never restarts playback.
+ * Inline mini audio player rendered inside the exam top bar. The shell mounts it
+ * once, so switching parts never restarts playback or resets the position.
  */
-export default function AudioPlayer({
-  src,
-  seekToSec,
-  seekTrigger,
-  children,
-}: AudioPlayerProps) {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+export default function AudioPlayer({ src, partStartSec }: AudioPlayerProps) {
   const resolvedSrc = getMediaUrl(src);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  // A part without audio must not clear the source of the running element, so
+  // the last resolved source is kept until another part provides one.
+  const [activeSrc, setActiveSrc] = useState<string | undefined>(resolvedSrc);
+  const [playing, setPlaying] = useState(false);
+  const [currentSec, setCurrentSec] = useState(0);
+  const [durationSec, setDurationSec] = useState(0);
 
-  useEffect(() => {
+  if (resolvedSrc && resolvedSrc !== activeSrc) setActiveSrc(resolvedSrc);
+
+  function startPlayback() {
     const audio = audioRef.current;
-    if (!audio || !resolvedSrc) return;
-    if (seekTrigger === undefined || seekToSec === undefined) return;
+    if (!audio) return;
+    // Autoplay policies reject play() before the first user gesture.
+    void audio.play().catch(() => undefined);
+  }
 
-    const applySeek = () => {
-      try {
-        audio.currentTime = seekToSec;
-      } catch {
-        // Some browsers reject seeking before the audio is ready.
-      }
-    };
+  function togglePlayback() {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.paused) startPlayback();
+    else audio.pause();
+  }
 
-    // readyState >= 1 means metadata is available, so seeking is safe now.
-    if (audio.readyState >= 1) {
-      applySeek();
-      return;
+  function seekTo(sec: number) {
+    const audio = audioRef.current;
+    if (!audio) return;
+    try {
+      audio.currentTime = sec;
+    } catch {
+      // Some browsers reject seeking before the audio is ready.
     }
+    setCurrentSec(Math.floor(sec));
+  }
 
-    audio.addEventListener("loadedmetadata", applySeek, { once: true });
-    return () => audio.removeEventListener("loadedmetadata", applySeek);
-  }, [resolvedSrc, seekToSec, seekTrigger]);
+  function rewind() {
+    const audio = audioRef.current;
+    if (!audio) return;
+    seekTo(Math.max(0, audio.currentTime - REWIND_SEC));
+  }
 
-  if (!resolvedSrc) return null;
+  function playPart() {
+    if (partStartSec === undefined) return;
+    seekTo(partStartSec);
+    startPlayback();
+  }
+
+  if (!activeSrc) return null;
+
+  const maxSec = Math.max(1, Math.floor(durationSec));
 
   return (
-    <section
-      aria-label="Bài nghe"
-      className={`${cardClass} space-y-3 p-3 sm:p-4`}
-    >
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-        <p className="flex shrink-0 items-center gap-2 text-sm font-medium text-zinc-300">
-          <span
-            aria-hidden="true"
-            className="h-2 w-2 rounded-full bg-emerald-400"
-          />
-          Bài nghe
-        </p>
-        <audio
-          ref={audioRef}
-          src={resolvedSrc}
-          controls
-          preload="auto"
-          className="h-11 w-full"
-        />
-      </div>
-      {children}
-    </section>
+    <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-2">
+      <audio
+        ref={audioRef}
+        src={activeSrc}
+        preload="auto"
+        onLoadStart={() => {
+          setPlaying(false);
+          setCurrentSec(0);
+          setDurationSec(0);
+        }}
+        onDurationChange={(event) =>
+          setDurationSec(event.currentTarget.duration || 0)
+        }
+        onTimeUpdate={(event) =>
+          setCurrentSec(Math.floor(event.currentTarget.currentTime))
+        }
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+      />
+
+      <button
+        type="button"
+        onClick={togglePlayback}
+        aria-label={playing ? "Tạm dừng bài nghe" : "Phát bài nghe"}
+        title={playing ? "Tạm dừng" : "Phát"}
+        className={compactIconButtonClass}
+      >
+        {playing ? <PauseIcon /> : <PlayIcon />}
+      </button>
+
+      <button
+        type="button"
+        onClick={rewind}
+        aria-label="Lùi 5 giây"
+        title="Lùi 5 giây"
+        className={`${compactIconButtonClass} text-[10px]`}
+      >
+        -5s
+      </button>
+
+      <input
+        type="range"
+        min={0}
+        max={maxSec}
+        step={1}
+        value={Math.min(currentSec, maxSec)}
+        onChange={(event) => seekTo(Number(event.target.value))}
+        aria-label="Tua bài nghe"
+        className={`h-1 min-w-4 flex-1 cursor-pointer accent-emerald-500 ${focusRingClass}`}
+      />
+
+      {/* The clock only fits once the top bar reaches its widest layout. */}
+      <span className="hidden shrink-0 font-mono text-[11px] tabular-nums text-zinc-400 lg:inline">
+        {formatTime(currentSec)} / {formatTime(durationSec)}
+      </span>
+
+      {partStartSec !== undefined && (
+        <button
+          type="button"
+          onClick={playPart}
+          aria-label="Nghe phần này"
+          title="Nghe phần này"
+          className={`inline-flex h-9 shrink-0 items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-1.5 text-[11px] font-medium whitespace-nowrap text-emerald-200 transition hover:border-emerald-400 hover:bg-emerald-500/20 active:translate-y-px sm:px-2 ${focusRingClass}`}
+        >
+          <SkipBackIcon />
+          <span className="hidden lg:inline">Nghe phần này</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Play triangle icon. */
+function PlayIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 12 12" className="h-3 w-3 fill-current">
+      <path d="M3 1.5 10.5 6 3 10.5z" />
+    </svg>
+  );
+}
+
+/** Pause bars icon. */
+function PauseIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 12 12" className="h-3 w-3 fill-current">
+      <path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z" />
+    </svg>
+  );
+}
+
+/** Skip-to-start icon for the "Nghe phần này" jump. */
+function SkipBackIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 12 12" className="h-3 w-3 fill-current">
+      <path d="M2 2h1.5v8H2zM10.5 2 4.5 6l6 4z" />
+    </svg>
   );
 }

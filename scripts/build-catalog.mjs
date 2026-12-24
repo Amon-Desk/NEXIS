@@ -15,6 +15,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkExamCrops } from "./crop-checks.mjs";
 
 const ROOT_DIR = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -122,6 +123,10 @@ function buildLevelCatalog(level) {
       const filePath = path.join(levelDir, fileName);
       const exam = readJsonFile(filePath);
       validateExam(exam, filePath);
+      const label = path.relative(ROOT_DIR, filePath);
+      for (const warning of checkExamCrops(exam, label)) {
+        console.warn(`[catalog] WARNING ${warning}`);
+      }
       if (exam.level !== level) {
         throw new Error(
           `${path.relative(ROOT_DIR, filePath)}: level "${exam.level}" does not match folder "${level}"`,

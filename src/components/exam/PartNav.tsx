@@ -1,5 +1,7 @@
 import { focusRingClass, secondaryButtonClass } from "@/components/ui/styles";
+import type { PartProgress } from "@/lib/answers";
 import type { ExamPart } from "@/types/exam";
+import { examPartRowClass } from "./examLayout";
 
 interface PartNavProps {
   parts: ExamPart[];
@@ -7,32 +9,67 @@ interface PartNavProps {
   onSelect: (index: number) => void;
 }
 
-const tabBaseClass =
-  "inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg border px-4 py-2 text-sm font-medium whitespace-nowrap transition active:translate-y-px";
+interface PartTabsProps extends PartNavProps {
+  /** Completion of each part, in the same order as `parts`. */
+  progress: PartProgress[];
+}
 
-/** Part switcher tabs shown above the active part. */
-export function PartTabs({ parts, currentIndex, onSelect }: PartNavProps) {
+const tabBaseClass =
+  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-2 text-xs font-medium whitespace-nowrap transition active:translate-y-px sm:px-2.5";
+
+/** Active tab wins over the "answered" tone so the current part stays obvious. */
+function tabToneClass(active: boolean, complete: boolean): string {
+  if (active) {
+    return "border-emerald-500 bg-emerald-600 text-white shadow-[0_2px_0_0_#065f46]";
+  }
+  if (complete) {
+    return "border-emerald-500/40 bg-emerald-500/10 text-emerald-200 hover:border-emerald-500/70";
+  }
+  return "border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700 hover:text-zinc-100";
+}
+
+/** Fixed 36px part bar: one scrollable row of tabs showing part completion. */
+export function PartTabs({
+  parts,
+  progress,
+  currentIndex,
+  onSelect,
+}: PartTabsProps) {
   return (
     <nav
       aria-label="Các phần thi"
-      className="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:overflow-visible sm:px-0"
+      className="shrink-0 border-b border-zinc-800 bg-zinc-950"
     >
-      <div className="flex gap-2 sm:flex-wrap">
+      <div
+        className={`mx-auto flex w-full max-w-4xl items-center gap-1.5 overflow-x-auto px-2 [scrollbar-width:none] sm:px-4 [&::-webkit-scrollbar]:hidden ${examPartRowClass}`}
+      >
         {parts.map((part, index) => {
           const active = index === currentIndex;
+          const done = progress[index];
+          const complete = done?.complete ?? false;
+          const answered = done?.answered ?? 0;
+          const total = done?.total ?? 0;
+
           return (
             <button
               key={part.id}
               type="button"
               aria-current={active ? "page" : undefined}
               onClick={() => onSelect(index)}
-              className={`${tabBaseClass} ${focusRingClass} ${
-                active
-                  ? "border-emerald-500 bg-emerald-600 text-white shadow-[0_2px_0_0_#065f46]"
-                  : "border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700 hover:text-zinc-100"
-              }`}
+              className={`${tabBaseClass} ${focusRingClass} ${tabToneClass(active, complete)}`}
             >
-              Phần {index + 1}
+              <span>Phần {index + 1}</span>
+              <span
+                className={`font-mono text-[10px] tabular-nums ${
+                  active
+                    ? "text-emerald-50"
+                    : complete
+                      ? "text-emerald-300"
+                      : "text-zinc-500"
+                }`}
+              >
+                {answered}/{total}
+              </span>
             </button>
           );
         })}

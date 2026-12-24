@@ -83,11 +83,13 @@ export function questionPointCount(question: Question): number {
   return question.points ?? 1;
 }
 
-/** Question header label, e.g. `Câu 1` or `Câu 1–5`. */
-export function formatQuestionRange(question: Question): string {
-  const points = questionPointCount(question);
-  if (points <= 1) return `Câu ${question.number}`;
-  return `Câu ${question.number}–${question.number + points - 1}`;
+/**
+ * Part-local number label: `1` for a single point, `1–5` for a multi-point
+ * image task, matching the numbers announced by the Cambridge audio.
+ */
+export function formatLocalNumber(ordinal: number, points: number): string {
+  if (points <= 1) return `${ordinal}`;
+  return `${ordinal}–${ordinal + points - 1}`;
 }
 
 /** True when a zone answer carries a colour or non-blank text. */

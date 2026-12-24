@@ -1,7 +1,8 @@
-"""Export R2-ready JPGs/audio plus an AI review pack (ai-pack/) per exam.
+"""Export R2-ready JPGs/audio, an AI review pack (ai-pack/) and local grid copies.
 
 Sources are only read: pages are rendered into new files and page subsets are
 inserted into brand-new PDFs, so the original PDFs are never touched.
+The `_ai_grid/` overlays are local-only and live outside the uploaded `r2/` tree.
 """
 from __future__ import annotations
 
@@ -9,11 +10,11 @@ from pathlib import Path
 from typing import Any
 
 from . import (
-    AUDIO_EXTENSIONS,
+    MIN_RENDER_DPI,
     as_posix,
-    iso_now,
     log,
     page_image_names,
+    relative_posix,
     render_page_pil,
     require_fitz,
     resolve_path,
@@ -22,6 +23,7 @@ from . import (
     write_text,
 )
 from . import audio as audio_lib
+from . import geometry, grid, manifest
 
 fitz = require_fitz()
 
@@ -50,6 +52,9 @@ def run_plan(
     plan: dict[str, Any], plan_file: Path, out_dir: Path, dpi: int = 150, quality: int = 82
 ) -> list[Path]:
     """Export every exam of the plan into out_dir/r2/<level>/ and out_dir/ai-pack/."""
+    if dpi < MIN_RENDER_DPI:
+        warn(f"render DPI {dpi} is below {MIN_RENDER_DPI}; using {MIN_RENDER_DPI} so crops stay sharp")
+        dpi = MIN_RENDER_DPI
     base_file = Path(plan_file) if plan_file else None
     exam_pdf, keys_pdf = validate_sources(plan, base_file)
     level = str(plan.get("level") or "movers").strip().lower()
@@ -97,7 +102,11 @@ def _export_exam(
     r2_dir = out_dir / "r2" / level / exam_id
     pack_dir = out_dir / "ai-pack" / exam_id
 
-    files = _export_images(active, exam_doc, r2_dir, dpi, quality)
+    renders = _export_images(
+        active, exam_doc, r2_dir, dpi=dpi, quality=quality,
+        grid_root=out_dir, level=level, exam_id=exam_id,
+    )
+    files = [item["file"] for group in renders.values() for item in group]
     files += audio_lib.export(exam.get("audio") or {}, r2_dir, base_file)
 
     number_list = [int(record["page"]) for record in active]
@@ -110,41 +119,57 @@ def _export_exam(
             files.append(target)
     files.append(_write_text_pack(exam, active, docs, keys_numbers, pack_dir / "text.txt"))
     manifest_path = pack_dir / "media-manifest.json"
-    write_json(manifest_path, _manifest(exam, level, pages, exam_id, out_dir))
+    write_json(manifest_path, manifest.build_manifest(exam, level, pages, exam_id, out_dir, renders))
     files.append(manifest_path)
+    files += [item["grid"] for group in renders.values() for item in group if item.get("grid")]
     for path in files:
         size_kb = path.stat().st_size / 1024 if path.is_file() else 0.0
-        log(f"{_relative(path, out_dir)}  ({size_kb:,.0f} KB)")
+        log(f"{relative_posix(path, out_dir)}  ({size_kb:,.0f} KB)")
     return files
 
 
-def _relative(path: Path, root: Path) -> str:
-    try:
-        return as_posix(path.relative_to(root))
-    except ValueError:
-        return as_posix(path)
+def _export_images(
+    pages: list[dict[str, Any]],
+    doc: Any,
+    r2_dir: Path,
+    dpi: int,
+    quality: int,
+    grid_root: Path,
+    level: str,
+    exam_id: str,
+) -> dict[int, list[dict[str, Any]]]:
+    """Render every 'image' page into r2_dir (spreads become -a.jpg and -b.jpg).
 
-
-def _export_images(pages: list[dict[str, Any]], doc: Any, r2_dir: Path, dpi: int, quality: int) -> list[Path]:
-    """Render every 'image' page into r2_dir (spreads become -a.jpg and -b.jpg)."""
-    outputs: list[Path] = []
+    Returns per 1-based PDF page the exported pixel size, the normalized
+    illustration boxes and the local-only `_ai_grid/` overlay of every JPG.
+    """
+    renders: dict[int, list[dict[str, Any]]] = {}
     renderable = [record for record in pages if str(record.get("role")) == "image"]
     if not renderable:
-        return outputs
+        return renders
     r2_dir.mkdir(parents=True, exist_ok=True)
     for record in renderable:
         number = int(record["page"])
         if not 1 <= number <= doc.page_count:
             warn(f"page {number} is outside the exam PDF; skipped")
             continue
+        page = doc[number - 1]
         names = page_image_names(number, bool(record.get("split")))
-        image = render_page_pil(doc[number - 1], dpi=dpi)
+        image = render_page_pil(page, dpi=dpi)
         parts = _halves(image) if len(names) == 2 else [image]
-        for name, part in zip(names, parts):
+        page_boxes = geometry.detect_boxes(page)
+        group: list[dict[str, Any]] = []
+        for index, (name, part) in enumerate(zip(names, parts)):
             target = r2_dir / name
             part.save(target, "JPEG", quality=quality, optimize=True)
-            outputs.append(target)
-    return outputs
+            boxes = geometry.slice_boxes(page_boxes, index, len(parts))
+            overlay = grid.write_grid(part, grid.grid_path(grid_root, level, exam_id, name), boxes)
+            group.append({
+                "file": target, "name": name, "width": part.width,
+                "height": part.height, "boxes": boxes, "grid": overlay,
+            })
+        renders[number] = group
+    return renders
 
 
 def _halves(image: Any) -> list[Any]:
@@ -201,47 +226,3 @@ def _write_text_pack(
                 lines += [f"[page {number}]", _page_text(doc, number) or "(no embedded text)", ""]
     write_text(target, "\n".join(lines).rstrip() + "\n")
     return target
-
-
-def _manifest(
-    exam: dict[str, Any], level: str, pages: list[dict[str, Any]], exam_id: str, out_dir: Path
-) -> dict[str, Any]:
-    """Map every exported file to its R2 path (relative to the bucket root)."""
-    folder = f"{level}/{exam_id}"
-    pack = f"ai-pack/{exam_id}"
-    r2_dir = out_dir / "r2" / level / exam_id
-    image_pages = [record for record in pages if str(record.get("role")) == "image"]
-    # Filenames are recomputed from 'split' so a manual plan edit can never go stale.
-    listed = [(record, page_image_names(int(record["page"]), bool(record.get("split")))) for record in image_pages]
-    audio = sorted(
-        f"{folder}/{path.name}"
-        for path in (r2_dir.glob("*") if r2_dir.is_dir() else [])
-        if path.is_file() and path.suffix.lower() in AUDIO_EXTENSIONS
-    )
-    return {
-        "exam_id": exam_id,
-        "level": level,
-        "title": exam.get("title"),
-        "generated_at": iso_now(),
-        "r2": {
-            "folder": folder,
-            "images": [f"{folder}/{name}" for _record, names in listed for name in names],
-            "audio": audio,
-        },
-        "pages": [
-            {
-                "page": record.get("page"),
-                "section": record.get("section"),
-                "part": record.get("part"),
-                "files": [f"{folder}/{name}" for name in names],
-            }
-            for record, names in listed
-        ],
-        "keys_pages": exam.get("keys_pages") or [],
-        "ai_pack": {
-            "exam_pdf": f"{pack}/exam.pdf",
-            "keys_pdf": f"{pack}/keys.pdf",
-            "text": f"{pack}/text.txt",
-            "manifest": f"{pack}/media-manifest.json",
-        },
-    }
