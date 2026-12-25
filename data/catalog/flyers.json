@@ -1,0 +1,26 @@
+[
+  {
+    "id": "fl1-01",
+    "level": "flyers",
+    "title": "Flyers 1 - Test 1",
+    "durationMin": 65,
+    "questionCount": 9,
+    "hasAudio": true
+  },
+  {
+    "id": "fl1-02",
+    "level": "flyers",
+    "title": "Flyers 1 - Test 2",
+    "durationMin": 65,
+    "questionCount": 9,
+    "hasAudio": true
+  },
+  {
+    "id": "fl1-03",
+    "level": "flyers",
+    "title": "Flyers 1 - Test 3",
+    "durationMin": 65,
+    "questionCount": 9,
+    "hasAudio": true
+  }
+]

@@ -9,13 +9,22 @@ Usage:
 """
 
 import argparse
+import io
 import os
 import pymupdf
 from PIL import Image, ImageFilter
 
 
 def render_page(doc, page_num: int, zoom: float = 2.0) -> Image.Image:
-    pix = doc[page_num - 1].get_pixmap(matrix=pymupdf.Matrix(zoom, zoom))
+    """Extracts the native clean page image (skipping overlay watermarks) if available."""
+    page = doc[page_num - 1]
+    imgs = page.get_images(full=True)
+    if imgs:
+        best = max(imgs, key=lambda x: x[2] * x[3])
+        if best[2] >= 1000 and best[3] >= 1200:
+            data = doc.extract_image(best[0])["image"]
+            return Image.open(io.BytesIO(data)).convert("RGB")
+    pix = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom))
     return Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
 
 
@@ -310,6 +319,104 @@ def auto_crop_movers(pdf_path: str, start_page: int, out_dir: str, zoom: float =
     print(f"Done (movers): auto-cropped {exported} images to {out_dir}")
 
 
+def auto_crop_flyers(pdf_path: str, start_page: int, out_dir: str, zoom: float = 2.0):
+    """
+    Auto-crops Flyers (18 pages per test: Test 1=5, Test 2=23, Test 3=41)
+    from watermark-free native page images.
+    """
+    doc = pymupdf.open(pdf_path)
+    exported = 0
+
+    def largest_box(page_offset: int, min_h: float = 0.14, snap: bool = True):
+        p = start_page + page_offset
+        if p < 1 or p > len(doc):
+            return None, None
+        im = render_page(doc, p, zoom)
+        boxes = find_boxes(im, min_w=0.35, min_h=min_h, max_w=0.95, max_h=0.88, thresh=215)
+        if not boxes:
+            return im, None
+        b = max(boxes, key=area)
+        return im, (snap_to_border(im, b) if snap else b)
+
+    # 1. Single-scene parts: l-p1 (+0), l-p2 (+1), l-p5 (+6), rw-p2 (+8), rw-p3 (+10), rw-p5 (+14)
+    for part_id, offset, fname in [
+        ("l-p1", 0, "scene.jpg"),
+        ("l-p2", 1, "scene.jpg"),
+        ("l-p5", 6, "scene.jpg"),
+        ("rw-p2", 8, "scene.jpg"),
+        ("rw-p3", 10, "word-bank.jpg"),
+        ("rw-p5", 14, "scene.jpg"),
+    ]:
+        im, b = largest_box(offset, min_h=0.12, snap=True)
+        if im and b:
+            save_crop(im, b, os.path.join(out_dir, part_id, fname), pad=2)
+            exported += 1
+
+    # 2. l-p3 (+3): 8 picture option boxes (A..H) in 4 rows x 2 cols
+    p_lp3 = start_page + 3
+    if p_lp3 <= len(doc):
+        im3 = render_page(doc, p_lp3, zoom)
+        h3 = im3.size[1]
+        b3 = find_boxes(im3, min_w=0.22, min_h=0.10, max_w=0.40, max_h=0.20, thresh=215)
+        b3.sort(key=lambda b: (round(((b[1] + b[3]) / 2) / (h3 * 0.15)), b[0]))
+        for letter, b in zip("abcdefgh", b3[:8]):
+            save_crop(im3, snap_to_border(im3, b), os.path.join(out_dir, "l-p3", f"{letter}.jpg"), pad=2)
+            exported += 1
+
+    # 3. l-p4 (+4, +5): 5 questions x 3 options (A, B, C). Page +4 has Ex + Q1 + Q2.
+    lp4_rows = []
+    for offset, skip_first in [(4, True), (5, False)]:
+        p = start_page + offset
+        if p > len(doc):
+            continue
+        im = render_page(doc, p, zoom)
+        w, h = im.size
+        # Detect individual boxes (~25% wide) AND occasionally merged 2-box pairs (~50% wide)
+        raw = find_boxes(im, min_w=0.20, min_h=0.14, max_w=0.58, max_h=0.24, thresh=215)
+        split_boxes = []
+        for b in raw:
+            bw_ratio = (b[2] - b[0]) / w
+            if bw_ratio > 0.42:
+                # Split merged pair cleanly in half
+                mid = (b[0] + b[2]) // 2
+                split_boxes.append((b[0], b[1], mid - 2, b[3]))
+                split_boxes.append((mid + 2, b[1], b[2], b[3]))
+            else:
+                split_boxes.append(b)
+        split_boxes.sort(key=lambda b: (b[1] + b[3]) / 2)
+        rows = []
+        for b in split_boxes:
+            cy = (b[1] + b[3]) / 2
+            if rows and abs(cy - rows[-1][0]) < h * 0.08:
+                rows[-1][1].append(b)
+            else:
+                rows.append([cy, [b]])
+        valid_rows = [sorted(r[1], key=lambda b: b[0]) for r in rows if len(r[1]) >= 3]
+        if skip_first and len(valid_rows) >= 3:
+            valid_rows = valid_rows[1:]
+        for row in valid_rows:
+            lp4_rows.append((im, row[:3]))
+
+    for qi, (im, opts) in enumerate(lp4_rows[:5], start=1):
+        for letter, b in zip(["a", "b", "c"], opts):
+            save_crop(im, snap_to_border(im, b), os.path.join(out_dir, "l-p4", f"q-{qi}-{letter}.jpg"), pad=2)
+            exported += 1
+
+    # 4. rw-p7 (+17): 3 story pictures
+    p_rwp7 = start_page + 17
+    if p_rwp7 <= len(doc):
+        im7 = render_page(doc, p_rwp7, zoom)
+        h7 = im7.size[1]
+        b7 = find_boxes(im7, min_w=0.28, min_h=0.18, max_w=0.48, max_h=0.32, thresh=215)
+        b7.sort(key=lambda b: (round(((b[1] + b[3]) / 2) / (h7 * 0.20)), b[0]))
+        for pi, b in enumerate(b7[:3], start=1):
+            save_crop(im7, snap_to_border(im7, b), os.path.join(out_dir, "rw-p7", f"pic-{pi}.jpg"), pad=2)
+            exported += 1
+
+    doc.close()
+    print(f"Done (flyers): auto-cropped {exported} images to {out_dir}")
+
+
 def detect_level(pdf_path: str) -> str:
     name = os.path.basename(pdf_path).lower()
     for lvl in ("starters", "movers", "flyers"):
@@ -321,7 +428,7 @@ def detect_level(pdf_path: str) -> str:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--pdf", required=True)
-    ap.add_argument("--level", choices=["auto", "starters", "movers"], default="auto")
+    ap.add_argument("--level", choices=["auto", "starters", "movers", "flyers"], default="auto")
     ap.add_argument("--start-page", type=int, required=True, help="1-indexed first page of the test")
     ap.add_argument("--out", required=True)
     ap.add_argument("--zoom", type=float, default=2.0)
@@ -329,5 +436,7 @@ if __name__ == "__main__":
     level = detect_level(args.pdf) if args.level == "auto" else args.level
     if level == "movers":
         auto_crop_movers(args.pdf, args.start_page, args.out, args.zoom)
+    elif level == "flyers":
+        auto_crop_flyers(args.pdf, args.start_page, args.out, args.zoom)
     else:
         auto_crop_starters(args.pdf, args.start_page, args.out, args.zoom)

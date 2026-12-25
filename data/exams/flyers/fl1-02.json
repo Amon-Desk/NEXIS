@@ -1,0 +1,265 @@
+{
+  "id": "fl1-02",
+  "level": "flyers",
+  "title": "Flyers 1 - Test 2",
+  "durationMin": 65,
+  "audioPath": "flyers/fl1-02/flyers1-2.m4a",
+  "parts": [
+    {
+      "id": "l-p1",
+      "title": "Listening - Part 1",
+      "instruction": "Listen and draw lines.",
+      "layout": "interactive_canvas",
+      "imagePath": "flyers/fl1-02/l-p1/scene.jpg",
+      "questions": [
+        {
+          "id": "l-p1-q1",
+          "number": 1,
+          "type": "image_pin_matching",
+          "prompt": "Match the 5 names to the people.",
+          "imagePath": "flyers/fl1-02/l-p1/scene.jpg",
+          "labels": [
+            {
+              "id": "n1",
+              "text": "Robert"
+            }
+          ],
+          "targets": [
+            {
+              "id": "t1",
+              "x": 18,
+              "y": 50,
+              "note": "Robert - boy trying on a belt\r\n\r\nKaty - curly-haired woman behind coats\r\n\r\nSally - woman helping little boy with shoe\r\n\r\nPaul - boy wearing hat and holding bat\r\n\r\nDaisy - girl in blue skirt with gloves"
+            }
+          ],
+          "answers": {
+            "n1": "t1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "l-p2",
+      "title": "Listening - Part 2",
+      "instruction": "Listen and write.",
+      "layout": "split_media_left",
+      "imagePath": "flyers/fl1-02/l-p2/scene.jpg",
+      "questions": [
+        {
+          "id": "l-p2-q1",
+          "number": 1,
+          "type": "fill_blank",
+          "prompt": "Question 1",
+          "acceptedAnswers": [
+            "Pegasus\r\n\r\nbasketball\r\n\r\nfamous\r\n\r\n3.45\r\n\r\nstories"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "l-p3",
+      "title": "Listening - Part 3",
+      "instruction": "Listen and write a letter in each box.",
+      "layout": "question_list",
+      "questions": []
+    },
+    {
+      "id": "l-p4",
+      "title": "Listening - Part 4",
+      "instruction": "Listen and tick (✓) the box.",
+      "layout": "question_list",
+      "optionStyle": "abc_horizontal",
+      "questions": []
+    },
+    {
+      "id": "l-p5",
+      "title": "Listening - Part 5",
+      "instruction": "Listen and colour and write.",
+      "layout": "interactive_canvas",
+      "imagePath": "flyers/fl1-02/l-p5/scene.jpg",
+      "questions": [
+        {
+          "id": "l-p5-q1",
+          "number": 1,
+          "type": "image_color_drop",
+          "prompt": "Colour and write.",
+          "imagePath": "flyers/fl1-02/l-p5/scene.jpg",
+          "palette": [
+            {
+              "id": "red",
+              "label": "Red",
+              "hex": "#ef4444"
+            },
+            {
+              "id": "blue",
+              "label": "Blue",
+              "hex": "#3b82f6"
+            },
+            {
+              "id": "green",
+              "label": "Green",
+              "hex": "#22c55e"
+            },
+            {
+              "id": "yellow",
+              "label": "Yellow",
+              "hex": "#eab308"
+            },
+            {
+              "id": "orange",
+              "label": "Orange",
+              "hex": "#f97316"
+            },
+            {
+              "id": "purple",
+              "label": "Purple",
+              "hex": "#a855f7"
+            },
+            {
+              "id": "brown",
+              "label": "Brown",
+              "hex": "#a16207"
+            }
+          ],
+          "zones": [
+            {
+              "id": "z1",
+              "x": 15,
+              "y": 45,
+              "w": 12,
+              "h": 12,
+              "kind": "color",
+              "acceptedColors": [
+                "yellow"
+              ],
+              "note": "Yellow - star on tent without parrot\r\n\r\nCAMP"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rw-p1",
+      "title": "Reading & Writing - Part 1",
+      "instruction": "Look and read. Choose the correct words and write them on the lines.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "rw-p1-q1",
+          "number": 1,
+          "type": "fill_blank",
+          "prompt": "Question 1",
+          "acceptedAnswers": [
+            "salt\r\n\r\na mechanic\r\n\r\na ring\r\n\r\na cook\r\n\r\njam\r\n\r\na flashlight\r\n\r\na comb\r\n\r\nan astronaut\r\n\r\nartists\r\n\r\ncheese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rw-p2",
+      "title": "Reading & Writing - Part 2",
+      "instruction": "Read the conversation and choose the best answer.",
+      "layout": "split_media_left",
+      "imagePath": "flyers/fl1-02/rw-p2/scene.jpg",
+      "questions": []
+    },
+    {
+      "id": "rw-p3",
+      "title": "Reading & Writing - Part 3",
+      "instruction": "Read the story. Choose a word from the box.",
+      "layout": "split_media_left",
+      "imagePath": "flyers/fl1-02/rw-p3/word-bank.jpg",
+      "questions": [
+        {
+          "id": "rw-p3-q1",
+          "number": 1,
+          "type": "fill_blank",
+          "prompt": "Question 1",
+          "acceptedAnswers": [
+            "watch\r\n\r\nwarm\r\n\r\nbored\r\n\r\ntook\r\n\r\nice\r\n\r\nDavid wants a winter swim"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rw-p4",
+      "title": "Reading & Writing - Part 4",
+      "instruction": "Read the text. Choose the right words and write them on the lines.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "rw-p4-q1",
+          "number": 1,
+          "type": "fill_blank",
+          "prompt": "Question 1",
+          "acceptedAnswers": [
+            "enough\r\n\r\nThe\r\n\r\ncalled\r\n\r\nbut\r\n\r\nits\r\n\r\nthink\r\n\r\nhearing\r\n\r\nup\r\n\r\nfew\r\n\r\nwhere"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rw-p5",
+      "title": "Reading & Writing - Part 5",
+      "instruction": "Look at the picture and read the story. Write some words to complete the sentences.",
+      "layout": "split_media_left",
+      "imagePath": "flyers/fl1-02/rw-p5/scene.jpg",
+      "questions": [
+        {
+          "id": "rw-p5-q1",
+          "number": 1,
+          "type": "fill_blank",
+          "prompt": "Question 1",
+          "acceptedAnswers": [
+            "five",
+            "five years old\r\n\r\norange",
+            "the colour orange\r\n\r\nbrushes",
+            "paint brushes\r\n\r\ntrain\r\n\r\nold newspapers",
+            "some newspapers\r\n\r\nthree hours\r\n\r\nbed and cupboards",
+            "cupboards and bed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rw-p6",
+      "title": "Reading & Writing - Part 6",
+      "instruction": "Read the diary and write the missing words. Write one word on each line.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "rw-p6-q1",
+          "number": 1,
+          "type": "fill_blank",
+          "prompt": "Question 1",
+          "acceptedAnswers": [
+            "at\r\n\r\nhour\r\n\r\nto\r\n\r\nit\r\n\r\nhad",
+            "ate",
+            "ordered",
+            "chose",
+            "bought"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rw-p7",
+      "title": "Reading & Writing - Part 7",
+      "instruction": "Look at the three pictures. Write about this story.",
+      "layout": "paired_scenes",
+      "questions": [
+        {
+          "id": "rw-p7-q1",
+          "number": 1,
+          "type": "fill_blank",
+          "prompt": "Look at the three pictures. Write about this story. Write 20 or more words.",
+          "sceneGroupId": "pic-1",
+          "imagePath": "flyers/fl1-02/rw-p7/pic-1.jpg",
+          "acceptedAnswers": [
+            "George woke up late and missed his school bus. His mother decided to take him to the station by taxi. Luckily, they arrived before the bus, and George could join his school trip.\r\n\r\n\r\nStudocu\r\n+1"
+          ]
+        }
+      ]
+    }
+  ]
+}
