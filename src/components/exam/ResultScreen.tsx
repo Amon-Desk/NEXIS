@@ -13,6 +13,7 @@ import { buildAnswerReview } from "@/lib/review";
 import type { SubmitStatus } from "@/lib/submit";
 import { formatTime } from "@/lib/time";
 import type { ExamData, ExamMode, UserAnswersMap } from "@/types/exam";
+import { BookPagePane } from "./BookMedia";
 import ResultReturnSlide from "./ResultReturnSlide";
 import ReviewAnswerCard from "./ReviewAnswerCard";
 
@@ -186,6 +187,15 @@ export default function ResultScreen({
           {exam.parts.map((part) => {
             const partItems = review.filter((item) => item.partId === part.id);
             if (partItems.length === 0) return null;
+            const partImages = part.imagePath
+              ? [part.imagePath]
+              : Array.from(
+                  new Set(
+                    part.questions
+                      .map((q) => q.imagePath)
+                      .filter((p): p is string => Boolean(p)),
+                  ),
+                );
             return (
               <div key={part.id} className="space-y-3">
                 <div className="flex items-center gap-3 border-b border-hub-border pb-2">
@@ -197,11 +207,32 @@ export default function ResultScreen({
                     {partItems.length} đúng
                   </span>
                 </div>
-                <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                  {partItems.map((item) => (
-                    <ReviewAnswerCard key={item.id} item={item} />
-                  ))}
-                </ul>
+                {partImages.length > 0 ? (
+                  <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-start">
+                    <div className="space-y-3 lg:sticky lg:top-4">
+                      {partImages.map((path, imgIndex) => (
+                        <BookPagePane
+                          key={path}
+                          path={path}
+                          alt={`Trang đề ${part.title}${partImages.length > 1 ? ` (${imgIndex + 1})` : ""}`}
+                          size={part.imageSize}
+                          zoomable={part.zoomable ?? true}
+                        />
+                      ))}
+                    </div>
+                    <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                      {partItems.map((item) => (
+                        <ReviewAnswerCard key={item.id} item={item} />
+                      ))}
+                    </ul>
+                  </div>
+                ) : (
+                  <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {partItems.map((item) => (
+                      <ReviewAnswerCard key={item.id} item={item} />
+                    ))}
+                  </ul>
+                )}
               </div>
             );
           })}
