@@ -28,6 +28,11 @@ interface QuestionCardProps {
   onChange: (value: UserAnswer) => void;
   /** Part-level image used by image questions without their own `imagePath`. */
   fallbackImagePath?: string;
+  /**
+   * Full-bleed card for interactive picture tasks: drops the card border and
+   * padding so the widget's own split grid lines up with the shared exam columns.
+   */
+  flush?: boolean;
 }
 
 /** Renders one question with the input widget matching its type. */
@@ -37,21 +42,23 @@ export default function QuestionCard({
   value,
   onChange,
   fallbackImagePath,
+  flush = false,
 }: QuestionCardProps) {
   const isImageType = isImageQuestion(question);
   const imagePath = question.imagePath ?? (isImageType ? fallbackImagePath : undefined);
   const stringValue = typeof value === "string" ? value : "";
   const answered = isAnswerFilled(value);
   const numberLabel = `Question ${formatLocalNumber(ordinal, questionPointCount(question))}`;
-
-  return (
-    <article
-      className={`space-y-3 rounded-xl border p-3.5 transition-colors sm:p-4 ${
+  const surfaceClass = flush
+    ? "space-y-3"
+    : `space-y-3 rounded-xl border p-3.5 transition-colors sm:p-4 ${
         answered
           ? "border-emerald-500/40 bg-zinc-900/90 shadow-[0_0_0_1px_rgba(16,185,129,0.12)]"
           : "border-zinc-800 bg-zinc-900/90"
-      }`}
-    >
+      }`;
+
+  return (
+    <article className={surfaceClass}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <p className="text-xs font-semibold tracking-wide text-emerald-400">

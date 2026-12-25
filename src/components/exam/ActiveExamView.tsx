@@ -18,10 +18,9 @@ import type {
 } from "@/types/exam";
 import AudioPlayer from "./AudioPlayer";
 import ExamTopBar from "./ExamTopBar";
-import PartContent from "./PartContent";
+import PartContent, { examBodyClass, examShellClass } from "./PartContent";
 import { PartPager, PartTabs } from "./PartNav";
 import SubmitCheckDialog from "./SubmitCheckDialog";
-import { examBodyClass, examShellClass } from "./examLayout";
 
 interface ActiveExamViewProps {
   exam: ExamData;
@@ -100,7 +99,6 @@ export default function ActiveExamView({
         totalQuestions={totalQuestions}
         onSubmit={() => setSubmitOpen(true)}
         audioVisible={Boolean(audioSrc)}
-        wide={bookFirst}
         audio={
           examHasAudio ? (
             <AudioPlayer src={audioSrc} partStartSec={part.audioStartSec} />
@@ -113,7 +111,6 @@ export default function ActiveExamView({
         progress={partProgress}
         currentIndex={currentPartIndex}
         onSelect={onGoToPart}
-        wide={bookFirst}
       />
 
       {/* Single scroll container: the chrome stays put while the part scrolls. */}
@@ -121,8 +118,8 @@ export default function ActiveExamView({
         <div
           className={
             bookFirst
-              ? "mx-auto flex w-full max-w-6xl flex-col px-3 py-3 sm:px-6 sm:py-4 lg:h-full lg:min-h-0"
-              : "mx-auto w-full max-w-4xl px-3 py-3 sm:px-6 sm:py-4"
+              ? "exam-container flex flex-col px-3 py-3 sm:px-6 sm:py-4 lg:h-full lg:min-h-0"
+              : "exam-container px-3 py-3 sm:px-6 sm:py-4"
           }
         >
           <PartContent

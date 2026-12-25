@@ -17,6 +17,7 @@
 ## UI & Layout Rules
 - On desktop (`lg` and up), EVERY exam part — including `image_pin_matching` and `image_color_drop` — places the picture on the left and the answer bank / labels / colour palette on the right. Stack vertically only on smaller screens.
 - Keep shared layout proportions (max width, left/right column ratios, panel gap, panel padding) as CSS variables in `src/app/globals.css` so spacing and split ratios can be tuned in one place.
+- Every exam part shares the `.exam-container`, `.exam-split-grid` and `.exam-panel` classes from `src/app/globals.css`; do not add per-part max widths or bespoke splits.
 - Keep a single screen or question type's grid/flex layout inside one `.tsx` file. Do NOT split layout wrappers across multiple small files just to lower line counts.
 
 ## Next.js 16 & Environment Rules
@@ -38,9 +39,9 @@
 
 ## File Map (open ONLY what you need)
 - Layout tokens: `src/app/globals.css`
-- Exam layout & routing: `src/components/exam/PartContent.tsx`, `src/components/exam/SplitMediaLayout.tsx`, `src/components/exam/PairedScenesLayout.tsx`, `src/components/exam/examLayout.ts`
+- Exam layout & routing: `src/components/exam/PartContent.tsx` (shell/row classes + part instruction bar), `src/components/exam/ActiveExamView.tsx`, `src/components/exam/BookSplitGroup.tsx`
 - Standard answer sheet: `src/components/exam/AnswerSheet.tsx`, `src/components/exam/ChoiceRows.tsx`, `src/components/exam/WrittenRows.tsx`, `src/components/exam/PictureMcqRow.tsx`
-- Interactive Part 1 (pin matching): `src/components/exam/ImagePinMatchingInput.tsx`, `src/components/exam/PinTarget.tsx`
-- Interactive Part 4 (colour drop): `src/components/exam/ImageColorDropInput.tsx`, `src/components/exam/ColorPaletteBar.tsx`, `src/components/exam/ColorZoneItem.tsx`, `src/components/exam/ColorTextEditor.tsx`
+- Interactive Part 1 (pin matching): `src/components/exam/ImagePinMatchingInput.tsx` (inlines its pin target + pin classes)
+- Interactive Part 4 (colour drop): `src/components/exam/ImageColorDropInput.tsx` (inlines palette bar, colour zone, text editor)
 - Studio tabs & dashboard: `src/components/studio/StudioDashboard.tsx`, `src/components/studio/StudioTabs.tsx`
 - Studio coordinate editor: `src/components/studio/StudioCoordinateEditor.tsx`, `src/components/studio/CoordinateCanvas.tsx`, `src/components/studio/PinEditorPanel.tsx`, `src/components/studio/ColorZoneEditorPanel.tsx`, `src/components/studio/useCoordinateEditor.ts`

@@ -1,7 +1,9 @@
+"use client";
+
 import { focusRingClass, secondaryButtonClass } from "@/components/ui/styles";
 import type { PartProgress } from "@/lib/answers";
 import type { ExamPart } from "@/types/exam";
-import { examPartRowClass } from "./examLayout";
+import { examPartRowClass } from "./PartContent";
 
 interface PartNavProps {
   parts: ExamPart[];
@@ -12,8 +14,6 @@ interface PartNavProps {
 interface PartTabsProps extends PartNavProps {
   /** Completion of each part, in the same order as `parts`. */
   progress: PartProgress[];
-  /** Matches the wider book-first body so the tabs line up with the sheet. */
-  wide?: boolean;
 }
 
 const tabBaseClass =
@@ -36,7 +36,6 @@ export function PartTabs({
   progress,
   currentIndex,
   onSelect,
-  wide = false,
 }: PartTabsProps) {
   return (
     <nav
@@ -44,7 +43,7 @@ export function PartTabs({
       className="shrink-0 border-b border-zinc-800 bg-zinc-950"
     >
       <div
-        className={`mx-auto flex w-full ${wide ? "max-w-6xl" : "max-w-4xl"} items-center gap-1.5 overflow-x-auto px-2 [scrollbar-width:none] sm:px-4 [&::-webkit-scrollbar]:hidden ${examPartRowClass}`}
+        className={`exam-container flex items-center gap-1.5 overflow-x-auto px-2 [scrollbar-width:none] sm:px-4 [&::-webkit-scrollbar]:hidden ${examPartRowClass}`}
       >
         {parts.map((part, index) => {
           const active = index === currentIndex;

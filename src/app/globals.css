@@ -27,6 +27,18 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
+/* Shared exam room width: the running exam body and both chrome rows. */
+.exam-container {
+  width: 100%;
+  max-width: var(--exam-max-width);
+  margin-inline: auto;
+}
+
+/* Panel inside a split grid: labels bank, colour palette, controls. */
+.exam-panel {
+  padding: var(--exam-panel-padding);
+}
+
 /* Shared 2-column grid for all exam parts (including pin matching & color drop) */
 .exam-split-grid {
   display: grid;

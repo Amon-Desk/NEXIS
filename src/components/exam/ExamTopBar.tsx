@@ -1,7 +1,9 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { compactPrimaryButtonClass } from "@/components/ui/styles";
 import { formatTime } from "@/lib/time";
-import { examTopRowClass } from "./examLayout";
+import { examTopRowClass } from "./PartContent";
 
 interface ExamTopBarProps {
   title: string;
@@ -13,8 +15,6 @@ interface ExamTopBarProps {
   audio?: ReactNode;
   /** False when the active part has no audio: the slot collapses, playback continues. */
   audioVisible?: boolean;
-  /** Matches the wider book-first body so the chrome lines up with the sheet. */
-  wide?: boolean;
 }
 
 const TIMER_WARN_SEC = 5 * 60;
@@ -42,12 +42,11 @@ export default function ExamTopBar({
   onSubmit,
   audio,
   audioVisible = false,
-  wide = false,
 }: ExamTopBarProps) {
   return (
     <header className="shrink-0 border-b border-zinc-800 bg-zinc-950">
       <div
-        className={`mx-auto flex w-full ${wide ? "max-w-6xl" : "max-w-4xl"} items-center gap-1 px-2 sm:gap-2 sm:px-4 ${examTopRowClass}`}
+        className={`exam-container flex items-center gap-1 px-2 sm:gap-2 sm:px-4 ${examTopRowClass}`}
       >
         {/* Phones drop the title so the audio controls get the whole free width. */}
         <h1
