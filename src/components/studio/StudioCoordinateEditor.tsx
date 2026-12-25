@@ -37,9 +37,9 @@ export default function StudioCoordinateEditor() {
     replaceQuestion(updateZoneRect(question, id, rect));
   }
 
-  function handleConfirmSave() {
-    setConfirmOpen(false);
-    editor.save();
+  /** Runs the save for the confirm modal, which reports the outcome itself. */
+  async function handleConfirmSave() {
+    return editor.save();
   }
 
   return (

@@ -1,53 +1,83 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import {
-  cardClass,
-  inputClass,
-  labelClass,
-  primaryButtonClass,
-  secondaryButtonClass,
-} from "@/components/ui/styles";
+import { useCallback, useEffect, useRef, useState } from "react";
+import SlideToConfirm, {
+  type SlideToConfirmState,
+} from "@/components/SlideToConfirm";
+import type { CoordinateSaveOutcome } from "@/components/studio/useCoordinateEditor";
+import { cardClass, secondaryButtonClass } from "@/components/ui/styles";
 
-/** Phrase the teacher must type before an exam file is overwritten. */
-export const SAVE_CONFIRM_PHRASE = "confirm";
+/** How long the success banner stays up before the modal closes itself. */
+const SUCCESS_HOLD_MS = 2500;
+/** How long the red error track stays before the slider re-arms. */
+const ERROR_HOLD_MS = 2000;
 
 interface StudioSaveConfirmModalProps {
-  /** Runs once the teacher typed the phrase and confirmed. */
-  onConfirm: () => void;
-  /** Closes the modal without saving; the typed phrase is discarded. */
+  /** Runs the save; resolves once the API call settles. */
+  onConfirm: () => Promise<CoordinateSaveOutcome>;
+  /** Closes the modal without saving (also runs after a successful save). */
   onCancel: () => void;
 }
 
 /**
- * Modal guard shown before an exam file is overwritten. The confirm button
- * stays disabled until the teacher types `confirm` (trimmed, any case).
+ * Slide-to-confirm guard shown before an exam file is overwritten. The teacher
+ * drags the handle instead of typing a phrase, and the modal reports the save
+ * outcome in place:
+ *
+ * - `idle` → `saving`: the handle parks and locks with a spinner.
+ * - `success`: emerald track + check icon, confirmation banner, then closes.
+ * - `error`: red track + the real API error, then resets to `idle` to retry.
  */
 export default function StudioSaveConfirmModal({
   onConfirm,
   onCancel,
 }: StudioSaveConfirmModalProps) {
-  const [phrase, setPhrase] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
-  const confirmed = phrase.trim().toLowerCase() === SAVE_CONFIRM_PHRASE;
+  const [state, setState] = useState<SlideToConfirmState>("idle");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [banner, setBanner] = useState("");
+  const closeTimer = useRef<number | null>(null);
+  const resetTimer = useRef<number | null>(null);
+  // Guards against a second slide landing before the `saving` render commits.
+  const runningRef = useRef(false);
 
   useEffect(() => {
-    inputRef.current?.focus();
+    return () => {
+      if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
+      if (resetTimer.current !== null) window.clearTimeout(resetTimer.current);
+    };
   }, []);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") onCancel();
+      if (event.key === "Escape" && state === "idle") onCancel();
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onCancel]);
+  }, [onCancel, state]);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!confirmed) return;
-    onConfirm();
-  }
+  const handleSlide = useCallback(async () => {
+    if (state !== "idle" || runningRef.current) return;
+    runningRef.current = true;
+    setState("saving");
+    setErrorMessage("");
+    const outcome = await onConfirm();
+    runningRef.current = false;
+
+    if (outcome.ok) {
+      setState("success");
+      setBanner("Đã lưu thành công. Học sinh sẽ thấy thay đổi ở lần tải tiếp theo.");
+      closeTimer.current = window.setTimeout(onCancel, SUCCESS_HOLD_MS);
+      return;
+    }
+
+    setState("error");
+    setErrorMessage(outcome.error);
+    resetTimer.current = window.setTimeout(() => {
+      resetTimer.current = null;
+      setState("idle");
+      setErrorMessage("");
+    }, ERROR_HOLD_MS);
+  }, [onCancel, onConfirm, state]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
@@ -63,54 +93,53 @@ export default function StudioSaveConfirmModal({
             id="save-exam-title"
             className="text-lg font-semibold text-zinc-100"
           >
-            Save changes to this exam?
+            Lưu thay đổi cho đề này?
           </h2>
           <p id="save-exam-body" className="text-sm text-zinc-400">
-            Your changes will affect all students and teachers using this exam.
-            Are you sure you want to continue?
+            Thay đổi sẽ áp dụng cho mọi học sinh và giáo viên dùng đề này. Kéo
+            thanh bên dưới để xác nhận lưu.
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          <div className="space-y-1.5">
-            <label htmlFor="save-exam-confirm" className={labelClass}>
-              Type{" "}
-              <span className="font-mono font-semibold text-emerald-300">
-                &quot;confirm&quot;
-              </span>{" "}
-              to proceed.
-            </label>
-            <input
-              ref={inputRef}
-              id="save-exam-confirm"
-              name="saveConfirm"
-              type="text"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="confirm"
-              value={phrase}
-              onChange={(event) => setPhrase(event.target.value)}
-              className={`${inputClass} font-mono tracking-[0.2em]`}
-            />
-          </div>
+        {banner && (
+          <p
+            role="status"
+            className="rounded-lg border border-emerald-500/50 bg-emerald-500/10 px-3 py-2 text-sm font-medium text-emerald-200"
+          >
+            {banner}
+          </p>
+        )}
 
-          <div className="flex flex-wrap justify-end gap-2">
-            <button
-              type="button"
-              onClick={onCancel}
-              className={secondaryButtonClass}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={!confirmed}
-              className={primaryButtonClass}
-            >
-              Save changes
-            </button>
-          </div>
-        </form>
+        {state === "error" && errorMessage && (
+          <p
+            role="alert"
+            className="rounded-lg border border-rose-500/50 bg-rose-500/10 px-3 py-2 text-sm font-medium text-rose-200"
+          >
+            {errorMessage}
+          </p>
+        )}
+
+        <SlideToConfirm
+          state={state}
+          label="Kéo để lưu thay đổi"
+          savingLabel="Đang lưu..."
+          successLabel="Đã lưu thành công"
+          errorLabel="Lưu thất bại, kéo để thử lại"
+          groupLabel="Xác nhận lưu thay đổi đề thi"
+          handleLabel="Kéo sang phải hoặc nhấn Enter để lưu thay đổi"
+          onConfirm={() => void handleSlide()}
+        />
+
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={state === "saving"}
+            className={secondaryButtonClass}
+          >
+            Hủy
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -19,6 +19,9 @@ import {
 } from "@/lib/studioClient";
 import type { ExamData, LevelId } from "@/types/exam";
 
+/** Result of a save attempt, so the confirm modal can show feedback. */
+export type CoordinateSaveOutcome = { ok: true } | { ok: false; error: string };
+
 /** State and actions behind the Teacher Studio coordinate editor. */
 export function useCoordinateEditor() {
   const router = useRouter();
@@ -131,8 +134,9 @@ export function useCoordinateEditor() {
     [activeEntry, replaceQuestion],
   );
 
-  const save = useCallback(async () => {
-    if (!exam || saving) return;
+  const save = useCallback(async (): Promise<CoordinateSaveOutcome> => {
+    if (!exam) return { ok: false, error: "Chưa có đề nào được tải để lưu." };
+    if (saving) return { ok: false, error: "Đang có một lần lưu khác chạy." };
     setSaving(true);
     setStatus("");
     setActionError("");
@@ -141,14 +145,15 @@ export function useCoordinateEditor() {
     if (!outcome.ok) {
       if (outcome.unauthorized) {
         router.replace("/studio/login");
-        return;
+        return { ok: false, error: outcome.error };
       }
       setActionError(outcome.error);
-      return;
+      return { ok: false, error: outcome.error };
     }
     setExam(outcome.exam);
     setSavedExam(outcome.exam);
     setStatus("Saved. Students see the new coordinates on their next load.");
+    return { ok: true };
   }, [exam, saving, router]);
 
   const reset = useCallback(() => {
@@ -195,7 +200,7 @@ export function useCoordinateEditor() {
     actionError,
     replaceQuestion,
     addAt,
-    save: () => void save(),
+    save,
     reset,
     copyJson: () => void copyJson(),
   };
