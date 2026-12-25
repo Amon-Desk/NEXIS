@@ -12,6 +12,19 @@
   --exam-right-min: 280px;
   --exam-gap: 1.25rem;
   --exam-panel-padding: 1rem;
+
+  /* Exam design tokens: defaults are the dark exam room (zinc-950 room,
+     zinc-900/90 cards, zinc-100 stems). Level and theme blocks below override
+     them, so tuning a token here restyles the whole room at once. */
+  --exam-bg: #09090b;
+  --exam-surface: rgba(24, 24, 27, 0.9);
+  --exam-border: #27272a;
+  --exam-text: #f4f4f5;
+  --exam-muted: #a1a1aa;
+  --exam-accent: #34d399;
+  --exam-radius: 0.75rem;
+  --exam-control-min-h: 2.5rem;
+  --exam-stem-size: 15px;
 }
 
 @theme inline {
@@ -53,4 +66,44 @@ body {
       minmax(0, var(--exam-left-col))
       minmax(var(--exam-right-min), var(--exam-right-col));
   }
+}
+
+/* -------------------------------------------------------------------------
+ * Exam room level & theme hooks
+ *
+ * `data-level` sits on the exam shell (`ActiveExamView`) and restyles one whole
+ * level; `data-theme` swaps the palette preset. Anything not overridden keeps
+ * the `:root` defaults, so the current exams keep their exact dark look.
+ * ---------------------------------------------------------------------- */
+
+/* Young learners: roomier touch targets. Stems stay at the 15px default so the
+   existing Starters exams (st-01 - st-03) render unchanged. */
+[data-level="starters"] {
+  --exam-control-min-h: 2.75rem;
+}
+
+[data-level="movers"] {
+  --exam-control-min-h: 2.625rem;
+}
+
+[data-level="flyers"] {
+  --exam-control-min-h: 2.5rem;
+}
+
+/* IELTS: tighter density for long reading passages. */
+[data-level="ielts"] {
+  --exam-control-min-h: 2.25rem;
+  --exam-gap: 1rem;
+  --exam-radius: 0.625rem;
+}
+
+/* Optional light "paper" preset: set `ui.theme = "paper"` in the exam JSON. */
+[data-theme="paper"] {
+  --exam-bg: #f8f7f3;
+  --exam-surface: rgba(255, 255, 255, 0.94);
+  --exam-border: #d6d3cc;
+  --exam-text: #1c1917;
+  --exam-muted: #57534e;
+  --exam-accent: #047857;
+  color-scheme: light;
 }

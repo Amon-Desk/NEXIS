@@ -27,9 +27,12 @@ import { resolveRowWidget } from "./widgets/registry";
 
 /** Class strings shared by the book-first answer sheet. */
 
-/** Sheet card that holds all rows of one section. */
+/**
+ * Sheet card that holds all rows of one section. Surface, border and radius
+ * come from the exam tokens, with the dark defaults as inline fallbacks.
+ */
 export const sheetClass =
-  "overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/90 shadow-lg shadow-black/30";
+  "overflow-hidden rounded-[var(--exam-radius,0.75rem)] border border-[color:var(--exam-border,#27272a)] bg-[color:var(--exam-surface,rgba(24,24,27,0.9))] shadow-lg shadow-black/30";
 
 /** One compact answer row: badge, stem, then the answer control. */
 export const rowClass =
@@ -37,7 +40,7 @@ export const rowClass =
 
 /** Book-style question stem next to its number badge. */
 export const stemClass =
-  "min-w-0 flex-1 font-serif text-[15px] leading-6 whitespace-pre-line text-zinc-100";
+  "min-w-0 flex-1 font-serif text-[length:var(--exam-stem-size,15px)] leading-6 whitespace-pre-line text-[color:var(--exam-text,#f4f4f5)]";
 
 /** Round question number badge. */
 export const numberClass =

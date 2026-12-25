@@ -76,7 +76,9 @@ export default function ActiveExamView({
     Boolean(exam.audioPath) ||
     exam.parts.some((item) => Boolean(item.audioPath));
   // Book-first sections scroll their own panes, so they need the full height.
-  const bookFirst = isBookFirstLayout(resolvePartLayout(part));
+  const bookFirst = isBookFirstLayout(resolvePartLayout(part), part);
+  // Level and theme CSS hooks read from `data-level` / `data-theme` below.
+  const theme = typeof exam.ui?.theme === "string" ? exam.ui.theme : undefined;
   const pager = (
     <PartPager
       parts={exam.parts}
@@ -91,7 +93,7 @@ export default function ActiveExamView({
   }
 
   return (
-    <div className={examShellClass}>
+    <div className={examShellClass} data-level={exam.level} data-theme={theme}>
       <ExamTopBar
         title={exam.title}
         remainingSec={remainingSec}

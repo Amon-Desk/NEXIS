@@ -186,7 +186,15 @@ export function resolvePartLayout(part: ExamPart): SectionLayout {
   return part.imagePath ? "split_media_left" : "question_list";
 }
 
-/** Layouts that show a book page next to the answer sheet. */
-export function isBookFirstLayout(layout: SectionLayout): boolean {
-  return layout === "split_media_left" || layout === "paired_scenes";
+/**
+ * Layouts that show a book page next to the answer sheet. Built-in book-first
+ * layouts answer on their own; a custom layout opts in with
+ * `part.ui.bookFirst = true`.
+ */
+export function isBookFirstLayout(
+  layout: SectionLayout,
+  part?: ExamPart,
+): boolean {
+  if (layout === "split_media_left" || layout === "paired_scenes") return true;
+  return part?.ui?.bookFirst === true;
 }

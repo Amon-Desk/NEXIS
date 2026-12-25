@@ -31,12 +31,18 @@ export interface ImageSize {
   height: number;
 }
 
-/** Responsive layout used to render one exam section (part). */
-export type SectionLayout =
+/** Built-in responsive layouts used to render one exam section (part). */
+export type KnownSectionLayout =
   | "interactive_canvas"
   | "split_media_left"
   | "question_list"
   | "paired_scenes";
+
+/**
+ * Responsive layout of an exam section. Known layouts keep autocomplete; any
+ * custom layout key registered in the Part Layout Registry is accepted too.
+ */
+export type SectionLayout = KnownSectionLayout | (string & {});
 
 /** Built-in visual styles of a question's answer choices. */
 export type KnownOptionStyle =
@@ -201,6 +207,8 @@ export interface ExamData {
   title: string;
   durationMin: number;
   audioPath?: string;
+  /** Optional exam-level custom config, e.g. `theme` or `chrome`. */
+  ui?: Record<string, unknown>;
   parts: ExamPart[];
 }
 

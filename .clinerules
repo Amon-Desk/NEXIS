@@ -17,11 +17,13 @@
 ## UI & Layout Rules
 - On desktop (`lg` and up), EVERY exam part — including `image_pin_matching` and `image_color_drop` — places the picture on the left and the answer bank / labels / colour palette on the right. Stack vertically only on smaller screens.
 - Keep shared layout proportions (max width, left/right column ratios, panel gap, panel padding) as CSS variables in `src/app/globals.css` so spacing and split ratios can be tuned in one place.
+- Colour, radius, touch-target and stem-size tokens live in `src/app/globals.css` as `--exam-bg`, `--exam-surface`, `--exam-border`, `--exam-text`, `--exam-muted`, `--exam-accent`, `--exam-radius`, `--exam-control-min-h`, `--exam-stem-size`; the exam shell (`ActiveExamView.tsx`) exposes `data-level` (`starters`/`movers`/`flyers`/`ielts`) and `data-theme` (`paper`) so a level or theme restyles the room from CSS only.
 - Every exam part shares the `.exam-container`, `.exam-split-grid` and `.exam-panel` classes from `src/app/globals.css`; do not add per-part max widths or bespoke splits.
 - Keep a single screen or question type's grid/flex layout inside one `.tsx` file. Do NOT split layout wrappers across multiple small files just to lower line counts.
 
 ## Custom Widgets & Interactions
 - New custom buttons, drag-and-drop tasks, or row styles must be built as self-contained components in `src/components/exam/widgets/` and registered in `src/components/exam/widgets/registry.tsx` (`registerRowWidget` / `resolveRowWidget`); never edit core exam logic for a new row style.
+- New exam section layouts must be built under `src/components/exam/layouts/` and registered in `src/components/exam/layouts/registry.tsx` (`registerPartLayout` / `resolvePartLayoutRenderer`); `PartContent.tsx` only resolves the layout and renders the registered component, and unknown layout keys fall back to `question_list`. Never edit core exam logic for a new part layout.
 - Use `src/components/exam/widgets/usePointerDrag.ts` for drag-and-drop interactions (pointer capture + tap-to-select fallback); never add external drag-and-drop packages.
 - Read optional custom JSON config from `ui` (`question.ui` / `part.ui`, with `question.ui` winning on key conflicts) instead of extending core types; keep `ExamShell.tsx`, `useExamDraft.ts`, `useSubmission.ts`, and `src/lib/server/*` untouched.
 
@@ -44,7 +46,7 @@
 
 ## File Map (open ONLY what you need)
 - Layout tokens: `src/app/globals.css`
-- Exam layout & routing: `src/components/exam/PartContent.tsx` (shell/row classes + part instruction bar), `src/components/exam/ActiveExamView.tsx`, `src/components/exam/BookMedia.tsx` (book page panes, pinned strip, thumbnails, page grouping + `BookSplitGroup`)
+- Exam layout & routing: `src/components/exam/PartContent.tsx` (shell/row classes + layout resolution, re-exports `PartInstructionBar`), `src/components/exam/layouts/registry.tsx` (Part Layout Registry: `PartLayoutProps`, `registerPartLayout`, `resolvePartLayoutRenderer`, built-in `interactive_canvas` / `split_media_left` / `paired_scenes` / `question_list` layouts + `PartInstructionBar`), `src/components/exam/ActiveExamView.tsx` (sets `data-level` / `data-theme` on the exam shell), `src/components/exam/BookMedia.tsx` (book page panes, pinned strip, thumbnails, page grouping + `BookSplitGroup`)
 - Standard answer sheet: `src/components/exam/AnswerSheet.tsx` (sheet row classes, row prop types, `ExamTextInput`, registry-driven `renderRow`), `src/components/exam/AnswerRows.tsx` (choice rows, written rows, picture MCQ strip, inline cloze), `src/components/exam/widgets/registry.tsx` (Row Widget Registry: `RowWidgetProps`, `registerRowWidget`, `resolveRowWidget`), `src/components/exam/widgets/usePointerDrag.ts` (pointer-events drag-and-drop hook with tap fallback)
 - Exam picture + zoom lightbox: `src/components/exam/CroppedImage.tsx` (renders pre-trimmed `imagePath` pictures), `src/components/exam/ImageZoomModal.tsx`, `src/components/exam/useImageZoom.ts`
 - Interactive Part 1 (pin matching): `src/components/exam/ImagePinMatchingInput.tsx` (inlines its pin target + pin classes)
