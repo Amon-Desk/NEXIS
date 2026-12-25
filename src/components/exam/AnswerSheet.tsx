@@ -240,8 +240,18 @@ export default function AnswerSheet({
   }
 
   function renderRows(list: NumberedQuestion[], pagePath?: string) {
+    const isWideGrid =
+      part.layout === "question_list" &&
+      (part.optionStyle === "tick_cross_right" ||
+        part.optionStyle === "unscramble_side");
     return (
-      <ol className="divide-y divide-hub-border">
+      <ol
+        className={
+          isWideGrid
+            ? "divide-y divide-hub-border lg:grid lg:grid-cols-2 lg:gap-px lg:divide-y-0 lg:bg-hub-border"
+            : "divide-y divide-hub-border"
+        }
+      >
         {list.map((item) => renderRow(item, pagePath))}
       </ol>
     );

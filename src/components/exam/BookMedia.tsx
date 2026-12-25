@@ -61,8 +61,11 @@ export function groupPageRows(
   return runs.map((run, index): RowSegment => {
     const { path } = run;
     if (path === undefined) return { key: `rows-${index}`, items: run.items };
-    // Every question brings its own picture region: no page beside the rows.
-    if (run.items.every(({ question }) => question.imageCrop)) {
+    // Single-question unique picture or cropped region stays inline as a row thumb.
+    if (
+      run.items.length === 1 ||
+      run.items.every(({ question }) => question.imageCrop)
+    ) {
       return { key: `crops-${index}`, items: run.items };
     }
 
@@ -150,7 +153,7 @@ export function BookThumb({
   zoomable = true,
 }: BookThumbProps) {
   return (
-    <div className="w-16 shrink-0 sm:w-20">
+    <div className="w-24 shrink-0 sm:w-28">
       <CroppedImage
         path={path}
         alt={`Picture for question ${ordinal}`}
