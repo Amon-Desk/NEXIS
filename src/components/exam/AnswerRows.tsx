@@ -93,7 +93,7 @@ export function ToggleRow({
                 aria-pressed={selected}
                 aria-label={option.ariaLabel}
                 onClick={() => onChange(selected ? "" : option.id)}
-                className={`inline-flex min-h-[48px] min-w-[52px] items-center justify-center rounded-lg border-2 text-2xl font-bold transition active:translate-y-px ${focusRingClass} ${
+                className={`inline-flex min-h-[44px] min-w-[48px] items-center justify-center border text-xl font-bold transition active:translate-y-px ${focusRingClass} ${
                   selected ? optionSelectedClass : optionIdleClass
                 }`}
               >
@@ -103,7 +103,7 @@ export function ToggleRow({
           })}
         </div>
       ) : (
-        <div className="flex shrink-0 overflow-hidden rounded-lg border-2 border-zinc-700">
+        <div className="flex shrink-0 overflow-hidden border border-hub-border">
           {options.map((option, index) => {
             const selected = value === option.id;
             return (
@@ -113,12 +113,12 @@ export function ToggleRow({
                 aria-pressed={selected}
                 aria-label={option.ariaLabel}
                 onClick={() => onChange(selected ? "" : option.id)}
-                className={`min-h-[44px] min-w-[68px] px-3 text-sm font-bold transition focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-inset focus-visible:outline-none active:translate-y-px ${
-                  index > 0 ? "border-l-2 border-zinc-700" : ""
+                className={`min-h-[40px] min-w-[64px] px-3 font-mono text-xs font-bold uppercase transition focus-visible:ring-2 focus-visible:ring-hub-accent focus-visible:ring-inset focus-visible:outline-none active:translate-y-px ${
+                  index > 0 ? "border-l border-hub-border" : ""
                 } ${
                   selected
-                    ? "bg-emerald-500/25 text-emerald-200"
-                    : "bg-zinc-950/60 text-zinc-100 hover:bg-zinc-800/70"
+                    ? "bg-hub-accent text-hub-accent-fg"
+                    : "bg-hub-bg text-hub-muted hover:bg-hub-surface-hover hover:text-hub-text"
                 }`}
               >
                 {option.label}

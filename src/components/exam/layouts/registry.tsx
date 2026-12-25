@@ -56,12 +56,12 @@ export function PartInstructionBar({
 
   return (
     <div
-      className={`rounded-lg border border-zinc-800 bg-zinc-900/70 px-3 py-2 ${
+      className={`border border-hub-border bg-hub-surface px-3 py-2 ${
         className ?? ""
       }`.trim()}
     >
-      <h2 className="flex items-baseline gap-2 text-xs leading-5 text-zinc-300">
-        <span className="shrink-0 font-semibold text-zinc-100">
+      <h2 className="flex items-baseline gap-2.5 text-xs leading-5 text-hub-muted">
+        <span className="shrink-0 font-mono text-[11px] font-semibold tracking-wider text-hub-accent uppercase">
           {part.title}
         </span>
         <span
@@ -76,9 +76,9 @@ export function PartInstructionBar({
             aria-expanded={expanded}
             aria-controls={instructionId}
             onClick={() => setExpanded((previous) => !previous)}
-            className={`shrink-0 rounded text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 ${focusRingClass}`}
+            className={`shrink-0 font-mono text-[11px] font-semibold text-hub-accent hover:underline ${focusRingClass}`}
           >
-            {expanded ? "Less" : "More"}
+            {expanded ? "Thu gọn" : "Xem thêm"}
           </button>
         )}
       </h2>
