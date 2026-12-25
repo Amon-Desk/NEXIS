@@ -22,7 +22,7 @@ import type {
   ImageColorDropQuestion,
   ImageColorZone,
 } from "@/types/exam";
-import ExamTextInput from "./ExamTextInput";
+import { ExamTextInput } from "./AnswerSheet";
 
 interface ImageColorDropInputProps {
   question: ImageColorDropQuestion;

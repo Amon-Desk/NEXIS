@@ -1,6 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { InputHTMLAttributes, ReactNode } from "react";
+import { inputClass } from "@/components/ui/styles";
 import { planCloze } from "@/lib/cloze";
 import { isPinAnswerMap } from "@/lib/imageScoring";
 import {
@@ -12,23 +13,151 @@ import {
 import { cleanStem, studentText } from "@/lib/questionText";
 import type {
   ExamPart,
+  McqQuestion,
   Question,
   UserAnswer,
   UserAnswersMap,
 } from "@/types/exam";
-import BookSplitGroup from "./BookSplitGroup";
 import {
+  FillBlankRow,
+  InlineCloze,
   LetteredChoiceRow,
+  MatchingRow,
+  PictureMcqRow,
   SelectChoiceRow,
   TickCrossRow,
   ToggleRow,
+  UnscrambleRow,
   YesNoRow,
-} from "./ChoiceRows";
-import InlineCloze from "./InlineCloze";
-import { groupPageRows } from "./pageSegments";
-import PictureMcqRow from "./PictureMcqRow";
-import { FillBlankRow, MatchingRow, UnscrambleRow } from "./WrittenRows";
-import { sheetClass } from "./sheetStyles";
+} from "./AnswerRows";
+import { BookSplitGroup, groupPageRows } from "./BookMedia";
+
+/* -------------------------------------------------------------------------
+ * Sheet styles
+ * ---------------------------------------------------------------------- */
+
+/** Class strings shared by the book-first answer sheet. */
+
+/** Sheet card that holds all rows of one section. */
+export const sheetClass =
+  "overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/90 shadow-lg shadow-black/30";
+
+/** One compact answer row: badge, stem, then the answer control. */
+export const rowClass =
+  "flex flex-wrap items-center gap-x-2.5 gap-y-2 px-3 py-2.5 sm:flex-nowrap sm:gap-3 sm:px-4";
+
+/** Book-style question stem next to its number badge. */
+export const stemClass =
+  "min-w-0 flex-1 font-serif text-[15px] leading-6 whitespace-pre-line text-zinc-100";
+
+/** Round question number badge. */
+export const numberClass =
+  "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-zinc-700 bg-zinc-950 text-xs font-bold text-emerald-300 tabular-nums";
+
+/** Idle choice button. */
+export const optionIdleClass =
+  "border-zinc-700 bg-zinc-950/60 text-zinc-100 hover:border-zinc-500 hover:bg-zinc-800/70";
+
+/** Chosen choice button. */
+export const optionSelectedClass =
+  "border-emerald-400 bg-emerald-500/20 text-emerald-300";
+
+/** Cloze gap box rendered inline in a passage. */
+export const gapInputClass =
+  "inline-block w-28 min-h-[40px] rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1 align-baseline text-[15px] text-zinc-100 outline-none transition placeholder:text-zinc-600 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 sm:w-32";
+
+/* -------------------------------------------------------------------------
+ * Row prop types
+ * ---------------------------------------------------------------------- */
+
+export type { RowMedia };
+
+/** Props shared by every choice row of the answer sheet. */
+export interface ChoiceRowProps {
+  question: McqQuestion;
+  ordinal: number;
+  value: string;
+  onChange: (value: string) => void;
+  media: RowMedia;
+}
+
+/** Props shared by every written row of the answer sheet. */
+export interface WrittenRowProps {
+  question: Question;
+  ordinal: number;
+  value: string;
+  onChange: (value: string) => void;
+  media: RowMedia;
+}
+
+/* -------------------------------------------------------------------------
+ * Shared text input
+ * ---------------------------------------------------------------------- */
+
+/** Moves focus to the next exam text input of the current answer sheet. */
+export function focusNextExamInput(current: HTMLInputElement): void {
+  const scope = current.closest("[data-answer-sheet]") ?? document;
+  const inputs = Array.from(
+    scope.querySelectorAll<HTMLInputElement>("input[data-exam-input]"),
+  );
+  const next = inputs[inputs.indexOf(current) + 1];
+  if (!next) return;
+  next.focus();
+  next.scrollIntoView({ block: "nearest" });
+}
+
+interface ExamTextInputProps
+  extends Omit<
+    InputHTMLAttributes<HTMLInputElement>,
+    "type" | "value" | "onChange"
+  > {
+  value: string;
+  onValueChange: (value: string) => void;
+  /** Enter jumps to the next gap of the section; off lets a form submit. */
+  advanceOnEnter?: boolean;
+  /** Replaces the default input styling (e.g. inline cloze gap boxes). */
+  boxClassName?: string;
+}
+
+/**
+ * Text gap input wired for exam typing: no autocorrect, no spellcheck and
+ * Enter advancing to the next gap of the section.
+ */
+export function ExamTextInput({
+  value,
+  onValueChange,
+  advanceOnEnter = true,
+  boxClassName,
+  onKeyDown,
+  className,
+  ...rest
+}: ExamTextInputProps) {
+  return (
+    <input
+      {...rest}
+      type="text"
+      value={value}
+      onChange={(event) => onValueChange(event.target.value)}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        if (event.key !== "Enter" || !advanceOnEnter) return;
+        event.preventDefault();
+        focusNextExamInput(event.currentTarget);
+      }}
+      data-exam-input=""
+      autoComplete="off"
+      autoCorrect="off"
+      autoCapitalize="none"
+      spellCheck={false}
+      enterKeyHint="next"
+      className={boxClassName ?? `${inputClass} ${className ?? ""}`.trim()}
+    />
+  );
+}
+
+/* -------------------------------------------------------------------------
+ * Answer sheet
+ * ---------------------------------------------------------------------- */
 
 const TRUE_FALSE_LABELS: [string, string] = ["True", "False"];
 
@@ -212,3 +341,4 @@ export default function AnswerSheet({
     </div>
   );
 }
+

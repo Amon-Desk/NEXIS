@@ -6,7 +6,6 @@ import {
 import { scrambleTiles } from "@/lib/questionText";
 import type {
   ExamPart,
-  ImageCrop,
   ImageSize,
   McqQuestion,
   OptionStyle,
@@ -23,7 +22,6 @@ export interface NumberedQuestion {
 /** Book picture attached to a single answer row (section pictures stay left). */
 export interface RowMedia {
   path?: string;
-  crop?: ImageCrop;
   size?: ImageSize;
   zoomable?: boolean;
   /** True when the row's page is already drawn beside it, so it has no thumb. */
@@ -48,7 +46,6 @@ export function numberQuestions(questions: Question[]): NumberedQuestion[] {
 export function rowMedia(question: Question): RowMedia {
   return {
     path: question.imagePath,
-    crop: question.imageCrop,
     size: question.imageSize,
     zoomable: question.zoomable ?? true,
   };
@@ -58,7 +55,6 @@ export function rowMedia(question: Question): RowMedia {
 export interface SceneGroup {
   key: string;
   imagePath?: string;
-  crop?: ImageCrop;
   size?: ImageSize;
   zoomable?: boolean;
   items: NumberedQuestion[];
@@ -145,7 +141,6 @@ export function groupScenes(items: NumberedQuestion[]): SceneGroup[] {
     groups.set(key, {
       key,
       imagePath: question.imagePath,
-      crop: question.imageCrop,
       size: question.imageSize,
       zoomable: question.zoomable,
       items: [item],

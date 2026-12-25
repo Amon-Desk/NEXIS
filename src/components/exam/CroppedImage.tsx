@@ -1,21 +1,10 @@
 "use client";
 
-import {
-  useCallback,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import MediaImage from "@/components/ui/MediaImage";
 import { focusRingClass } from "@/components/ui/styles";
-import {
-  croppedAspectRatio,
-  croppedFrameGeometry,
-  normalizeCrop,
-  usableImageSize,
-} from "@/lib/cropCoords";
-import type { ImageCrop, ImageSize } from "@/types/exam";
+import type { ImageSize } from "@/types/exam";
 import ImageZoomModal from "./ImageZoomModal";
 
 const MATTE_CLASS = "bg-[#f3f3ef]";
@@ -25,16 +14,11 @@ interface CroppedImageProps {
   /** Storage key, root-relative `public/` path or absolute URL of the picture. */
   path: string;
   alt: string;
-  /** Visible window in percent of the original image; full image when omitted. */
-  crop?: ImageCrop;
-  /** Natural size of the original image; measured on load when omitted. */
+  /** Natural size of the picture; lets the zoom lightbox reserve its space. */
   naturalSize?: ImageSize;
   /** Width constraints for the frame (e.g. `max-w-3xl`), never a max height. */
   className?: string;
-  /**
-   * Overlay content drawn on top of the picture. Coordinates are percentages
-   * of the cropped view, so convert stored points with `originalToCropped*`.
-   */
+  /** Overlay content drawn on top of the picture, in percent of its frame. */
   children?: ReactNode;
   /** Set false to render the picture without the zoom lightbox. */
   zoomable?: boolean;
@@ -52,10 +36,6 @@ interface CroppedImageProps {
   fit?: "width" | "height";
   /** Icon-only zoom badge for small thumbnails. */
   compact?: boolean;
-}
-
-function isFullFrame(crop: ImageCrop): boolean {
-  return crop.x === 0 && crop.y === 0 && crop.w === 100 && crop.h === 100;
 }
 
 function ZoomIcon() {
@@ -77,15 +57,13 @@ function ZoomIcon() {
 }
 
 /**
- * Renders the cropped window of an exam picture. The stored crop is always a
- * percentage window of the original image, so the picture keeps its own
- * coordinates and the crop stays non-destructive. Tapping the picture (or the
- * corner button) opens the zoom lightbox.
+ * Renders one exam picture inside its matte frame. Pictures ship pre-trimmed,
+ * so the frame only sizes the image; tapping the picture (or the corner
+ * button) opens the zoom lightbox.
  */
 export default function CroppedImage({
   path,
   alt,
-  crop,
   naturalSize,
   className,
   children,
@@ -95,59 +73,15 @@ export default function CroppedImage({
   fit = "width",
   compact = false,
 }: CroppedImageProps) {
-  const [measured, setMeasured] = useState<{
-    key: string;
-    width: number;
-    height: number;
-  } | null>(null);
   const [open, setOpen] = useState(false);
-
-  const captureImage = useCallback(
-    (img: HTMLImageElement | null) => {
-      if (!img || !img.complete) return;
-      const { naturalWidth: width, naturalHeight: height } = img;
-      if (width <= 0 || height <= 0) return;
-      setMeasured((current) =>
-        current && current.key === path ? current : { key: path, width, height },
-      );
-    },
-    [path],
-  );
-
-  const region = normalizeCrop(crop);
-  const measuredSize =
-    measured && measured.key === path
-      ? { width: measured.width, height: measured.height }
-      : undefined;
-  const size = usableImageSize(naturalSize) ?? measuredSize;
-  const aspect = croppedAspectRatio(size, region);
-  const cropped = !isFullFrame(region);
-  // Without the natural size the crop cannot be proportioned yet, so the frame
-  // falls back to the plain, uncropped picture until the load event fires.
-  const showCrop = cropped && aspect !== undefined;
-  const geometry = croppedFrameGeometry(region);
-
-  const frameStyle: CSSProperties | undefined = showCrop
-    ? { aspectRatio: String(aspect) }
-    : undefined;
-  const geometryStyle: CSSProperties | undefined = showCrop
-    ? {
-        width: `${geometry.width}%`,
-        height: `${geometry.height}%`,
-        left: `${geometry.left}%`,
-        top: `${geometry.top}%`,
-      }
-    : undefined;
 
   const frameClass = `relative mx-auto overflow-hidden rounded-lg border border-zinc-800 select-none ${
     fit === "height" ? "h-full w-auto max-w-full" : "w-full"
   } ${softMatte ? MATTE_CLASS : "bg-zinc-950"} ${className ?? ""}`.trim();
   const imageClass = `${
-    showCrop
-      ? "pointer-events-none absolute max-w-none select-none"
-      : fit === "height"
-        ? "block h-full w-auto max-w-none select-none"
-        : "block h-auto w-full select-none"
+    fit === "height"
+      ? "block h-full w-auto max-w-none select-none"
+      : "block h-auto w-full select-none"
   } ${softMatte ? MATTE_BRIGHTNESS_CLASS : ""}`.trim();
 
   function openZoom() {
@@ -155,15 +89,7 @@ export default function CroppedImage({
   }
 
   const image = (
-    <MediaImage
-      ref={captureImage}
-      path={path}
-      alt={alt}
-      draggable={false}
-      onLoad={(event) => captureImage(event.currentTarget)}
-      className={imageClass}
-      style={geometryStyle}
-    />
+    <MediaImage path={path} alt={alt} draggable={false} className={imageClass} />
   );
 
   const badge = compact ? (
@@ -176,15 +102,12 @@ export default function CroppedImage({
       Zoom in
     </span>
   );
-  const triggerClass = showCrop
-    ? "absolute inset-0"
-    : fit === "height"
-      ? "block h-full w-full"
-      : "relative block w-full";
+  const triggerClass =
+    fit === "height" ? "block h-full w-full" : "relative block w-full";
 
   return (
     <>
-      <div className={frameClass} style={frameStyle}>
+      <div className={frameClass}>
         {zoomable && zoomTrigger === "image" ? (
           <button
             type="button"
@@ -220,8 +143,7 @@ export default function CroppedImage({
           <ImageZoomModal
             path={path}
             alt={alt}
-            crop={region}
-            naturalSize={size}
+            naturalSize={naturalSize}
             onClose={() => setOpen(false)}
           />,
           document.body,
@@ -229,4 +151,3 @@ export default function CroppedImage({
     </>
   );
 }
-

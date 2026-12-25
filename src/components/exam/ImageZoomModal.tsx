@@ -10,12 +10,7 @@ import {
 } from "react";
 import MediaImage from "@/components/ui/MediaImage";
 import { focusRingClass } from "@/components/ui/styles";
-import {
-  croppedAspectRatio,
-  croppedFrameGeometry,
-  usableImageSize,
-} from "@/lib/cropCoords";
-import type { ImageCrop, ImageSize } from "@/types/exam";
+import type { ImageSize } from "@/types/exam";
 import { useImageZoom } from "./useImageZoom";
 
 const STAGE_PADDING_PX = 12;
@@ -24,9 +19,7 @@ interface ImageZoomModalProps {
   /** Storage key, root-relative `public/` path or absolute URL of the picture. */
   path: string;
   alt: string;
-  /** Visible window in percent of the original image; full image when omitted. */
-  crop?: ImageCrop;
-  /** Natural size of the original image; measured on load when omitted. */
+  /** Natural size of the picture; measured on load when omitted. */
   naturalSize?: ImageSize;
   /** Called on Escape, backdrop tap or the close button. */
   onClose: () => void;
@@ -37,6 +30,16 @@ interface ToolButtonProps {
   disabled?: boolean;
   onClick: () => void;
   children: ReactNode;
+}
+
+/** Returns the size when both dimensions are positive finite numbers. */
+function usableImageSize(size?: ImageSize): ImageSize | undefined {
+  if (!size) return undefined;
+  if (!Number.isFinite(size.width) || !Number.isFinite(size.height)) {
+    return undefined;
+  }
+  if (size.width <= 0 || size.height <= 0) return undefined;
+  return size;
 }
 
 function ToolButton({ label, disabled, onClick, children }: ToolButtonProps) {
@@ -54,13 +57,12 @@ function ToolButton({ label, disabled, onClick, children }: ToolButtonProps) {
 }
 
 /**
- * Full-viewport lightbox for one exam picture. Only the cropped window is
- * shown; wheel, pinch, drag and double tap are handled by `useImageZoom`.
+ * Full-viewport lightbox for one exam picture; wheel, pinch, drag and double
+ * tap are handled by `useImageZoom`.
  */
 export default function ImageZoomModal({
   path,
   alt,
-  crop,
   naturalSize,
   onClose,
 }: ImageZoomModalProps) {
@@ -79,11 +81,8 @@ export default function ImageZoomModal({
     measured && measured.key === path
       ? { width: measured.width, height: measured.height }
       : undefined;
-  const aspect = croppedAspectRatio(
-    usableImageSize(naturalSize) ?? measuredSize,
-    crop,
-  );
-  const geometry = croppedFrameGeometry(crop);
+  const size = usableImageSize(naturalSize) ?? measuredSize;
+  const aspect = size ? size.width / size.height : undefined;
 
   const freeWidth = Math.max(0, viewportBox.width - STAGE_PADDING_PX * 2);
   const freeHeight = Math.max(0, viewportBox.height - STAGE_PADDING_PX * 2);
@@ -153,15 +152,6 @@ export default function ImageZoomModal({
     transformOrigin: "center center",
   };
 
-  const imageStyle: CSSProperties | undefined = aspect
-    ? {
-        width: `${geometry.width}%`,
-        height: `${geometry.height}%`,
-        left: `${geometry.left}%`,
-        top: `${geometry.top}%`,
-      }
-    : undefined;
-
   return (
     <div
       ref={dialogRef}
@@ -225,16 +215,10 @@ export default function ImageZoomModal({
             alt={alt}
             draggable={false}
             onLoad={(event) => captureImage(event.currentTarget)}
-            className={
-              imageStyle
-                ? "pointer-events-none absolute max-w-none select-none"
-                : "pointer-events-none block h-auto w-full select-none"
-            }
-            style={imageStyle}
+            className="pointer-events-none block h-auto w-full select-none"
           />
         </div>
       </div>
     </div>
   );
 }
-

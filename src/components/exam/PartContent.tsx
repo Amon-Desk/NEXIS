@@ -12,7 +12,7 @@ import {
 import { studentText } from "@/lib/questionText";
 import type { ExamPart, UserAnswer, UserAnswersMap } from "@/types/exam";
 import AnswerSheet from "./AnswerSheet";
-import { BookPagePane, PinnedBookStrip } from "./BookPage";
+import { BookPagePane, PinnedBookStrip } from "./BookMedia";
 import QuestionCard from "./QuestionCard";
 
 /**
@@ -125,7 +125,6 @@ function SplitMediaSection({
       <PinnedBookStrip
         path={pagePath}
         alt={`${part.title} book page`}
-        crop={part.imageCrop}
         size={part.imageSize}
         zoomable={part.zoomable}
       />
@@ -139,7 +138,6 @@ function SplitMediaSection({
             <BookPagePane
               path={pagePath}
               alt={`${part.title} book page`}
-              crop={part.imageCrop}
               size={part.imageSize}
               zoomable={part.zoomable}
             />
@@ -186,7 +184,6 @@ function PairedScenesSection({
               <BookPagePane
                 path={scene.imagePath}
                 alt={alt}
-                crop={scene.crop ?? part.imageCrop}
                 size={scene.size ?? part.imageSize}
                 zoomable={scene.zoomable ?? part.zoomable}
               />
@@ -196,7 +193,6 @@ function PairedScenesSection({
               <PinnedBookStrip
                 path={scene.imagePath}
                 alt={alt}
-                crop={scene.crop ?? part.imageCrop}
                 size={scene.size ?? part.imageSize}
                 zoomable={scene.zoomable ?? part.zoomable}
                 heightClass="h-[30dvh]"

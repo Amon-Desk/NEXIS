@@ -39,9 +39,10 @@
 
 ## File Map (open ONLY what you need)
 - Layout tokens: `src/app/globals.css`
-- Exam layout & routing: `src/components/exam/PartContent.tsx` (shell/row classes + part instruction bar), `src/components/exam/ActiveExamView.tsx`, `src/components/exam/BookSplitGroup.tsx`
-- Standard answer sheet: `src/components/exam/AnswerSheet.tsx`, `src/components/exam/ChoiceRows.tsx`, `src/components/exam/WrittenRows.tsx`, `src/components/exam/PictureMcqRow.tsx`
+- Exam layout & routing: `src/components/exam/PartContent.tsx` (shell/row classes + part instruction bar), `src/components/exam/ActiveExamView.tsx`, `src/components/exam/BookMedia.tsx` (book page panes, pinned strip, thumbnails, page grouping + `BookSplitGroup`)
+- Standard answer sheet: `src/components/exam/AnswerSheet.tsx` (sheet row classes, row prop types, `ExamTextInput`), `src/components/exam/AnswerRows.tsx` (choice rows, written rows, picture MCQ strip, inline cloze)
+- Exam picture + zoom lightbox: `src/components/exam/CroppedImage.tsx` (renders pre-trimmed `imagePath` pictures), `src/components/exam/ImageZoomModal.tsx`, `src/components/exam/useImageZoom.ts`
 - Interactive Part 1 (pin matching): `src/components/exam/ImagePinMatchingInput.tsx` (inlines its pin target + pin classes)
 - Interactive Part 4 (colour drop): `src/components/exam/ImageColorDropInput.tsx` (inlines palette bar, colour zone, text editor)
-- Studio tabs & dashboard: `src/components/studio/StudioDashboard.tsx`, `src/components/studio/StudioTabs.tsx`
+- Studio tabs & dashboard: `src/components/studio/StudioDashboard.tsx`, `src/components/studio/StudioTabs.tsx` (two tabs only: results + coordinates)
 - Studio coordinate editor: `src/components/studio/StudioCoordinateEditor.tsx`, `src/components/studio/CoordinateCanvas.tsx`, `src/components/studio/PinEditorPanel.tsx`, `src/components/studio/ColorZoneEditorPanel.tsx`, `src/components/studio/useCoordinateEditor.ts`

@@ -1,0 +1,596 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { focusRingClass, inputClass } from "@/components/ui/styles";
+import type { ClozePlan } from "@/lib/cloze";
+import {
+  cleanStem,
+  escapeRegExp,
+  scrambleStem,
+  scrambleTiles,
+} from "@/lib/questionText";
+import type {
+  MatchingQuestion,
+  UserAnswer,
+  UserAnswersMap,
+} from "@/types/exam";
+import {
+  ExamTextInput,
+  gapInputClass,
+  numberClass,
+  optionIdleClass,
+  optionSelectedClass,
+  rowClass,
+  stemClass,
+  type ChoiceRowProps,
+  type RowMedia,
+  type WrittenRowProps,
+} from "./AnswerSheet";
+import { BookThumb } from "./BookMedia";
+import CroppedImage from "./CroppedImage";
+
+const LETTERS = "ABCDEFGHIJ";
+const PICTURE_LETTERS = "ABCDEF";
+
+/** Thumbnail of one row; a shared page is drawn by the surrounding split. */
+function thumbFor(media: RowMedia, ordinal: number) {
+  if (!media.path) return undefined;
+  return (
+    <BookThumb
+      path={media.path}
+      size={media.size}
+      ordinal={ordinal}
+      zoomable={media.zoomable}
+    />
+  );
+}
+
+/* -------------------------------------------------------------------------
+ * Choice rows
+ * ---------------------------------------------------------------------- */
+
+export interface ToggleOption {
+  id: string;
+  label: string;
+  ariaLabel: string;
+}
+
+interface ToggleRowProps {
+  ordinal: number;
+  stem: string;
+  options: ToggleOption[];
+  value: string;
+  onChange: (value: string) => void;
+  /** `symbol` renders big ✓/✗ buttons, `word` a segmented Yes/No pair. */
+  tone?: "symbol" | "word";
+  thumb?: ReactNode;
+}
+
+/** Segmented Yes/No pair or big ✓/✗ buttons on the right of the stem. */
+export function ToggleRow({
+  ordinal,
+  stem,
+  options,
+  value,
+  onChange,
+  tone = "word",
+  thumb,
+}: ToggleRowProps) {
+  const symbol = tone === "symbol";
+  return (
+    <li className={rowClass}>
+      {thumb}
+      <span className={numberClass}>{ordinal}</span>
+      <p className={stemClass}>{stem}</p>
+      {symbol ? (
+        <div className="flex shrink-0 items-center gap-2">
+          {options.map((option) => {
+            const selected = value === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={selected}
+                aria-label={option.ariaLabel}
+                onClick={() => onChange(selected ? "" : option.id)}
+                className={`inline-flex min-h-[48px] min-w-[52px] items-center justify-center rounded-lg border-2 text-2xl font-bold transition active:translate-y-px ${focusRingClass} ${
+                  selected ? optionSelectedClass : optionIdleClass
+                }`}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="flex shrink-0 overflow-hidden rounded-lg border-2 border-zinc-700">
+          {options.map((option, index) => {
+            const selected = value === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={selected}
+                aria-label={option.ariaLabel}
+                onClick={() => onChange(selected ? "" : option.id)}
+                className={`min-h-[44px] min-w-[68px] px-3 text-sm font-bold transition focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-inset focus-visible:outline-none active:translate-y-px ${
+                  index > 0 ? "border-l-2 border-zinc-700" : ""
+                } ${
+                  selected
+                    ? "bg-emerald-500/25 text-emerald-200"
+                    : "bg-zinc-950/60 text-zinc-100 hover:bg-zinc-800/70"
+                }`}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </li>
+  );
+}
+
+function isTickOption(option: { id: string; text: string }): boolean {
+  const text = (option.text || option.id).trim().toLowerCase();
+  return text === "✓" || text === "✗" || text === "tick";
+}
+
+/** ✓/✗ row: big symbol buttons on the right, no long labels needed. */
+export function TickCrossRow({
+  question,
+  ordinal,
+  value,
+  onChange,
+  media,
+}: ChoiceRowProps) {
+  return (
+    <ToggleRow
+      ordinal={ordinal}
+      stem={cleanStem(question.prompt)}
+      value={value}
+      onChange={onChange}
+      tone="symbol"
+      thumb={thumbFor(media, ordinal)}
+      options={question.options.map((option) => ({
+        id: option.id,
+        label: option.text || option.id,
+        ariaLabel: isTickOption(option) ? "Tick" : "Cross",
+      }))}
+    />
+  );
+}
+
+/** Yes/No row for two-word multiple choice questions. */
+export function YesNoRow({
+  question,
+  ordinal,
+  value,
+  onChange,
+  media,
+}: ChoiceRowProps) {
+  return (
+    <ToggleRow
+      ordinal={ordinal}
+      stem={cleanStem(question.prompt)}
+      value={value}
+      onChange={onChange}
+      thumb={thumbFor(media, ordinal)}
+      options={question.options.map((option) => {
+        const label = option.text || option.id;
+        const text = label.charAt(0).toUpperCase() + label.slice(1);
+        return { id: option.id, label: text, ariaLabel: text };
+      })}
+    />
+  );
+}
+
+/** Text multiple choice: stem followed by compact lettered option buttons. */
+export function LetteredChoiceRow({
+  question,
+  ordinal,
+  value,
+  onChange,
+  media,
+}: ChoiceRowProps) {
+  return (
+    <li className="px-3 py-2.5 sm:px-4">
+      <div className="flex items-start gap-2.5">
+        {thumbFor(media, ordinal)}
+        <span className={numberClass}>{ordinal}</span>
+        <p className={`${stemClass} pt-0.5`}>{cleanStem(question.prompt)}</p>
+      </div>
+      <div className="mt-2 space-y-1.5 sm:pl-10">
+        {question.options.map((option, index) => {
+          const selected = value === option.id;
+          return (
+            <button
+              key={option.id}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => onChange(selected ? "" : option.id)}
+              className={`flex min-h-[44px] w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-sm transition active:translate-y-px ${focusRingClass} ${
+                selected ? optionSelectedClass : optionIdleClass
+              }`}
+            >
+              <span
+                className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-xs font-bold ${
+                  selected
+                    ? "border-emerald-300 text-emerald-200"
+                    : "border-zinc-600 text-zinc-300"
+                }`}
+              >
+                {LETTERS[index] ?? index + 1}
+              </span>
+              <span className="min-w-0 flex-1 whitespace-pre-line">
+                {option.text || option.id}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </li>
+  );
+}
+
+/** Long option lists collapse into one compact dropdown row. */
+export function SelectChoiceRow({
+  question,
+  ordinal,
+  value,
+  onChange,
+  media,
+}: ChoiceRowProps) {
+  return (
+    <li className={rowClass}>
+      {thumbFor(media, ordinal)}
+      <span className={numberClass}>{ordinal}</span>
+      <p className={stemClass}>{cleanStem(question.prompt)}</p>
+      <select
+        aria-label={`Answer ${ordinal}`}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className={`${inputClass} shrink-0 sm:w-56`}
+      >
+        <option value="">— Choose —</option>
+        {question.options.map((option, index) => (
+          <option key={option.id} value={option.id}>
+            {LETTERS[index] ?? index + 1}. {option.text || option.id}
+          </option>
+        ))}
+      </select>
+    </li>
+  );
+}
+
+/* -------------------------------------------------------------------------
+ * Written rows
+ * ---------------------------------------------------------------------- */
+
+/** One written gap: number, stem and a clean text box. */
+export function FillBlankRow({
+  question,
+  ordinal,
+  value,
+  onChange,
+  media,
+}: WrittenRowProps) {
+  const inputId = `answer-${question.id}`;
+  return (
+    <li className={rowClass}>
+      {thumbFor(media, ordinal)}
+      <span className={numberClass}>{ordinal}</span>
+      <label htmlFor={inputId} className={`${stemClass} cursor-text`}>
+        {cleanStem(question.prompt)}
+      </label>
+      <ExamTextInput
+        id={inputId}
+        value={value}
+        onValueChange={onChange}
+        aria-label={`Answer ${ordinal}`}
+        placeholder="Type your answer"
+        boxClassName={`${inputClass} sm:w-56 sm:shrink-0`}
+      />
+    </li>
+  );
+}
+
+/** Indexes of the letter tiles the student already typed. */
+function usedTiles(tiles: string[], value: string): Set<number> {
+  const remaining = tiles.map((tile) => tile.toLowerCase());
+  const used = new Set<number>();
+  for (const char of value.toLowerCase()) {
+    const index = remaining.indexOf(char);
+    if (index < 0) continue;
+    remaining[index] = "";
+    used.add(index);
+  }
+  return used;
+}
+
+/** Scrambled word row: tappable letter tiles beside the answer box. */
+export function UnscrambleRow({
+  question,
+  ordinal,
+  value,
+  onChange,
+  media,
+}: WrittenRowProps) {
+  const tiles = scrambleTiles(question.prompt) ?? [];
+  const stem = scrambleStem(question.prompt);
+  const used = usedTiles(tiles, value);
+  return (
+    <li className={rowClass}>
+      {thumbFor(media, ordinal)}
+      <span className={numberClass}>{ordinal}</span>
+      {stem && <p className={stemClass}>{stem}</p>}
+      <ul className="flex flex-wrap gap-1.5">
+        {tiles.map((tile, index) => (
+          <li key={`${tile}-${index}`}>
+            <button
+              type="button"
+              disabled={used.has(index)}
+              aria-label={`Letter ${tile}`}
+              onClick={() => onChange(value + tile.toLowerCase())}
+              className={`inline-flex h-11 w-11 items-center justify-center rounded-lg border-2 text-base font-bold uppercase transition active:translate-y-px ${focusRingClass} ${
+                used.has(index)
+                  ? "border-zinc-800 bg-zinc-950/40 text-zinc-600"
+                  : "border-zinc-600 bg-zinc-950 text-zinc-100 hover:border-emerald-400 hover:text-emerald-300"
+              }`}
+            >
+              {tile}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <ExamTextInput
+        value={value}
+        onValueChange={onChange}
+        aria-label={`Answer ${ordinal}`}
+        placeholder="Type the word"
+        boxClassName={`${inputClass} sm:w-48 sm:shrink-0`}
+      />
+    </li>
+  );
+}
+
+interface MatchingRowProps {
+  question: MatchingQuestion;
+  ordinal: number;
+  value: Record<string, string>;
+  onChange: (value: Record<string, string>) => void;
+}
+
+/** Legacy matching question: one dropdown per left-hand item. */
+export function MatchingRow({
+  question,
+  ordinal,
+  value,
+  onChange,
+}: MatchingRowProps) {
+  function choose(leftId: string, rightId: string) {
+    const next = { ...value };
+    if (rightId) next[leftId] = rightId;
+    else delete next[leftId];
+    onChange(next);
+  }
+
+  return (
+    <li className="px-3 py-2.5 sm:px-4">
+      <div className="flex items-start gap-2.5">
+        <span className={numberClass}>{ordinal}</span>
+        <div className="min-w-0 flex-1 space-y-2">
+          <p className={stemClass}>{cleanStem(question.prompt)}</p>
+          <ul className="space-y-1.5">
+            {question.leftItems.map((left) => (
+              <li key={left.id} className="flex flex-wrap items-center gap-2">
+                <span className="min-w-0 flex-1 font-serif text-[15px] leading-6 text-zinc-200">
+                  {left.text}
+                </span>
+                <select
+                  aria-label={`Match for ${left.text}`}
+                  value={value[left.id] ?? ""}
+                  onChange={(event) => choose(left.id, event.target.value)}
+                  className={`${inputClass} sm:w-72 sm:shrink-0`}
+                >
+                  <option value="">— Choose —</option>
+                  {question.rightItems.map((right) => (
+                    <option key={right.id} value={right.id}>
+                      {right.text}
+                    </option>
+                  ))}
+                </select>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+/* -------------------------------------------------------------------------
+ * Picture multiple choice
+ * ---------------------------------------------------------------------- */
+
+function CheckIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="h-4 w-4 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M5 13l4 4L19 7" />
+    </svg>
+  );
+}
+
+/**
+ * Picture multiple choice: the book strip stays inline as a thumbnail, and the
+ * answer is a single row of big A/B/C buttons under it.
+ */
+export function PictureMcqRow({
+  question,
+  ordinal,
+  value,
+  onChange,
+  media,
+}: ChoiceRowProps) {
+  // Text-only sections still use the A/B/C strip, so the option text stands in
+  // for the missing picture. A shared page keeps the strip picture-only.
+  const hasPicture = Boolean(media.path) || Boolean(media.sharedPage);
+
+  return (
+    <li className="space-y-2.5 px-3 py-3 sm:px-4">
+      <div className="flex items-start gap-2.5">
+        <span className={numberClass}>{ordinal}</span>
+        <p className={`${stemClass} pt-0.5`}>{cleanStem(question.prompt)}</p>
+      </div>
+
+      {media.path && (
+        <CroppedImage
+          path={media.path}
+          alt={`Picture strip for question ${ordinal}`}
+          naturalSize={media.size}
+          zoomable={media.zoomable}
+          zoomTrigger="image"
+          className="w-full"
+        />
+      )}
+
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        {question.options.map((option, index) => {
+          const selected = value === option.id;
+          const letter = PICTURE_LETTERS[index] ?? `${index + 1}`;
+          return (
+            <button
+              key={option.id}
+              type="button"
+              aria-pressed={selected}
+              aria-label={
+                hasPicture
+                  ? `Picture ${letter}`
+                  : `${letter}: ${option.text || option.id}`
+              }
+              onClick={() => onChange(selected ? "" : option.id)}
+              className={`inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border-2 text-lg font-bold transition active:translate-y-px sm:min-h-[54px] ${focusRingClass} ${
+                selected
+                  ? "border-emerald-400 bg-emerald-500/20 text-emerald-300"
+                  : optionIdleClass
+              }`}
+            >
+              <span>{letter}</span>
+              {selected && <CheckIcon />}
+              {!hasPicture && option.text && (
+                <span className="text-sm font-medium text-zinc-200">
+                  {option.text}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </li>
+  );
+}
+
+/* -------------------------------------------------------------------------
+ * Inline cloze passage
+ * ---------------------------------------------------------------------- */
+
+interface InlineClozeProps {
+  plan: ClozePlan;
+  answers: UserAnswersMap;
+  onAnswerChange: (questionId: string, value: UserAnswer) => void;
+}
+
+/** Splits a passage into text chunks and gap numbers: [text, "1", text, ...]. */
+function splitGaps(body: string): string[] {
+  return body.split(/\((\d+)\)(?:\s*_{2,})?/g);
+}
+
+/** Word-box entries already printed in the story or typed into a gap. */
+function usedWords(plan: ClozePlan, answers: UserAnswersMap): Set<string> {
+  const used = new Set<string>();
+  for (const word of plan.bank) {
+    const trimmed = word.trim().toLowerCase();
+    if (!trimmed) continue;
+    if (new RegExp(`\\b${escapeRegExp(trimmed)}\\b`, "i").test(plan.body)) {
+      used.add(trimmed);
+    }
+  }
+  for (const gap of plan.gaps.values()) {
+    const raw = answers[gap.item.question.id];
+    if (typeof raw === "string" && raw.trim()) used.add(raw.trim().toLowerCase());
+  }
+  return used;
+}
+
+/** Cloze passage with an optional word box and inline gap boxes. */
+export function InlineCloze({
+  plan,
+  answers,
+  onAnswerChange,
+}: InlineClozeProps) {
+  const chunks = splitGaps(plan.body);
+  const used = usedWords(plan, answers);
+
+  return (
+    <div className="space-y-3 border-b border-zinc-800 px-3 py-3 sm:px-4">
+      {plan.bank.length > 0 && (
+        <div className="space-y-1.5">
+          <p className="text-[11px] font-semibold tracking-wide text-zinc-400 uppercase">
+            Word box
+          </p>
+          <ul className="flex flex-wrap gap-1.5">
+            {plan.bank.map((word) => {
+              const spent = used.has(word.trim().toLowerCase());
+              return (
+                <li
+                  key={word}
+                  className={`rounded-md border px-2 py-1 text-sm font-medium ${
+                    spent
+                      ? "border-zinc-800 bg-zinc-950/40 text-zinc-500 line-through"
+                      : "border-zinc-700 bg-zinc-950/70 text-zinc-100"
+                  }`}
+                >
+                  {word}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
+      <p className="font-serif text-[15px] leading-9 whitespace-pre-line text-zinc-100">
+        {chunks.map((chunk, index) => {
+          if (index % 2 === 0) return <span key={index}>{chunk}</span>;
+          const gap = plan.gaps.get(Number(chunk));
+          if (!gap) return <span key={index}>({chunk})</span>;
+          const raw = answers[gap.item.question.id];
+          return (
+            <span key={index} className="inline-flex items-baseline gap-1">
+              <span className="text-[11px] font-bold text-emerald-300">
+                ({gap.number})
+              </span>
+              <ExamTextInput
+                value={typeof raw === "string" ? raw : ""}
+                onValueChange={(next) =>
+                  onAnswerChange(gap.item.question.id, next)
+                }
+                aria-label={`Gap ${gap.number}`}
+                placeholder="…"
+                boxClassName={gapInputClass}
+              />
+            </span>
+          );
+        })}
+      </p>
+    </div>
+  );
+}

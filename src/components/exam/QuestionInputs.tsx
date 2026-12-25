@@ -7,7 +7,7 @@ import type {
   McqQuestion,
   TrueFalseQuestion,
 } from "@/types/exam";
-import ExamTextInput from "./ExamTextInput";
+import { ExamTextInput } from "./AnswerSheet";
 
 /** Shared props for every question input widget. */
 export interface QuestionInputProps<T> {
