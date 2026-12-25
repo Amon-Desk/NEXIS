@@ -22,6 +22,22 @@
             {
               "id": "n1",
               "text": "Katy"
+            },
+            {
+              "id": "n2",
+              "text": "David"
+            },
+            {
+              "id": "n3",
+              "text": "Richard"
+            },
+            {
+              "id": "n4",
+              "text": "Paul"
+            },
+            {
+              "id": "n5",
+              "text": "Clare"
             }
           ],
           "targets": [
@@ -29,11 +45,39 @@
               "id": "t1",
               "x": 18,
               "y": 50,
-              "note": "Katy - flower seller under umbrella\r\n\r\nDavid - man carrying shopping bag\r\n\r\nRichard - man reading newspaper at bus stop\r\n\r\nPaul - man with suitcases on bridge\r\n\r\nClare - woman washing windows"
+              "note": "Katy - flower seller under umbrella"
+            },
+            {
+              "id": "t2",
+              "x": 34,
+              "y": 50,
+              "note": "David - man carrying shopping bag"
+            },
+            {
+              "id": "t3",
+              "x": 50,
+              "y": 50,
+              "note": "Richard - man reading newspaper at bus stop"
+            },
+            {
+              "id": "t4",
+              "x": 66,
+              "y": 50,
+              "note": "Paul - man with suitcases on bridge"
+            },
+            {
+              "id": "t5",
+              "x": 82,
+              "y": 50,
+              "note": "Clare - woman washing windows"
             }
           ],
           "answers": {
-            "n1": "t1"
+            "n1": "t1",
+            "n2": "t2",
+            "n3": "t3",
+            "n4": "t4",
+            "n5": "t5"
           }
         }
       ]
@@ -51,7 +95,43 @@
           "type": "fill_blank",
           "prompt": "Question 1",
           "acceptedAnswers": [
-            "Cledon\r\n\r\n320\r\n\r\nfilm stars\r\n\r\npancakes\r\n\r\nflags"
+            "Cledon"
+          ]
+        },
+        {
+          "id": "l-p2-q2",
+          "number": 2,
+          "type": "fill_blank",
+          "prompt": "Question 2",
+          "acceptedAnswers": [
+            "320"
+          ]
+        },
+        {
+          "id": "l-p2-q3",
+          "number": 3,
+          "type": "fill_blank",
+          "prompt": "Question 3",
+          "acceptedAnswers": [
+            "film stars"
+          ]
+        },
+        {
+          "id": "l-p2-q4",
+          "number": 4,
+          "type": "fill_blank",
+          "prompt": "Question 4",
+          "acceptedAnswers": [
+            "pancakes"
+          ]
+        },
+        {
+          "id": "l-p2-q5",
+          "number": 5,
+          "type": "fill_blank",
+          "prompt": "Question 5",
+          "acceptedAnswers": [
+            "flags"
           ]
         }
       ]
@@ -61,7 +141,253 @@
       "title": "Listening - Part 3",
       "instruction": "Listen and write a letter in each box.",
       "layout": "question_list",
-      "questions": []
+      "questions": [
+        {
+          "id": "l-p3-q1",
+          "number": 1,
+          "type": "mcq",
+          "prompt": "Question 1",
+          "options": [
+            {
+              "id": "a",
+              "text": "A",
+              "imagePath": "flyers/fl1-01/l-p3/a.jpg"
+            },
+            {
+              "id": "b",
+              "text": "B",
+              "imagePath": "flyers/fl1-01/l-p3/b.jpg"
+            },
+            {
+              "id": "c",
+              "text": "C",
+              "imagePath": "flyers/fl1-01/l-p3/c.jpg"
+            },
+            {
+              "id": "d",
+              "text": "D",
+              "imagePath": "flyers/fl1-01/l-p3/d.jpg"
+            },
+            {
+              "id": "e",
+              "text": "E",
+              "imagePath": "flyers/fl1-01/l-p3/e.jpg"
+            },
+            {
+              "id": "f",
+              "text": "F",
+              "imagePath": "flyers/fl1-01/l-p3/f.jpg"
+            },
+            {
+              "id": "g",
+              "text": "G",
+              "imagePath": "flyers/fl1-01/l-p3/g.jpg"
+            },
+            {
+              "id": "h",
+              "text": "H",
+              "imagePath": "flyers/fl1-01/l-p3/h.jpg"
+            }
+          ],
+          "answer": "g"
+        },
+        {
+          "id": "l-p3-q2",
+          "number": 2,
+          "type": "mcq",
+          "prompt": "Question 2",
+          "options": [
+            {
+              "id": "a",
+              "text": "A",
+              "imagePath": "flyers/fl1-01/l-p3/a.jpg"
+            },
+            {
+              "id": "b",
+              "text": "B",
+              "imagePath": "flyers/fl1-01/l-p3/b.jpg"
+            },
+            {
+              "id": "c",
+              "text": "C",
+              "imagePath": "flyers/fl1-01/l-p3/c.jpg"
+            },
+            {
+              "id": "d",
+              "text": "D",
+              "imagePath": "flyers/fl1-01/l-p3/d.jpg"
+            },
+            {
+              "id": "e",
+              "text": "E",
+              "imagePath": "flyers/fl1-01/l-p3/e.jpg"
+            },
+            {
+              "id": "f",
+              "text": "F",
+              "imagePath": "flyers/fl1-01/l-p3/f.jpg"
+            },
+            {
+              "id": "g",
+              "text": "G",
+              "imagePath": "flyers/fl1-01/l-p3/g.jpg"
+            },
+            {
+              "id": "h",
+              "text": "H",
+              "imagePath": "flyers/fl1-01/l-p3/h.jpg"
+            }
+          ],
+          "answer": "e"
+        },
+        {
+          "id": "l-p3-q3",
+          "number": 3,
+          "type": "mcq",
+          "prompt": "Question 3",
+          "options": [
+            {
+              "id": "a",
+              "text": "A",
+              "imagePath": "flyers/fl1-01/l-p3/a.jpg"
+            },
+            {
+              "id": "b",
+              "text": "B",
+              "imagePath": "flyers/fl1-01/l-p3/b.jpg"
+            },
+            {
+              "id": "c",
+              "text": "C",
+              "imagePath": "flyers/fl1-01/l-p3/c.jpg"
+            },
+            {
+              "id": "d",
+              "text": "D",
+              "imagePath": "flyers/fl1-01/l-p3/d.jpg"
+            },
+            {
+              "id": "e",
+              "text": "E",
+              "imagePath": "flyers/fl1-01/l-p3/e.jpg"
+            },
+            {
+              "id": "f",
+              "text": "F",
+              "imagePath": "flyers/fl1-01/l-p3/f.jpg"
+            },
+            {
+              "id": "g",
+              "text": "G",
+              "imagePath": "flyers/fl1-01/l-p3/g.jpg"
+            },
+            {
+              "id": "h",
+              "text": "H",
+              "imagePath": "flyers/fl1-01/l-p3/h.jpg"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "l-p3-q4",
+          "number": 4,
+          "type": "mcq",
+          "prompt": "Question 4",
+          "options": [
+            {
+              "id": "a",
+              "text": "A",
+              "imagePath": "flyers/fl1-01/l-p3/a.jpg"
+            },
+            {
+              "id": "b",
+              "text": "B",
+              "imagePath": "flyers/fl1-01/l-p3/b.jpg"
+            },
+            {
+              "id": "c",
+              "text": "C",
+              "imagePath": "flyers/fl1-01/l-p3/c.jpg"
+            },
+            {
+              "id": "d",
+              "text": "D",
+              "imagePath": "flyers/fl1-01/l-p3/d.jpg"
+            },
+            {
+              "id": "e",
+              "text": "E",
+              "imagePath": "flyers/fl1-01/l-p3/e.jpg"
+            },
+            {
+              "id": "f",
+              "text": "F",
+              "imagePath": "flyers/fl1-01/l-p3/f.jpg"
+            },
+            {
+              "id": "g",
+              "text": "G",
+              "imagePath": "flyers/fl1-01/l-p3/g.jpg"
+            },
+            {
+              "id": "h",
+              "text": "H",
+              "imagePath": "flyers/fl1-01/l-p3/h.jpg"
+            }
+          ],
+          "answer": "f"
+        },
+        {
+          "id": "l-p3-q5",
+          "number": 5,
+          "type": "mcq",
+          "prompt": "Question 5",
+          "options": [
+            {
+              "id": "a",
+              "text": "A",
+              "imagePath": "flyers/fl1-01/l-p3/a.jpg"
+            },
+            {
+              "id": "b",
+              "text": "B",
+              "imagePath": "flyers/fl1-01/l-p3/b.jpg"
+            },
+            {
+              "id": "c",
+              "text": "C",
+              "imagePath": "flyers/fl1-01/l-p3/c.jpg"
+            },
+            {
+              "id": "d",
+              "text": "D",
+              "imagePath": "flyers/fl1-01/l-p3/d.jpg"
+            },
+            {
+              "id": "e",
+              "text": "E",
+              "imagePath": "flyers/fl1-01/l-p3/e.jpg"
+            },
+            {
+              "id": "f",
+              "text": "F",
+              "imagePath": "flyers/fl1-01/l-p3/f.jpg"
+            },
+            {
+              "id": "g",
+              "text": "G",
+              "imagePath": "flyers/fl1-01/l-p3/g.jpg"
+            },
+            {
+              "id": "h",
+              "text": "H",
+              "imagePath": "flyers/fl1-01/l-p3/h.jpg"
+            }
+          ],
+          "answer": "h"
+        }
+      ]
     },
     {
       "id": "l-p4",
@@ -69,7 +395,128 @@
       "instruction": "Listen and tick (✓) the box.",
       "layout": "question_list",
       "optionStyle": "abc_horizontal",
-      "questions": []
+      "questions": [
+        {
+          "id": "l-p4-q1",
+          "number": 1,
+          "type": "mcq",
+          "prompt": "Question 1",
+          "options": [
+            {
+              "id": "a",
+              "text": "A",
+              "imagePath": "flyers/fl1-01/l-p4/q-1-a.jpg"
+            },
+            {
+              "id": "b",
+              "text": "B",
+              "imagePath": "flyers/fl1-01/l-p4/q-1-b.jpg"
+            },
+            {
+              "id": "c",
+              "text": "C",
+              "imagePath": "flyers/fl1-01/l-p4/q-1-c.jpg"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "l-p4-q2",
+          "number": 2,
+          "type": "mcq",
+          "prompt": "Question 2",
+          "options": [
+            {
+              "id": "a",
+              "text": "A",
+              "imagePath": "flyers/fl1-01/l-p4/q-2-a.jpg"
+            },
+            {
+              "id": "b",
+              "text": "B",
+              "imagePath": "flyers/fl1-01/l-p4/q-2-b.jpg"
+            },
+            {
+              "id": "c",
+              "text": "C",
+              "imagePath": "flyers/fl1-01/l-p4/q-2-c.jpg"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "l-p4-q3",
+          "number": 3,
+          "type": "mcq",
+          "prompt": "Question 3",
+          "options": [
+            {
+              "id": "a",
+              "text": "A",
+              "imagePath": "flyers/fl1-01/l-p4/q-3-a.jpg"
+            },
+            {
+              "id": "b",
+              "text": "B",
+              "imagePath": "flyers/fl1-01/l-p4/q-3-b.jpg"
+            },
+            {
+              "id": "c",
+              "text": "C",
+              "imagePath": "flyers/fl1-01/l-p4/q-3-c.jpg"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "l-p4-q4",
+          "number": 4,
+          "type": "mcq",
+          "prompt": "Question 4",
+          "options": [
+            {
+              "id": "a",
+              "text": "A",
+              "imagePath": "flyers/fl1-01/l-p4/q-4-a.jpg"
+            },
+            {
+              "id": "b",
+              "text": "B",
+              "imagePath": "flyers/fl1-01/l-p4/q-4-b.jpg"
+            },
+            {
+              "id": "c",
+              "text": "C",
+              "imagePath": "flyers/fl1-01/l-p4/q-4-c.jpg"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "l-p4-q5",
+          "number": 5,
+          "type": "mcq",
+          "prompt": "Question 5",
+          "options": [
+            {
+              "id": "a",
+              "text": "A",
+              "imagePath": "flyers/fl1-01/l-p4/q-5-a.jpg"
+            },
+            {
+              "id": "b",
+              "text": "B",
+              "imagePath": "flyers/fl1-01/l-p4/q-5-b.jpg"
+            },
+            {
+              "id": "c",
+              "text": "C",
+              "imagePath": "flyers/fl1-01/l-p4/q-5-c.jpg"
+            }
+          ],
+          "answer": "b"
+        }
+      ]
     },
     {
       "id": "l-p5",
@@ -124,7 +571,7 @@
           "zones": [
             {
               "id": "z1",
-              "x": 15,
+              "x": 10,
               "y": 45,
               "w": 12,
               "h": 12,
@@ -132,7 +579,55 @@
               "acceptedColors": [
                 "orange"
               ],
-              "note": "Orange - planet between two large stars\r\n\r\nSILVER"
+              "note": "Orange - planet between two large stars"
+            },
+            {
+              "id": "z2",
+              "x": 27,
+              "y": 45,
+              "w": 12,
+              "h": 12,
+              "kind": "text",
+              "acceptedTexts": [
+                "SILVER"
+              ],
+              "note": "SILVER - box"
+            },
+            {
+              "id": "z3",
+              "x": 44,
+              "y": 45,
+              "w": 12,
+              "h": 12,
+              "kind": "text",
+              "acceptedTexts": [
+                "ALIENS"
+              ],
+              "note": "ALIENS - robot's tablet"
+            },
+            {
+              "id": "z4",
+              "x": 61,
+              "y": 45,
+              "w": 12,
+              "h": 12,
+              "kind": "color",
+              "acceptedColors": [
+                "yellow"
+              ],
+              "note": "Yellow - rocket in the sky"
+            },
+            {
+              "id": "z5",
+              "x": 78,
+              "y": 45,
+              "w": 12,
+              "h": 12,
+              "kind": "color",
+              "acceptedColors": [
+                "blue"
+              ],
+              "note": "Blue - smaller rock"
             }
           ]
         }
@@ -150,7 +645,88 @@
           "type": "fill_blank",
           "prompt": "Question 1",
           "acceptedAnswers": [
-            "factories\r\n\r\npolice stations\r\n\r\na pizza\r\n\r\na bank\r\n\r\na waiter\r\n\r\nstadiums\r\n\r\ncereal\r\n\r\nsalt\r\n\r\nartists\r\n\r\nhoney"
+            "factories"
+          ]
+        },
+        {
+          "id": "rw-p1-q2",
+          "number": 2,
+          "type": "fill_blank",
+          "prompt": "Question 2",
+          "acceptedAnswers": [
+            "police stations"
+          ]
+        },
+        {
+          "id": "rw-p1-q3",
+          "number": 3,
+          "type": "fill_blank",
+          "prompt": "Question 3",
+          "acceptedAnswers": [
+            "a pizza"
+          ]
+        },
+        {
+          "id": "rw-p1-q4",
+          "number": 4,
+          "type": "fill_blank",
+          "prompt": "Question 4",
+          "acceptedAnswers": [
+            "a bank"
+          ]
+        },
+        {
+          "id": "rw-p1-q5",
+          "number": 5,
+          "type": "fill_blank",
+          "prompt": "Question 5",
+          "acceptedAnswers": [
+            "a waiter"
+          ]
+        },
+        {
+          "id": "rw-p1-q6",
+          "number": 6,
+          "type": "fill_blank",
+          "prompt": "Question 6",
+          "acceptedAnswers": [
+            "stadiums"
+          ]
+        },
+        {
+          "id": "rw-p1-q7",
+          "number": 7,
+          "type": "fill_blank",
+          "prompt": "Question 7",
+          "acceptedAnswers": [
+            "cereal"
+          ]
+        },
+        {
+          "id": "rw-p1-q8",
+          "number": 8,
+          "type": "fill_blank",
+          "prompt": "Question 8",
+          "acceptedAnswers": [
+            "salt"
+          ]
+        },
+        {
+          "id": "rw-p1-q9",
+          "number": 9,
+          "type": "fill_blank",
+          "prompt": "Question 9",
+          "acceptedAnswers": [
+            "artists"
+          ]
+        },
+        {
+          "id": "rw-p1-q10",
+          "number": 10,
+          "type": "fill_blank",
+          "prompt": "Question 10",
+          "acceptedAnswers": [
+            "honey"
           ]
         }
       ]
@@ -161,7 +737,213 @@
       "instruction": "Read the conversation and choose the best answer.",
       "layout": "split_media_left",
       "imagePath": "flyers/fl1-01/rw-p2/scene.jpg",
-      "questions": []
+      "questions": [
+        {
+          "id": "rw-p2-q1",
+          "number": 1,
+          "type": "mcq",
+          "prompt": "Question 1",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "rw-p2-q2",
+          "number": 2,
+          "type": "mcq",
+          "prompt": "Question 2",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "f"
+        },
+        {
+          "id": "rw-p2-q3",
+          "number": 3,
+          "type": "mcq",
+          "prompt": "Question 3",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "d"
+        },
+        {
+          "id": "rw-p2-q4",
+          "number": 4,
+          "type": "mcq",
+          "prompt": "Question 4",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "h"
+        },
+        {
+          "id": "rw-p2-q5",
+          "number": 5,
+          "type": "mcq",
+          "prompt": "Question 5",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "a"
+        }
+      ]
     },
     {
       "id": "rw-p3",
@@ -176,7 +958,52 @@
           "type": "fill_blank",
           "prompt": "Question 1",
           "acceptedAnswers": [
-            "once\r\n\r\nfoggy\r\n\r\ntried\r\n\r\nminutes\r\n\r\nbelieve\r\n\r\nThe day the whales arrived"
+            "once"
+          ]
+        },
+        {
+          "id": "rw-p3-q2",
+          "number": 2,
+          "type": "fill_blank",
+          "prompt": "Question 2",
+          "acceptedAnswers": [
+            "foggy"
+          ]
+        },
+        {
+          "id": "rw-p3-q3",
+          "number": 3,
+          "type": "fill_blank",
+          "prompt": "Question 3",
+          "acceptedAnswers": [
+            "tried"
+          ]
+        },
+        {
+          "id": "rw-p3-q4",
+          "number": 4,
+          "type": "fill_blank",
+          "prompt": "Question 4",
+          "acceptedAnswers": [
+            "minutes"
+          ]
+        },
+        {
+          "id": "rw-p3-q5",
+          "number": 5,
+          "type": "fill_blank",
+          "prompt": "Question 5",
+          "acceptedAnswers": [
+            "believe"
+          ]
+        },
+        {
+          "id": "rw-p3-q6",
+          "number": 6,
+          "type": "fill_blank",
+          "prompt": "Question 6",
+          "acceptedAnswers": [
+            "The day the whales arrived"
           ]
         }
       ]
@@ -193,7 +1020,88 @@
           "type": "fill_blank",
           "prompt": "Question 1",
           "acceptedAnswers": [
-            "because\r\n\r\nSome\r\n\r\nlike\r\n\r\nOther\r\n\r\nthem\r\n\r\nevery\r\n\r\nfeed\r\n\r\nthere\r\n\r\ncan't\r\n\r\nMost"
+            "because"
+          ]
+        },
+        {
+          "id": "rw-p4-q2",
+          "number": 2,
+          "type": "fill_blank",
+          "prompt": "Question 2",
+          "acceptedAnswers": [
+            "Some"
+          ]
+        },
+        {
+          "id": "rw-p4-q3",
+          "number": 3,
+          "type": "fill_blank",
+          "prompt": "Question 3",
+          "acceptedAnswers": [
+            "like"
+          ]
+        },
+        {
+          "id": "rw-p4-q4",
+          "number": 4,
+          "type": "fill_blank",
+          "prompt": "Question 4",
+          "acceptedAnswers": [
+            "Other"
+          ]
+        },
+        {
+          "id": "rw-p4-q5",
+          "number": 5,
+          "type": "fill_blank",
+          "prompt": "Question 5",
+          "acceptedAnswers": [
+            "them"
+          ]
+        },
+        {
+          "id": "rw-p4-q6",
+          "number": 6,
+          "type": "fill_blank",
+          "prompt": "Question 6",
+          "acceptedAnswers": [
+            "every"
+          ]
+        },
+        {
+          "id": "rw-p4-q7",
+          "number": 7,
+          "type": "fill_blank",
+          "prompt": "Question 7",
+          "acceptedAnswers": [
+            "feed"
+          ]
+        },
+        {
+          "id": "rw-p4-q8",
+          "number": 8,
+          "type": "fill_blank",
+          "prompt": "Question 8",
+          "acceptedAnswers": [
+            "there"
+          ]
+        },
+        {
+          "id": "rw-p4-q9",
+          "number": 9,
+          "type": "fill_blank",
+          "prompt": "Question 9",
+          "acceptedAnswers": [
+            "can't"
+          ]
+        },
+        {
+          "id": "rw-p4-q10",
+          "number": 10,
+          "type": "fill_blank",
+          "prompt": "Question 10",
+          "acceptedAnswers": [
+            "Most"
           ]
         }
       ]
@@ -213,9 +1121,63 @@
           "acceptedAnswers": [
             "phoned",
             "called",
-            "rang their school\r\n\r\nten o'clock\r\n\r\nshoulder\r\n\r\nthree hours\r\n\r\nbiscuits",
-            "cookies\r\n\r\nwood",
-            "small pieces of wood\r\n\r\nhills",
+            "rang their school"
+          ]
+        },
+        {
+          "id": "rw-p5-q2",
+          "number": 2,
+          "type": "fill_blank",
+          "prompt": "Question 2",
+          "acceptedAnswers": [
+            "ten o'clock"
+          ]
+        },
+        {
+          "id": "rw-p5-q3",
+          "number": 3,
+          "type": "fill_blank",
+          "prompt": "Question 3",
+          "acceptedAnswers": [
+            "shoulder"
+          ]
+        },
+        {
+          "id": "rw-p5-q4",
+          "number": 4,
+          "type": "fill_blank",
+          "prompt": "Question 4",
+          "acceptedAnswers": [
+            "three hours"
+          ]
+        },
+        {
+          "id": "rw-p5-q5",
+          "number": 5,
+          "type": "fill_blank",
+          "prompt": "Question 5",
+          "acceptedAnswers": [
+            "biscuits",
+            "cookies"
+          ]
+        },
+        {
+          "id": "rw-p5-q6",
+          "number": 6,
+          "type": "fill_blank",
+          "prompt": "Question 6",
+          "acceptedAnswers": [
+            "wood",
+            "small pieces of wood"
+          ]
+        },
+        {
+          "id": "rw-p5-q7",
+          "number": 7,
+          "type": "fill_blank",
+          "prompt": "Question 7",
+          "acceptedAnswers": [
+            "hills",
             "top of the hills"
           ]
         }
@@ -234,8 +1196,44 @@
           "prompt": "Question 1",
           "acceptedAnswers": [
             "read",
-            "opened\r\n\r\nat\r\n\r\nago\r\n\r\nwho",
-            "that\r\n\r\ntell",
+            "opened"
+          ]
+        },
+        {
+          "id": "rw-p6-q2",
+          "number": 2,
+          "type": "fill_blank",
+          "prompt": "Question 2",
+          "acceptedAnswers": [
+            "at"
+          ]
+        },
+        {
+          "id": "rw-p6-q3",
+          "number": 3,
+          "type": "fill_blank",
+          "prompt": "Question 3",
+          "acceptedAnswers": [
+            "ago"
+          ]
+        },
+        {
+          "id": "rw-p6-q4",
+          "number": 4,
+          "type": "fill_blank",
+          "prompt": "Question 4",
+          "acceptedAnswers": [
+            "who",
+            "that"
+          ]
+        },
+        {
+          "id": "rw-p6-q5",
+          "number": 5,
+          "type": "fill_blank",
+          "prompt": "Question 5",
+          "acceptedAnswers": [
+            "tell",
             "teach"
           ]
         }
@@ -255,7 +1253,7 @@
           "sceneGroupId": "pic-1",
           "imagePath": "flyers/fl1-01/rw-p7/pic-1.jpg",
           "acceptedAnswers": [
-            "Frank was walking near a tall building. He went inside and took the lift to the roof. There was a beautiful garden there. Frank was happy because he could eat the plants.\r\n\r\n\r\nnashol.net\r\n+1"
+            "Frank was walking near a tall building. He went inside and took the lift to the roof. There was a beautiful garden there. Frank was happy because he could eat the plants."
           ]
         }
       ]

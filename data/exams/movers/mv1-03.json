@@ -21,19 +21,63 @@
           "labels": [
             {
               "id": "n1",
-              "text": "1. Mary"
+              "text": "Mary"
+            },
+            {
+              "id": "n2",
+              "text": "Jack"
+            },
+            {
+              "id": "n3",
+              "text": "Daisy"
+            },
+            {
+              "id": "n4",
+              "text": "Paul"
+            },
+            {
+              "id": "n5",
+              "text": "Fred"
             }
           ],
           "targets": [
             {
               "id": "t1",
-              "x": 20,
+              "x": 18,
               "y": 50,
-              "note": "1. Mary - waving woman\n2. Jack - boy playing by water\n3. Daisy - seated comic reader with glasses\n4. Paul - hopping boy\n5. Fred - boy on picnic blanket"
+              "note": "Mary - waving woman"
+            },
+            {
+              "id": "t2",
+              "x": 34,
+              "y": 50,
+              "note": "Jack - boy playing by water"
+            },
+            {
+              "id": "t3",
+              "x": 50,
+              "y": 50,
+              "note": "Daisy - seated comic reader with glasses"
+            },
+            {
+              "id": "t4",
+              "x": 66,
+              "y": 50,
+              "note": "Paul - hopping boy"
+            },
+            {
+              "id": "t5",
+              "x": 82,
+              "y": 50,
+              "note": "Fred - boy on picnic blanket"
             }
           ],
           "answers": {
-            "n1": "t1"
+            "n1": "t1",
+            "n2": "t2",
+            "n3": "t3",
+            "n4": "t4",
+            "n5": "t5"
           }
         }
       ]
@@ -51,8 +95,45 @@
           "type": "fill_blank",
           "prompt": "Question 1",
           "acceptedAnswers": [
-            "1. Key\n2. 22\n3. carrots\n4. pear(s)",
-            "pear trees\n5. weekend"
+            "Key"
+          ]
+        },
+        {
+          "id": "l-p2-q2",
+          "number": 2,
+          "type": "fill_blank",
+          "prompt": "Question 2",
+          "acceptedAnswers": [
+            "22"
+          ]
+        },
+        {
+          "id": "l-p2-q3",
+          "number": 3,
+          "type": "fill_blank",
+          "prompt": "Question 3",
+          "acceptedAnswers": [
+            "carrots"
+          ]
+        },
+        {
+          "id": "l-p2-q4",
+          "number": 4,
+          "type": "fill_blank",
+          "prompt": "Question 4",
+          "acceptedAnswers": [
+            "pear",
+            "pears",
+            "pear trees"
+          ]
+        },
+        {
+          "id": "l-p2-q5",
+          "number": 5,
+          "type": "fill_blank",
+          "prompt": "Question 5",
+          "acceptedAnswers": [
+            "weekend"
           ]
         }
       ]
@@ -102,7 +183,171 @@
               "text": "H"
             }
           ],
-          "answer": "1"
+          "answer": "d"
+        },
+        {
+          "id": "l-p3-q2",
+          "number": 2,
+          "type": "mcq",
+          "prompt": "Question 2",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "e"
+        },
+        {
+          "id": "l-p3-q3",
+          "number": 3,
+          "type": "mcq",
+          "prompt": "Question 3",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "l-p3-q4",
+          "number": 4,
+          "type": "mcq",
+          "prompt": "Question 4",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "h"
+        },
+        {
+          "id": "l-p3-q5",
+          "number": 5,
+          "type": "mcq",
+          "prompt": "Question 5",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "f"
         }
       ]
     },
@@ -135,7 +380,103 @@
               "imagePath": "movers/mv1-03/l-p4/q-1-c.jpg"
             }
           ],
-          "answer": "1. c\n2. a\n3. a\n4. c\n5. b"
+          "answer": "c"
+        },
+        {
+          "id": "l-p4-q2",
+          "number": 2,
+          "type": "mcq",
+          "prompt": "Question 2",
+          "options": [
+            {
+              "id": "a",
+              "text": "A",
+              "imagePath": "movers/mv1-03/l-p4/q-2-a.jpg"
+            },
+            {
+              "id": "b",
+              "text": "B",
+              "imagePath": "movers/mv1-03/l-p4/q-2-b.jpg"
+            },
+            {
+              "id": "c",
+              "text": "C",
+              "imagePath": "movers/mv1-03/l-p4/q-2-c.jpg"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "l-p4-q3",
+          "number": 3,
+          "type": "mcq",
+          "prompt": "Question 3",
+          "options": [
+            {
+              "id": "a",
+              "text": "A",
+              "imagePath": "movers/mv1-03/l-p4/q-3-a.jpg"
+            },
+            {
+              "id": "b",
+              "text": "B",
+              "imagePath": "movers/mv1-03/l-p4/q-3-b.jpg"
+            },
+            {
+              "id": "c",
+              "text": "C",
+              "imagePath": "movers/mv1-03/l-p4/q-3-c.jpg"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "l-p4-q4",
+          "number": 4,
+          "type": "mcq",
+          "prompt": "Question 4",
+          "options": [
+            {
+              "id": "a",
+              "text": "A",
+              "imagePath": "movers/mv1-03/l-p4/q-4-a.jpg"
+            },
+            {
+              "id": "b",
+              "text": "B",
+              "imagePath": "movers/mv1-03/l-p4/q-4-b.jpg"
+            },
+            {
+              "id": "c",
+              "text": "C",
+              "imagePath": "movers/mv1-03/l-p4/q-4-c.jpg"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "l-p4-q5",
+          "number": 5,
+          "type": "mcq",
+          "prompt": "Question 5",
+          "options": [
+            {
+              "id": "a",
+              "text": "A",
+              "imagePath": "movers/mv1-03/l-p4/q-5-a.jpg"
+            },
+            {
+              "id": "b",
+              "text": "B",
+              "imagePath": "movers/mv1-03/l-p4/q-5-b.jpg"
+            },
+            {
+              "id": "c",
+              "text": "C",
+              "imagePath": "movers/mv1-03/l-p4/q-5-c.jpg"
+            }
+          ],
+          "answer": "b"
         }
       ]
     },
@@ -192,15 +533,63 @@
           "zones": [
             {
               "id": "z1",
-              "x": 15,
+              "x": 10,
               "y": 45,
               "w": 12,
               "h": 12,
               "kind": "color",
               "acceptedColors": [
-                "1. orange"
+                "orange"
               ],
-              "note": "1. orange - girl's shirt/coat\n2. yellow"
+              "note": "orange - girl's shirt/coat"
+            },
+            {
+              "id": "z2",
+              "x": 27,
+              "y": 45,
+              "w": 12,
+              "h": 12,
+              "kind": "color",
+              "acceptedColors": [
+                "yellow"
+              ],
+              "note": "yellow - kitten on box"
+            },
+            {
+              "id": "z3",
+              "x": 44,
+              "y": 45,
+              "w": 12,
+              "h": 12,
+              "kind": "text",
+              "acceptedTexts": [
+                "WATER"
+              ],
+              "note": "WATER - bottle on bed"
+            },
+            {
+              "id": "z4",
+              "x": 61,
+              "y": 45,
+              "w": 12,
+              "h": 12,
+              "kind": "color",
+              "acceptedColors": [
+                "green"
+              ],
+              "note": "green - table map"
+            },
+            {
+              "id": "z5",
+              "x": 78,
+              "y": 45,
+              "w": 12,
+              "h": 12,
+              "kind": "color",
+              "acceptedColors": [
+                "purple"
+              ],
+              "note": "purple - shell on present"
             }
           ]
         }
@@ -219,7 +608,43 @@
           "type": "fill_blank",
           "prompt": "Question 1",
           "acceptedAnswers": [
-            "1. hands\n2. a zoo\n3. a supermarket\n4. ears\n5. a city"
+            "hands"
+          ]
+        },
+        {
+          "id": "rw-p1-q2",
+          "number": 2,
+          "type": "fill_blank",
+          "prompt": "Question 2",
+          "acceptedAnswers": [
+            "a zoo"
+          ]
+        },
+        {
+          "id": "rw-p1-q3",
+          "number": 3,
+          "type": "fill_blank",
+          "prompt": "Question 3",
+          "acceptedAnswers": [
+            "a supermarket"
+          ]
+        },
+        {
+          "id": "rw-p1-q4",
+          "number": 4,
+          "type": "fill_blank",
+          "prompt": "Question 4",
+          "acceptedAnswers": [
+            "ears"
+          ]
+        },
+        {
+          "id": "rw-p1-q5",
+          "number": 5,
+          "type": "fill_blank",
+          "prompt": "Question 5",
+          "acceptedAnswers": [
+            "a city"
           ]
         }
       ]
@@ -249,7 +674,112 @@
               "text": "C"
             }
           ],
-          "answer": "1. b\n2. b\n3. a\n4. c\n5. b\n6. c"
+          "answer": "b"
+        },
+        {
+          "id": "rw-p2-q2",
+          "number": 2,
+          "type": "mcq",
+          "prompt": "Question 2",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "rw-p2-q3",
+          "number": 3,
+          "type": "mcq",
+          "prompt": "Question 3",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "rw-p2-q4",
+          "number": 4,
+          "type": "mcq",
+          "prompt": "Question 4",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "rw-p2-q5",
+          "number": 5,
+          "type": "mcq",
+          "prompt": "Question 5",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "rw-p2-q6",
+          "number": 6,
+          "type": "mcq",
+          "prompt": "Question 6",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "c"
         }
       ]
     },
@@ -266,7 +796,52 @@
           "type": "fill_blank",
           "prompt": "Question 1",
           "acceptedAnswers": [
-            "1. surprised\n2. cupboard\n3. toothache\n4. hot\n5. drink\n6. The sisters' game"
+            "surprised"
+          ]
+        },
+        {
+          "id": "rw-p3-q2",
+          "number": 2,
+          "type": "fill_blank",
+          "prompt": "Question 2",
+          "acceptedAnswers": [
+            "cupboard"
+          ]
+        },
+        {
+          "id": "rw-p3-q3",
+          "number": 3,
+          "type": "fill_blank",
+          "prompt": "Question 3",
+          "acceptedAnswers": [
+            "toothache"
+          ]
+        },
+        {
+          "id": "rw-p3-q4",
+          "number": 4,
+          "type": "fill_blank",
+          "prompt": "Question 4",
+          "acceptedAnswers": [
+            "hot"
+          ]
+        },
+        {
+          "id": "rw-p3-q5",
+          "number": 5,
+          "type": "fill_blank",
+          "prompt": "Question 5",
+          "acceptedAnswers": [
+            "drink"
+          ]
+        },
+        {
+          "id": "rw-p3-q6",
+          "number": 6,
+          "type": "fill_blank",
+          "prompt": "Question 6",
+          "acceptedAnswers": [
+            "The sisters' game"
           ]
         }
       ]
@@ -283,7 +858,43 @@
           "type": "fill_blank",
           "prompt": "Question 1",
           "acceptedAnswers": [
-            "1. that\n2. too\n3. from\n4. They\n5. know"
+            "that"
+          ]
+        },
+        {
+          "id": "rw-p4-q2",
+          "number": 2,
+          "type": "fill_blank",
+          "prompt": "Question 2",
+          "acceptedAnswers": [
+            "too"
+          ]
+        },
+        {
+          "id": "rw-p4-q3",
+          "number": 3,
+          "type": "fill_blank",
+          "prompt": "Question 3",
+          "acceptedAnswers": [
+            "from"
+          ]
+        },
+        {
+          "id": "rw-p4-q4",
+          "number": 4,
+          "type": "fill_blank",
+          "prompt": "Question 4",
+          "acceptedAnswers": [
+            "They"
+          ]
+        },
+        {
+          "id": "rw-p4-q5",
+          "number": 5,
+          "type": "fill_blank",
+          "prompt": "Question 5",
+          "acceptedAnswers": [
+            "know"
           ]
         }
       ]
@@ -302,11 +913,81 @@
           "sceneGroupId": "scene-1",
           "imagePath": "movers/mv1-03/rw-p5/scene-1.jpg",
           "acceptedAnswers": [
-            "1. homework",
-            "photography\n2. funny",
-            "a funny photo\n3. (his) family\n4. (beach) bag\n5. (big) (grey) clouds",
-            "cloud\n6. under the",
-            "a blanket\n7. phone"
+            "homework",
+            "photography"
+          ]
+        },
+        {
+          "id": "rw-p5-q2",
+          "number": 2,
+          "type": "fill_blank",
+          "prompt": "Question 2",
+          "sceneGroupId": "scene-1",
+          "imagePath": "movers/mv1-03/rw-p5/scene-1.jpg",
+          "acceptedAnswers": [
+            "funny",
+            "a funny photo"
+          ]
+        },
+        {
+          "id": "rw-p5-q3",
+          "number": 3,
+          "type": "fill_blank",
+          "prompt": "Question 3",
+          "sceneGroupId": "scene-2",
+          "imagePath": "movers/mv1-03/rw-p5/scene-2.jpg",
+          "acceptedAnswers": [
+            "family",
+            "his family"
+          ]
+        },
+        {
+          "id": "rw-p5-q4",
+          "number": 4,
+          "type": "fill_blank",
+          "prompt": "Question 4",
+          "sceneGroupId": "scene-2",
+          "imagePath": "movers/mv1-03/rw-p5/scene-2.jpg",
+          "acceptedAnswers": [
+            "bag",
+            "beach bag"
+          ]
+        },
+        {
+          "id": "rw-p5-q5",
+          "number": 5,
+          "type": "fill_blank",
+          "prompt": "Question 5",
+          "sceneGroupId": "scene-3",
+          "imagePath": "movers/mv1-03/rw-p5/scene-3.jpg",
+          "acceptedAnswers": [
+            "clouds",
+            "grey clouds",
+            "big grey clouds",
+            "cloud"
+          ]
+        },
+        {
+          "id": "rw-p5-q6",
+          "number": 6,
+          "type": "fill_blank",
+          "prompt": "Question 6",
+          "sceneGroupId": "scene-3",
+          "imagePath": "movers/mv1-03/rw-p5/scene-3.jpg",
+          "acceptedAnswers": [
+            "under the blanket",
+            "under a blanket"
+          ]
+        },
+        {
+          "id": "rw-p5-q7",
+          "number": 7,
+          "type": "fill_blank",
+          "prompt": "Question 7",
+          "sceneGroupId": "scene-3",
+          "imagePath": "movers/mv1-03/rw-p5/scene-3.jpg",
+          "acceptedAnswers": [
+            "phone"
           ]
         }
       ]
@@ -324,11 +1005,56 @@
           "type": "fill_blank",
           "prompt": "Question 1",
           "acceptedAnswers": [
-            "1. umbrellas\n2. a",
+            "umbrellas"
+          ]
+        },
+        {
+          "id": "rw-p6-q2",
+          "number": 2,
+          "type": "fill_blank",
+          "prompt": "Question 2",
+          "acceptedAnswers": [
+            "a computer",
             "the computer",
-            "laptop\n3. above the board",
-            "on the wall\n4. a circle",
-            "the board\n5. The teacher is standing.\n6. The children are sitting at their desks.\n\n========================"
+            "laptop"
+          ]
+        },
+        {
+          "id": "rw-p6-q3",
+          "number": 3,
+          "type": "fill_blank",
+          "prompt": "Question 3",
+          "acceptedAnswers": [
+            "above the board",
+            "on the wall"
+          ]
+        },
+        {
+          "id": "rw-p6-q4",
+          "number": 4,
+          "type": "fill_blank",
+          "prompt": "Question 4",
+          "acceptedAnswers": [
+            "a circle",
+            "the board"
+          ]
+        },
+        {
+          "id": "rw-p6-q5",
+          "number": 5,
+          "type": "fill_blank",
+          "prompt": "Question 5",
+          "acceptedAnswers": [
+            "The teacher is standing."
+          ]
+        },
+        {
+          "id": "rw-p6-q6",
+          "number": 6,
+          "type": "fill_blank",
+          "prompt": "Question 6",
+          "acceptedAnswers": [
+            "The children are sitting at their desks."
           ]
         }
       ]

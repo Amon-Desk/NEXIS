@@ -4,7 +4,7 @@
     "level": "movers",
     "title": "Movers 1 - Test 1",
     "durationMin": 60,
-    "questionCount": 11,
+    "questionCount": 60,
     "hasAudio": true
   },
   {
@@ -12,7 +12,7 @@
     "level": "movers",
     "title": "Movers 1 - Test 2",
     "durationMin": 60,
-    "questionCount": 11,
+    "questionCount": 60,
     "hasAudio": true
   },
   {
@@ -20,7 +20,7 @@
     "level": "movers",
     "title": "Movers 1 - Test 3",
     "durationMin": 60,
-    "questionCount": 11,
+    "questionCount": 60,
     "hasAudio": true
   }
 ]
