@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import MediaImage from "@/components/ui/MediaImage";
 import { focusRingClass, inputClass } from "@/components/ui/styles";
 import type { ClozePlan } from "@/lib/cloze";
 import {
@@ -498,11 +499,10 @@ export function PictureMcqRow({
               }`}
             >
               {optionImage && (
-                <CroppedImage
+                <MediaImage
                   path={optionImage}
                   alt={`Option ${letter}`}
-                  zoomable={false}
-                  className="max-h-28 w-full object-contain sm:max-h-32"
+                  className="max-h-48 w-full object-contain sm:max-h-56"
                 />
               )}
               <span className="inline-flex items-center gap-1.5 text-sm sm:text-base">

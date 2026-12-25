@@ -12,6 +12,7 @@ import {
   UnscrambleRow,
   YesNoRow,
 } from "@/components/exam/AnswerRows";
+import { BookThumb } from "@/components/exam/BookMedia";
 import { isPinAnswerMap } from "@/lib/imageScoring";
 import { cleanStem } from "@/lib/questionText";
 import type { RowMedia } from "@/lib/partLayout";
@@ -126,7 +127,13 @@ function McqChoiceWidget({
   return <LetteredChoiceRow {...props} />;
 }
 
-function TrueFalseWidget({ question, ordinal, value, onChange }: RowWidgetProps) {
+function TrueFalseWidget({
+  question,
+  ordinal,
+  value,
+  onChange,
+  media,
+}: RowWidgetProps) {
   if (question.type !== "true_false") return null;
   const labels = question.labels ?? TRUE_FALSE_LABELS;
   return (
@@ -135,6 +142,16 @@ function TrueFalseWidget({ question, ordinal, value, onChange }: RowWidgetProps)
       stem={cleanStem(question.prompt)}
       value={textValue(value)}
       onChange={onChange}
+      thumb={
+        media.path ? (
+          <BookThumb
+            path={media.path}
+            size={media.size}
+            ordinal={ordinal}
+            zoomable={media.zoomable}
+          />
+        ) : undefined
+      }
       options={[
         { id: "true", label: labels[0], ariaLabel: labels[0] },
         { id: "false", label: labels[1], ariaLabel: labels[1] },
