@@ -320,36 +320,46 @@ export function UnscrambleRow({
   const stem = scrambleStem(question.prompt);
   const used = usedTiles(tiles, value);
   return (
-    <li className={rowClass}>
-      {thumbFor(media, ordinal)}
-      <span className={numberClass}>{ordinal}</span>
-      {stem && <p className={stemClass}>{stem}</p>}
-      <ul className="flex flex-wrap gap-1.5">
-        {tiles.map((tile, index) => (
-          <li key={`${tile}-${index}`}>
-            <button
-              type="button"
-              disabled={used.has(index)}
-              aria-label={`Letter ${tile}`}
-              onClick={() => onChange(value + tile.toLowerCase())}
-              className={`inline-flex h-11 w-11 items-center justify-center rounded-lg border-2 text-base font-bold uppercase transition active:translate-y-px ${focusRingClass} ${
-                used.has(index)
-                  ? "border-zinc-800 bg-zinc-950/40 text-zinc-600"
-                  : "border-zinc-600 bg-zinc-950 text-zinc-100 hover:border-emerald-400 hover:text-emerald-300"
-              }`}
-            >
-              {tile}
-            </button>
-          </li>
-        ))}
-      </ul>
-      <ExamTextInput
-        value={value}
-        onValueChange={onChange}
-        aria-label={`Answer ${ordinal}`}
-        placeholder="Type the word"
-        boxClassName={`${inputClass} sm:w-48 sm:shrink-0`}
-      />
+    <li className="space-y-2.5 bg-hub-surface px-3 py-3 sm:px-4">
+      <div className="flex items-start gap-2.5">
+        {thumbFor(media, ordinal)}
+        <span className={numberClass}>{ordinal}</span>
+        {stem && (
+          <p className="min-w-0 flex-1 pt-0.5 font-mono text-sm font-medium tracking-wide text-hub-text">
+            {stem}
+          </p>
+        )}
+      </div>
+      {tiles.length > 0 && (
+        <ul className="flex flex-wrap gap-1.5 sm:pl-9">
+          {tiles.map((tile, index) => (
+            <li key={`${tile}-${index}`}>
+              <button
+                type="button"
+                disabled={used.has(index)}
+                aria-label={`Letter ${tile}`}
+                onClick={() => onChange(value + tile.toLowerCase())}
+                className={`inline-flex h-10 w-10 items-center justify-center border font-mono text-sm font-bold uppercase transition active:translate-y-px ${focusRingClass} ${
+                  used.has(index)
+                    ? "border-hub-border/50 bg-hub-bg/40 text-hub-muted/40"
+                    : "border-hub-border bg-hub-bg text-hub-text hover:border-hub-accent hover:text-hub-accent"
+                }`}
+              >
+                {tile}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="sm:pl-9">
+        <ExamTextInput
+          value={value}
+          onValueChange={onChange}
+          aria-label={`Answer ${ordinal}`}
+          placeholder="Type the word"
+          boxClassName={`${inputClass} w-full sm:max-w-xs`}
+        />
+      </div>
     </li>
   );
 }
@@ -552,10 +562,39 @@ export function InlineCloze({
 }: InlineClozeProps) {
   const chunks = splitGaps(plan.body);
   const used = usedWords(plan, answers);
+  const words = plan.bank
+    .flatMap((entry) => entry.split(/[·•\n]+/))
+    .map((w) => w.trim())
+    .filter(Boolean);
 
   return (
-    <div className="space-y-4 border-b border-hub-border px-3 py-3 sm:px-4 lg:grid lg:grid-cols-[minmax(0,1fr)_240px] lg:items-start lg:gap-5 lg:space-y-0">
-      <p className="font-serif text-[15px] leading-9 whitespace-pre-line text-hub-text">
+    <div className="space-y-4 border-b border-hub-border px-3 py-3 sm:px-4">
+      {words.length > 0 && (
+        <div className="space-y-2 border border-hub-border bg-hub-bg/60 p-3">
+          <p className="font-mono text-[11px] font-semibold tracking-wider text-hub-muted uppercase">
+            Word box
+          </p>
+          <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+            {words.map((word) => {
+              const spent = used.has(word.trim().toLowerCase());
+              return (
+                <li
+                  key={word}
+                  className={`border px-2.5 py-1.5 text-center text-sm font-medium ${
+                    spent
+                      ? "border-hub-border/60 bg-hub-bg/40 text-hub-muted/50 line-through"
+                      : "border-hub-border bg-hub-surface text-hub-text"
+                  }`}
+                >
+                  {word}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
+      <p className="text-[15px] leading-9 whitespace-pre-line text-hub-text">
         {chunks.map((chunk, index) => {
           if (index % 2 === 0) return <span key={index}>{chunk}</span>;
           const gap = plan.gaps.get(Number(chunk));
@@ -579,31 +618,6 @@ export function InlineCloze({
           );
         })}
       </p>
-
-      {plan.bank.length > 0 && (
-        <div className="space-y-2 border border-hub-border bg-hub-bg/60 p-3">
-          <p className="font-mono text-[11px] font-semibold tracking-wider text-hub-muted uppercase">
-            Word box
-          </p>
-          <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-2">
-            {plan.bank.map((word) => {
-              const spent = used.has(word.trim().toLowerCase());
-              return (
-                <li
-                  key={word}
-                  className={`border px-2.5 py-1.5 text-center text-sm font-medium ${
-                    spent
-                      ? "border-hub-border/60 bg-hub-bg/40 text-hub-muted/50 line-through"
-                      : "border-hub-border bg-hub-surface text-hub-text"
-                  }`}
-                >
-                  {word}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
     </div>
   );
 }

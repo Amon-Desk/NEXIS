@@ -33,11 +33,11 @@ interface ImageColorDropInputProps {
 }
 
 /**
- * Student-facing name of a zone. `zone.note` describes the expected answer and
- * is teacher-only, so it is never rendered here.
+ * Student-facing label of a zone. Technical names ("Vùng X") and `zone.note`
+ * are never exposed to students.
  */
 function zoneLabel(index: number): string {
-  return `Vùng ${index + 1}`;
+  return `${index + 1}`;
 }
 
 interface ColorPaletteBarProps {
