@@ -14,7 +14,7 @@ import type { TeacherResponse } from "@/lib/types/studio";
 
 /** Checked for unknown emails so both branches cost one scrypt call. */
 const DUMMY_PIN_HASH = hashPin("0000");
-const GENERIC_ERROR = "Email or PIN is incorrect.";
+const GENERIC_ERROR = "Email hoặc mã PIN không đúng.";
 
 function unauthorized(): Response {
   return Response.json({ error: GENERIC_ERROR }, { status: 401 });
@@ -23,7 +23,7 @@ function unauthorized(): Response {
 export async function POST(request: Request) {
   const body = await parseJsonBody(request);
   if (!body) {
-    return Response.json({ error: "Invalid request." }, { status: 400 });
+    return Response.json({ error: "Yêu cầu không hợp lệ." }, { status: 400 });
   }
 
   const email = normalizeEmail(body.email);
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     const seconds = Math.ceil(lockedMs / 1000);
     return Response.json(
       {
-        error: `Too many failed attempts. Try again in ${seconds} seconds.`,
+        error: `Sai quá nhiều lần. Vui lòng thử lại sau ${seconds} giây.`,
       },
       { status: 429 },
     );
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("[studio/login] Failed:", error);
     return Response.json(
-      { error: "Could not sign in. Please try again." },
+      { error: "Không đăng nhập được. Vui lòng thử lại." },
       { status: 500 },
     );
   }

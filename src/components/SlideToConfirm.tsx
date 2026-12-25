@@ -26,24 +26,32 @@ export type SlideToConfirmState = "idle" | "saving" | "success" | "error";
  * rose accents the rest of the Studio already ships.
  */
 const TRACK_STYLES: Record<SlideToConfirmState, string> = {
-  idle: "border-[var(--exam-border)] bg-[var(--exam-bg)]",
-  saving: "border-[var(--exam-border)] bg-[var(--exam-bg)]",
+  idle: "border-hub-border bg-hub-bg",
+  saving: "border-hub-border bg-hub-bg",
   success: "border-emerald-500/70 bg-emerald-500/15",
   error: "border-rose-500/70 bg-rose-500/15",
 };
 
 /** Status text colours. */
 const LABEL_STYLES: Record<SlideToConfirmState, string> = {
-  idle: "text-[var(--exam-muted)]",
-  saving: "text-zinc-200",
+  idle: "text-hub-muted",
+  saving: "text-hub-text",
   success: "text-emerald-300",
   error: "text-rose-300",
 };
 
-/** Handle colours. */
+/** Handle colours for the standard accent tone. */
 const HANDLE_STYLES: Record<SlideToConfirmState, string> = {
-  idle: "bg-emerald-600 text-white hover:bg-emerald-500 focus-visible:ring-emerald-300",
-  saving: "bg-emerald-600 text-white",
+  idle: "bg-hub-accent text-hub-accent-fg hover:brightness-110 focus-visible:ring-hub-accent",
+  saving: "bg-hub-accent text-hub-accent-fg",
+  success: "bg-emerald-500 text-white",
+  error: "bg-rose-600 text-white",
+};
+
+/** Handle colours for destructive actions (account deletion). */
+const DANGER_HANDLE_STYLES: Record<SlideToConfirmState, string> = {
+  idle: "bg-rose-600 text-white hover:bg-rose-500 focus-visible:ring-rose-400",
+  saving: "bg-rose-600 text-white",
   success: "bg-emerald-500 text-white",
   error: "bg-rose-600 text-white",
 };
@@ -65,6 +73,8 @@ interface SlideToConfirmProps {
   handleLabel?: string;
   /** Blocks dragging while true (e.g. unresolved validation issues). */
   disabled?: boolean;
+  /** Handle tone: the shared accent or the destructive rose. */
+  tone?: "accent" | "danger";
   /** Extra classes for the root wrapper, e.g. a narrower width. */
   className?: string;
   /** Runs once the handle is dragged past the completion threshold. */
@@ -93,9 +103,12 @@ export default function SlideToConfirm({
   groupLabel = "Xác nhận lưu thay đổi",
   handleLabel = "Kéo sang phải hoặc nhấn Enter để xác nhận",
   disabled = false,
+  tone = "accent",
   className = "",
   onConfirm,
 }: SlideToConfirmProps) {
+  const handleStyles =
+    tone === "danger" ? DANGER_HANDLE_STYLES : HANDLE_STYLES;
   const trackRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<{ startX: number; maxOffset: number } | null>(null);
   const [offset, setOffset] = useState(0);
@@ -235,11 +248,11 @@ export default function SlideToConfirm({
       role="group"
       aria-label={groupLabel}
       aria-busy={state === "saving"}
-      className={`relative h-13 w-full overflow-hidden rounded-full border shadow-[0_2px_0_0_rgba(0,0,0,0.5)] transition-colors select-none ${TRACK_STYLES[state]} ${className}`}
+      className={`relative h-13 w-full overflow-hidden rounded-[2px] border transition-colors duration-150 select-none ${TRACK_STYLES[state]} ${className}`}
     >
       <span
         aria-live="polite"
-        className={`pointer-events-none absolute inset-y-0 flex items-center justify-center gap-2 overflow-hidden text-sm font-semibold transition-colors ${
+        className={`pointer-events-none absolute inset-y-0 flex items-center justify-center gap-2 overflow-hidden font-mono text-xs font-medium tracking-[0.12em] uppercase transition-colors duration-150 ${
           parked ? "left-1.5 right-12" : "inset-x-3"
         } ${LABEL_STYLES[state]}`}
       >
@@ -259,8 +272,8 @@ export default function SlideToConfirm({
         onPointerCancel={handlePointerEnd}
         onKeyDown={handleKeyDown}
         style={{ transform: `translateX(${offset}px)` }}
-        className={`absolute top-1 left-1 flex h-11 w-11 touch-none items-center justify-center rounded-full text-base font-semibold focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-none ${
-          HANDLE_STYLES[state]
+        className={`absolute top-1 left-1 flex h-11 w-11 touch-none items-center justify-center rounded-[2px] text-base font-semibold focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-none ${
+          handleStyles[state]
         } ${
           dragging
             ? "cursor-grabbing transition-none"

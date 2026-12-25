@@ -1,0 +1,41 @@
+import type { ReactNode } from "react";
+import { swissMonoClass, swissPanelClass } from "@/components/ui/swissStyles";
+
+interface StudioTopBarProps {
+  /** Teacher name and report code once the session is loaded. */
+  teacher?: { name: string; reportCode: string } | null;
+  /** Right-hand actions, e.g. the sign-out slide control. */
+  children?: ReactNode;
+}
+
+/** Full-width Studio bar: mono brand mark left, teacher badge + actions right. */
+export default function StudioTopBar({ teacher, children }: StudioTopBarProps) {
+  return (
+    <header className="sticky top-0 z-20 border-b border-hub-border bg-hub-bg">
+      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+        <p
+          className={`${swissMonoClass} text-[12px] tracking-[0.2em] text-hub-text`}
+        >
+          NEXIS <span className="text-hub-accent">//</span> STUDIO
+        </p>
+
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          {teacher && (
+            <span
+              className={`${swissPanelClass} hidden min-h-[36px] items-center gap-2 px-2.5 font-mono text-[11px] leading-none sm:inline-flex`}
+            >
+              <span className="max-w-[160px] truncate text-hub-text">
+                {teacher.name}
+              </span>
+              <span aria-hidden="true" className="h-3 w-px bg-hub-border" />
+              <span className="tracking-[0.1em] text-hub-accent tabular-nums">
+                {teacher.reportCode}
+              </span>
+            </span>
+          )}
+          {children}
+        </div>
+      </div>
+    </header>
+  );
+}

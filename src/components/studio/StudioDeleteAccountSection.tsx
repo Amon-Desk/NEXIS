@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import StudioDeleteAccountPanel from "@/components/studio/StudioDeleteAccountPanel";
-import { dangerButtonClass } from "@/components/ui/styles";
+import SlideButton from "@/components/ui/SlideButton";
 import { readApiError, STUDIO_NETWORK_ERROR } from "@/lib/studioClient";
 
-const DELETE_FALLBACK_ERROR = "Could not delete the account. Please try again.";
+const DELETE_FALLBACK_ERROR =
+  "Không xoá được tài khoản. Vui lòng thử lại.";
 
 interface StudioDeleteAccountSectionProps {
   /** Called once the account is deleted and the session is gone. */
@@ -14,7 +15,7 @@ interface StudioDeleteAccountSectionProps {
 
 /**
  * Danger zone at the bottom of the settings card. Nothing is deleted on a
- * single click: the panel asks the teacher to type `CONFIRM` first.
+ * single click: the panel asks the teacher to slide a confirm handle first.
  */
 export default function StudioDeleteAccountSection({
   onDeleted,
@@ -23,7 +24,7 @@ export default function StudioDeleteAccountSection({
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
 
-  /** Runs only from the confirmation panel, once `CONFIRM` was typed. */
+  /** Runs only from the confirmation panel, once the handle was slid. */
   async function handleDelete() {
     if (deleting) return;
 
@@ -55,12 +56,12 @@ export default function StudioDeleteAccountSection({
   }
 
   return (
-    <div className="space-y-3 border-t border-zinc-800 pt-4">
+    <div className="space-y-3 border-t border-hub-border pt-4">
       <div className="space-y-1">
-        <h3 className="text-sm font-semibold text-zinc-200">Delete account</h3>
-        <p className="text-xs text-zinc-500">
-          All saved submissions will be deleted and students will no longer be
-          able to submit to you.
+        <h3 className="text-sm font-semibold text-hub-text">Xoá tài khoản</h3>
+        <p className="text-xs text-hub-muted">
+          Toàn bộ bài nộp đã lưu sẽ bị xoá và học sinh sẽ không thể nộp bài cho
+          bạn nữa.
         </p>
       </div>
 
@@ -72,13 +73,9 @@ export default function StudioDeleteAccountSection({
           onCancel={closeConfirm}
         />
       ) : (
-        <button
-          type="button"
-          onClick={openConfirm}
-          className={dangerButtonClass}
-        >
-          Delete account
-        </button>
+        <SlideButton variant="danger" size="sm" onClick={openConfirm}>
+          Xoá tài khoản
+        </SlideButton>
       )}
     </div>
   );

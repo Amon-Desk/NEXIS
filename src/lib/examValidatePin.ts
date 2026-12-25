@@ -15,10 +15,10 @@ export function validatePinQuestion(
   const errors = validateCommon(question, where);
 
   if (!Array.isArray(question.labels) || question.labels.length === 0) {
-    errors.push(`${where}: "labels" must be a non-empty array`);
+    errors.push(`${where}: thiếu "labels" (mảng không được rỗng)`);
   }
   if (!Array.isArray(question.targets) || question.targets.length === 0) {
-    errors.push(`${where}: "targets" must be a non-empty array`);
+    errors.push(`${where}: thiếu "targets" (mảng không được rỗng)`);
   }
   if (!Array.isArray(question.labels) || !Array.isArray(question.targets)) {
     return errors;
@@ -27,30 +27,30 @@ export function validatePinQuestion(
   const labelIds = new Set<string>();
   question.labels.forEach((label, index) => {
     if (!isNonEmptyString(label?.id)) {
-      errors.push(`${where}: labels[${index}].id is required`);
+      errors.push(`${where}: thiếu labels[${index}].id`);
       return;
     }
     if (labelIds.has(label.id)) {
-      errors.push(`${where}: duplicate label id "${label.id}"`);
+      errors.push(`${where}: trùng id nhãn "${label.id}"`);
     }
     labelIds.add(label.id);
     if (!isNonEmptyString(label?.text)) {
-      errors.push(`${where}: labels[${index}].text is required`);
+      errors.push(`${where}: thiếu labels[${index}].text`);
     }
   });
 
   const targetIds = new Set<string>();
   question.targets.forEach((target, index) => {
     if (!isNonEmptyString(target?.id)) {
-      errors.push(`${where}: targets[${index}].id is required`);
+      errors.push(`${where}: thiếu targets[${index}].id`);
       return;
     }
     if (targetIds.has(target.id)) {
-      errors.push(`${where}: duplicate target id "${target.id}"`);
+      errors.push(`${where}: trùng id điểm "${target.id}"`);
     }
     targetIds.add(target.id);
     if (!isPercent(target?.x) || !isPercent(target?.y)) {
-      errors.push(`${where}: targets[${index}] x/y must be percentages 0-100`);
+      errors.push(`${where}: targets[${index}] x/y phải là phần trăm 0-100`);
     }
   });
 
@@ -60,7 +60,7 @@ export function validatePinQuestion(
     rawAnswers === null ||
     Array.isArray(rawAnswers)
   ) {
-    errors.push(`${where}: "answers" must be an object`);
+    errors.push(`${where}: "answers" phải là object`);
     return errors;
   }
   const answers = rawAnswers as Record<string, unknown>;
@@ -68,16 +68,18 @@ export function validatePinQuestion(
   const targetOwner = new Map<string, string>();
   for (const [labelId, targetId] of Object.entries(answers)) {
     if (!labelIds.has(labelId)) {
-      errors.push(`${where}: answers references unknown label "${labelId}"`);
+      errors.push(`${where}: answers tham chiếu nhãn không tồn tại "${labelId}"`);
     }
     if (typeof targetId !== "string" || !targetIds.has(targetId)) {
-      errors.push(`${where}: answers["${labelId}"] references unknown target`);
+      errors.push(
+        `${where}: answers["${labelId}"] tham chiếu điểm không tồn tại`,
+      );
       continue;
     }
     const owner = targetOwner.get(targetId);
     if (owner) {
       errors.push(
-        `${where}: target "${targetId}" is assigned to both "${owner}" and "${labelId}"`,
+        `${where}: điểm "${targetId}" bị gán cho cả "${owner}" và "${labelId}"`,
       );
     } else {
       targetOwner.set(targetId, labelId);
@@ -90,12 +92,12 @@ export function validatePinQuestion(
       isNonEmptyString(label.id) &&
       !hasProperty(answers, label.id)
     ) {
-      errors.push(`${where}: example label "${label.id}" needs an answers entry`);
+      errors.push(`${where}: nhãn ví dụ "${label.id}" cần một mục trong answers`);
     }
   }
 
   if (scorablePinLabels(question).length === 0) {
-    errors.push(`${where}: needs at least one tested (non-example) label`);
+    errors.push(`${where}: cần ít nhất một nhãn được chấm (không phải ví dụ)`);
   }
 
   return errors;

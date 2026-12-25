@@ -1,6 +1,9 @@
 "use client";
 
-import { inputClass } from "@/components/ui/styles";
+import {
+  swissCompactInputClass,
+  swissLabelClass,
+} from "@/components/ui/swissStyles";
 
 interface PercentFieldProps {
   label: string;
@@ -15,8 +18,8 @@ export default function PercentField({
   onChange,
 }: PercentFieldProps) {
   return (
-    <label className="flex flex-col gap-1 text-xs font-medium text-zinc-400">
-      <span>{label}</span>
+    <label className="flex flex-col gap-1">
+      <span className={swissLabelClass}>{label}</span>
       <input
         type="number"
         min={0}
@@ -27,7 +30,7 @@ export default function PercentField({
           const next = Number(event.target.value);
           if (Number.isFinite(next)) onChange(next);
         }}
-        className={`${inputClass} min-h-[36px] px-2 py-1.5 text-xs`}
+        className={`${swissCompactInputClass} font-mono tabular-nums`}
       />
     </label>
   );

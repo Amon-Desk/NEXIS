@@ -19,6 +19,30 @@ const KEY_STEP = 0.25;
 export type SlideDirection = "ltr" | "rtl";
 
 /**
+ * Visual tone of the control: `room` is the exam-room pill (unchanged), while
+ * `swiss` matches the flat Hub / Teacher Studio palette.
+ */
+export type SlideActionTone = "room" | "swiss";
+
+const TONES: Record<
+  SlideActionTone,
+  { track: string; label: string; thumb: string }
+> = {
+  room: {
+    track: "rounded-full border-zinc-700 bg-zinc-900 shadow-[0_2px_0_0_rgba(0,0,0,0.5)]",
+    label: "text-[11px] font-semibold tracking-tight text-zinc-400",
+    thumb:
+      "rounded-full bg-emerald-600 text-white hover:bg-emerald-500 focus-visible:ring-emerald-300",
+  },
+  swiss: {
+    track: "rounded-[2px] border-hub-border bg-hub-bg",
+    label: "font-mono text-[10px] tracking-[0.12em] text-hub-muted uppercase",
+    thumb:
+      "rounded-[2px] bg-hub-accent text-hub-accent-fg focus-visible:ring-hub-accent",
+  },
+};
+
+/**
  * Track insets that keep the label in the free space beside the thumb, keyed by
  * the side the thumb currently rests on.
  */
@@ -43,6 +67,8 @@ interface SlideActionButtonProps {
    * `rtl` starts the thumb on the right so it is dragged leftwards.
    */
   direction?: SlideDirection;
+  /** Palette: `room` (default) for exam screens, `swiss` for Hub / Studio. */
+  tone?: SlideActionTone;
   /** True while the action is running: blocks input and shows `label`. */
   busy?: boolean;
   /** Runs once the thumb is dragged past the completion threshold. */
@@ -62,6 +88,7 @@ export default function SlideActionButton({
   thumbTitle,
   widthClass,
   direction = "ltr",
+  tone = "room",
   busy = false,
   onComplete,
 }: SlideActionButtonProps) {
@@ -182,6 +209,7 @@ export default function SlideActionButton({
   const thumbAtEnd = offset > THUMB_SIZE / 2;
   const labelHidden = !busy && thumbAtEnd;
   const labelInset = LABEL_INSET[direction][busy && thumbAtEnd ? "end" : "start"];
+  const palette = TONES[tone];
 
   return (
     <div
@@ -189,11 +217,11 @@ export default function SlideActionButton({
       role="group"
       aria-label={groupLabel}
       aria-busy={busy}
-      className={`relative h-8 ${widthClass} shrink-0 overflow-hidden rounded-full border border-zinc-700 bg-zinc-900 shadow-[0_2px_0_0_rgba(0,0,0,0.5)] select-none`}
+      className={`relative h-8 ${widthClass} shrink-0 overflow-hidden border select-none ${palette.track}`}
     >
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-y-0 flex items-center justify-center overflow-hidden text-[11px] font-semibold tracking-tight text-zinc-400 transition-opacity ${labelInset} ${
+        className={`pointer-events-none absolute inset-y-0 flex items-center justify-center overflow-hidden transition-opacity ${palette.label} ${labelInset} ${
           labelHidden ? "opacity-0" : "opacity-100"
         }`}
       >
@@ -211,7 +239,7 @@ export default function SlideActionButton({
         onPointerCancel={handlePointerEnd}
         onKeyDown={handleKeyDown}
         style={{ transform: `translateX(${rtl ? -offset : offset}px)` }}
-        className={`absolute top-0 ${rtl ? "right-0" : "left-0"} flex h-8 w-8 touch-none items-center justify-center rounded-full bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-inset focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-70 ${
+        className={`absolute top-0 ${rtl ? "right-0" : "left-0"} flex h-8 w-8 touch-none items-center justify-center text-sm font-semibold focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-70 ${palette.thumb} ${
           dragging
             ? "cursor-grabbing transition-none"
             : "cursor-grab transition-transform duration-200 ease-out"

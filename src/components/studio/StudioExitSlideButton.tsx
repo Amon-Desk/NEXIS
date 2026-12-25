@@ -21,11 +21,12 @@ export default function StudioExitSlideButton({
 }: StudioExitSlideButtonProps) {
   return (
     <SlideActionButton
-      label={busy ? "Signing out..." : "Slide to sign out"}
-      groupLabel="Sign out of Teacher Studio"
-      thumbLabel="Drag right or press Enter to sign out of Teacher Studio"
-      thumbTitle="Drag right to sign out"
-      widthClass="w-32"
+      label={busy ? "Đang đăng xuất…" : "Kéo để đăng xuất"}
+      groupLabel="Đăng xuất khỏi Teacher Studio"
+      thumbLabel="Kéo sang phải hoặc nhấn Enter để đăng xuất"
+      thumbTitle="Kéo sang phải để đăng xuất"
+      widthClass="w-36"
+      tone="swiss"
       busy={busy}
       onComplete={onComplete}
     />

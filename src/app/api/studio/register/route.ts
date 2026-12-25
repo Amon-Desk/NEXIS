@@ -14,8 +14,8 @@ import {
 } from "@/lib/server/validation";
 import type { TeacherResponse } from "@/lib/types/studio";
 
-const EMAIL_TAKEN = "This email is already registered.";
-const CREATE_FAILED = "Could not create the account. Please try again.";
+const EMAIL_TAKEN = "Email này đã được đăng ký.";
+const CREATE_FAILED = "Không tạo được tài khoản. Vui lòng thử lại.";
 
 /** Compares the invite code case-insensitively in constant time. */
 function isValidInviteCode(inviteCode: string): boolean {
@@ -35,7 +35,7 @@ function badRequest(error: string): Response {
 
 export async function POST(request: Request) {
   const body = await parseJsonBody(request);
-  if (!body) return badRequest("Invalid request.");
+  if (!body) return badRequest("Yêu cầu không hợp lệ.");
 
   const name = normalizeName(body.name);
   const email = normalizeEmail(body.email);
@@ -43,13 +43,13 @@ export async function POST(request: Request) {
   const inviteCode =
     typeof body.inviteCode === "string" ? body.inviteCode.trim() : "";
 
-  if (!name) return badRequest("Enter your full name.");
-  if (name.length > 120) return badRequest("Teacher name is too long.");
-  if (!email) return badRequest("Invalid email.");
-  if (!isValidPin(pin)) return badRequest("PIN must be exactly 4 digits.");
+  if (!name) return badRequest("Vui lòng nhập họ tên của bạn.");
+  if (name.length > 120) return badRequest("Họ tên giáo viên quá dài.");
+  if (!email) return badRequest("Email không hợp lệ.");
+  if (!isValidPin(pin)) return badRequest("Mã PIN phải gồm đúng 4 chữ số.");
   if (!isValidInviteCode(inviteCode)) {
     return Response.json(
-      { error: "Wrong invite code. Check it and try again." },
+      { error: "Mã mời không đúng. Vui lòng kiểm tra và thử lại." },
       { status: 403 },
     );
   }
@@ -62,7 +62,7 @@ export async function POST(request: Request) {
     const reportCode = await generateUniqueReportCode();
     if (!reportCode) {
       return Response.json(
-        { error: "Could not create a report code. Please try again." },
+        { error: "Không tạo được mã báo cáo. Vui lòng thử lại." },
         { status: 500 },
       );
     }
@@ -86,7 +86,7 @@ export async function POST(request: Request) {
       return Response.json(
         {
           error: isReportCode
-            ? "Report code was just taken. Please try again."
+            ? "Mã báo cáo vừa bị trùng. Vui lòng thử lại."
             : EMAIL_TAKEN,
         },
         { status: 409 },

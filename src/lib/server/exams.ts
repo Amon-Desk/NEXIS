@@ -169,12 +169,12 @@ export async function writeExamFile(
   exam: ExamData,
 ): Promise<WriteExamResult> {
   if (!isLevelId(level) || !isSafeExamId(id)) {
-    return { ok: false, error: "Invalid exam path." };
+    return { ok: false, error: "Đường dẫn đề không hợp lệ." };
   }
 
   const hasFile = await examFileExists(level, id);
   if (!hasFile && !(await readOverride(level, id))) {
-    return { ok: false, error: "Exam file not found." };
+    return { ok: false, error: "Không tìm thấy tệp đề." };
   }
 
   const diskSaved = hasFile ? await writeBundledExam(level, id, exam) : false;
@@ -197,7 +197,7 @@ export async function writeExamFile(
   return {
     ok: false,
     error:
-      "Could not save the exam: the server filesystem is read-only and the Supabase override could not be written. Please try again or use the Copy JSON button.",
+      "Không lưu được đề: hệ thống tệp của máy chủ chỉ đọc và không ghi được bản ghi đè trên Supabase. Vui lòng thử lại hoặc dùng nút Sao chép JSON.",
     overrideStatus: override.status,
     overrideHttpStatus: override.httpStatus,
     overrideDetail: override.detail,

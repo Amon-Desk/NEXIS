@@ -8,7 +8,8 @@ import type { CatalogItem, LevelId } from "@/types/exam";
 import ExamCard from "./ExamCard";
 import LeaderboardPanel from "./LeaderboardPanel";
 import LevelTabs from "./LevelTabs";
-import { hubFocusRing, hubMonoClass, hubPanelClass } from "./hubStyles";
+import { hubMonoClass, hubPanelClass } from "./hubStyles";
+import SlideButton from "@/components/ui/SlideButton";
 import { useLocalBest } from "./useLocalBest";
 
 interface HubViewProps {
@@ -92,16 +93,14 @@ export default function HubView({
             </p>
 
             {jumpTarget && (
-              <button
-                type="button"
+              <SlideButton
+                variant="secondary"
+                size="md"
                 onClick={() => setActiveLevel(jumpTarget.id)}
-                className={`${hubFocusRing} mt-1 inline-flex min-h-[40px] items-center rounded-[2px] border border-hub-border bg-hub-bg px-3.5 text-sm text-hub-text transition-colors duration-150 hover:border-hub-accent hover:text-hub-accent`}
+                className="mt-1"
               >
                 Xem đề {jumpTarget.label}
-                <span aria-hidden="true" className="ml-1.5">
-                  →
-                </span>
-              </button>
+              </SlideButton>
             )}
           </div>
         )}

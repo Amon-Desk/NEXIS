@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import StudioDashboard from "@/components/studio/StudioDashboard";
+import StudioTopBar from "@/components/studio/StudioTopBar";
 import { getSession } from "@/lib/server/auth";
 
 export const metadata: Metadata = {
@@ -22,20 +23,24 @@ async function StudioGate() {
   return <StudioDashboard />;
 }
 
+/** Boot screen: same shell and topbar so the backdrop never flashes. */
 function StudioLoading() {
   return (
-    <p className="py-10 text-center text-sm text-zinc-400">
-      Loading Teacher Studio...
-    </p>
+    <div className="studio-shell flex min-h-screen flex-1 flex-col">
+      <StudioTopBar />
+      <main className="flex flex-1 items-center justify-center px-4 py-16">
+        <p className="font-mono text-[11px] tracking-[0.16em] text-hub-muted uppercase">
+          Đang tải Teacher Studio…
+        </p>
+      </main>
+    </div>
   );
 }
 
 export default function StudioPage() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">
-      <Suspense fallback={<StudioLoading />}>
-        <StudioGate />
-      </Suspense>
-    </main>
+    <Suspense fallback={<StudioLoading />}>
+      <StudioGate />
+    </Suspense>
   );
 }

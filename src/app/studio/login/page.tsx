@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import StudioAuthForm from "@/components/studio/StudioAuthForm";
-import { focusRingClass } from "@/components/ui/styles";
+import StudioTopBar from "@/components/studio/StudioTopBar";
+import SlideButton from "@/components/ui/SlideButton";
+import { swissPanelClass } from "@/components/ui/swissStyles";
 import { getSession } from "@/lib/server/auth";
 
 export const metadata: Metadata = {
-  title: "Teacher Studio sign in",
+  title: "Đăng nhập Teacher Studio",
 };
 
 /**
@@ -26,40 +27,39 @@ async function LoginGate() {
 
 function LoginLoading() {
   return (
-    <p className="py-6 text-center text-sm text-zinc-400">
-      Checking your session...
+    <p
+      className={`${swissPanelClass} px-4 py-10 text-center font-mono text-[11px] tracking-[0.14em] text-hub-muted uppercase`}
+    >
+      Đang kiểm tra phiên đăng nhập…
     </p>
   );
 }
 
 export default function StudioLoginPage() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">
-      <header className="space-y-2 text-center">
-        <p className="text-xs font-semibold tracking-[0.2em] text-emerald-400 uppercase">
-          Teacher Studio
-        </p>
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-100 sm:text-3xl">
-          Teacher sign in
-        </h1>
-        <p className="text-sm text-zinc-400">
-          Sign in to manage report codes, Google Sheets settings and student
-          submissions.
-        </p>
-      </header>
+    <div className="studio-shell flex min-h-screen flex-1 flex-col">
+      <StudioTopBar>
+        <SlideButton href="/" variant="secondary" size="sm" arrow="left">
+          Về trang chủ
+        </SlideButton>
+      </StudioTopBar>
 
-      <Suspense fallback={<LoginLoading />}>
-        <LoginGate />
-      </Suspense>
+      <main className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6">
+        <div className="w-full max-w-md space-y-6">
+          <div className="space-y-2 text-center">
+            <h1 className="text-xl font-semibold tracking-tight text-hub-text sm:text-2xl">
+              Teacher Studio
+            </h1>
+            <p className="text-sm text-hub-muted">
+              Quản lý mã báo cáo, Google Sheets và bài nộp của học viên.
+            </p>
+          </div>
 
-      <div className="text-center">
-        <Link
-          href="/"
-          className={`rounded text-sm text-zinc-400 underline-offset-4 hover:text-zinc-200 hover:underline ${focusRingClass}`}
-        >
-          ← Back to home
-        </Link>
-      </div>
-    </main>
+          <Suspense fallback={<LoginLoading />}>
+            <LoginGate />
+          </Suspense>
+        </div>
+      </main>
+    </div>
   );
 }

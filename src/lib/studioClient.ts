@@ -11,10 +11,10 @@ import type {
  */
 
 export const STUDIO_NETWORK_ERROR =
-  "Could not reach the server. Check your connection and try again.";
+  "Không kết nối được máy chủ. Kiểm tra mạng và thử lại.";
 
-const ACCOUNT_FALLBACK_ERROR = "Could not load your account.";
-const RESULTS_FALLBACK_ERROR = "Could not load submissions.";
+const ACCOUNT_FALLBACK_ERROR = "Không tải được thông tin tài khoản.";
+const RESULTS_FALLBACK_ERROR = "Không tải được danh sách bài nộp.";
 
 export interface ResultsResponse {
   results?: ExamResultRow[];
@@ -119,9 +119,9 @@ export type ExamSaveOutcome =
   | { ok: true; exam: ExamData }
   | { ok: false; unauthorized?: boolean; error: string };
 
-const EXAM_LIST_FALLBACK_ERROR = "Could not load the exam list.";
-const EXAM_FALLBACK_ERROR = "Could not load the exam file.";
-const EXAM_SAVE_FALLBACK_ERROR = "Could not save the exam file.";
+const EXAM_LIST_FALLBACK_ERROR = "Không tải được danh sách đề.";
+const EXAM_FALLBACK_ERROR = "Không tải được tệp đề.";
+const EXAM_SAVE_FALLBACK_ERROR = "Không lưu được tệp đề.";
 
 /** Lists exam files for the coordinate editor; 401 sets `unauthorized`. */
 export async function loadExamFiles(): Promise<ExamListOutcome> {
@@ -185,7 +185,11 @@ export async function saveExamFile(
       jsonRequest("PUT", { exam }),
     );
     if (response.status === 401) {
-      return { ok: false, unauthorized: true, error: "Session expired." };
+      return {
+        ok: false,
+        unauthorized: true,
+        error: "Phiên đăng nhập đã hết hạn.",
+      };
     }
     if (!response.ok) {
       return {

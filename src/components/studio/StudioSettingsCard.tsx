@@ -2,12 +2,12 @@
 
 import { useState, type FormEvent } from "react";
 import StudioDeleteAccountSection from "@/components/studio/StudioDeleteAccountSection";
+import SlideButton from "@/components/ui/SlideButton";
 import {
-  cardClass,
-  inputClass,
-  labelClass,
-  primaryButtonClass,
-} from "@/components/ui/styles";
+  swissCardClass,
+  swissInputClass,
+  swissLabelClass,
+} from "@/components/ui/swissStyles";
 import {
   jsonRequest,
   readApiError,
@@ -16,7 +16,7 @@ import {
 import type { TeacherProfile, TeacherResponse } from "@/lib/types/studio";
 
 const REPORT_CODE_PATTERN = /^[A-Z0-9]{3}$/;
-const SAVE_FALLBACK_ERROR = "Could not save changes. Please try again.";
+const SAVE_FALLBACK_ERROR = "Không lưu được thay đổi. Vui lòng thử lại.";
 
 interface StudioSettingsCardProps {
   teacher: TeacherProfile;
@@ -49,11 +49,11 @@ export default function StudioSettingsCard({
     const trimmedName = name.trim();
     const code = reportCode.trim().toUpperCase();
     if (!trimmedName) {
-      setError("Teacher name is required.");
+      setError("Vui lòng nhập tên giáo viên.");
       return;
     }
     if (!REPORT_CODE_PATTERN.test(code)) {
-      setError("Report code must be exactly 3 letters or digits.");
+      setError("Mã báo cáo phải gồm đúng 3 chữ cái hoặc chữ số.");
       return;
     }
 
@@ -77,7 +77,7 @@ export default function StudioSettingsCard({
       setName(payload.teacher.name);
       setReportCode(payload.teacher.report_code);
       setWebhook(payload.teacher.sheets_webhook_url ?? "");
-      setNotice("Changes saved.");
+      setNotice("Đã lưu thay đổi.");
       onUpdated(payload.teacher);
     } catch {
       setError(STUDIO_NETWORK_ERROR);
@@ -87,21 +87,21 @@ export default function StudioSettingsCard({
   }
 
   return (
-    <section className={`${cardClass} space-y-5 p-5 sm:p-6`}>
+    <section className={`${swissCardClass} space-y-5`}>
       <div className="space-y-1">
-        <h2 className="text-lg font-semibold text-zinc-100">
-          Teacher settings
+        <h2 className="text-lg font-semibold tracking-tight text-hub-text">
+          Thông tin giáo viên
         </h2>
-        <p className="text-sm text-zinc-400">
-          Students need your name and report code to submit an official exam.
+        <p className="text-sm text-hub-muted">
+          Học sinh cần tên và mã báo cáo của bạn để nộp bài chính thức.
         </p>
       </div>
 
       <form onSubmit={handleSave} noValidate className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <label htmlFor="settings-name" className={labelClass}>
-              Teacher name
+            <label htmlFor="settings-name" className={swissLabelClass}>
+              Tên giáo viên
             </label>
             <input
               id="settings-name"
@@ -110,13 +110,13 @@ export default function StudioSettingsCard({
               autoComplete="name"
               value={name}
               onChange={(event) => setName(event.target.value)}
-              className={inputClass}
+              className={swissInputClass}
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="settings-code" className={labelClass}>
-              Report code
+            <label htmlFor="settings-code" className={swissLabelClass}>
+              Mã báo cáo
             </label>
             <input
               id="settings-code"
@@ -133,14 +133,14 @@ export default function StudioSettingsCard({
                     .slice(0, 3),
                 )
               }
-              className={`${inputClass} tracking-[0.3em] uppercase`}
+              className={`${swissInputClass} font-mono tracking-[0.3em] uppercase`}
             />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="settings-webhook" className={labelClass}>
-            Google Sheets link (optional)
+          <label htmlFor="settings-webhook" className={swissLabelClass}>
+            Liên kết Google Sheets (không bắt buộc)
           </label>
           <input
             id="settings-webhook"
@@ -150,11 +150,11 @@ export default function StudioSettingsCard({
             placeholder="https://script.google.com/macros/s/.../exec"
             value={webhook}
             onChange={(event) => setWebhook(event.target.value)}
-            className={inputClass}
+            className={`${swissInputClass} font-mono`}
           />
-          <p className="text-xs text-zinc-500">
-            Paste your Apps Script link (ending in /exec) to write scores to
-            Google Sheets automatically. Leave empty if you do not use it.
+          <p className="text-xs text-hub-muted">
+            Dán liên kết Apps Script (kết thúc bằng /exec) để tự động ghi điểm
+            vào Google Sheets. Để trống nếu bạn không dùng.
           </p>
         </div>
 
@@ -169,13 +169,9 @@ export default function StudioSettingsCard({
           </p>
         )}
 
-        <button
-          type="submit"
-          disabled={saving}
-          className={primaryButtonClass}
-        >
-          {saving ? "Saving..." : "Save changes"}
-        </button>
+        <SlideButton type="submit" disabled={saving} arrow="none">
+          {saving ? "Đang lưu…" : "Lưu thay đổi"}
+        </SlideButton>
       </form>
 
       <StudioDeleteAccountSection onDeleted={onDeleted} />

@@ -1,7 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { inputClass, secondaryButtonClass } from "@/components/ui/styles";
+import {
+  swissCompactInputClass,
+  swissFocusRing,
+  swissLabelClass,
+  swissSubPanelClass,
+} from "@/components/ui/swissStyles";
 import type { ColorPaletteEntry } from "@/types/exam";
 
 interface PaletteEditorProps {
@@ -41,27 +46,27 @@ export default function PaletteEditor({
 
   return (
     <section className="space-y-2">
-      <h3 className="text-sm font-semibold text-zinc-100">Palette</h3>
-      <ul className="flex flex-wrap gap-2">
+      <h3 className={`${swissLabelClass} text-hub-text`}>Bảng màu</h3>
+      <ul className="flex flex-wrap gap-1.5">
         {palette.map((entry) => (
           <li
             key={entry.id}
-            className="flex items-center gap-1.5 rounded border border-zinc-700 px-2 py-1 text-xs text-zinc-300"
+            className="flex items-center gap-1.5 rounded-[2px] border border-hub-border bg-hub-bg px-2 py-1 text-xs text-hub-text"
           >
             <span
               aria-hidden
-              className="h-3 w-3 rounded-full border border-black/40"
+              className="h-3 w-3 rounded-[1px] border border-black/40"
               style={{ backgroundColor: entry.hex }}
             />
             {entry.label}
-            <span className="font-mono text-[10px] text-zinc-500">
+            <span className="font-mono text-[10px] text-hub-muted">
               {entry.id}
             </span>
             <button
               type="button"
               onClick={() => onRemove(entry.id)}
-              aria-label={`Remove palette colour ${entry.label}`}
-              className="text-rose-300 hover:text-rose-200"
+              aria-label={`Xoá màu ${entry.label}`}
+              className={`-mr-0.5 inline-flex h-5 w-5 items-center justify-center rounded-[2px] text-hub-muted transition-colors duration-150 hover:text-rose-300 ${swissFocusRing}`}
             >
               ×
             </button>
@@ -69,21 +74,21 @@ export default function PaletteEditor({
         ))}
       </ul>
 
-      <div className="space-y-1 rounded-lg border border-zinc-800 p-2">
+      <div className={`${swissSubPanelClass} space-y-2`}>
         <div className="flex gap-2">
           <input
             value={id}
             onChange={(event) => setId(event.target.value)}
-            placeholder="id (e.g. red)"
-            aria-label="Palette colour id"
-            className={`${inputClass} min-h-[36px] min-w-0 flex-1 px-2 py-1.5 text-xs`}
+            placeholder="id (vd. red)"
+            aria-label="Mã màu"
+            className={`${swissCompactInputClass} min-w-0 flex-1`}
           />
           <input
             value={label}
             onChange={(event) => setLabel(event.target.value)}
-            placeholder="label"
-            aria-label="Palette colour label"
-            className={`${inputClass} min-h-[36px] min-w-0 flex-1 px-2 py-1.5 text-xs`}
+            placeholder="Tên hiển thị"
+            aria-label="Tên màu"
+            className={`${swissCompactInputClass} min-w-0 flex-1`}
           />
         </div>
         <div className="flex gap-2">
@@ -91,29 +96,27 @@ export default function PaletteEditor({
             value={hex}
             onChange={(event) => setHex(event.target.value)}
             placeholder="#rrggbb"
-            aria-label="Palette colour hex"
-            className={`${inputClass} min-h-[36px] min-w-0 flex-1 px-2 py-1.5 font-mono text-xs`}
+            aria-label="Mã hex"
+            className={`${swissCompactInputClass} min-w-0 flex-1 font-mono`}
           />
           <input
             type="color"
             value={HEX_COLOR.test(hex) ? hex : "#000000"}
             onChange={(event) => setHex(event.target.value)}
-            aria-label="Pick palette colour"
-            className="h-9 w-10 rounded border border-zinc-700 bg-zinc-950"
+            aria-label="Chọn màu"
+            className="h-8 w-10 shrink-0 rounded-[2px] border border-hub-border bg-hub-bg"
           />
           <button
             type="button"
             onClick={handleAdd}
             disabled={!canAdd}
-            className={`${secondaryButtonClass} px-3 py-1.5 text-xs`}
+            className={`inline-flex min-h-[32px] shrink-0 items-center rounded-[2px] border border-hub-border bg-hub-surface px-3 font-mono text-[11px] tracking-[0.1em] text-hub-text uppercase transition-colors duration-150 hover:border-hub-accent hover:text-hub-accent disabled:cursor-not-allowed disabled:opacity-45 ${swissFocusRing}`}
           >
-            Add colour
+            Thêm màu
           </button>
         </div>
         {duplicate && (
-          <p className="text-xs text-amber-300">
-            That palette id already exists.
-          </p>
+          <p className="text-xs text-amber-300">Mã màu này đã tồn tại.</p>
         )}
       </div>
     </section>

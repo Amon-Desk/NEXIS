@@ -1,7 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { cardClass, focusRingClass } from "@/components/ui/styles";
+import {
+  swissCardClass,
+  swissFocusRing,
+  swissMonoClass,
+  swissRowButtonClass,
+} from "@/components/ui/swissStyles";
 import type { ExamFileSummary } from "@/lib/studioClient";
 import type { LevelId } from "@/types/exam";
 
@@ -61,7 +66,7 @@ function buildTree(files: ExamFileSummary[]): TreeFolder[] {
         key,
         level,
         id: file.id,
-        label: `Test ${parsed.test}`,
+        label: `Đề ${parsed.test}`,
         order: parsed.test,
       });
       books.set(parsed.book, tests);
@@ -71,7 +76,7 @@ function buildTree(files: ExamFileSummary[]): TreeFolder[] {
       .sort(([left], [right]) => left - right)
       .map(([book, tests]) => ({
         key: `book:${level}:${book}`,
-        label: `Book ${book}`,
+        label: `Sách ${book}`,
         tests: [...tests].sort((left, right) => left.order - right.order),
       }));
     loose.sort((left, right) => left.id.localeCompare(right.id));
@@ -107,10 +112,10 @@ export default function ExamFileTree({
   }
 
   return (
-    <nav aria-label="Thư mục đề thi" className={`${cardClass} space-y-3 p-4`}>
+    <nav aria-label="Thư mục đề thi" className={`${swissCardClass} space-y-3`}>
       <div className="space-y-1">
-        <h3 className="text-sm font-semibold text-zinc-100">Thư mục đề thi</h3>
-        <p className="text-xs text-zinc-500">
+        <h3 className="text-sm font-semibold text-hub-text">Thư mục đề thi</h3>
+        <p className="text-xs text-hub-muted">
           Mở thư mục và chọn một đề để chỉnh toạ độ.
         </p>
       </div>
@@ -130,9 +135,9 @@ export default function ExamFileTree({
                 onClick={() => toggle(folder.key)}
               />
               {open && (
-                <ul className="mt-1 space-y-1 border-l border-zinc-800 pl-3">
+                <ul className="mt-1 space-y-1 border-l border-hub-border pl-3">
                   {total === 0 && (
-                    <li className="px-2 py-1 text-xs text-zinc-500">
+                    <li className="px-2 py-1 text-xs text-hub-muted">
                       Chưa có đề
                     </li>
                   )}
@@ -147,7 +152,7 @@ export default function ExamFileTree({
                           onClick={() => toggle(book.key)}
                         />
                         {bookOpen && (
-                          <ul className="mt-1 space-y-1 border-l border-zinc-800 pl-3">
+                          <ul className="mt-1 space-y-1 border-l border-hub-border pl-3">
                             {book.tests.map((test) => (
                               <TestButton
                                 key={test.key}
@@ -192,13 +197,13 @@ function FolderButton({ label, count, open, onClick }: FolderButtonProps) {
       type="button"
       onClick={onClick}
       aria-expanded={open}
-      className={`flex min-h-[36px] w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm font-medium text-zinc-200 transition hover:bg-zinc-800/70 ${focusRingClass}`}
+      className={`${swissRowButtonClass} font-medium ${swissFocusRing}`}
     >
-      <span aria-hidden="true" className="w-3 shrink-0 text-xs text-zinc-500">
+      <span aria-hidden="true" className="w-3 shrink-0 text-xs text-hub-muted">
         {open ? "▾" : "▸"}
       </span>
       <span className="truncate">{label}</span>
-      <span className="ml-auto shrink-0 text-xs font-normal text-zinc-500">
+      <span className={`ml-auto shrink-0 text-[10px] text-hub-muted ${swissMonoClass}`}>
         {count}
       </span>
     </button>
@@ -219,10 +224,10 @@ function TestButton({ test, selected, onSelect }: TestButtonProps) {
         onClick={() => onSelect(test.level, test.id)}
         aria-current={selected ? "true" : undefined}
         title={`${test.level}/${test.id}`}
-        className={`flex min-h-[36px] w-full items-center rounded-lg border px-2 py-1.5 text-left text-sm transition ${focusRingClass} ${
+        className={`flex min-h-[36px] w-full items-center rounded-[2px] border px-2 py-1.5 text-left text-sm transition-colors duration-150 ${swissFocusRing} ${
           selected
-            ? "border-emerald-400 bg-emerald-600/20 text-emerald-200"
-            : "border-transparent text-zinc-300 hover:border-zinc-700 hover:bg-zinc-800/60"
+            ? "border-hub-accent bg-hub-accent/10 text-hub-text"
+            : "border-transparent text-hub-muted hover:border-hub-border hover:bg-hub-surface-hover hover:text-hub-text"
         }`}
       >
         <span className="truncate">{test.label}</span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { swissFocusRing, swissTdClass } from "@/components/ui/swissStyles";
 import {
   formatDuration,
   formatPercentage,
@@ -24,46 +25,58 @@ export default function StudioResultRow({
   onToggleDetails,
 }: StudioResultRowProps) {
   return (
-    <tr className="border-b border-zinc-800/70 hover:bg-zinc-800/40">
-      <td className="px-5 py-3 sm:px-6">
+    <tr
+      className={`transition-colors duration-150 ${
+        selected ? "bg-hub-accent/5" : "hover:bg-hub-surface-hover"
+      }`}
+    >
+      <td className={swissTdClass}>
         <input
           type="checkbox"
-          aria-label={`Select submission by ${row.student_name}`}
+          aria-label={`Chọn bài nộp của ${row.student_name}`}
           checked={selected}
           onChange={() => onToggleSelect(row.id)}
-          className="h-4 w-4 accent-emerald-500"
+          className="h-4 w-4 accent-hub-accent"
         />
       </td>
-      <td className="px-3 py-3">
-        <p className="font-medium text-zinc-100">{row.student_name}</p>
+      <td className={swissTdClass}>
+        <p className="font-medium text-hub-text">{row.student_name}</p>
         {row.student_class && (
-          <p className="text-xs text-zinc-500">Class {row.student_class}</p>
+          <p className="text-xs text-hub-muted">Lớp {row.student_class}</p>
         )}
       </td>
-      <td className="px-3 py-3 text-zinc-300">
+      <td className={`${swissTdClass} text-hub-muted`}>
         {row.exam_title ?? row.exam_id}
       </td>
-      <td className="px-3 py-3 whitespace-nowrap text-zinc-100">
-        <span className="font-semibold">{row.score}</span>
-        <span className="text-zinc-500">/{row.total_questions}</span>
-        <span className="ml-2 text-xs text-emerald-400">
+      <td className={`${swissTdClass} whitespace-nowrap`}>
+        <span className="font-mono font-semibold tabular-nums text-hub-text">
+          {row.score}
+        </span>
+        <span className="font-mono text-hub-muted tabular-nums">
+          /{row.total_questions}
+        </span>
+        <span className="ml-2 font-mono text-xs text-hub-accent tabular-nums">
           {formatPercentage(row)}
         </span>
       </td>
-      <td className="px-3 py-3 whitespace-nowrap text-zinc-400">
+      <td
+        className={`${swissTdClass} font-mono text-xs whitespace-nowrap text-hub-muted tabular-nums`}
+      >
         {formatDuration(row.duration_seconds)}
       </td>
-      <td className="px-3 py-3 whitespace-nowrap text-zinc-400">
+      <td
+        className={`${swissTdClass} font-mono text-xs whitespace-nowrap text-hub-muted tabular-nums`}
+      >
         {formatSubmittedAt(row.submitted_at)}
       </td>
-      <td className="px-3 py-3 text-right whitespace-nowrap sm:pr-6">
+      <td className={`${swissTdClass} text-right whitespace-nowrap`}>
         <button
           type="button"
           onClick={() => onToggleDetails(row.id)}
           aria-expanded={expanded}
-          className="rounded-lg border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-emerald-400 hover:text-emerald-300"
+          className={`min-h-[32px] rounded-[2px] border border-hub-border bg-hub-surface px-3 font-mono text-[10px] tracking-[0.1em] text-hub-text uppercase transition-colors duration-150 hover:border-hub-accent hover:text-hub-accent ${swissFocusRing}`}
         >
-          {expanded ? "Hide answers" : "View answers"}
+          {expanded ? "Ẩn đáp án" : "Xem đáp án"}
         </button>
       </td>
     </tr>

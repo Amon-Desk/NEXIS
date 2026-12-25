@@ -1,30 +1,30 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import {
-  dangerButtonClass,
-  inputClass,
-  labelClass,
-  secondaryButtonClass,
-} from "@/components/ui/styles";
+import { useEffect, useState } from "react";
+import SlideToConfirm, {
+  type SlideToConfirmState,
+} from "@/components/SlideToConfirm";
+import SlideButton from "@/components/ui/SlideButton";
+import { swissSubPanelClass } from "@/components/ui/swissStyles";
 
-/** Exact phrase the teacher must type before the account is deleted. */
-export const DELETE_CONFIRM_PHRASE = "CONFIRM";
+/** How long the red error track stays before the slider re-arms. */
+const ERROR_HOLD_MS = 2000;
 
 interface StudioDeleteAccountPanelProps {
   /** True while the delete request is in flight. */
   deleting: boolean;
   /** Message from the last failed delete attempt, if any. */
   error: string;
-  /** Runs when the teacher confirms with the exact phrase. */
+  /** Runs when the teacher slides the handle to the end. */
   onConfirm: () => void;
-  /** Closes the panel; the typed phrase is discarded. */
+  /** Closes the panel without deleting anything. */
   onCancel: () => void;
 }
 
 /**
- * Inline confirmation panel for account deletion. The destructive button stays
- * disabled until the teacher types `CONFIRM` exactly.
+ * Inline confirmation panel for account deletion. A single click never deletes
+ * anything: the teacher has to drag the slider across the track first, and the
+ * failure message stays visible while the slider re-arms for another try.
  */
 export default function StudioDeleteAccountPanel({
   deleting,
@@ -32,75 +32,70 @@ export default function StudioDeleteAccountPanel({
   onConfirm,
   onCancel,
 }: StudioDeleteAccountPanelProps) {
-  const [phrase, setPhrase] = useState("");
-  const confirmed = phrase === DELETE_CONFIRM_PHRASE;
+  const [flash, setFlash] = useState<"none" | "error">("none");
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!confirmed || deleting) return;
+  // Blink the error track for a moment whenever a fresh failure lands, then
+  // fall back to `idle` so the handle returns to the start and can be retried.
+  useEffect(() => {
+    if (!error) return;
+    setFlash("error");
+    const timer = window.setTimeout(() => setFlash("none"), ERROR_HOLD_MS);
+    return () => window.clearTimeout(timer);
+  }, [error]);
+
+  const state: SlideToConfirmState = deleting
+    ? "saving"
+    : flash === "error"
+      ? "error"
+      : "idle";
+
+  function handleConfirm() {
+    if (deleting) return;
     onConfirm();
-  }
-
-  function handleCancel() {
-    setPhrase("");
-    onCancel();
   }
 
   return (
     <div
       role="group"
-      aria-label="Confirm account deletion"
-      className="space-y-3 rounded-lg border border-rose-500/40 bg-rose-500/5 p-4"
+      aria-label="Xác nhận xoá tài khoản"
+      className={`${swissSubPanelClass} space-y-3 border-rose-500/40 bg-rose-500/5`}
     >
       <p className="text-sm text-rose-200">
-        This is permanent. Your account and every saved submission will be
-        deleted, and students will no longer be able to submit to you.
+        Thao tác này không hoàn tác được. Tài khoản cùng toàn bộ bài nộp đã lưu
+        sẽ bị xoá, và học sinh sẽ không thể nộp bài cho bạn nữa.
       </p>
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-3">
-        <div className="space-y-1.5">
-          <label htmlFor="settings-delete-confirm" className={labelClass}>
-            Type{" "}
-            <span className="font-mono font-semibold">CONFIRM</span> to delete
-            your account
-          </label>
-          <input
-            id="settings-delete-confirm"
-            name="deleteConfirm"
-            type="text"
-            autoComplete="off"
-            spellCheck={false}
-            placeholder="CONFIRM"
-            value={phrase}
-            onChange={(event) => setPhrase(event.target.value)}
-            className={`${inputClass} font-mono tracking-[0.2em] sm:max-w-xs`}
-          />
-        </div>
+      {error && (
+        <p role="alert" className="text-sm font-medium text-rose-400">
+          {error}
+        </p>
+      )}
 
-        {error && (
-          <p role="alert" className="text-sm font-medium text-rose-400">
-            {error}
-          </p>
-        )}
+      <SlideToConfirm
+        tone="danger"
+        state={state}
+        disabled={deleting}
+        label="Kéo để xoá tài khoản"
+        savingLabel="Đang xoá..."
+        successLabel="Đã xoá tài khoản"
+        errorLabel="Xoá thất bại, kéo để thử lại"
+        groupLabel="Xác nhận xoá tài khoản"
+        handleLabel="Kéo sang phải hoặc nhấn Enter để xoá tài khoản"
+        onConfirm={handleConfirm}
+      />
 
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={handleCancel}
-            disabled={deleting}
-            className={secondaryButtonClass}
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={!confirmed || deleting}
-            className={dangerButtonClass}
-          >
-            {deleting ? "Deleting..." : "Delete account"}
-          </button>
-        </div>
-      </form>
+      <div className="flex justify-end">
+        <SlideButton
+          type="button"
+          variant="secondary"
+          size="sm"
+          arrow="none"
+          disabled={deleting}
+          onClick={onCancel}
+        >
+          Huỷ
+        </SlideButton>
+      </div>
     </div>
   );
 }

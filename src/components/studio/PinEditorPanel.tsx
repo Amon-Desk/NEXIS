@@ -1,6 +1,11 @@
 "use client";
 
-import { inputClass } from "@/components/ui/styles";
+import {
+  swissCompactInputClass,
+  swissFocusRing,
+  swissLabelClass,
+  swissTagWarnClass,
+} from "@/components/ui/swissStyles";
 import { clampPercent } from "@/lib/coords";
 import { removePin, replacePin, targetName } from "@/lib/examEdit";
 import { targetLetter } from "@/lib/imageScoring";
@@ -41,32 +46,30 @@ export default function PinEditorPanel({
   return (
     <div className="space-y-4">
       <section className="space-y-2">
-        <h3 className="text-sm font-semibold text-zinc-100">Labels</h3>
-        <p className="text-xs text-zinc-500">
-          Choose the pin each label belongs to, or leave it untested to make
-          it a distractor. Example labels are locked in the student view.
+        <h3 className={swissLabelClass}>Nhãn</h3>
+        <p className="text-xs text-hub-muted">
+          Chọn điểm mà mỗi nhãn trỏ tới, hoặc để trống để biến nhãn đó thành
+          nhãn nhiễu. Nhãn ví dụ bị khoá trong giao diện học sinh.
         </p>
         <ul className="space-y-2">
           {question.labels.map((label) => (
             <li
               key={label.id}
-              className="flex flex-wrap items-center gap-2 rounded-lg border border-zinc-800 p-2"
+              className="flex flex-wrap items-center gap-2 rounded-[2px] border border-hub-border bg-hub-bg p-2"
             >
-              <span className="text-sm font-medium text-zinc-100">
+              <span className="text-sm font-medium text-hub-text">
                 {label.text}
               </span>
               {label.isExample && (
-                <span className="rounded bg-amber-400/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300 uppercase">
-                  Example
-                </span>
+                <span className={swissTagWarnClass}>Ví dụ</span>
               )}
               <select
-                aria-label={`Pin for ${label.text}`}
+                aria-label={`Điểm cho nhãn ${label.text}`}
                 value={question.answers[label.id] ?? ""}
                 onChange={(event) => assign(label.id, event.target.value)}
-                className={`${inputClass} min-h-[36px] px-2 py-1.5 text-xs sm:ml-auto sm:w-44`}
+                className={`${swissCompactInputClass} sm:ml-auto sm:w-44`}
               >
-                <option value="">Not tested (distractor)</option>
+                <option value="">Không chấm (nhãn nhiễu)</option>
                 {question.targets.map((target, index) => (
                   <option key={target.id} value={target.id}>
                     {targetLetter(index)} · {targetName(target.note, index)}
@@ -79,35 +82,33 @@ export default function PinEditorPanel({
       </section>
 
       <section className="space-y-2">
-        <h3 className="text-sm font-semibold text-zinc-100">
-          Pins ({question.targets.length})
-        </h3>
+        <h3 className={swissLabelClass}>Điểm ({question.targets.length})</h3>
         <ul className="space-y-2">
           {question.targets.map((target, index) => {
             const selected = selectedId === target.id;
             return (
               <li
                 key={target.id}
-                className={`space-y-2 rounded-lg border p-2 ${
+                className={`space-y-2 rounded-[2px] border p-2 transition-colors duration-150 ${
                   selected
-                    ? "border-emerald-500/60 bg-emerald-500/5"
-                    : "border-zinc-800"
+                    ? "border-hub-accent bg-hub-accent/5"
+                    : "border-hub-border bg-hub-bg"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => onSelect(target.id)}
-                    className="text-left text-sm font-medium text-zinc-100 hover:text-emerald-300"
+                    className={`rounded-[2px] text-left text-sm font-medium text-hub-text transition-colors duration-150 hover:text-hub-accent ${swissFocusRing}`}
                   >
                     {targetLetter(index)} · {targetName(target.note, index)}
                   </button>
                   <button
                     type="button"
                     onClick={() => onReplace(removePin(question, target.id))}
-                    className="text-xs font-medium text-rose-300 hover:text-rose-200"
+                    className={`rounded-[2px] font-mono text-[10px] tracking-[0.1em] text-rose-300 uppercase transition-colors duration-150 hover:text-rose-200 ${swissFocusRing}`}
                   >
-                    Remove
+                    Xoá
                   </button>
                 </div>
 
@@ -132,13 +133,15 @@ export default function PinEditorPanel({
                   />
                 </div>
 
-                <label className="block text-xs font-medium text-zinc-400">
-                  Note (shown in review)
+                <label className="block space-y-1">
+                  <span className={swissLabelClass}>
+                    Ghi chú (hiện khi xem lại)
+                  </span>
                   <input
                     value={target.note ?? ""}
                     onChange={(event) => setNote(target.id, event.target.value)}
-                    placeholder="e.g. the girl in the red hat"
-                    className={`${inputClass} mt-1 min-h-[36px] px-2 py-1.5 text-xs`}
+                    placeholder="vd. bạn gái đội mũ đỏ"
+                    className={swissCompactInputClass}
                   />
                 </label>
               </li>

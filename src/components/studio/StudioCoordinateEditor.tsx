@@ -7,11 +7,12 @@ import ExamFileTree from "@/components/studio/ExamFileTree";
 import PinEditorPanel from "@/components/studio/PinEditorPanel";
 import StudioSaveConfirmModal from "@/components/studio/StudioSaveConfirmModal";
 import { useCoordinateEditor } from "@/components/studio/useCoordinateEditor";
+import SlideButton from "@/components/ui/SlideButton";
 import {
-  cardClass,
-  primaryButtonClass,
-  secondaryButtonClass,
-} from "@/components/ui/styles";
+  swissCardClass,
+  swissFocusRing,
+  swissTagWarnClass,
+} from "@/components/ui/swissStyles";
 import type { PercentRect } from "@/lib/coords";
 import { movePin, updateZoneRect } from "@/lib/examEdit";
 
@@ -43,22 +44,22 @@ export default function StudioCoordinateEditor() {
   }
 
   return (
-    <section className={`${cardClass} space-y-4 p-5 sm:p-6`}>
+    <section className={`${swissCardClass} space-y-4`}>
       <div className="space-y-1">
-        <h2 className="text-lg font-semibold text-zinc-100">
-          Coordinate editor
+        <h2 className="text-lg font-semibold tracking-tight text-hub-text">
+          Chỉnh toạ độ
         </h2>
-        <p className="text-sm text-zinc-400">
-          Edit picture pins (image_pin_matching) and colour zones
-          (image_color_drop). Values are percentages of the picture with the
-          origin at the top-left (x right, y down).
+        <p className="text-sm text-hub-muted">
+          Chỉnh điểm gắn nhãn (image_pin_matching) và vùng tô màu
+          (image_color_drop). Giá trị là phần trăm so với ảnh, gốc ở góc trên
+          bên trái (x sang phải, y xuống dưới).
         </p>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
         <div className="space-y-3">
           {editor.listLoading ? (
-            <p className="text-sm text-zinc-400">Loading exam files...</p>
+            <p className="text-sm text-hub-muted">Đang tải danh sách đề…</p>
           ) : editor.listError ? (
             <p role="alert" className="text-sm font-medium text-rose-400">
               {editor.listError}
@@ -71,15 +72,13 @@ export default function StudioCoordinateEditor() {
             />
           )}
           {editor.dirty && (
-            <span className="inline-flex rounded-full border border-amber-400/50 bg-amber-400/10 px-2 py-0.5 text-xs font-medium text-amber-300">
-              Unsaved changes
-            </span>
+            <span className={swissTagWarnClass}>Chưa lưu thay đổi</span>
           )}
         </div>
 
         <div className="min-w-0 space-y-4">
           {editor.loadingExam && (
-            <p className="text-sm text-zinc-400">Loading exam...</p>
+            <p className="text-sm text-hub-muted">Đang tải đề…</p>
           )}
           {editor.loadError && (
             <p role="alert" className="text-sm font-medium text-rose-400">
@@ -88,9 +87,8 @@ export default function StudioCoordinateEditor() {
           )}
 
           {exam && !editor.loadingExam && !editor.loadError && !activeEntry && (
-            <p className="text-sm text-zinc-400">
-              This exam has no image_pin_matching or image_color_drop questions
-              yet.
+            <p className="text-sm text-hub-muted">
+              Đề này chưa có câu hỏi image_pin_matching hay image_color_drop nào.
             </p>
           )}
 
@@ -102,10 +100,10 @@ export default function StudioCoordinateEditor() {
                     key={entry.key}
                     type="button"
                     onClick={() => editor.selectQuestion(entry.key)}
-                    className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                    className={`min-h-[32px] rounded-[2px] border px-3 py-1.5 font-mono text-[11px] tracking-[0.08em] uppercase transition-colors duration-150 ${swissFocusRing} ${
                       entry.key === activeEntry.key
-                        ? "border-emerald-400 bg-emerald-600/20 text-emerald-200"
-                        : "border-zinc-700 text-zinc-300 hover:border-zinc-500"
+                        ? "border-hub-accent bg-hub-accent/10 text-hub-text"
+                        : "border-hub-border text-hub-muted hover:border-hub-accent hover:text-hub-text"
                     }`}
                   >
                     {entry.label}
@@ -127,9 +125,9 @@ export default function StudioCoordinateEditor() {
                       onResizeZone={handleZoneRect}
                     />
                   ) : (
-                    <p className="rounded-lg border border-dashed border-zinc-700 p-6 text-center text-sm text-zinc-400">
-                      No picture found (set imagePath on the question or the
-                      part).
+                    <p className="rounded-[2px] border border-dashed border-hub-border p-6 text-center text-sm text-hub-muted">
+                      Không tìm thấy ảnh (hãy đặt imagePath ở câu hỏi hoặc ở phần
+                      thi).
                     </p>
                   )}
                 </div>
@@ -154,7 +152,7 @@ export default function StudioCoordinateEditor() {
               </div>
 
               {editor.issues.length > 0 && (
-                <ul className="space-y-1 rounded-lg border border-rose-500/40 bg-rose-500/5 p-3 text-xs text-rose-300">
+                <ul className="space-y-1 rounded-[2px] border border-rose-500/40 bg-rose-500/5 p-3 text-xs text-rose-300">
                   {editor.issues.slice(0, 5).map((issue) => (
                     <li key={issue}>• {issue}</li>
                   ))}
@@ -162,31 +160,35 @@ export default function StudioCoordinateEditor() {
               )}
 
               <div className="flex flex-wrap items-center gap-3">
-                <button
+                <SlideButton
                   type="button"
                   onClick={() => setConfirmOpen(true)}
                   disabled={
                     !editor.dirty || editor.saving || editor.issues.length > 0
                   }
-                  className={primaryButtonClass}
+                  arrow="none"
                 >
-                  {editor.saving ? "Saving..." : "Save changes"}
-                </button>
-                <button
+                  {editor.saving ? "Đang lưu…" : "Lưu thay đổi"}
+                </SlideButton>
+                <SlideButton
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={editor.reset}
                   disabled={!editor.dirty || editor.saving}
-                  className={secondaryButtonClass}
+                  arrow="none"
                 >
-                  Revert
-                </button>
-                <button
+                  Hoàn tác
+                </SlideButton>
+                <SlideButton
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={editor.copyJson}
-                  className={secondaryButtonClass}
+                  arrow="none"
                 >
-                  Copy JSON
-                </button>
+                  Sao chép JSON
+                </SlideButton>
               </div>
             </>
           )}
@@ -213,4 +215,3 @@ export default function StudioCoordinateEditor() {
     </section>
   );
 }
-

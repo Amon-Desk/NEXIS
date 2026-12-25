@@ -1,5 +1,5 @@
-import Link from "next/link";
-import { hubFocusRing, hubMonoClass } from "./hubStyles";
+import SlideButton from "@/components/ui/SlideButton";
+import { hubMonoClass } from "./hubStyles";
 
 /** Full-width hub bar: mono brand mark on the left, Teacher Studio on the right. */
 export default function HubTopBar() {
@@ -12,16 +12,15 @@ export default function HubTopBar() {
           NEXIS <span className="text-hub-accent">//</span> HUB
         </p>
 
-        <Link
+        <SlideButton
           href="/studio"
-          aria-label="Mở Teacher Studio"
-          className={`${hubFocusRing} inline-flex h-9 items-center gap-2 rounded-[2px] border border-hub-border bg-hub-surface px-3 font-mono text-[11px] leading-none tracking-[0.14em] text-hub-muted uppercase transition-colors duration-150 hover:border-hub-accent hover:text-hub-text`}
+          variant="secondary"
+          size="sm"
+          arrow="up-right"
+          ariaLabel="Mở Teacher Studio"
         >
           Studio
-          <span aria-hidden="true" className="text-hub-accent">
-            ↗
-          </span>
-        </Link>
+        </SlideButton>
       </div>
     </header>
   );

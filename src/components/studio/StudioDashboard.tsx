@@ -7,7 +7,9 @@ import StudioExitSlideButton from "@/components/studio/StudioExitSlideButton";
 import StudioResultsTable from "@/components/studio/StudioResultsTable";
 import StudioSettingsCard from "@/components/studio/StudioSettingsCard";
 import StudioTabs, { type StudioTab } from "@/components/studio/StudioTabs";
-import { cardClass, secondaryButtonClass } from "@/components/ui/styles";
+import StudioTopBar from "@/components/studio/StudioTopBar";
+import SlideButton from "@/components/ui/SlideButton";
+import { swissPanelClass } from "@/components/ui/swissStyles";
 import {
   loadStudioData,
   readApiError,
@@ -16,7 +18,7 @@ import {
 } from "@/lib/studioClient";
 import type { ExamResultRow, TeacherProfile } from "@/lib/types/studio";
 
-const LOGOUT_FALLBACK_ERROR = "Could not sign out. Please try again.";
+const LOGOUT_FALLBACK_ERROR = "Không đăng xuất được. Vui lòng thử lại.";
 
 /**
  * Leaves the dashboard with a full document load. Unlike `router.replace`, this
@@ -138,27 +140,39 @@ export default function StudioDashboard() {
 
   if (loadState.phase === "loading") {
     return (
-      <p className="py-10 text-center text-sm text-zinc-400">
-        Loading Teacher Studio...
-      </p>
+      <div className="studio-shell flex min-h-screen flex-1 flex-col">
+        <StudioTopBar />
+        <main className="flex flex-1 items-center justify-center px-4 py-16">
+          <p className="font-mono text-[11px] tracking-[0.16em] text-hub-muted uppercase">
+            Đang tải Teacher Studio…
+          </p>
+        </main>
+      </div>
     );
   }
 
   if (loadState.phase === "error") {
     return (
-      <div
-        className={`${cardClass} mx-auto w-full max-w-md space-y-4 p-6 text-center`}
-      >
-        <p role="alert" className="text-sm font-medium text-rose-400">
-          {loadState.message}
-        </p>
-        <button
-          type="button"
-          onClick={handleRetry}
-          className={secondaryButtonClass}
-        >
-          Try again
-        </button>
+      <div className="studio-shell flex min-h-screen flex-1 flex-col">
+        <StudioTopBar />
+        <main className="flex flex-1 items-center justify-center px-4 py-16 sm:px-6">
+          <div
+            className={`${swissPanelClass} w-full max-w-md space-y-4 p-6 text-center`}
+          >
+            <p role="alert" className="text-sm leading-relaxed text-rose-300">
+              {loadState.message}
+            </p>
+            <SlideButton
+              variant="primary"
+              size="md"
+              arrow="none"
+              onClick={handleRetry}
+              className="w-full"
+            >
+              Thử lại
+            </SlideButton>
+          </div>
+        </main>
       </div>
     );
   }
@@ -166,69 +180,75 @@ export default function StudioDashboard() {
   const { teacher, resultsError } = loadState;
 
   return (
-    <div className="space-y-6">
-      <header
-        className={`${cardClass} flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6`}
+    <div className="studio-shell flex min-h-screen flex-1 flex-col">
+      <StudioTopBar
+        teacher={{ name: teacher.name, reportCode: teacher.report_code }}
       >
-        <div className="space-y-1">
-          <p className="text-xs font-semibold tracking-[0.2em] text-emerald-400 uppercase">
-            Teacher Studio
-          </p>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-100">
+        <StudioExitSlideButton
+          key={slideKey}
+          busy={loggingOut}
+          onComplete={handleLogout}
+        />
+      </StudioTopBar>
+
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 px-4 py-6 sm:px-6 sm:py-8">
+        <div className="space-y-1.5">
+          <h1 className="text-xl font-semibold tracking-tight text-hub-text sm:text-2xl">
             {teacher.name}
           </h1>
-          <p className="text-sm text-zinc-400">
-            {teacher.email} Â· Report code:{" "}
-            <span className="font-mono font-semibold tracking-[0.2em] text-emerald-300">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-hub-muted">
+            <span>{teacher.email}</span>
+            <span aria-hidden="true">·</span>
+            <span className="font-mono text-[11px] tracking-[0.12em] uppercase">
+              Mã báo cáo
+            </span>
+            <span className="font-mono text-[11px] tracking-[0.14em] text-hub-accent tabular-nums">
               {teacher.report_code}
             </span>
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 sm:shrink-0">
-          <StudioExitSlideButton
-            key={slideKey}
-            busy={loggingOut}
-            onComplete={handleLogout}
-          />
-          {logoutError && (
-            <p role="alert" className="text-xs font-medium text-rose-400">
-              {logoutError}
-            </p>
-          )}
-        </div>
-      </header>
+        {logoutError && (
+          <p
+            role="alert"
+            className="border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-[13px] text-rose-300"
+          >
+            {logoutError}
+          </p>
+        )}
 
-      <StudioTabs active={activeTab} onChange={setActiveTab} />
+        <StudioTabs active={activeTab} onChange={setActiveTab} />
 
-      {activeTab === "results" ? (
-        <div
-          role="tabpanel"
-          id="studio-tabpanel-results"
-          aria-labelledby="studio-tab-results"
-          className="space-y-6"
-        >
-          <StudioSettingsCard
-            teacher={teacher}
-            onUpdated={handleTeacherUpdated}
-            onDeleted={handleAccountDeleted}
-          />
+        {activeTab === "results" ? (
+          <div
+            role="tabpanel"
+            id="studio-tabpanel-results"
+            aria-labelledby="studio-tab-results"
+            className="studio-panel-in space-y-5"
+          >
+            <StudioSettingsCard
+              teacher={teacher}
+              onUpdated={handleTeacherUpdated}
+              onDeleted={handleAccountDeleted}
+            />
 
-          <StudioResultsTable
-            results={results}
-            error={resultsError}
-            onDeleted={handleResultsDeleted}
-          />
-        </div>
-      ) : activeTab === "coords" ? (
-        <div
-          role="tabpanel"
-          id="studio-tabpanel-coords"
-          aria-labelledby="studio-tab-coords"
-        >
-          <StudioCoordinateEditor />
-        </div>
-      ) : null}
+            <StudioResultsTable
+              results={results}
+              error={resultsError}
+              onDeleted={handleResultsDeleted}
+            />
+          </div>
+        ) : activeTab === "coords" ? (
+          <div
+            role="tabpanel"
+            id="studio-tabpanel-coords"
+            aria-labelledby="studio-tab-coords"
+            className="studio-panel-in"
+          >
+            <StudioCoordinateEditor />
+          </div>
+        ) : null}
+      </main>
     </div>
   );
 }

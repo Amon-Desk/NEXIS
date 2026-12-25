@@ -16,22 +16,22 @@ function validatePalette(
 ): Set<string> {
   const paletteIds = new Set<string>();
   if (!Array.isArray(question.palette) || question.palette.length === 0) {
-    errors.push(`${where}: "palette" must be a non-empty array`);
+    errors.push(`${where}: thiếu "palette" (mảng không được rỗng)`);
     return paletteIds;
   }
   question.palette.forEach((entry, index) => {
     if (!isNonEmptyString(entry?.id)) {
-      errors.push(`${where}: palette[${index}].id is required`);
+      errors.push(`${where}: thiếu palette[${index}].id`);
     } else if (paletteIds.has(entry.id)) {
-      errors.push(`${where}: duplicate palette id "${entry.id}"`);
+      errors.push(`${where}: trùng id màu "${entry.id}"`);
     } else {
       paletteIds.add(entry.id);
     }
     if (!isNonEmptyString(entry?.label)) {
-      errors.push(`${where}: palette[${index}].label is required`);
+      errors.push(`${where}: thiếu palette[${index}].label`);
     }
     if (typeof entry?.hex !== "string" || !HEX_COLOR.test(entry.hex)) {
-      errors.push(`${where}: palette[${index}].hex must be a "#rrggbb" colour`);
+      errors.push(`${where}: palette[${index}].hex phải có dạng "#rrggbb"`);
     }
   });
   return paletteIds;
@@ -50,21 +50,21 @@ function validateZone(
     isPercent(zone.w) &&
     isPercent(zone.h);
   if (!boundsOk) {
-    errors.push(`${at} x/y/w/h must be percentages 0-100`);
+    errors.push(`${at} x/y/w/h phải là phần trăm 0-100`);
   } else if (
     zone.w <= 0 ||
     zone.h <= 0 ||
     zone.x + zone.w > 100 + BOUNDS_EPSILON ||
     zone.y + zone.h > 100 + BOUNDS_EPSILON
   ) {
-    errors.push(`${at} must stay inside the image (x + w <= 100, y + h <= 100)`);
+    errors.push(`${at} phải nằm trong ảnh (x + w <= 100, y + h <= 100)`);
   }
 
   if (zone.kind !== "color" && zone.kind !== "text" && zone.kind !== "both") {
-    errors.push(`${at}.kind must be "color", "text" or "both"`);
+    errors.push(`${at}.kind phải là "color", "text" hoặc "both"`);
   }
   if (zone.isExample && zone.isDistractor) {
-    errors.push(`${at} cannot be both an example and a distractor`);
+    errors.push(`${at} không thể vừa là ví dụ vừa là vùng nhiễu`);
   }
 
   const colorSlots: unknown = zone.acceptedColors;
@@ -76,7 +76,7 @@ function validateZone(
       if (typeof colorId !== "string" || !paletteIds.has(colorId)) {
         colorsOk = false;
         errors.push(
-          `${at}.acceptedColors references unknown palette id "${String(colorId)}"`,
+          `${at}.acceptedColors tham chiếu id màu không tồn tại "${String(colorId)}"`,
         );
       }
     }
@@ -85,7 +85,7 @@ function validateZone(
     for (const text of textSlots) {
       if (typeof text !== "string") {
         textsOk = false;
-        errors.push(`${at}.acceptedTexts entries must be strings`);
+        errors.push(`${at}.acceptedTexts phải là các chuỗi`);
       }
     }
   }
@@ -93,7 +93,7 @@ function validateZone(
   if (zone.isDistractor) {
     // Decoy zones render like `color` zones and need no answer key.
     if (zone.kind !== "color") {
-      errors.push(`${at} must use kind "color" when isDistractor is true`);
+      errors.push(`${at} phải dùng kind "color" khi isDistractor bật`);
     }
   } else {
     const needsColor = zone.kind === "color" || zone.kind === "both";
@@ -102,7 +102,7 @@ function validateZone(
       needsColor &&
       (!Array.isArray(colorSlots) || colorSlots.length === 0 || !colorsOk)
     ) {
-      errors.push(`${at} needs acceptedColors (palette ids)`);
+      errors.push(`${at} cần acceptedColors (id màu trong palette)`);
     }
     if (
       needsText &&
@@ -110,7 +110,7 @@ function validateZone(
         !textSlots.some((text) => isNonEmptyString(text)) ||
         !textsOk)
     ) {
-      errors.push(`${at} needs at least one non-blank acceptedTexts entry`);
+      errors.push(`${at} cần ít nhất một mục acceptedTexts không rỗng`);
     }
     if (zone.isExample) {
       if (
@@ -118,10 +118,10 @@ function validateZone(
         (typeof zone.exampleColor !== "string" ||
           !paletteIds.has(zone.exampleColor))
       ) {
-        errors.push(`${at} needs a valid exampleColor (palette id)`);
+        errors.push(`${at} cần exampleColor hợp lệ (id màu trong palette)`);
       }
       if (needsText && !isNonEmptyString(zone.exampleText)) {
-        errors.push(`${at} needs an exampleText`);
+        errors.push(`${at} cần exampleText`);
       }
     }
   }
@@ -131,7 +131,7 @@ function validateZone(
     (typeof zone.exampleColor !== "string" ||
       !paletteIds.has(zone.exampleColor))
   ) {
-    errors.push(`${at}.exampleColor must be a palette id`);
+    errors.push(`${at}.exampleColor phải là id màu trong palette`);
   }
   return errors;
 }
@@ -145,7 +145,7 @@ export function validateColorQuestion(
   const paletteIds = validatePalette(question, where, errors);
 
   if (!Array.isArray(question.zones) || question.zones.length === 0) {
-    errors.push(`${where}: "zones" must be a non-empty array`);
+    errors.push(`${where}: thiếu "zones" (mảng không được rỗng)`);
     return errors;
   }
 
@@ -153,18 +153,18 @@ export function validateColorQuestion(
   question.zones.forEach((zone, index) => {
     const at = `${where}: zones[${index}]`;
     if (!isNonEmptyString(zone?.id)) {
-      errors.push(`${at}.id is required`);
+      errors.push(`${at}: thiếu id`);
       return;
     }
     if (zoneIds.has(zone.id)) {
-      errors.push(`${at}: duplicate zone id "${zone.id}"`);
+      errors.push(`${at}: trùng id vùng "${zone.id}"`);
     }
     zoneIds.add(zone.id);
     errors.push(...validateZone(zone, at, paletteIds));
   });
 
   if (scorableColorZones(question).length === 0) {
-    errors.push(`${where}: needs at least one scorable zone`);
+    errors.push(`${where}: cần ít nhất một vùng được chấm`);
   }
 
   return errors;

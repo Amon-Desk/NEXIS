@@ -13,13 +13,13 @@ export function formatSubmittedAt(value: string): string {
   return Number.isNaN(date.getTime()) ? "—" : dateFormatter.format(date);
 }
 
-/** Human-readable duration such as "2 min 30 s". */
+/** Human-readable duration such as "2 phút 30 giây". */
 export function formatDuration(seconds: number | null): string {
   if (seconds === null || !Number.isFinite(seconds)) return "—";
   const total = Math.max(0, Math.round(seconds));
   const minutes = Math.floor(total / 60);
   const rest = total % 60;
-  return minutes > 0 ? `${minutes} min ${rest} s` : `${rest} s`;
+  return minutes > 0 ? `${minutes} phút ${rest} giây` : `${rest} giây`;
 }
 
 /** Stored percentage, falling back to score / total when the column is null. */

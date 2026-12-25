@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import SlideButton from "@/components/ui/SlideButton";
+import SlidingTabs from "@/components/ui/SlidingTabs";
 import { examCode, formatClock, formatDay, pad2 } from "@/lib/hubFormat";
 import type { LeaderboardEntry, LeaderboardRange } from "@/lib/types/hub";
 import type { LevelId } from "@/types/exam";
-import { hubFocusRing, hubMonoClass, hubPanelClass } from "./hubStyles";
+import { hubMonoClass, hubPanelClass } from "./hubStyles";
 import { useLeaderboard } from "./useLeaderboard";
 
 const RANGES: readonly { id: LeaderboardRange; label: string }[] = [
@@ -118,27 +120,15 @@ export default function LeaderboardPanel({
           Bảng xếp hạng
         </h2>
 
-        <div className="flex rounded-[2px] border border-hub-border">
-          {RANGES.map((option) => {
-            const active = option.id === range;
-
-            return (
-              <button
-                key={option.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setRange(option.id)}
-                className={`${hubFocusRing} min-h-[32px] px-2.5 font-mono text-[11px] leading-none tracking-[0.06em] whitespace-nowrap transition-colors duration-150 ${
-                  active
-                    ? "bg-hub-accent text-hub-accent-fg"
-                    : "text-hub-muted hover:bg-hub-surface-hover hover:text-hub-text"
-                }`}
-              >
-                {option.label}
-              </button>
-            );
-          })}
-        </div>
+        <SlidingTabs
+          items={RANGES}
+          value={range}
+          onChange={setRange}
+          ariaLabel="Phạm vi bảng xếp hạng"
+          role="toggle"
+          size="sm"
+          bleed={false}
+        />
       </div>
 
       <p className="border-b border-hub-border px-4 py-2 font-mono text-[11px] leading-none text-hub-muted">
@@ -152,13 +142,14 @@ export default function LeaderboardPanel({
           <p className="text-sm text-hub-muted">
             Không tải được bảng xếp hạng. Vui lòng thử lại.
           </p>
-          <button
-            type="button"
+          <SlideButton
+            variant="secondary"
+            size="sm"
+            arrow="none"
             onClick={reload}
-            className={`${hubFocusRing} inline-flex min-h-[36px] items-center rounded-[2px] border border-hub-border px-3 font-mono text-[11px] leading-none tracking-[0.12em] text-hub-text uppercase transition-colors duration-150 hover:border-hub-accent`}
           >
             Thử lại
-          </button>
+          </SlideButton>
         </div>
       )}
 

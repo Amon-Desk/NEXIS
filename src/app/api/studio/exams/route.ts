@@ -3,7 +3,7 @@ import { listExamFiles } from "@/lib/server/exams";
 
 function unauthorized(): Response {
   return Response.json(
-    { error: "Your session has expired. Please sign in again." },
+    { error: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại." },
     { status: 401 },
   );
 }
@@ -18,7 +18,7 @@ export async function GET() {
   } catch (error) {
     console.error("[studio/exams] GET failed:", error);
     return Response.json(
-      { error: "Something went wrong on the server. Please try again." },
+      { error: "Máy chủ gặp sự cố. Vui lòng thử lại." },
       { status: 500 },
     );
   }

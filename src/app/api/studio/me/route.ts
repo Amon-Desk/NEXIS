@@ -14,10 +14,10 @@ import {
 } from "@/lib/server/validation";
 import type { TeacherResponse } from "@/lib/types/studio";
 
-const SESSION_EXPIRED = "Your session has expired. Please sign in again.";
+const SESSION_EXPIRED = "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
 const INVALID_WEBHOOK =
-  "Invalid Google Sheets link. Only https://script.google.com/.../exec links are allowed.";
-const REPORT_CODE_TAKEN = "This report code is already taken by another teacher.";
+  "Link Google Sheets không hợp lệ. Chỉ chấp nhận link dạng https://script.google.com/.../exec.";
+const REPORT_CODE_TAKEN = "Mã báo cáo này đã được giáo viên khác sử dụng.";
 
 function unauthorized(): Response {
   return Response.json({ error: SESSION_EXPIRED }, { status: 401 });
@@ -29,7 +29,7 @@ function badRequest(error: string): Response {
 
 function serverError(): Response {
   return Response.json(
-    { error: "Something went wrong on the server. Please try again." },
+    { error: "Máy chủ gặp sự cố. Vui lòng thử lại." },
     { status: 500 },
   );
 }
@@ -59,21 +59,21 @@ export async function PATCH(request: Request) {
     if (!session) return unauthorized();
 
     const body = await parseJsonBody(request);
-    if (!body) return badRequest("Invalid request.");
+    if (!body) return badRequest("Yêu cầu không hợp lệ.");
 
     const patch: Record<string, string | null> = {};
 
     if ("name" in body) {
       const name = normalizeName(body.name);
-      if (!name) return badRequest("Teacher name is required.");
-      if (name.length > 120) return badRequest("Teacher name is too long.");
+      if (!name) return badRequest("Vui lòng nhập họ tên giáo viên.");
+      if (name.length > 120) return badRequest("Họ tên giáo viên quá dài.");
       patch.name = name;
     }
 
     if ("reportCode" in body) {
       const reportCode = normalizeReportCode(body.reportCode);
       if (!reportCode) {
-        return badRequest("Report code must be exactly 3 letters or digits.");
+        return badRequest("Mã báo cáo phải gồm đúng 3 chữ cái hoặc chữ số.");
       }
       if (await isReportCodeTaken(reportCode, session.teacherId)) {
         return Response.json({ error: REPORT_CODE_TAKEN }, { status: 409 });
@@ -88,7 +88,7 @@ export async function PATCH(request: Request) {
     }
 
     if (Object.keys(patch).length === 0) {
-      return badRequest("There is nothing to update.");
+      return badRequest("Không có thông tin nào để cập nhật.");
     }
 
     const teacher = await updateTeacherProfile(session.teacherId, patch);

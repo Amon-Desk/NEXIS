@@ -7,7 +7,7 @@ export async function POST() {
   } catch (error) {
     console.error("[studio/logout] Failed:", error);
     return Response.json(
-      { error: "Could not sign out. Please try again." },
+      { error: "Không đăng xuất được. Vui lòng thử lại." },
       { status: 500 },
     );
   }

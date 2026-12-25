@@ -152,7 +152,7 @@ export function useCoordinateEditor() {
     }
     setExam(outcome.exam);
     setSavedExam(outcome.exam);
-    setStatus("Saved. Students see the new coordinates on their next load.");
+    setStatus("Đã lưu. Học sinh sẽ thấy toạ độ mới ở lần tải đề tiếp theo.");
     return { ok: true };
   }, [exam, saving, router]);
 
@@ -161,7 +161,7 @@ export function useCoordinateEditor() {
     setExam(savedExam);
     setSelectedMarkerId(null);
     setActionError("");
-    setStatus("Reverted to the last saved version.");
+    setStatus("Đã hoàn tác về bản lưu gần nhất.");
   }, [savedExam]);
 
   const copyJson = useCallback(async () => {
@@ -169,9 +169,9 @@ export function useCoordinateEditor() {
     try {
       await navigator.clipboard.writeText(JSON.stringify(exam, null, 2));
       setActionError("");
-      setStatus("Exam JSON copied to the clipboard.");
+      setStatus("Đã sao chép JSON của đề vào clipboard.");
     } catch {
-      setActionError("Could not copy to the clipboard.");
+      setActionError("Không sao chép được vào clipboard.");
     }
   }, [exam]);
 

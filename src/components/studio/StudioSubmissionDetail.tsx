@@ -2,6 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import {
+  swissMonoClass,
+  swissTagAccentClass,
+  swissTagDangerClass,
+} from "@/components/ui/swissStyles";
 import { buildAnswerReview, type QuestionReview } from "@/lib/review";
 import {
   loadExamFile,
@@ -61,7 +66,7 @@ export default function StudioSubmissionDetail({
       if (!entry) {
         setState({
           phase: "error",
-          message: `No exam file matches "${row.exam_id}".`,
+          message: `Không có tệp đề nào khớp với "${row.exam_id}".`,
         });
         return;
       }
@@ -90,19 +95,12 @@ export default function StudioSubmissionDetail({
   }, [answersJson, row.exam_id, router]);
 
   if (state.phase === "loading") {
-    return (
-      <p className="px-5 py-4 text-sm text-zinc-400 sm:px-6">
-        Loading answers...
-      </p>
-    );
+    return <p className="px-4 py-4 text-sm text-hub-muted">Đang tải đáp án…</p>;
   }
 
   if (state.phase === "error") {
     return (
-      <p
-        role="alert"
-        className="px-5 py-4 text-sm font-medium text-rose-400 sm:px-6"
-      >
+      <p role="alert" className="px-4 py-4 text-sm font-medium text-rose-400">
         {state.message}
       </p>
     );
@@ -110,36 +108,38 @@ export default function StudioSubmissionDetail({
 
   if (state.review.length === 0) {
     return (
-      <p className="px-5 py-4 text-sm text-zinc-400 sm:px-6">
-        This submission has no answers to review.
+      <p className="px-4 py-4 text-sm text-hub-muted">
+        Bài nộp này không có câu trả lời nào để xem lại.
       </p>
     );
   }
 
   return (
-    <div className="bg-zinc-950/50 px-5 py-4 sm:px-6">
+    <div className="bg-hub-bg px-4 py-4">
       <ul className="space-y-2 text-sm">
         {state.review.map((item) => (
           <li
             key={item.id}
             className="flex flex-wrap items-baseline gap-x-3 gap-y-1"
           >
-            <span className="w-20 shrink-0 text-xs font-semibold text-zinc-400">
-              Question {item.number}
+            <span
+              className={`w-24 shrink-0 text-[10px] text-hub-muted ${swissMonoClass}`}
+            >
+              Câu {item.number}
             </span>
             <span
-              className={`w-16 shrink-0 text-xs font-semibold ${
-                item.isCorrect ? "text-emerald-400" : "text-rose-400"
-              }`}
+              className={
+                item.isCorrect ? swissTagAccentClass : swissTagDangerClass
+              }
             >
-              {item.isCorrect ? "Correct" : "Wrong"}
+              {item.isCorrect ? "Đúng" : "Sai"}
             </span>
-            <span className="min-w-0 flex-1 text-zinc-200">
-              <span className="text-zinc-500">Answered: </span>
+            <span className="min-w-0 flex-1 text-hub-text">
+              <span className="text-hub-muted">Đã trả lời: </span>
               {item.userAnswer}
             </span>
-            <span className="text-xs text-zinc-400">
-              <span className="text-zinc-500">Key: </span>
+            <span className="text-xs text-hub-muted">
+              <span className="text-hub-muted/70">Đáp án: </span>
               {item.correctAnswer || "—"}
             </span>
           </li>

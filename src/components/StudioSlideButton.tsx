@@ -7,6 +7,7 @@ import SlideActionButton from "@/components/SlideActionButton";
 /**
  * "Slide to unlock" shortcut to Teacher Studio. Drag the thumb past 80% of the
  * compact track, or press Enter / Space / End on it, to navigate to `/studio`.
+ * Uses the flat Hub tone so it matches the Studio palette.
  */
 export default function StudioSlideButton() {
   const router = useRouter();
@@ -17,11 +18,12 @@ export default function StudioSlideButton() {
 
   return (
     <SlideActionButton
-      label="Studio"
-      groupLabel="Teacher Studio shortcut"
-      thumbLabel="Drag right or press Enter to open Teacher Studio"
-      thumbTitle="Drag right to open Teacher Studio"
-      widthClass="w-20"
+      label="Mở Studio"
+      groupLabel="Lối tắt vào Teacher Studio"
+      thumbLabel="Kéo sang phải hoặc nhấn Enter để mở Teacher Studio"
+      thumbTitle="Kéo sang phải để mở Teacher Studio"
+      widthClass="w-24"
+      tone="swiss"
       onComplete={openStudio}
     />
   );

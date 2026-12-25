@@ -61,8 +61,9 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
-/* Hub shell: matte charcoal with a 24px dot grid at ~4% white. */
-.hub-shell {
+/* Hub & Studio shell: matte charcoal with a 24px dot grid at ~4% white. */
+.hub-shell,
+.studio-shell {
   background-color: var(--hub-bg);
   background-image: radial-gradient(
     rgba(255, 255, 255, 0.04) 1px,
@@ -71,6 +72,53 @@ body {
   background-size: 24px 24px;
   color: var(--hub-text);
   color-scheme: dark;
+}
+
+/* Hub & Studio motion: 150ms panel slide-in, 200ms PIN shake, both opt-out
+   for users who ask for reduced motion. */
+@keyframes studio-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes studio-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.studio-panel-in {
+  animation: studio-panel-in 150ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.studio-shake {
+  animation: studio-shake 200ms ease-in-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-panel-in,
+  .studio-shake {
+    animation: none;
+  }
 }
 
 /* Shared exam room width: the running exam body and both chrome rows. */

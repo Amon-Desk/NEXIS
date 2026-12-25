@@ -108,10 +108,10 @@ export default function CoordinateCanvas({
 
   return (
     <div className="space-y-2">
-      <div className="relative w-full overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950">
+      <div className="relative w-full overflow-hidden rounded-[2px] border border-hub-border bg-hub-bg">
         <MediaImage
           path={imagePath}
-          alt="Exam picture"
+          alt="Hình của câu hỏi"
           draggable={false}
           className="pointer-events-none block h-auto w-full select-none"
         />
@@ -131,15 +131,15 @@ export default function CoordinateCanvas({
                 <button
                   key={target.id}
                   type="button"
-                  aria-label={`Target ${targetLetter(index)}`}
+                  aria-label={`Điểm ${targetLetter(index)}`}
                   onPointerDown={(event) => {
                     onSelect(target.id);
                     startDrag(event, { kind: "pin", id: target.id });
                   }}
-                  className={`absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full border-2 text-xs font-bold shadow transition ${
+                  className={`absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full border-2 font-mono text-xs font-bold shadow-sm transition-colors duration-150 ${
                     selected
-                      ? "border-emerald-300 bg-emerald-500 text-white ring-2 ring-emerald-300/60"
-                      : "border-zinc-100 bg-zinc-950/80 text-zinc-100 hover:border-emerald-300"
+                      ? "border-hub-accent bg-hub-accent text-hub-accent-fg"
+                      : "border-hub-border bg-hub-text text-hub-bg hover:border-hub-accent"
                   }`}
                   style={{ left: `${target.x}%`, top: `${target.y}%` }}
                 >
@@ -155,7 +155,7 @@ export default function CoordinateCanvas({
                 ? "border-amber-400 bg-amber-400/15"
                 : zone.isDistractor
                   ? "border-rose-400 bg-rose-500/15"
-                  : "border-emerald-400 bg-emerald-500/15";
+                  : "border-hub-accent bg-hub-accent/15";
               const rect: PercentRect = {
                 x: zone.x,
                 y: zone.y,
@@ -163,9 +163,9 @@ export default function CoordinateCanvas({
                 h: zone.h,
               };
               const badge = zone.isExample
-                ? "ex"
+                ? "ví dụ"
                 : zone.isDistractor
-                  ? "decoy"
+                  ? "nhiễu"
                   : zone.kind;
 
               return (
@@ -185,7 +185,9 @@ export default function CoordinateCanvas({
                     });
                   }}
                   className={`absolute cursor-move border-2 ${tone} ${
-                    selected ? "ring-2 ring-emerald-300" : ""
+                    selected
+                      ? "ring-2 ring-hub-accent ring-offset-1 ring-offset-hub-bg"
+                      : ""
                   }`}
                   style={{
                     left: `${zone.x}%`,
@@ -194,7 +196,7 @@ export default function CoordinateCanvas({
                     height: `${zone.h}%`,
                   }}
                 >
-                  <span className="pointer-events-none absolute top-0.5 left-0.5 rounded bg-zinc-950/85 px-1 text-[10px] font-semibold text-zinc-100">
+                  <span className="pointer-events-none absolute top-0.5 left-0.5 rounded-[2px] bg-hub-bg/90 px-1 font-mono text-[10px] leading-none font-semibold text-hub-text">
                     {index + 1} · {badge}
                   </span>
                   <span
@@ -211,7 +213,7 @@ export default function CoordinateCanvas({
                         rect,
                       });
                     }}
-                    className="absolute -right-1 -bottom-1 h-3 w-3 cursor-nwse-resize rounded-sm border border-zinc-950 bg-emerald-400"
+                    className="absolute -right-1 -bottom-1 h-3 w-3 cursor-nwse-resize rounded-[2px] border border-hub-bg bg-hub-accent"
                   />
                 </div>
               );
@@ -219,10 +221,10 @@ export default function CoordinateCanvas({
         </div>
       </div>
 
-      <p className="text-xs text-zinc-500">
-        Click the picture to add a {isPinMode ? "pin" : "zone"}. Drag to move;
-        drag the corner handle to resize. Coordinates are percentages of the
-        picture (origin top-left, x right, y down).
+      <p className="text-xs text-hub-muted">
+        Nhấp vào ảnh để thêm {isPinMode ? "điểm" : "vùng màu"}. Kéo để di chuyển;
+        kéo nút ở góc để đổi kích thước. Toạ độ tính theo phần trăm ảnh (gốc
+        trên-trái, x sang phải, y xuống dưới).
       </p>
     </div>
   );

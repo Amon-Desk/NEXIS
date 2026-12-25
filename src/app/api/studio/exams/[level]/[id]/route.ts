@@ -16,7 +16,7 @@ interface RouteContext {
 
 function unauthorized(): Response {
   return Response.json(
-    { error: "Your session has expired. Please sign in again." },
+    { error: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại." },
     { status: 401 },
   );
 }
@@ -27,7 +27,7 @@ function badRequest(error: string): Response {
 
 function serverError(): Response {
   return Response.json(
-    { error: "Something went wrong on the server. Please try again." },
+    { error: "Máy chủ gặp sự cố. Vui lòng thử lại." },
     { status: 500 },
   );
 }
@@ -47,7 +47,7 @@ function saveFailure(error: string, fields: SaveFailureFields): Response {
     error,
     overrideStatus: fields.overrideStatus ?? "not_attempted",
     overrideHttpStatus: fields.overrideHttpStatus ?? null,
-    overrideDetail: fields.overrideDetail ?? "No Supabase detail was reported.",
+    overrideDetail: fields.overrideDetail ?? "Không có chi tiết nào từ Supabase.",
   };
 
   console.error(
@@ -64,13 +64,13 @@ export async function GET(_request: Request, { params }: RouteContext) {
 
     const { level, id } = await params;
     if (!isLevelId(level) || !isSafeExamId(id)) {
-      return badRequest("Invalid exam path.");
+      return badRequest("Đường dẫn đề không hợp lệ.");
     }
 
     const exam = await readExamFile(level, id);
     if (!exam) {
       return Response.json(
-        { error: "Exam file not found." },
+        { error: "Không tìm thấy tệp đề." },
         { status: 404 },
       );
     }
@@ -89,21 +89,21 @@ export async function PUT(request: Request, { params }: RouteContext) {
 
     const { level, id } = await params;
     if (!isLevelId(level) || !isSafeExamId(id)) {
-      return badRequest("Invalid exam path.");
+      return badRequest("Đường dẫn đề không hợp lệ.");
     }
 
     const body = await parseJsonBody(request);
     const exam: unknown = body?.exam;
     if (!isExamData(exam)) {
-      return badRequest("Invalid exam payload.");
+      return badRequest("Dữ liệu đề không hợp lệ.");
     }
     if (exam.id !== id || exam.level !== level) {
-      return badRequest("Exam id or level does not match the request path.");
+      return badRequest("id hoặc level của đề không khớp đường dẫn yêu cầu.");
     }
 
     const errors = validateExamQuestions(exam);
     if (errors.length > 0) {
-      return badRequest(`Exam data is invalid: ${errors[0]}`);
+      return badRequest(`Dữ liệu đề không hợp lệ: ${errors[0]}`);
     }
 
     // Writes the JSON file when the disk is writable (local dev) and upserts a
@@ -111,7 +111,7 @@ export async function PUT(request: Request, { params }: RouteContext) {
 
     const result = await writeExamFile(level, id, exam);
     if (!result.ok) {
-      return saveFailure(result.error ?? "Could not save the exam file.", {
+      return saveFailure(result.error ?? "Không lưu được tệp đề.", {
         overrideStatus: result.overrideStatus,
         overrideHttpStatus: result.overrideHttpStatus,
         overrideDetail: result.overrideDetail,
@@ -123,8 +123,8 @@ export async function PUT(request: Request, { params }: RouteContext) {
     return Response.json({ ok: true, exam });
   } catch (error) {
     console.error("[studio/exams] PUT failed:", error);
-    return saveFailure("Something went wrong on the server. Please try again.", {
-      overrideDetail: "Unhandled server error; see function logs.",
+    return saveFailure("Máy chủ gặp sự cố. Vui lòng thử lại.", {
+      overrideDetail: "Lỗi máy chủ chưa được xử lý; xem log của hàm.",
     });
   }
 }

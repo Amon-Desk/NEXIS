@@ -5,7 +5,8 @@ import SlideToConfirm, {
   type SlideToConfirmState,
 } from "@/components/SlideToConfirm";
 import type { CoordinateSaveOutcome } from "@/components/studio/useCoordinateEditor";
-import { cardClass, secondaryButtonClass } from "@/components/ui/styles";
+import SlideButton from "@/components/ui/SlideButton";
+import { swissPanelClass } from "@/components/ui/swissStyles";
 
 /** How long the success banner stays up before the modal closes itself. */
 const SUCCESS_HOLD_MS = 2500;
@@ -80,22 +81,22 @@ export default function StudioSaveConfirmModal({
   }, [onCancel, onConfirm, state]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="save-exam-title"
         aria-describedby="save-exam-body"
-        className={`${cardClass} w-full max-w-md space-y-4 p-5 sm:p-6`}
+        className={`${swissPanelClass} w-full max-w-md space-y-4 p-5 sm:p-6`}
       >
         <div className="space-y-2">
           <h2
             id="save-exam-title"
-            className="text-lg font-semibold text-zinc-100"
+            className="text-lg font-semibold tracking-tight text-hub-text"
           >
             Lưu thay đổi cho đề này?
           </h2>
-          <p id="save-exam-body" className="text-sm text-zinc-400">
+          <p id="save-exam-body" className="text-sm text-hub-muted">
             Thay đổi sẽ áp dụng cho mọi học sinh và giáo viên dùng đề này. Kéo
             thanh bên dưới để xác nhận lưu.
           </p>
@@ -104,7 +105,7 @@ export default function StudioSaveConfirmModal({
         {banner && (
           <p
             role="status"
-            className="rounded-lg border border-emerald-500/50 bg-emerald-500/10 px-3 py-2 text-sm font-medium text-emerald-200"
+            className="rounded-[2px] border border-emerald-500/50 bg-emerald-500/10 px-3 py-2 text-sm font-medium text-emerald-200"
           >
             {banner}
           </p>
@@ -113,7 +114,7 @@ export default function StudioSaveConfirmModal({
         {state === "error" && errorMessage && (
           <p
             role="alert"
-            className="rounded-lg border border-rose-500/50 bg-rose-500/10 px-3 py-2 text-sm font-medium text-rose-200"
+            className="rounded-[2px] border border-rose-500/50 bg-rose-500/10 px-3 py-2 text-sm font-medium text-rose-200"
           >
             {errorMessage}
           </p>
@@ -131,14 +132,16 @@ export default function StudioSaveConfirmModal({
         />
 
         <div className="flex justify-end">
-          <button
+          <SlideButton
             type="button"
-            onClick={onCancel}
+            variant="secondary"
+            size="sm"
+            arrow="none"
             disabled={state === "saving"}
-            className={secondaryButtonClass}
+            onClick={onCancel}
           >
-            Hủy
-          </button>
+            Huỷ
+          </SlideButton>
         </div>
       </div>
     </div>

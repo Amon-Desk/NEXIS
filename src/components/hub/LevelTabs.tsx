@@ -1,9 +1,9 @@
 "use client";
 
+import SlidingTabs from "@/components/ui/SlidingTabs";
 import type { LevelOption } from "@/lib/catalog";
 import { pad2 } from "@/lib/hubFormat";
 import type { LevelId } from "@/types/exam";
-import { hubFocusRing } from "./hubStyles";
 
 interface LevelTabsProps {
   levels: readonly LevelOption[];
@@ -15,9 +15,9 @@ interface LevelTabsProps {
 
 /**
  * Unified level switcher: one bordered track, 1px dividers between levels and
- * a solid accent fill on the active level. Empty levels are dimmed so students
- * see at a glance which levels have exams; the bar scrolls horizontally on
- * small screens instead of wrapping into detached pills.
+ * a solid accent highlight that slides to the picked level. Empty levels are
+ * dimmed so students see at a glance which levels have exams; the bar scrolls
+ * horizontally on small screens instead of wrapping into detached pills.
  */
 export default function LevelTabs({
   levels,
@@ -25,40 +25,26 @@ export default function LevelTabs({
   activeLevel,
   onSelect,
 }: LevelTabsProps) {
-  return (
-    <nav
-      aria-label="Chọn cấp độ"
-      className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0"
-    >
-      <div className="flex min-w-full rounded-[2px] border border-hub-border bg-hub-surface">
-        {levels.map((level, index) => {
-          const count = counts[level.id] ?? 0;
-          const active = level.id === activeLevel;
+  const items = levels.map((level) => {
+    const count = counts[level.id] ?? 0;
+    return {
+      id: level.id,
+      label: level.label,
+      meta: pad2(count),
+      dim: count === 0,
+    };
+  });
 
-          return (
-            <button
-              key={level.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => onSelect(level.id)}
-              className={`${hubFocusRing} flex min-h-[44px] flex-1 items-center justify-center gap-2 px-3 py-2 text-sm whitespace-nowrap transition-colors duration-150 sm:px-4 ${
-                index > 0 ? "border-l border-hub-border" : ""
-              } ${
-                active
-                  ? "bg-hub-accent font-semibold text-hub-accent-fg"
-                  : `text-hub-muted hover:bg-hub-surface-hover hover:text-hub-text ${
-                      count === 0 ? "opacity-45" : ""
-                    }`
-              }`}
-            >
-              {level.label}
-              <span className="font-mono text-[11px] leading-none tabular-nums">
-                {pad2(count)}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+  return (
+    <nav aria-label="Chọn cấp độ">
+      <SlidingTabs
+        items={items}
+        value={activeLevel}
+        onChange={onSelect}
+        ariaLabel="Danh sách cấp độ"
+        role="toggle"
+        size="md"
+      />
     </nav>
   );
 }

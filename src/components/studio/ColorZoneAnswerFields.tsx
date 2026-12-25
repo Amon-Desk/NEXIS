@@ -1,6 +1,9 @@
 "use client";
 
-import { inputClass } from "@/components/ui/styles";
+import {
+  swissCompactInputClass,
+  swissLabelClass,
+} from "@/components/ui/swissStyles";
 import type { ImageColorDropQuestion, ImageColorZone } from "@/types/exam";
 
 interface ColorZoneAnswerFieldsProps {
@@ -33,20 +36,18 @@ export default function ColorZoneAnswerFields({
   return (
     <>
       {needsColor && (
-        <fieldset className="space-y-1">
-          <legend className="text-xs font-medium text-zinc-400">
-            Accepted colours
-          </legend>
-          <div className="flex flex-wrap gap-2">
+        <fieldset className="space-y-1.5">
+          <legend className={swissLabelClass}>Màu được chấp nhận</legend>
+          <div className="flex flex-wrap gap-1.5">
             {question.palette.map((entry) => {
               const checked = (zone.acceptedColors ?? []).includes(entry.id);
               return (
                 <label
                   key={entry.id}
-                  className={`flex items-center gap-1.5 rounded border px-2 py-1 text-xs ${
+                  className={`flex cursor-pointer items-center gap-1.5 rounded-[2px] border px-2 py-1 text-xs transition-colors duration-150 ${
                     checked
-                      ? "border-emerald-500/60 bg-emerald-500/10 text-emerald-200"
-                      : "border-zinc-700 text-zinc-300"
+                      ? "border-hub-accent bg-hub-accent/10 text-hub-text"
+                      : "border-hub-border text-hub-muted hover:text-hub-text"
                   }`}
                 >
                   <input
@@ -57,11 +58,11 @@ export default function ColorZoneAnswerFields({
                         acceptedColors: toggle(zone.acceptedColors, entry.id),
                       })
                     }
-                    className="h-3.5 w-3.5 accent-emerald-500"
+                    className="h-3.5 w-3.5 accent-hub-accent"
                   />
                   <span
                     aria-hidden
-                    className="h-3 w-3 rounded-full border border-black/40"
+                    className="h-3 w-3 rounded-[1px] border border-black/40"
                     style={{ backgroundColor: entry.hex }}
                   />
                   {entry.label}
@@ -73,8 +74,10 @@ export default function ColorZoneAnswerFields({
       )}
 
       {needsText && (
-        <label className="block text-xs font-medium text-zinc-400">
-          Accepted words (comma separated)
+        <label className="block space-y-1">
+          <span className={swissLabelClass}>
+            Từ được chấp nhận (cách nhau bằng dấu phẩy)
+          </span>
           <input
             value={(zone.acceptedTexts ?? []).join(", ")}
             onChange={(event) =>
@@ -85,8 +88,8 @@ export default function ColorZoneAnswerFields({
                   .filter((item) => item.length > 0),
               })
             }
-            placeholder="e.g. apples, apple"
-            className={`${inputClass} mt-1 min-h-[36px] px-2 py-1.5 text-xs`}
+            placeholder="vd. apples, apple"
+            className={swissCompactInputClass}
           />
         </label>
       )}
@@ -94,16 +97,16 @@ export default function ColorZoneAnswerFields({
       {isExample && (
         <div className="grid gap-2 sm:grid-cols-2">
           {needsColor && (
-            <label className="block text-xs font-medium text-zinc-400">
-              Example colour
+            <label className="block space-y-1">
+              <span className={swissLabelClass}>Màu ví dụ</span>
               <select
                 value={zone.exampleColor ?? ""}
                 onChange={(event) =>
                   patch({ exampleColor: event.target.value || undefined })
                 }
-                className={`${inputClass} mt-1 min-h-[36px] px-2 py-1.5 text-xs`}
+                className={swissCompactInputClass}
               >
-                <option value="">(none)</option>
+                <option value="">(không chọn)</option>
                 {question.palette.map((entry) => (
                   <option key={entry.id} value={entry.id}>
                     {entry.label}
@@ -113,15 +116,15 @@ export default function ColorZoneAnswerFields({
             </label>
           )}
           {needsText && (
-            <label className="block text-xs font-medium text-zinc-400">
-              Example word
+            <label className="block space-y-1">
+              <span className={swissLabelClass}>Từ ví dụ</span>
               <input
                 value={zone.exampleText ?? ""}
                 onChange={(event) =>
                   patch({ exampleText: event.target.value || undefined })
                 }
-                placeholder="e.g. apples"
-                className={`${inputClass} mt-1 min-h-[36px] px-2 py-1.5 text-xs`}
+                placeholder="vd. apples"
+                className={swissCompactInputClass}
               />
             </label>
           )}

@@ -9,8 +9,8 @@ export function validateExamQuestions(exam: ExamData): string[] {
 
   exam.parts.forEach((part, partIndex) => {
     const partLabel = isNonEmptyString(part?.id)
-      ? `Part "${part.id}"`
-      : `Part #${partIndex + 1}`;
+      ? `Phần "${part.id}"`
+      : `Phần #${partIndex + 1}`;
     const questions = Array.isArray(part?.questions) ? part.questions : [];
     questions.forEach((question, questionIndex) => {
       if (
@@ -19,9 +19,9 @@ export function validateExamQuestions(exam: ExamData): string[] {
       ) {
         return;
       }
-      const where = `${partLabel} question #${questionIndex + 1} (${question.type})`;
+      const where = `${partLabel} câu #${questionIndex + 1} (${question.type})`;
       if (!isNonEmptyString(question.imagePath) && !isNonEmptyString(part?.imagePath)) {
-        errors.push(`${where}: needs an imagePath (on the question or its part)`);
+        errors.push(`${where}: cần imagePath (ở câu hỏi hoặc ở phần thi)`);
       }
       if (question.type === "image_pin_matching") {
         errors.push(...validatePinQuestion(question, where));

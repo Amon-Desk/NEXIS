@@ -26,16 +26,16 @@ export function validateCommon(
   where: string,
 ): string[] {
   const errors: string[] = [];
-  if (!isNonEmptyString(question?.id)) errors.push(`${where}: "id" is required`);
+  if (!isNonEmptyString(question?.id)) errors.push(`${where}: thiếu "id"`);
   if (
     typeof question?.number !== "number" ||
     !Number.isFinite(question.number) ||
     question.number <= 0
   ) {
-    errors.push(`${where}: "number" must be a positive number`);
+    errors.push(`${where}: "number" phải là số dương`);
   }
   if (!isNonEmptyString(question?.prompt)) {
-    errors.push(`${where}: "prompt" is required`);
+    errors.push(`${where}: thiếu "prompt"`);
   }
   return errors;
 }

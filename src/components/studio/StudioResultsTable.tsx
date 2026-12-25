@@ -3,11 +3,13 @@
 import { Fragment, useState } from "react";
 import StudioResultRow from "@/components/studio/StudioResultRow";
 import StudioSubmissionDetail from "@/components/studio/StudioSubmissionDetail";
+import SlideButton from "@/components/ui/SlideButton";
 import {
-  cardClass,
-  dangerButtonClass,
-  inputClass,
-} from "@/components/ui/styles";
+  swissCardClass,
+  swissInputClass,
+  swissTdClass,
+  swissThClass,
+} from "@/components/ui/swissStyles";
 import {
   jsonRequest,
   readApiError,
@@ -16,7 +18,7 @@ import {
 import { matchesQuery } from "@/lib/studioFormat";
 import type { ExamResultRow } from "@/lib/types/studio";
 
-const DELETE_FALLBACK_ERROR = "Could not delete submissions. Please try again.";
+const DELETE_FALLBACK_ERROR = "Không xoá được bài nộp. Vui lòng thử lại.";
 
 interface StudioResultsTableProps {
   results: ExamResultRow[];
@@ -72,7 +74,7 @@ export default function StudioResultsTable({
   async function handleDelete() {
     if (deleting || selectedIds.length === 0) return;
     const confirmed = window.confirm(
-      `Delete ${selectedIds.length} selected submissions? This cannot be undone.`,
+      `Xoá ${selectedIds.length} bài nộp đã chọn? Thao tác này không hoàn tác được.`,
     );
     if (!confirmed) return;
 
@@ -98,43 +100,44 @@ export default function StudioResultsTable({
   }
 
   return (
-    <section className={`${cardClass} space-y-4 p-5 sm:p-6`}>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <section className={`${swissCardClass} space-y-4`}>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
-          <h2 className="text-lg font-semibold text-zinc-100">
-            Student submissions
+          <h2 className="text-lg font-semibold tracking-tight text-hub-text">
+            Bài nộp của học sinh
           </h2>
-          <p className="text-sm text-zinc-400">
+          <p className="text-sm text-hub-muted">
             {results.length > 0
-              ? `${results.length} saved submissions.`
-              : "No submissions yet."}
+              ? `${results.length} bài nộp đã lưu.`
+              : "Chưa có bài nộp nào."}
           </p>
         </div>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <label htmlFor="results-search" className="sr-only">
-            Search students or exams
+            Tìm học sinh hoặc đề thi
           </label>
           <input
             id="results-search"
             type="search"
-            placeholder="Search student, class, exam..."
+            placeholder="Tìm học sinh, lớp, đề thi…"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            className={`${inputClass} sm:w-64`}
+            className={`${swissInputClass} sm:w-64`}
           />
-          <button
-            type="button"
+          <SlideButton
+            variant="danger"
+            size="sm"
             onClick={handleDelete}
             disabled={deleting || selectedIds.length === 0}
-            className={dangerButtonClass}
+            arrow="none"
           >
             {deleting
-              ? "Deleting..."
+              ? "Đang xoá…"
               : selectedIds.length > 0
-                ? `Delete selected (${selectedIds.length})`
-                : "Delete selected"}
-          </button>
+                ? `Xoá mục đã chọn (${selectedIds.length})`
+                : "Xoá mục đã chọn"}
+          </SlideButton>
         </div>
       </div>
 
@@ -145,42 +148,42 @@ export default function StudioResultsTable({
       )}
 
       {visible.length === 0 ? (
-        <p className="py-6 text-center text-sm text-zinc-400">
+        <p className="py-6 text-center text-sm text-hub-muted">
           {results.length === 0
-            ? "No student has submitted an exam to you yet."
-            : "No submissions match your search."}
+            ? "Chưa có học sinh nào nộp bài cho bạn."
+            : "Không có bài nộp nào khớp với từ khoá tìm kiếm."}
         </p>
       ) : (
-        <div className="-mx-5 overflow-x-auto sm:-mx-6">
+        <div className="-mx-4 overflow-x-auto sm:-mx-5">
           <table className="w-full min-w-[760px] border-collapse text-left text-sm">
-            <thead className="text-xs tracking-wide text-zinc-400 uppercase">
-              <tr className="border-y border-zinc-800">
-                <th scope="col" className="w-12 px-5 py-3 sm:px-6">
+            <thead>
+              <tr>
+                <th scope="col" className={`${swissThClass} w-12`}>
                   <input
                     type="checkbox"
-                    aria-label="Select all visible submissions"
+                    aria-label="Chọn tất cả bài nộp đang hiển thị"
                     checked={allVisibleSelected}
                     onChange={toggleAllVisible}
-                    className="h-4 w-4 accent-emerald-500"
+                    className="h-4 w-4 accent-hub-accent"
                   />
                 </th>
-                <th scope="col" className="px-3 py-3 font-semibold">
-                  Student
+                <th scope="col" className={swissThClass}>
+                  Học sinh
                 </th>
-                <th scope="col" className="px-3 py-3 font-semibold">
-                  Exam
+                <th scope="col" className={swissThClass}>
+                  Đề thi
                 </th>
-                <th scope="col" className="px-3 py-3 font-semibold">
-                  Score
+                <th scope="col" className={swissThClass}>
+                  Điểm
                 </th>
-                <th scope="col" className="px-3 py-3 font-semibold">
-                  Time
+                <th scope="col" className={swissThClass}>
+                  Thời gian
                 </th>
-                <th scope="col" className="px-3 py-3 font-semibold">
-                  Submitted
+                <th scope="col" className={swissThClass}>
+                  Nộp lúc
                 </th>
-                <th scope="col" className="px-3 py-3 text-right font-semibold sm:pr-6">
-                  <span className="sr-only">Review</span>
+                <th scope="col" className={`${swissThClass} text-right`}>
+                  <span className="sr-only">Xem lại</span>
                 </th>
               </tr>
             </thead>
@@ -197,8 +200,8 @@ export default function StudioResultsTable({
                       onToggleDetails={toggleDetails}
                     />
                     {expanded && (
-                      <tr className="border-b border-zinc-800/70 last:border-b-0">
-                        <td colSpan={7} className="p-0">
+                      <tr>
+                        <td colSpan={7} className={`${swissTdClass} p-0`}>
                           <StudioSubmissionDetail row={row} />
                         </td>
                       </tr>
