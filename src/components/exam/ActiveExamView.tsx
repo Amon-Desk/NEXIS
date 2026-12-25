@@ -124,7 +124,7 @@ export default function ActiveExamView({
 
   return (
     <div
-      className={examShellClass}
+      className={`${examShellClass} exam-shell`}
       data-level={exam.level}
       data-theme={theme}
       data-chrome={chromeKey}

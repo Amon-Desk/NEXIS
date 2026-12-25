@@ -25,7 +25,7 @@ export default function StudioExitSlideButton({
       groupLabel="Đăng xuất khỏi Teacher Studio"
       thumbLabel="Kéo sang phải hoặc nhấn Enter để đăng xuất"
       thumbTitle="Kéo sang phải để đăng xuất"
-      widthClass="w-36"
+      widthClass="w-44"
       tone="swiss"
       busy={busy}
       onComplete={onComplete}

@@ -17,17 +17,17 @@ interface PartTabsProps extends PartNavProps {
 }
 
 const tabBaseClass =
-  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-2 text-xs font-medium whitespace-nowrap transition active:translate-y-px sm:px-2.5";
+  "inline-flex h-8 shrink-0 items-center gap-1.5 border px-2 font-mono text-xs font-medium whitespace-nowrap transition active:translate-y-px sm:px-2.5";
 
 /** Active tab wins over the "answered" tone so the current part stays obvious. */
 function tabToneClass(active: boolean, complete: boolean): string {
   if (active) {
-    return "border-emerald-500 bg-emerald-600 text-white shadow-[0_2px_0_0_#065f46]";
+    return "border-hub-accent bg-hub-accent font-semibold text-hub-accent-fg";
   }
   if (complete) {
-    return "border-emerald-500/40 bg-emerald-500/10 text-emerald-200 hover:border-emerald-500/70";
+    return "border-hub-accent/40 bg-hub-accent/10 text-hub-accent hover:border-hub-accent/70";
   }
-  return "border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700 hover:text-zinc-100";
+  return "border-hub-border bg-hub-surface text-hub-muted hover:border-hub-muted/50 hover:text-hub-text";
 }
 
 /** Fixed 36px part bar: one scrollable row of tabs showing part completion. */
@@ -40,7 +40,7 @@ export function PartTabs({
   return (
     <nav
       aria-label="Exam parts"
-      className="shrink-0 border-b border-zinc-800 bg-zinc-950"
+      className="shrink-0 border-b border-hub-border bg-hub-bg"
     >
       <div
         className={`exam-container flex items-center gap-1.5 overflow-x-auto px-2 [scrollbar-width:none] sm:px-4 [&::-webkit-scrollbar]:hidden ${examPartRowClass}`}

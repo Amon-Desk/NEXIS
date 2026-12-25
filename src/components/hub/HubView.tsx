@@ -43,8 +43,11 @@ export default function HubView({
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
-      <section aria-label="Danh sách đề thi" className="flex flex-col gap-4 lg:col-span-8">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+      <section
+        aria-label="Danh sách đề thi"
+        className="flex min-w-0 flex-col gap-4 lg:col-span-8"
+      >
         <div className="flex items-end justify-between gap-3">
           <h2
             className={`${hubMonoClass} text-[11px] tracking-[0.16em] text-hub-muted`}
@@ -66,7 +69,7 @@ export default function HubView({
         />
 
         {exams.length > 0 ? (
-          <ul className="grid gap-4 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {exams.map((exam) => (
               <li key={exam.id} className="relative">
                 <ExamCard
@@ -106,7 +109,7 @@ export default function HubView({
         )}
       </section>
 
-      <div className="lg:col-span-4">
+      <div className="min-w-0 lg:col-span-4">
         <LeaderboardPanel level={activeLevel} levelLabel={activeLabel} />
       </div>
     </div>

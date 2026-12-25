@@ -44,7 +44,7 @@ export default function ExamTopBar({
   audioVisible = false,
 }: ExamTopBarProps) {
   return (
-    <header className="shrink-0 border-b border-zinc-800 bg-zinc-950">
+    <header className="shrink-0 border-b border-hub-border bg-hub-bg/95 backdrop-blur-sm">
       <div
         className={`exam-container flex items-center gap-1 px-2 sm:gap-2 sm:px-4 ${examTopRowClass}`}
       >

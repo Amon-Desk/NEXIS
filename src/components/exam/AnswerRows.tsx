@@ -467,27 +467,40 @@ export function PictureMcqRow({
         {question.options.map((option, index) => {
           const selected = value === option.id;
           const letter = PICTURE_LETTERS[index] ?? `${index + 1}`;
+          const optionImage = option.imagePath;
           return (
             <button
               key={option.id}
               type="button"
               aria-pressed={selected}
               aria-label={
-                hasPicture
+                hasPicture || optionImage
                   ? `Picture ${letter}`
                   : `${letter}: ${option.text || option.id}`
               }
               onClick={() => onChange(selected ? "" : option.id)}
-              className={`inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border-2 text-lg font-bold transition active:translate-y-px sm:min-h-[54px] ${focusRingClass} ${
+              className={`group relative flex flex-col items-center justify-center gap-1.5 border p-2 font-mono text-lg font-bold transition active:translate-y-px ${
+                optionImage ? "min-h-[120px] sm:min-h-[140px]" : "min-h-[48px] sm:min-h-[54px]"
+              } ${focusRingClass} ${
                 selected
-                  ? "border-emerald-400 bg-emerald-500/20 text-emerald-300"
-                  : optionIdleClass
+                  ? "border-hub-accent bg-hub-accent/15 text-hub-accent"
+                  : "border-hub-border bg-hub-surface text-hub-text hover:border-hub-muted/60 hover:bg-hub-surface-hover"
               }`}
             >
-              <span>{letter}</span>
-              {selected && <CheckIcon />}
-              {!hasPicture && option.text && (
-                <span className="text-sm font-medium text-zinc-200">
+              {optionImage && (
+                <CroppedImage
+                  path={optionImage}
+                  alt={`Option ${letter}`}
+                  zoomable={false}
+                  className="max-h-28 w-full object-contain sm:max-h-32"
+                />
+              )}
+              <span className="inline-flex items-center gap-1.5 text-sm sm:text-base">
+                <span>{letter}</span>
+                {selected && <CheckIcon />}
+              </span>
+              {!hasPicture && !optionImage && option.text && (
+                <span className="font-sans text-sm font-medium text-hub-text">
                   {option.text}
                 </span>
               )}
@@ -541,33 +554,8 @@ export function InlineCloze({
   const used = usedWords(plan, answers);
 
   return (
-    <div className="space-y-3 border-b border-zinc-800 px-3 py-3 sm:px-4">
-      {plan.bank.length > 0 && (
-        <div className="space-y-1.5">
-          <p className="text-[11px] font-semibold tracking-wide text-zinc-400 uppercase">
-            Word box
-          </p>
-          <ul className="flex flex-wrap gap-1.5">
-            {plan.bank.map((word) => {
-              const spent = used.has(word.trim().toLowerCase());
-              return (
-                <li
-                  key={word}
-                  className={`rounded-md border px-2 py-1 text-sm font-medium ${
-                    spent
-                      ? "border-zinc-800 bg-zinc-950/40 text-zinc-500 line-through"
-                      : "border-zinc-700 bg-zinc-950/70 text-zinc-100"
-                  }`}
-                >
-                  {word}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
-
-      <p className="font-serif text-[15px] leading-9 whitespace-pre-line text-zinc-100">
+    <div className="space-y-4 border-b border-hub-border px-3 py-3 sm:px-4 lg:grid lg:grid-cols-[minmax(0,1fr)_240px] lg:items-start lg:gap-5 lg:space-y-0">
+      <p className="font-serif text-[15px] leading-9 whitespace-pre-line text-hub-text">
         {chunks.map((chunk, index) => {
           if (index % 2 === 0) return <span key={index}>{chunk}</span>;
           const gap = plan.gaps.get(Number(chunk));
@@ -575,7 +563,7 @@ export function InlineCloze({
           const raw = answers[gap.item.question.id];
           return (
             <span key={index} className="inline-flex items-baseline gap-1">
-              <span className="text-[11px] font-bold text-emerald-300">
+              <span className="font-mono text-[11px] font-bold text-hub-accent">
                 ({gap.number})
               </span>
               <ExamTextInput
@@ -591,6 +579,31 @@ export function InlineCloze({
           );
         })}
       </p>
+
+      {plan.bank.length > 0 && (
+        <div className="space-y-2 border border-hub-border bg-hub-bg/60 p-3">
+          <p className="font-mono text-[11px] font-semibold tracking-wider text-hub-muted uppercase">
+            Word box
+          </p>
+          <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-2">
+            {plan.bank.map((word) => {
+              const spent = used.has(word.trim().toLowerCase());
+              return (
+                <li
+                  key={word}
+                  className={`border px-2.5 py-1.5 text-center text-sm font-medium ${
+                    spent
+                      ? "border-hub-border/60 bg-hub-bg/40 text-hub-muted/50 line-through"
+                      : "border-hub-border bg-hub-surface text-hub-text"
+                  }`}
+                >
+                  {word}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
