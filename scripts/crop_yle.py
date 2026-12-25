@@ -81,13 +81,13 @@ def snap_to_border(im: Image.Image, box, thresh: int = 160):
     px = sub.load()
     # Find top/bottom rows where >= 55% of pixels are dark (solid frame border)
     top = 0
-    for y in range(int(h * 0.2)):
+    for y in range(int(h * 0.05)):
         dark = sum(1 for x in range(0, w, 2) if px[x, y] < thresh)
         if dark >= (w // 2) * 0.55:
             top = y
             break
     bottom = h
-    for y in range(h - 1, int(h * 0.8), -1):
+    for y in range(h - 1, int(h * 0.95), -1):
         dark = sum(1 for x in range(0, w, 2) if px[x, y] < thresh)
         if dark >= (w // 2) * 0.55:
             bottom = y + 1
@@ -241,11 +241,93 @@ def auto_crop_starters(pdf_path: str, start_page: int, out_dir: str, zoom: float
     print(f"Done: auto-cropped {exported} images to {out_dir}")
 
 
+def auto_crop_movers(pdf_path: str, start_page: int, out_dir: str, zoom: float = 2.0):
+    """
+    Auto-crops Movers (11 parts: l-p1..l-p5, rw-p1..rw-p6) by detecting
+    framed scene & option boxes on each page relative to `start_page`.
+    """
+    doc = pymupdf.open(pdf_path)
+    exported = 0
+
+    def largest_box(page_offset: int, snap: bool = True):
+        p = start_page + page_offset
+        if p < 1 or p > len(doc):
+            return None, None
+        im = render_page(doc, p, zoom)
+        boxes = find_boxes(im, min_w=0.35, min_h=0.18, max_w=0.95, max_h=0.88)
+        if not boxes:
+            return im, None
+        b = max(boxes, key=area)
+        return im, (snap_to_border(im, b) if snap else b)
+
+    # 1. Scene-based parts: l-p1 (+0), l-p2 (+1), l-p5 (+6), rw-p6 (+17)
+    for part_id, offset in [("l-p1", 0), ("l-p2", 1), ("l-p5", 6), ("rw-p6", 17)]:
+        im, b = largest_box(offset, snap=True)
+        if im and b:
+            save_crop(im, b, os.path.join(out_dir, part_id, "scene.jpg"), pad=2)
+            exported += 1
+
+    # 2. l-p4 (5 separate 3-option picture questions across pages +4 and +5)
+    lp4_rows = []
+    for offset in (4, 5):
+        p = start_page + offset
+        if p > len(doc):
+            continue
+        im = render_page(doc, p, zoom)
+        h = im.size[1]
+        raw = find_boxes(im, min_w=0.20, min_h=0.14, max_w=0.31, max_h=0.22)
+        raw.sort(key=lambda b: (b[1] + b[3]) / 2)
+        rows = []
+        for b in raw:
+            cy = (b[1] + b[3]) / 2
+            if rows and abs(cy - rows[-1][0]) < h * 0.08:
+                rows[-1][1].append(b)
+            else:
+                rows.append([cy, [b]])
+        for r in rows:
+            if len(r[1]) >= 3:
+                lp4_rows.append((im, sorted(r[1], key=lambda b: b[0])[:3]))
+    for qi, (im, opts) in enumerate(lp4_rows[:5], start=1):
+        for letter, b in zip(["a", "b", "c"], opts):
+            save_crop(im, snap_to_border(im, b), os.path.join(out_dir, "l-p4", f"q-{qi}-{letter}.jpg"), pad=2)
+            exported += 1
+
+    # 3. rw-p1 (word-picture grid on +7) & rw-p3 (word-bank on +11)
+    for part_id, offset, fname in [("rw-p1", 7, "words.jpg"), ("rw-p3", 11, "word-bank.jpg")]:
+        im, b = largest_box(offset, snap=True)
+        if im and b:
+            save_crop(im, b, os.path.join(out_dir, part_id, fname), pad=2)
+            exported += 1
+
+    # 4. rw-p5 (3 story scenes across +14, +15, +16)
+    for si, offset in enumerate([14, 15, 16], start=1):
+        im, b = largest_box(offset, snap=True)
+        if im and b:
+            save_crop(im, b, os.path.join(out_dir, "rw-p5", f"scene-{si}.jpg"), pad=2)
+            exported += 1
+
+    doc.close()
+    print(f"Done (movers): auto-cropped {exported} images to {out_dir}")
+
+
+def detect_level(pdf_path: str) -> str:
+    name = os.path.basename(pdf_path).lower()
+    for lvl in ("starters", "movers", "flyers"):
+        if lvl in name:
+            return lvl
+    return "starters"
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--pdf", required=True)
+    ap.add_argument("--level", choices=["auto", "starters", "movers"], default="auto")
     ap.add_argument("--start-page", type=int, required=True, help="1-indexed first page of the test")
     ap.add_argument("--out", required=True)
     ap.add_argument("--zoom", type=float, default=2.0)
     args = ap.parse_args()
-    auto_crop_starters(args.pdf, args.start_page, args.out, args.zoom)
+    level = detect_level(args.pdf) if args.level == "auto" else args.level
+    if level == "movers":
+        auto_crop_movers(args.pdf, args.start_page, args.out, args.zoom)
+    else:
+        auto_crop_starters(args.pdf, args.start_page, args.out, args.zoom)

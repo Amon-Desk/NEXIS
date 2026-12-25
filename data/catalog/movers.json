@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "id": "mv1-01",
+    "level": "movers",
+    "title": "Movers 1 - Test 1",
+    "durationMin": 60,
+    "questionCount": 11,
+    "hasAudio": true
+  },
+  {
+    "id": "mv1-02",
+    "level": "movers",
+    "title": "Movers 1 - Test 2",
+    "durationMin": 60,
+    "questionCount": 11,
+    "hasAudio": true
+  },
+  {
+    "id": "mv1-03",
+    "level": "movers",
+    "title": "Movers 1 - Test 3",
+    "durationMin": 60,
+    "questionCount": 11,
+    "hasAudio": true
+  }
+]

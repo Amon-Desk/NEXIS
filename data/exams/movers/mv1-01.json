@@ -1,0 +1,333 @@
+{
+  "id": "mv1-01",
+  "level": "movers",
+  "title": "Movers 1 - Test 1",
+  "durationMin": 60,
+  "audioPath": "movers/mv1-01/MOVERS1-1.m4a",
+  "parts": [
+    {
+      "id": "l-p1",
+      "title": "Listening - Part 1",
+      "instruction": "Listen and draw lines.",
+      "layout": "interactive_canvas",
+      "imagePath": "movers/mv1-01/l-p1/scene.jpg",
+      "questions": [
+        {
+          "id": "l-p1-q1",
+          "number": 1,
+          "type": "image_pin_matching",
+          "prompt": "Match the 5 names to the people.",
+          "imagePath": "movers/mv1-01/l-p1/scene.jpg",
+          "labels": [
+            {
+              "id": "n1",
+              "text": "1. Peter"
+            }
+          ],
+          "targets": [
+            {
+              "id": "t1",
+              "x": 20,
+              "y": 50,
+              "note": "1. Peter - laughing man in blue\n2. Jim - man with black moustache and cakes\n3. Daisy - woman making soup\n4. Jane - curly grey-haired woman in white\n5. Sally - woman putting bowls on table"
+            }
+          ],
+          "answers": {
+            "n1": "t1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "l-p2",
+      "title": "Listening - Part 2",
+      "instruction": "Listen and write.",
+      "layout": "split_media_left",
+      "imagePath": "movers/mv1-01/l-p2/scene.jpg",
+      "questions": [
+        {
+          "id": "l-p2-q1",
+          "number": 1,
+          "type": "fill_blank",
+          "prompt": "Question 1",
+          "acceptedAnswers": [
+            "1. swimming\n2. River\n3. bus\n4. school\n5. water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "l-p3",
+      "title": "Listening - Part 3",
+      "instruction": "Listen and write a letter in each box.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "l-p3-q1",
+          "number": 1,
+          "type": "mcq",
+          "prompt": "Question 1",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "1"
+        }
+      ]
+    },
+    {
+      "id": "l-p4",
+      "title": "Listening - Part 4",
+      "instruction": "Listen and tick (✓) the box.",
+      "layout": "question_list",
+      "optionStyle": "abc_horizontal",
+      "questions": [
+        {
+          "id": "l-p4-q1",
+          "number": 1,
+          "type": "mcq",
+          "prompt": "Question 1",
+          "options": [
+            {
+              "id": "a",
+              "text": "A",
+              "imagePath": "movers/mv1-01/l-p4/q-1-a.jpg"
+            },
+            {
+              "id": "b",
+              "text": "B",
+              "imagePath": "movers/mv1-01/l-p4/q-1-b.jpg"
+            },
+            {
+              "id": "c",
+              "text": "C",
+              "imagePath": "movers/mv1-01/l-p4/q-1-c.jpg"
+            }
+          ],
+          "answer": "1. c\n2. a\n3. b\n4. c\n5. a"
+        }
+      ]
+    },
+    {
+      "id": "l-p5",
+      "title": "Listening - Part 5",
+      "instruction": "Listen and colour and write.",
+      "layout": "interactive_canvas",
+      "imagePath": "movers/mv1-01/l-p5/scene.jpg",
+      "questions": [
+        {
+          "id": "l-p5-q1",
+          "number": 1,
+          "type": "image_color_drop",
+          "prompt": "Colour and write.",
+          "imagePath": "movers/mv1-01/l-p5/scene.jpg",
+          "palette": [
+            {
+              "id": "red",
+              "label": "Red",
+              "hex": "#ef4444"
+            },
+            {
+              "id": "blue",
+              "label": "Blue",
+              "hex": "#3b82f6"
+            },
+            {
+              "id": "green",
+              "label": "Green",
+              "hex": "#22c55e"
+            },
+            {
+              "id": "yellow",
+              "label": "Yellow",
+              "hex": "#eab308"
+            },
+            {
+              "id": "orange",
+              "label": "Orange",
+              "hex": "#f97316"
+            },
+            {
+              "id": "purple",
+              "label": "Purple",
+              "hex": "#a855f7"
+            },
+            {
+              "id": "brown",
+              "label": "Brown",
+              "hex": "#a16207"
+            }
+          ],
+          "zones": [
+            {
+              "id": "z1",
+              "x": 15,
+              "y": 45,
+              "w": 12,
+              "h": 12,
+              "kind": "color",
+              "acceptedColors": [
+                "1. orange"
+              ],
+              "note": "1. orange - teacher's cup\n2. blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rw-p1",
+      "title": "Reading & Writing - Part 1",
+      "instruction": "Choose the correct words and write them on the lines.",
+      "layout": "split_media_left",
+      "imagePath": "movers/mv1-01/rw-p1/words.jpg",
+      "questions": [
+        {
+          "id": "rw-p1-q1",
+          "number": 1,
+          "type": "fill_blank",
+          "prompt": "Question 1",
+          "acceptedAnswers": [
+            "1. a salad\n2. a shower\n3. a farmer\n4. coffee\n5. a dentist"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rw-p2",
+      "title": "Reading & Writing - Part 2",
+      "instruction": "Read the text and choose the best answer.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "rw-p2-q1",
+          "number": 1,
+          "type": "mcq",
+          "prompt": "Question 1",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "1. b\n2. a\n3. c\n4. b\n5. c\n6. a"
+        }
+      ]
+    },
+    {
+      "id": "rw-p3",
+      "title": "Reading & Writing - Part 3",
+      "instruction": "Read the story. Choose a word from the box.",
+      "layout": "split_media_left",
+      "imagePath": "movers/mv1-01/rw-p3/word-bank.jpg",
+      "questions": [
+        {
+          "id": "rw-p3-q1",
+          "number": 1,
+          "type": "fill_blank",
+          "prompt": "Question 1",
+          "acceptedAnswers": [
+            "1. drove\n2. long\n3. clouds\n4. glasses\n5. listening\n6. Zoe helps her family"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rw-p4",
+      "title": "Reading & Writing - Part 4",
+      "instruction": "Read the text. Choose the right words.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "rw-p4-q1",
+          "number": 1,
+          "type": "fill_blank",
+          "prompt": "Question 1",
+          "acceptedAnswers": [
+            "1. or\n2. them\n3. their\n4. at\n5. find"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rw-p5",
+      "title": "Reading & Writing - Part 5",
+      "instruction": "Look at the pictures and read the story. Write words to complete the sentences.",
+      "layout": "paired_scenes",
+      "questions": [
+        {
+          "id": "rw-p5-q1",
+          "number": 1,
+          "type": "fill_blank",
+          "prompt": "Question 1",
+          "sceneGroupId": "scene-1",
+          "imagePath": "movers/mv1-01/rw-p5/scene-1.jpg",
+          "acceptedAnswers": [
+            "1. no fish",
+            "no fish there\n2. put her feet\n3. (lake) monster\n4. dropped her shoes\n5. the bottom\n6. was happy (again)\n7. laughed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rw-p6",
+      "title": "Reading & Writing - Part 6",
+      "instruction": "Look and read and write.",
+      "layout": "split_media_left",
+      "imagePath": "movers/mv1-01/rw-p6/scene.jpg",
+      "questions": [
+        {
+          "id": "rw-p6-q1",
+          "number": 1,
+          "type": "fill_blank",
+          "prompt": "Question 1",
+          "acceptedAnswers": [
+            "1. shell\n2. the tree",
+            "the picture\n3. (it is",
+            "it's) sunny",
+            "hot\n4. a",
+            "the map\n5. A pirate is sleeping.\n6. There is a dolphin in the sea.\n\n========================"
+          ]
+        }
+      ]
+    }
+  ]
+}
