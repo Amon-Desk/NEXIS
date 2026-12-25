@@ -39,7 +39,14 @@ export default function ReviewAnswerCard({ item }: ReviewAnswerCardProps) {
         }`}
       />
       <div className="flex items-center justify-between gap-2">
-        <span className="font-semibold text-zinc-100">Câu {item.number}</span>
+        <div className="min-w-0">
+          {item.partTitle && (
+            <p className="truncate font-mono text-[10px] font-medium tracking-wider text-zinc-400 uppercase">
+              {item.partTitle}
+            </p>
+          )}
+          <span className="font-semibold text-zinc-100">Câu {item.number}</span>
+        </div>
         <span
           className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${
             item.isCorrect

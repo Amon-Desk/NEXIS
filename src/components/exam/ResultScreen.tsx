@@ -179,15 +179,32 @@ export default function ResultScreen({
       </div>
 
       {SHOW_CORRECT_ANSWERS && (
-        <section className="space-y-3">
+        <section className="space-y-6">
           <h2 className="text-lg font-semibold text-zinc-100">
             Xem lại đáp án
           </h2>
-          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {review.map((item) => (
-              <ReviewAnswerCard key={item.id} item={item} />
-            ))}
-          </ul>
+          {exam.parts.map((part) => {
+            const partItems = review.filter((item) => item.partId === part.id);
+            if (partItems.length === 0) return null;
+            return (
+              <div key={part.id} className="space-y-3">
+                <div className="flex items-center gap-3 border-b border-hub-border pb-2">
+                  <h3 className="font-mono text-xs font-semibold tracking-wider text-hub-accent uppercase">
+                    {part.title}
+                  </h3>
+                  <span className="font-mono text-xs text-zinc-500">
+                    {partItems.filter((item) => item.isCorrect).length}/
+                    {partItems.length} đúng
+                  </span>
+                </div>
+                <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {partItems.map((item) => (
+                    <ReviewAnswerCard key={item.id} item={item} />
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
         </section>
       )}
 

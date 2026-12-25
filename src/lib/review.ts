@@ -14,6 +14,8 @@ import type {
 export interface QuestionReview {
   id: string;
   number: number;
+  partId?: string;
+  partTitle?: string;
   isCorrect: boolean;
   /** The student's answer rendered as readable text. */
   userAnswer: string;
@@ -135,16 +137,30 @@ export function buildAnswerReview(
     for (const question of part.questions) {
       const answer = answers[question.id];
       if (question.type === "image_pin_matching") {
-        review.push(...buildPinReview(question, answer));
+        review.push(
+          ...buildPinReview(question, answer).map((item) => ({
+            ...item,
+            partId: part.id,
+            partTitle: part.title,
+          })),
+        );
         continue;
       }
       if (question.type === "image_color_drop") {
-        review.push(...buildColorReview(question, answer, options));
+        review.push(
+          ...buildColorReview(question, answer, options).map((item) => ({
+            ...item,
+            partId: part.id,
+            partTitle: part.title,
+          })),
+        );
         continue;
       }
       review.push({
         id: question.id,
         number: question.number,
+        partId: part.id,
+        partTitle: part.title,
         isCorrect: isQuestionCorrect(question, answer),
         userAnswer: describeUserAnswer(question, answer),
         correctAnswer: describeCorrectAnswer(question),
