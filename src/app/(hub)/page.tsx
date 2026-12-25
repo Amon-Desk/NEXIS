@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import StudioSlideButton from "@/components/StudioSlideButton";
+import HubTopBar from "@/components/hub/HubTopBar";
 import HubView from "@/components/hub/HubView";
 import { LEVELS, getAllCatalogs } from "@/lib/catalog";
 
@@ -12,26 +12,32 @@ export const metadata: Metadata = {
 export default async function HubPage() {
   const catalogs = await getAllCatalogs();
 
+  // Open on the first level that actually has exams, so the first screen of
+  // the hub shows real cards instead of an empty state.
+  const defaultLevel =
+    LEVELS.find((level) => (catalogs[level.id]?.length ?? 0) > 0)?.id ??
+    "movers";
+
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 py-8 sm:px-6 sm:py-12">
-      <header className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+    <div className="hub-shell flex flex-1 flex-col">
+      <HubTopBar />
+
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10">
         <div className="space-y-2">
-          <p className="text-xs font-semibold tracking-[0.2em] text-emerald-400 uppercase">
-            Luyện thi
-          </p>
-          <h1 className="text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl">
+          <h1 className="text-2xl font-semibold tracking-tight text-hub-text sm:text-3xl">
             Luyện thi tiếng Anh
           </h1>
-          <p className="text-zinc-400">
+          <p className="text-sm text-hub-muted">
             Chọn cấp độ phù hợp và bắt đầu làm đề thi thử.
           </p>
         </div>
-        <div className="self-end sm:self-start">
-          <StudioSlideButton />
-        </div>
-      </header>
 
-      <HubView levels={LEVELS} catalogs={catalogs} defaultLevel="movers" />
-    </main>
+        <HubView
+          levels={LEVELS}
+          catalogs={catalogs}
+          defaultLevel={defaultLevel}
+        />
+      </main>
+    </div>
   );
 }

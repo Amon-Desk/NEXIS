@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import {
   cardClass,
   primaryButtonClass,
   secondaryButtonClass,
 } from "@/components/ui/styles";
 import { formatScore, gradeExam, SHOW_CORRECT_ANSWERS } from "@/lib/grading";
+import { saveLocalBest } from "@/lib/hubLocal";
 import { buildAnswerReview } from "@/lib/review";
 import type { SubmitStatus } from "@/lib/submit";
 import { formatTime } from "@/lib/time";
@@ -66,6 +68,18 @@ export default function ResultScreen({
 }: ResultScreenProps) {
   const grade = gradeExam(exam, answers);
   const review = SHOW_CORRECT_ANSWERS ? buildAnswerReview(exam, answers) : [];
+
+  // Mirrors the graded score into this device's Hub best-score record; it has
+  // no effect on the result screen itself.
+  useEffect(() => {
+    if (grade.total <= 0) return;
+    saveLocalBest(exam.level, exam.id, {
+      score: grade.score,
+      total: grade.total,
+      at: Date.now(),
+    });
+  }, [exam.id, exam.level, grade.score, grade.total]);
+
   const infoItems = [
     { label: "Học sinh", value: studentName },
     { label: "Lớp", value: className || "—" },

@@ -1,58 +1,111 @@
 import Link from "next/link";
-import { cardClass, primaryButtonClass } from "@/components/ui/styles";
+import { examCode, pad2 } from "@/lib/hubFormat";
+import type { LocalBestAttempt } from "@/lib/types/hub";
 import type { CatalogItem } from "@/types/exam";
+import { hubFocusRing, hubMonoClass, hubPanelClass } from "./hubStyles";
 
 interface ExamCardProps {
   exam: CatalogItem;
+  /** Best score this device remembers for the exam, when there is one. */
+  best?: LocalBestAttempt | null;
 }
 
-/** Single exam entry in the hub list. */
-export default function ExamCard({ exam }: ExamCardProps) {
+/** Crosshair marks pinned to the four corners of a card. */
+const CORNER_MARKS = [
+  "-top-[6px] -left-[5px]",
+  "-top-[6px] -right-[5px]",
+  "-bottom-[6px] -left-[5px]",
+  "-bottom-[6px] -right-[5px]",
+];
+
+function CornerMarks() {
+  return (
+    <>
+      {CORNER_MARKS.map((position) => (
+        <span
+          key={position}
+          aria-hidden="true"
+          className={`pointer-events-none absolute ${position} font-mono text-[10px] leading-none text-hub-muted/50 select-none`}
+        >
+          +
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** Skill tags of the bottom row: real catalog tags, or the audio flag. */
+function SkillTags({ tags }: { tags: string[] }) {
+  return (
+    <ul className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-hub-muted">
+      {tags.map((tag, index) => (
+        <li key={tag} className="flex items-center gap-2">
+          {index > 0 && (
+            <span
+              aria-hidden="true"
+              className="h-1 w-1 rounded-full bg-hub-muted/60"
+            />
+          )}
+          <span>{tag}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Single exam entry in the hub grid. */
+export default function ExamCard({ exam, best }: ExamCardProps) {
+  const tags =
+    exam.tags && exam.tags.length > 0
+      ? exam.tags
+      : exam.hasAudio
+        ? ["Có nghe"]
+        : [];
+
   return (
     <article
-      className={`${cardClass} flex h-full flex-col justify-between gap-4 p-4 transition hover:border-emerald-500/40 sm:p-5`}
+      className={`${hubPanelClass} group relative flex h-full flex-col gap-4 p-4 transition-colors duration-150 hover:bg-hub-surface-hover focus-within:border-hub-accent sm:p-5`}
     >
-      <div className="space-y-3">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="text-base font-semibold text-zinc-100">
-            {exam.title}
-          </h3>
-          {exam.hasAudio && (
-            <span className="shrink-0 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-300">
-              Có nghe
-            </span>
+      <CornerMarks />
+
+      <div
+        className={`${hubMonoClass} flex items-baseline justify-between gap-3 text-[11px] tracking-[0.12em] text-hub-muted`}
+      >
+        <span className="text-hub-text">{examCode(exam.id)}</span>
+        <span className="shrink-0">
+          {exam.durationMin} phút · {pad2(exam.questionCount)} câu
+        </span>
+      </div>
+
+      <h3 className="text-base leading-snug font-medium text-hub-text">
+        {exam.title}
+      </h3>
+
+      <div className="mt-auto flex items-end justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-2">
+          {tags.length > 0 && <SkillTags tags={tags} />}
+          {best && (
+            <p className={`${hubMonoClass} text-[11px] tracking-[0.12em] text-hub-muted`}>
+              Tốt nhất{" "}
+              <span className="text-hub-accent">
+                {best.score}/{best.total}
+              </span>
+            </p>
           )}
         </div>
 
-        <div className="flex flex-wrap gap-2 text-xs text-zinc-400">
-          <span className="rounded-md border border-zinc-800 bg-zinc-950/60 px-2 py-1">
-            {exam.durationMin} phút
+        <Link
+          href={`/exam/${exam.level}/${exam.id}`}
+          aria-label={`Bắt đầu làm đề ${exam.title}`}
+          className={`${hubFocusRing} inline-flex items-center text-[13px] font-medium whitespace-nowrap text-hub-muted transition-colors duration-150 after:absolute after:inset-0 after:content-[''] group-hover:text-hub-accent`}
+        >
+          Bắt đầu
+          <span aria-hidden="true" className="ml-1.5">
+            →
           </span>
-          <span className="rounded-md border border-zinc-800 bg-zinc-950/60 px-2 py-1">
-            {exam.questionCount} câu
-          </span>
-        </div>
-
-        {exam.tags && exam.tags.length > 0 && (
-          <ul className="flex flex-wrap gap-1.5">
-            {exam.tags.map((tag) => (
-              <li
-                key={tag}
-                className="rounded bg-zinc-800/80 px-2 py-0.5 text-xs text-zinc-300"
-              >
-                {tag}
-              </li>
-            ))}
-          </ul>
-        )}
+        </Link>
       </div>
-
-      <Link
-        href={`/exam/${exam.level}/${exam.id}`}
-        className={`${primaryButtonClass} w-full`}
-      >
-        Làm bài
-      </Link>
     </article>
   );
 }
+
