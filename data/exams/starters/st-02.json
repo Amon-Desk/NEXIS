@@ -494,7 +494,7 @@
           "imagePath": "starters/st-02/page-29.png",
           "imageSize": { "width": 1654, "height": 2339 },
           "prompt": "1. Where is the ball? on the ___",
-          "acceptedAnswers": ["flowers", "Flowers", "plants", "Plants", "flower", "plant", "flowerbed", "flower bed"]
+          "acceptedAnswers": ["flowers", "Flowers", "flower garden", "plants", "Plants", "flower", "plant", "flowerbed", "flower bed"]
         },
         {
           "id": "st02-rw5-2",
@@ -520,7 +520,7 @@
           "id": "st02-rw5-4",
           "number": 36,
           "type": "fill_blank",
-          "sceneGroupId": "scene-3",
+          "sceneGroupId": "scene-2",
           "imagePath": "starters/st-02/page-30.png",
           "imageSize": { "width": 1654, "height": 2339 },
           "prompt": "4. Where is the cat? in the ___",
@@ -530,7 +530,7 @@
           "id": "st02-rw5-5",
           "number": 37,
           "type": "fill_blank",
-          "sceneGroupId": "scene-3",
+          "sceneGroupId": "scene-2",
           "imagePath": "starters/st-02/page-30.png",
           "imageSize": { "width": 1654, "height": 2339 },
           "prompt": "5. What are the boys playing with now? a ___",
