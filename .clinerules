@@ -1,37 +1,46 @@
-# Project Rules: Static-First ESL Exam Web (v1)
+# Project Rules: NEXIS ESL Exam Web
 
 ## Stack & Architecture
 - Framework: Next.js 16 App Router (`cacheComponents` enabled), React 19, TypeScript (strict), Tailwind CSS v4.
 - Path alias: `@/*` maps to `./src/*`.
-- Static-first architecture: exam data lives in `data/exams/<level>/<id>.json`, catalogs in `data/catalog/<level>.json`.
-- Media is hosted externally (Cloudflare R2) via `NEXT_PUBLIC_MEDIA_BASE_URL` and resolved through `src/lib/media.ts`.
+- Static-first exams: base exam JSONs live in `data/exams/<level>/<id>.json`, catalogs in `data/catalog/<level>.json`.
+- Teacher Studio & overrides: backed by Supabase (`exam_overrides`, `teachers`, `exam_results`) with PIN/session auth; student results also post to Google Sheets.
+- Media is hosted on Cloudflare R2 via `NEXT_PUBLIC_MEDIA_BASE_URL` and resolved through `src/lib/media.ts` (relative keys without leading `/`).
+- Image cropping in Studio is retired (images are pre-trimmed via `trim.py`); do not add or maintain crop UI features.
 
 ## Strict Constraints
-- Do NOT install any external npm packages unless explicitly requested.
-- Do NOT add a database, CMS, or authentication/login system.
-- Keep every source file concise and under **500 lines** — see Project Speed Rules.
+- Do NOT install external npm packages unless explicitly requested.
+- Do NOT introduce new databases, CMSs, or auth systems beyond the existing Supabase Studio setup.
 - All user-facing UI text must be in natural Vietnamese.
 - Code, comments, types, and variable names must be in English.
 
+## UI & Layout Rules
+- On desktop (`lg` and up), EVERY exam part — including `image_pin_matching` and `image_color_drop` — places the picture on the left and the answer bank / labels / colour palette on the right. Stack vertically only on smaller screens.
+- Keep shared layout proportions (max width, left/right column ratios, panel gap, panel padding) as CSS variables in `src/app/globals.css` so spacing and split ratios can be tuned in one place.
+- Keep a single screen or question type's grid/flex layout inside one `.tsx` file. Do NOT split layout wrappers across multiple small files just to lower line counts.
+
 ## Next.js 16 & Environment Rules
-- `cacheComponents` is enabled: for server-side file reads (`node:fs/promises`), use inline `"use cache"` with `cacheLife("days")` (like `src/lib/catalog.ts`) or wrap dynamic route access in `<Suspense>` so prerendering never fails.
+- `cacheComponents` is enabled: for server-side file reads (`node:fs/promises`), use inline `"use cache"` with `cacheLife("days")` (like `src/lib/catalog.ts`) or wrap dynamic route access in `<Suspense>`.
 - Always reference `process.env.NEXT_PUBLIC_*` variables literally (never dynamically) so Next.js inlines them into client bundles.
 - Always guard `localStorage` and `window` access for SSR safety.
 
 ## Validation & Terminal Rules
 - Always verify changes with `npx tsc --noEmit` before finishing.
 - Do NOT run `npm run build` or `npm run lint` unless explicitly asked; run `npx tsc --noEmit` only.
-- Do NOT start background dev servers unless explicitly asked in the prompt.
+- Do NOT start background dev servers unless explicitly asked.
 - NEVER use `Start-Sleep` polling loops or redirect build logs into `.next/`.
 - On Windows PowerShell, keep commands simple and single-purpose.
 
 ## Project Speed Rules
-- File size limit: keep files under **500 lines** (do NOT over-split small helpers or styles into extra files).
+- File size limit: keep files under **700 lines** (do NOT over-split UI components, helpers, or styles into extra files).
 - Do NOT scan `node_modules`, `.next`, `.agents`, `work`, or `docs`.
-- On Windows, if a targeted replace (`replace_in_file`) fails due to CRLF, write the full file (`write_to_file`) directly. Never run PowerShell line-ending checks.
+- On Windows, if `replace_in_file` fails due to CRLF, use `write_to_file` directly. Never run PowerShell line-ending checks.
 
-## Exam UI File Map (open ONLY what you need)
-- Split layout & routing: `src/components/exam/PartContent.tsx`, `src/components/exam/SplitMediaLayout.tsx`, `src/components/exam/PairedScenesLayout.tsx`
-- Right-side answer sheet & rows: `src/components/exam/AnswerSheet.tsx`, `src/components/exam/ChoiceRows.tsx`, `src/components/exam/WrittenRows.tsx`
-- Part 1 / Part 4 canvas: `src/components/exam/PinTarget.tsx` (do not touch unless requested)
-- Image cropping: `src/components/exam/CroppedImage.tsx`, `src/lib/cropCoords.ts`, `src/components/studio/CropOverlayEditor.tsx`
+## File Map (open ONLY what you need)
+- Layout tokens: `src/app/globals.css`
+- Exam layout & routing: `src/components/exam/PartContent.tsx`, `src/components/exam/SplitMediaLayout.tsx`, `src/components/exam/PairedScenesLayout.tsx`, `src/components/exam/examLayout.ts`
+- Standard answer sheet: `src/components/exam/AnswerSheet.tsx`, `src/components/exam/ChoiceRows.tsx`, `src/components/exam/WrittenRows.tsx`, `src/components/exam/PictureMcqRow.tsx`
+- Interactive Part 1 (pin matching): `src/components/exam/ImagePinMatchingInput.tsx`, `src/components/exam/PinTarget.tsx`
+- Interactive Part 4 (colour drop): `src/components/exam/ImageColorDropInput.tsx`, `src/components/exam/ColorPaletteBar.tsx`, `src/components/exam/ColorZoneItem.tsx`, `src/components/exam/ColorTextEditor.tsx`
+- Studio tabs & dashboard: `src/components/studio/StudioDashboard.tsx`, `src/components/studio/StudioTabs.tsx`
+- Studio coordinate editor: `src/components/studio/StudioCoordinateEditor.tsx`, `src/components/studio/CoordinateCanvas.tsx`, `src/components/studio/PinEditorPanel.tsx`, `src/components/studio/ColorZoneEditorPanel.tsx`, `src/components/studio/useCoordinateEditor.ts`
