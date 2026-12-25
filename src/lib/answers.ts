@@ -13,10 +13,13 @@ import type {
   UserAnswersMap,
 } from "@/types/exam";
 
-/** True when an answer has content (non-empty text, map or colour zone). */
+/** True when an answer has content (non-empty text, list, map or colour zone). */
 export function isAnswerFilled(value: UserAnswer | undefined): boolean {
   if (value === undefined) return false;
   if (typeof value === "string") return value.trim().length > 0;
+  if (Array.isArray(value)) {
+    return value.some((entry) => entry.trim().length > 0);
+  }
   return Object.values(value).some((entry) => {
     if (typeof entry === "string") return entry.trim().length > 0;
     return Boolean(entry.color) || (entry.text ?? "").trim().length > 0;

@@ -38,13 +38,19 @@ export type SectionLayout =
   | "question_list"
   | "paired_scenes";
 
-/** Visual style of a question's answer choices. */
-export type OptionStyle =
+/** Built-in visual styles of a question's answer choices. */
+export type KnownOptionStyle =
   | "abc_horizontal"
   | "tick_cross_right"
   | "yes_no_toggle"
   | "unscramble_side"
   | "inline_cloze";
+
+/**
+ * Visual style of a question's answer choices. Known styles keep autocomplete;
+ * any custom style key registered by a row widget is accepted too.
+ */
+export type OptionStyle = KnownOptionStyle | (string & {});
 
 interface QuestionBase {
   id: string;
@@ -61,6 +67,8 @@ interface QuestionBase {
   zoomable?: boolean;
   /** Defaults to 1 when omitted. */
   points?: number;
+  /** Optional custom config read by row widgets; wins over `part.ui` keys. */
+  ui?: Record<string, unknown>;
 }
 
 export interface McqQuestion extends QuestionBase {
@@ -182,6 +190,8 @@ export interface ExamPart {
   optionStyle?: OptionStyle;
   showHintText?: boolean;
   zoomable?: boolean;
+  /** Optional part-level custom config; `question.ui` wins on key conflicts. */
+  ui?: Record<string, unknown>;
   questions: Question[];
 }
 
@@ -206,9 +216,14 @@ export type ColorDropAnswer = Record<string, ColorZoneAnswer>;
 /**
  * Answer for a single question; keyed by question id inside `UserAnswersMap`.
  * Pin matching uses `Record<string, string>` (labelId -> targetId); colour
- * drop uses `ColorDropAnswer` (zoneId -> { color, text }).
+ * drop uses `ColorDropAnswer` (zoneId -> { color, text }); custom drag-and-drop
+ * widgets may store a `string[]` (e.g. ordered item ids).
  */
-export type UserAnswer = string | Record<string, string> | ColorDropAnswer;
+export type UserAnswer =
+  | string
+  | string[]
+  | Record<string, string>
+  | ColorDropAnswer;
 
 export type UserAnswersMap = Record<string, UserAnswer>;
 

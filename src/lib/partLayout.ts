@@ -7,6 +7,7 @@ import { scrambleTiles } from "@/lib/questionText";
 import type {
   ExamPart,
   ImageSize,
+  KnownOptionStyle,
   McqQuestion,
   OptionStyle,
   Question,
@@ -60,14 +61,20 @@ export interface SceneGroup {
   items: NumberedQuestion[];
 }
 
-const CHOICE_STYLES: OptionStyle[] = [
+const CHOICE_STYLES: KnownOptionStyle[] = [
   "abc_horizontal",
   "tick_cross_right",
   "yes_no_toggle",
 ];
-const GAP_STYLES: OptionStyle[] = ["unscramble_side", "inline_cloze"];
+const GAP_STYLES: KnownOptionStyle[] = ["unscramble_side", "inline_cloze"];
+const KNOWN_STYLES = new Set<string>([...CHOICE_STYLES, ...GAP_STYLES]);
 
-function supportsStyle(style: OptionStyle, question: Question): boolean {
+/** True when the style is one of the built-in styles above. */
+function isKnownStyle(style: string): style is KnownOptionStyle {
+  return KNOWN_STYLES.has(style);
+}
+
+function supportsStyle(style: KnownOptionStyle, question: Question): boolean {
   if (question.type === "mcq" || question.type === "true_false") {
     return CHOICE_STYLES.includes(style);
   }
@@ -101,7 +108,7 @@ function isPictureStrip(question: McqQuestion): boolean {
   return question.options.length === 3 && Boolean(question.imagePath);
 }
 
-function inferredStyle(question: Question): OptionStyle | undefined {
+function inferredStyle(question: Question): KnownOptionStyle | undefined {
   if (question.type === "true_false") return "yes_no_toggle";
   if (question.type === "fill_blank") {
     return scrambleTiles(question.prompt) ? "unscramble_side" : undefined;
@@ -114,15 +121,23 @@ function inferredStyle(question: Question): OptionStyle | undefined {
 }
 
 /**
- * Answer-choice style of a question: the declared one (question beats section)
- * when it fits the question type, otherwise the book default for its data.
+ * Answer-choice style of a question. The question's own style always wins; a
+ * section style applies when it is custom (registered by a row widget) or fits
+ * the question type, otherwise the book default for its data is used.
  */
 export function resolveOptionStyle(
   question: Question,
   part: ExamPart,
 ): OptionStyle | undefined {
-  const declared = question.optionStyle ?? part.optionStyle;
-  if (declared && supportsStyle(declared, question)) return declared;
+  const own = question.optionStyle;
+  if (typeof own === "string" && own.length > 0) return own;
+
+  const section = part.optionStyle;
+  if (typeof section === "string" && section.length > 0) {
+    if (!isKnownStyle(section)) return section;
+    if (supportsStyle(section, question)) return section;
+  }
+
   return inferredStyle(question);
 }
 

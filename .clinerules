@@ -20,6 +20,11 @@
 - Every exam part shares the `.exam-container`, `.exam-split-grid` and `.exam-panel` classes from `src/app/globals.css`; do not add per-part max widths or bespoke splits.
 - Keep a single screen or question type's grid/flex layout inside one `.tsx` file. Do NOT split layout wrappers across multiple small files just to lower line counts.
 
+## Custom Widgets & Interactions
+- New custom buttons, drag-and-drop tasks, or row styles must be built as self-contained components in `src/components/exam/widgets/` and registered in `src/components/exam/widgets/registry.tsx` (`registerRowWidget` / `resolveRowWidget`); never edit core exam logic for a new row style.
+- Use `src/components/exam/widgets/usePointerDrag.ts` for drag-and-drop interactions (pointer capture + tap-to-select fallback); never add external drag-and-drop packages.
+- Read optional custom JSON config from `ui` (`question.ui` / `part.ui`, with `question.ui` winning on key conflicts) instead of extending core types; keep `ExamShell.tsx`, `useExamDraft.ts`, `useSubmission.ts`, and `src/lib/server/*` untouched.
+
 ## Next.js 16 & Environment Rules
 - `cacheComponents` is enabled: for server-side file reads (`node:fs/promises`), use inline `"use cache"` with `cacheLife("days")` (like `src/lib/catalog.ts`) or wrap dynamic route access in `<Suspense>`.
 - Always reference `process.env.NEXT_PUBLIC_*` variables literally (never dynamically) so Next.js inlines them into client bundles.
@@ -40,7 +45,7 @@
 ## File Map (open ONLY what you need)
 - Layout tokens: `src/app/globals.css`
 - Exam layout & routing: `src/components/exam/PartContent.tsx` (shell/row classes + part instruction bar), `src/components/exam/ActiveExamView.tsx`, `src/components/exam/BookMedia.tsx` (book page panes, pinned strip, thumbnails, page grouping + `BookSplitGroup`)
-- Standard answer sheet: `src/components/exam/AnswerSheet.tsx` (sheet row classes, row prop types, `ExamTextInput`), `src/components/exam/AnswerRows.tsx` (choice rows, written rows, picture MCQ strip, inline cloze)
+- Standard answer sheet: `src/components/exam/AnswerSheet.tsx` (sheet row classes, row prop types, `ExamTextInput`, registry-driven `renderRow`), `src/components/exam/AnswerRows.tsx` (choice rows, written rows, picture MCQ strip, inline cloze), `src/components/exam/widgets/registry.tsx` (Row Widget Registry: `RowWidgetProps`, `registerRowWidget`, `resolveRowWidget`), `src/components/exam/widgets/usePointerDrag.ts` (pointer-events drag-and-drop hook with tap fallback)
 - Exam picture + zoom lightbox: `src/components/exam/CroppedImage.tsx` (renders pre-trimmed `imagePath` pictures), `src/components/exam/ImageZoomModal.tsx`, `src/components/exam/useImageZoom.ts`
 - Interactive Part 1 (pin matching): `src/components/exam/ImagePinMatchingInput.tsx` (inlines its pin target + pin classes)
 - Interactive Part 4 (colour drop): `src/components/exam/ImageColorDropInput.tsx` (inlines palette bar, colour zone, text editor)

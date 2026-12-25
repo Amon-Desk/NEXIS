@@ -3,14 +3,13 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { inputClass } from "@/components/ui/styles";
 import { planCloze } from "@/lib/cloze";
-import { isPinAnswerMap } from "@/lib/imageScoring";
 import {
   resolveOptionStyle,
   rowMedia,
   type NumberedQuestion,
   type RowMedia,
 } from "@/lib/partLayout";
-import { cleanStem, studentText } from "@/lib/questionText";
+import { studentText } from "@/lib/questionText";
 import type {
   ExamPart,
   McqQuestion,
@@ -18,19 +17,9 @@ import type {
   UserAnswer,
   UserAnswersMap,
 } from "@/types/exam";
-import {
-  FillBlankRow,
-  InlineCloze,
-  LetteredChoiceRow,
-  MatchingRow,
-  PictureMcqRow,
-  SelectChoiceRow,
-  TickCrossRow,
-  ToggleRow,
-  UnscrambleRow,
-  YesNoRow,
-} from "./AnswerRows";
+import { InlineCloze } from "./AnswerRows";
 import { BookSplitGroup, groupPageRows } from "./BookMedia";
+import { resolveRowWidget } from "./widgets/registry";
 
 /* -------------------------------------------------------------------------
  * Sheet styles
@@ -159,8 +148,6 @@ export function ExamTextInput({
  * Answer sheet
  * ---------------------------------------------------------------------- */
 
-const TRUE_FALSE_LABELS: [string, string] = ["True", "False"];
-
 /**
  * Picture of one row. Rows of a shared page read the copy drawn beside them,
  * so only a question with its own cropped region keeps a thumbnail. A page the
@@ -224,61 +211,29 @@ export default function AnswerSheet({
     { question, ordinal }: NumberedQuestion,
     pagePath?: string,
   ) {
-    const raw = answers[question.id];
-    const value = typeof raw === "string" ? raw : "";
-    const onChange = (next: string) => onAnswerChange(question.id, next);
+    // Row widgets are resolved through the registry so custom buttons, drag
+    // and drop tasks or new styles can be added without touching this sheet.
+    const Widget = resolveRowWidget(
+      question,
+      resolveOptionStyle(question, part),
+    );
+    if (!Widget) return null;
+
     const media = rowMediaFor(question, pagePath, pinned);
-    const style = resolveOptionStyle(question, part);
+    // Part-level widget config is the default; question-level keys win.
+    const ui = part.ui || question.ui ? { ...part.ui, ...question.ui } : undefined;
 
-    if (question.type === "mcq") {
-      const props = { question, ordinal, value, onChange, media };
-      if (style === "abc_horizontal") return <PictureMcqRow key={question.id} {...props} />;
-      if (style === "tick_cross_right") return <TickCrossRow key={question.id} {...props} />;
-      if (style === "yes_no_toggle") return <YesNoRow key={question.id} {...props} />;
-      if (question.options.length > 4) {
-        return <SelectChoiceRow key={question.id} {...props} />;
-      }
-      return <LetteredChoiceRow key={question.id} {...props} />;
-    }
-
-    if (question.type === "true_false") {
-      const labels = question.labels ?? TRUE_FALSE_LABELS;
-      return (
-        <ToggleRow
-          key={question.id}
-          ordinal={ordinal}
-          stem={cleanStem(question.prompt)}
-          value={value}
-          onChange={onChange}
-          options={[
-            { id: "true", label: labels[0], ariaLabel: labels[0] },
-            { id: "false", label: labels[1], ariaLabel: labels[1] },
-          ]}
-        />
-      );
-    }
-
-    if (question.type === "fill_blank") {
-      const props = { question, ordinal, value, onChange, media };
-      if (style === "unscramble_side") {
-        return <UnscrambleRow key={question.id} {...props} />;
-      }
-      return <FillBlankRow key={question.id} {...props} />;
-    }
-
-    if (question.type === "matching") {
-      return (
-        <MatchingRow
-          key={question.id}
-          question={question}
-          ordinal={ordinal}
-          value={isPinAnswerMap(raw) ? raw : {}}
-          onChange={(next) => onAnswerChange(question.id, next)}
-        />
-      );
-    }
-
-    return null;
+    return (
+      <Widget
+        key={question.id}
+        question={question}
+        ordinal={ordinal}
+        value={answers[question.id]}
+        onChange={(next) => onAnswerChange(question.id, next)}
+        media={media}
+        ui={ui}
+      />
+    );
   }
 
   function renderRows(list: NumberedQuestion[], pagePath?: string) {
