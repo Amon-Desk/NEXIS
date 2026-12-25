@@ -599,8 +599,7 @@
       "id": "rw-p1",
       "title": "Reading & Writing - Part 1",
       "instruction": "Choose the correct words and write them on the lines.",
-      "layout": "split_media_left",
-      "imagePath": "movers/mv1-03/rw-p1/words.jpg",
+      "layout": "question_list",
       "questions": [
         {
           "id": "rw-p1-q1",
@@ -787,8 +786,7 @@
       "id": "rw-p3",
       "title": "Reading & Writing - Part 3",
       "instruction": "Read the story. Choose a word from the box.",
-      "layout": "split_media_left",
-      "imagePath": "movers/mv1-03/rw-p3/word-bank.jpg",
+      "layout": "question_list",
       "questions": [
         {
           "id": "rw-p3-q1",
@@ -911,7 +909,6 @@
           "type": "fill_blank",
           "prompt": "Question 1",
           "sceneGroupId": "scene-1",
-          "imagePath": "movers/mv1-03/rw-p5/scene-1.jpg",
           "acceptedAnswers": [
             "homework",
             "photography"
@@ -923,7 +920,6 @@
           "type": "fill_blank",
           "prompt": "Question 2",
           "sceneGroupId": "scene-1",
-          "imagePath": "movers/mv1-03/rw-p5/scene-1.jpg",
           "acceptedAnswers": [
             "funny",
             "a funny photo"

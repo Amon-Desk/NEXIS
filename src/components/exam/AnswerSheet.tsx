@@ -1,6 +1,7 @@
 "use client";
 
 import type { InputHTMLAttributes, ReactNode } from "react";
+import MediaImage from "@/components/ui/MediaImage";
 import { inputClass } from "@/components/ui/styles";
 import { planCloze } from "@/lib/cloze";
 import {
@@ -257,15 +258,50 @@ export default function AnswerSheet({
     );
   }
 
+  const sharedOptionGallery = (() => {
+    const first = rows.find(
+      ({ question }) =>
+        question.type === "mcq" &&
+        question.options.length > 4 &&
+        question.options.some((opt) => Boolean(opt.imagePath)),
+    );
+    if (!first || first.question.type !== "mcq") return null;
+    const opts = first.question.options.filter((opt) => Boolean(opt.imagePath));
+    if (opts.length === 0) return null;
+    return (
+      <div className="border-b border-hub-border bg-hub-bg/60 p-3 sm:p-4">
+        <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          {opts.map((opt) => (
+            <li
+              key={opt.id}
+              className="flex flex-col items-center gap-1.5 border border-hub-border bg-hub-surface p-2"
+            >
+              <MediaImage
+                path={opt.imagePath!}
+                alt={`Option ${opt.text || opt.id.toUpperCase()}`}
+                className="max-h-32 w-full object-contain"
+              />
+              <span className="font-mono text-xs font-bold text-hub-accent uppercase">
+                {opt.text || opt.id}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  })();
+
   const head = cloze ? (
     <InlineCloze plan={cloze} answers={answers} onAnswerChange={onAnswerChange} />
   ) : (
-    showPassage &&
-    studentText(part.passage) !== "" && (
-      <div className="border-b border-zinc-800 px-3 py-3 font-serif text-[15px] leading-7 whitespace-pre-line text-zinc-200 sm:px-4">
-        {studentText(part.passage)}
-      </div>
-    )
+    <>
+      {sharedOptionGallery}
+      {showPassage && studentText(part.passage) !== "" && (
+        <div className="border-b border-hub-border px-3 py-3 text-[15px] leading-7 whitespace-pre-line text-hub-text sm:px-4">
+          {studentText(part.passage)}
+        </div>
+      )}
+    </>
   );
   const cardClass = `${sheetClass} ${className ?? ""}`.trim();
 

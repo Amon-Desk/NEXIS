@@ -32,6 +32,17 @@ interface ImageColorDropInputProps {
   onChange: (value: ColorDropAnswer) => void;
 }
 
+interface CustomTextCard {
+  id: string;
+  text: string;
+}
+
+type DragPayload =
+  | { kind: "color"; colorId: string }
+  | { kind: "text"; text: string; sourceZoneId?: string };
+
+const MIME_PAYLOAD = "application/x-nexis-color-drop";
+
 /**
  * Student-facing label of a zone. Technical names ("Vùng X") and `zone.note`
  * are never exposed to students.
@@ -40,30 +51,54 @@ function zoneLabel(index: number): string {
   return `${index + 1}`;
 }
 
+function encodeDrag(event: DragEvent, payload: DragPayload) {
+  const json = JSON.stringify(payload);
+  event.dataTransfer.setData(MIME_PAYLOAD, json);
+  event.dataTransfer.setData("text/plain", json);
+  event.dataTransfer.effectAllowed = "move";
+}
+
+function decodeDrag(
+  event: DragEvent,
+  fallback: DragPayload | null,
+): DragPayload | null {
+  const raw =
+    event.dataTransfer.getData(MIME_PAYLOAD) ||
+    event.dataTransfer.getData("text/plain");
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw) as DragPayload;
+      if (parsed && (parsed.kind === "color" || parsed.kind === "text")) {
+        return parsed;
+      }
+    } catch {
+      // Fallback for plain colorId strings
+      if (fallback) return fallback;
+    }
+  }
+  return fallback;
+}
+
 interface ColorPaletteBarProps {
   palette: ColorPaletteEntry[];
   selectedId: string | null;
-  /** Called with the new selection; `null` clears it. */
   onSelect: (id: string | null) => void;
   onDragStartColor: (id: string) => void;
-  onDragEndColor: () => void;
+  onDragEnd: () => void;
 }
 
-/**
- * Draggable colour swatches; tap to select a colour, tap again to clear. One
- * swatch per row in the desktop side panel, a wrapping bar on small screens.
- */
+/** Draggable colour swatches; tap to select a colour, tap again to clear. */
 function ColorPaletteBar({
   palette,
   selectedId,
   onSelect,
   onDragStartColor,
-  onDragEndColor,
+  onDragEnd,
 }: ColorPaletteBarProps) {
   return (
     <ul
       aria-label="Colour palette"
-      className="flex flex-wrap gap-2 lg:flex-col lg:flex-nowrap"
+      className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-2"
     >
       {palette.map((entry) => {
         const selected = selectedId === entry.id;
@@ -75,28 +110,178 @@ function ColorPaletteBar({
               aria-pressed={selected}
               onClick={() => onSelect(selected ? null : entry.id)}
               onDragStart={(event) => {
-                event.dataTransfer.setData("text/plain", entry.id);
-                event.dataTransfer.effectAllowed = "move";
+                encodeDrag(event, { kind: "color", colorId: entry.id });
                 onDragStartColor(entry.id);
               }}
-              onDragEnd={onDragEndColor}
-              className={`inline-flex min-h-[44px] cursor-grab items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-medium transition select-none active:translate-y-px lg:w-full ${focusRingClass} ${
+              onDragEnd={onDragEnd}
+              className={`inline-flex min-h-[40px] w-full cursor-grab items-center gap-2 border px-2.5 py-1.5 text-sm font-medium transition select-none active:cursor-grabbing active:translate-y-px ${focusRingClass} ${
                 selected
-                  ? "border-emerald-300 bg-emerald-600/40 text-white shadow-[0_0_0_2px_rgba(16,185,129,0.35)]"
-                  : "border-zinc-700 bg-zinc-950/60 text-zinc-100 hover:border-zinc-500 hover:bg-zinc-800/70"
+                  ? "border-hub-accent bg-hub-accent/15 text-hub-accent"
+                  : "border-hub-border bg-hub-surface text-hub-text hover:border-hub-muted/60 hover:bg-hub-surface-hover"
               }`}
             >
               <span
                 aria-hidden
-                className="h-4 w-4 rounded-full border border-black/30"
+                className="h-3.5 w-3.5 shrink-0 rounded-full border border-black/30"
                 style={{ backgroundColor: entry.hex }}
               />
-              {entry.label}
+              <span className="truncate">{entry.label}</span>
             </button>
           </li>
         );
       })}
     </ul>
+  );
+}
+
+interface TextCardTrayProps {
+  cards: CustomTextCard[];
+  selectedCardId: string | null;
+  draft: string;
+  onDraftChange: (v: string) => void;
+  onAddCard: () => void;
+  onSelectCard: (id: string | null) => void;
+  onEditCard: (id: string, nextText: string) => void;
+  onRemoveCard: (id: string) => void;
+  onDragStartText: (text: string) => void;
+  onDragEnd: () => void;
+}
+
+/** Dedicated input + draggable custom text cards below the colour palette. */
+function TextCardTray({
+  cards,
+  selectedCardId,
+  draft,
+  onDraftChange,
+  onAddCard,
+  onSelectCard,
+  onEditCard,
+  onRemoveCard,
+  onDragStartText,
+  onDragEnd,
+}: TextCardTrayProps) {
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editValue, setEditValue] = useState("");
+
+  function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    onAddCard();
+  }
+
+  function startEdit(card: CustomTextCard) {
+    setEditingId(card.id);
+    setEditValue(card.text);
+  }
+
+  function commitEdit(id: string) {
+    const trimmed = editValue.trim();
+    if (trimmed) onEditCard(id, trimmed);
+    setEditingId(null);
+    setEditValue("");
+  }
+
+  return (
+    <div className="space-y-2.5 border-t border-hub-border pt-3">
+      <p className="font-mono text-[11px] font-semibold tracking-wider text-hub-muted uppercase">
+        Text cards
+      </p>
+
+      <form onSubmit={handleFormSubmit} className="flex gap-1.5">
+        <ExamTextInput
+          value={draft}
+          onValueChange={onDraftChange}
+          advanceOnEnter={false}
+          placeholder="Type a word..."
+          aria-label="New text card word"
+          boxClassName={`${inputClass} min-w-0 flex-1`}
+        />
+        <button
+          type="submit"
+          disabled={!draft.trim()}
+          className={`${primaryButtonClass} shrink-0 px-3 py-1.5 text-xs disabled:opacity-40`}
+        >
+          Add
+        </button>
+      </form>
+
+      {cards.length > 0 && (
+        <ul aria-label="Custom text cards" className="flex flex-wrap gap-1.5">
+          {cards.map((card) => {
+            const selected = selectedCardId === card.id;
+            if (editingId === card.id) {
+              return (
+                <li key={card.id} className="flex w-full items-center gap-1">
+                  <input
+                    type="text"
+                    autoFocus
+                    value={editValue}
+                    onChange={(e) => setEditValue(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        commitEdit(card.id);
+                      } else if (e.key === "Escape") {
+                        setEditingId(null);
+                      }
+                    }}
+                    className={`${inputClass} min-w-0 flex-1 py-1 text-xs`}
+                    aria-label="Edit text card"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => commitEdit(card.id)}
+                    className={`${primaryButtonClass} px-2 py-1 text-xs`}
+                  >
+                    Save
+                  </button>
+                </li>
+              );
+            }
+
+            return (
+              <li key={card.id} className="inline-flex items-stretch">
+                <button
+                  type="button"
+                  draggable
+                  aria-pressed={selected}
+                  onClick={() => onSelectCard(selected ? null : card.id)}
+                  onDragStart={(event) => {
+                    encodeDrag(event, { kind: "text", text: card.text });
+                    onDragStartText(card.text);
+                  }}
+                  onDragEnd={onDragEnd}
+                  className={`inline-flex min-h-[34px] cursor-grab items-center border px-2.5 py-1 font-mono text-xs font-semibold transition select-none active:cursor-grabbing ${focusRingClass} ${
+                    selected
+                      ? "border-hub-accent bg-hub-accent/15 text-hub-accent"
+                      : "border-hub-border bg-hub-surface text-hub-text hover:border-hub-muted/60"
+                  }`}
+                >
+                  {card.text}
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Edit ${card.text}`}
+                  onClick={() => startEdit(card)}
+                  className="border border-l-0 border-hub-border bg-hub-bg px-1.5 text-[11px] text-hub-muted hover:text-hub-text"
+                  title="Edit"
+                >
+                  ✎
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Remove ${card.text}`}
+                  onClick={() => onRemoveCard(card.id)}
+                  className="border border-l-0 border-hub-border bg-hub-bg px-1.5 text-[11px] text-hub-muted hover:text-rose-400"
+                  title="Remove"
+                >
+                  ×
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -109,6 +294,9 @@ interface ColorZoneItemProps {
   hovered: boolean;
   onActivate: (zone: ImageColorZone) => void;
   onOpenEditor: (zone: ImageColorZone) => void;
+  onClearZone: (zone: ImageColorZone) => void;
+  onDragStartZoneText: (zone: ImageColorZone, text: string) => void;
+  onDragEnd: () => void;
   onDragOverZone: (zone: ImageColorZone) => void;
   onDragLeaveZone: (zone: ImageColorZone) => void;
   onDropZone: (event: DragEvent<HTMLDivElement>, zone: ImageColorZone) => void;
@@ -116,25 +304,24 @@ interface ColorZoneItemProps {
 
 function zoneStyle(hex: string | null, hovered: boolean): CSSProperties {
   if (hex) {
-    // A dark halo keeps the coloured outline crisp over bright photos.
     return {
-      backgroundColor: `${hex}33`,
+      backgroundColor: `${hex}55`,
       borderColor: hex,
       borderStyle: "solid",
-      boxShadow: "0 0 0 1px rgba(0,0,0,0.35)",
+      boxShadow: "0 0 0 1px rgba(0,0,0,0.45)",
     };
   }
-  // Uncoloured zones keep the photo visible, so the outline is white with a
-  // dark halo to stay readable on light and dark artwork alike.
   return {
-    backgroundColor: hovered ? "rgba(16,185,129,0.18)" : "rgba(255,255,255,0.06)",
-    borderColor: hovered ? "#34d399" : "rgba(255,255,255,0.95)",
+    backgroundColor: hovered
+      ? "rgba(0,229,153,0.22)"
+      : "rgba(255,255,255,0.08)",
+    borderColor: hovered ? "#00E599" : "rgba(255,255,255,0.92)",
     borderStyle: "dashed",
-    boxShadow: "0 0 0 1px rgba(0,0,0,0.45), 0 1px 2px rgba(0,0,0,0.35)",
+    boxShadow: "0 0 0 1px rgba(0,0,0,0.5)",
   };
 }
 
-/** One clickable colour/text zone positioned over the picture. */
+/** One clickable/droppable colour/text target positioned over the picture. */
 function ColorZoneItem({
   zone,
   index,
@@ -144,14 +331,17 @@ function ColorZoneItem({
   hovered,
   onActivate,
   onOpenEditor,
+  onClearZone,
+  onDragStartZoneText,
+  onDragEnd,
   onDragOverZone,
   onDragLeaveZone,
   onDropZone,
 }: ColorZoneItemProps) {
   const isExample = Boolean(zone.isExample);
-  const canDrop = !isExample && zone.kind !== "text";
+  const canDrop = !isExample;
   const showTextButton = !isExample && zone.kind !== "color";
-  const colorEntry = colorHex !== null;
+  const hasAnswer = Boolean(colorHex || text);
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (isExample) return;
@@ -166,19 +356,22 @@ function ColorZoneItem({
       role={isExample ? undefined : "button"}
       tabIndex={isExample ? -1 : 0}
       aria-disabled={isExample}
-      aria-label={isExample ? `Example: ${label}` : `${label}. Tap to choose`}
+      aria-label={isExample ? `Example: ${label}` : `Target ${label}`}
+      data-zone-id={zone.id}
+      data-zone-kind={zone.kind}
       onClick={() => onActivate(zone)}
       onKeyDown={handleKeyDown}
       onDragOver={(event) => {
         if (!canDrop) return;
         event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
         onDragOverZone(zone);
       }}
       onDragLeave={() => onDragLeaveZone(zone)}
       onDrop={(event) => onDropZone(event, zone)}
-      className={`absolute flex flex-col items-center justify-center overflow-hidden rounded-md border-2 text-center shadow-sm transition ${focusRingClass} ${
+      className={`absolute flex flex-col items-center justify-center overflow-hidden border-2 text-center shadow-sm transition ${focusRingClass} ${
         isExample ? "cursor-default" : "cursor-pointer"
-      } ${hovered ? "ring-2 ring-emerald-400" : ""}`}
+      } ${hovered ? "ring-2 ring-hub-accent" : ""}`}
       style={{
         left: `${zone.x}%`,
         top: `${zone.y}%`,
@@ -187,29 +380,36 @@ function ColorZoneItem({
         ...zoneStyle(colorHex, hovered),
       }}
     >
-      <span className="pointer-events-none flex flex-wrap items-center justify-center gap-1 px-1">
-        <span className="rounded bg-white/85 px-1 text-[11px] leading-none font-bold text-zinc-800">
-          {index + 1}.
+      <span className="flex flex-wrap items-center justify-center gap-1 px-1">
+        <span className="pointer-events-none bg-white/90 px-1 font-mono text-[11px] leading-none font-bold text-zinc-900">
+          {index + 1}
         </span>
         {colorHex && (
           <span
             aria-hidden
-            className="h-3 w-3 rounded-full border border-black/30"
+            className="pointer-events-none h-3.5 w-3.5 rounded-full border border-black/40"
             style={{ backgroundColor: colorHex }}
           />
         )}
         {text && (
-          <span className="max-w-full truncate rounded bg-zinc-950/90 px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-zinc-100">
+          <span
+            draggable={!isExample}
+            onDragStart={(event) => {
+              event.stopPropagation();
+              encodeDrag(event, { kind: "text", text, sourceZoneId: zone.id });
+              onDragStartZoneText(zone, text);
+            }}
+            onDragEnd={onDragEnd}
+            title={!isExample ? "Drag to reposition" : undefined}
+            className={`max-w-full truncate bg-zinc-950/95 px-1.5 py-0.5 font-mono text-[11px] font-semibold whitespace-nowrap text-hub-accent ${
+              isExample ? "pointer-events-none" : "cursor-grab"
+            }`}
+          >
             {text}
           </span>
         )}
-        {!colorEntry && !text && (
-          <span className="rounded bg-white/85 px-1 text-[11px] leading-tight font-medium text-zinc-800">
-            {label}
-          </span>
-        )}
         {isExample && (
-          <span className="rounded bg-amber-300 px-1 text-[10px] font-bold text-amber-950">
+          <span className="pointer-events-none bg-amber-300 px-1 text-[10px] font-bold text-amber-950">
             Example
           </span>
         )}
@@ -218,14 +418,29 @@ function ColorZoneItem({
       {showTextButton && (
         <button
           type="button"
-          aria-label={`Type text for ${label}`}
+          aria-label={`Edit text for target ${label}`}
           onClick={(event) => {
             event.stopPropagation();
             onOpenEditor(zone);
           }}
-          className={`absolute top-0.5 right-0.5 flex h-6 w-6 items-center justify-center rounded bg-zinc-950/85 text-[11px] font-bold text-zinc-100 shadow ${focusRingClass}`}
+          className={`absolute top-0.5 right-0.5 flex h-5 w-5 items-center justify-center bg-zinc-950/90 font-mono text-[10px] font-bold text-zinc-100 shadow ${focusRingClass}`}
         >
           Aa
+        </button>
+      )}
+
+      {!isExample && hasAnswer && (
+        <button
+          type="button"
+          aria-label={`Clear target ${label}`}
+          onClick={(event) => {
+            event.stopPropagation();
+            onClearZone(zone);
+          }}
+          className="absolute right-0.5 bottom-0.5 flex h-4 w-4 items-center justify-center bg-zinc-950/85 text-[10px] text-zinc-300 hover:text-rose-400"
+          title="Clear"
+        >
+          ×
         </button>
       )}
     </div>
@@ -241,7 +456,7 @@ interface ColorTextEditorProps {
   onClose: () => void;
 }
 
-/** Typing bar shown in the side panel while a text zone is being edited. */
+/** Inline typing bar shown in the side panel while editing a target's text. */
 function ColorTextEditor({
   inputId,
   label,
@@ -258,19 +473,22 @@ function ColorTextEditor({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-2 rounded-lg border border-emerald-500/40 bg-zinc-950/80 p-3"
+      className="space-y-2 border border-hub-accent/40 bg-hub-bg/90 p-3"
     >
-      <label htmlFor={inputId} className="block text-sm font-medium text-zinc-200">
-        {label} — type the word you hear
+      <label
+        htmlFor={inputId}
+        className="block font-mono text-xs font-semibold text-hub-accent"
+      >
+        Target {label} — edit text
       </label>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         <ExamTextInput
           id={inputId}
           autoFocus
           value={value}
           onValueChange={onChange}
           advanceOnEnter={false}
-          placeholder="Type one English word"
+          placeholder="Type one word"
           autoCapitalize="off"
           boxClassName={`${inputClass} min-w-0 flex-1`}
         />
@@ -285,7 +503,7 @@ function ColorTextEditor({
   );
 }
 
-/** Listen, colour and write task: drag colours onto zones and type words. */
+/** Listen, colour and write task: drag/click colours & custom text cards onto targets. */
 export default function ImageColorDropInput({
   question,
   imagePath,
@@ -293,12 +511,19 @@ export default function ImageColorDropInput({
   onChange,
 }: ImageColorDropInputProps) {
   const [selectedColorId, setSelectedColorId] = useState<string | null>(null);
+  const [textCards, setTextCards] = useState<CustomTextCard[]>([]);
+  const [selectedTextCardId, setSelectedTextCardId] = useState<string | null>(
+    null,
+  );
+  const [newCardDraft, setNewCardDraft] = useState("");
   const [editingZoneId, setEditingZoneId] = useState<string | null>(null);
   const [draftText, setDraftText] = useState("");
-  const [dragColorId, setDragColorId] = useState<string | null>(null);
+  const [dragPayload, setDragPayload] = useState<DragPayload | null>(null);
   const [dragOverZoneId, setDragOverZoneId] = useState<string | null>(null);
 
-  const paletteById = new Map(question.palette.map((entry) => [entry.id, entry]));
+  const paletteById = new Map(
+    question.palette.map((entry) => [entry.id, entry]),
+  );
   const editorInputId = `zone-text-${question.id}`;
   const scorableTotal = scorableColorZones(question).length;
   const filledCount = Math.min(
@@ -312,6 +537,8 @@ export default function ImageColorDropInput({
     (zone) => zone.id === editingZoneId,
   );
   const editingZone = editingIndex >= 0 ? question.zones[editingIndex] : null;
+  const selectedTextCard =
+    textCards.find((card) => card.id === selectedTextCardId) ?? null;
 
   function answerFor(zone: ImageColorZone): ColorZoneAnswer {
     if (zone.isExample) {
@@ -336,9 +563,42 @@ export default function ImageColorDropInput({
     emitZone(zoneId, { color: colorId ?? undefined, text: current.text });
   }
 
-  function commitText(zoneId: string, rawText: string) {
-    const current = value[zoneId] ?? {};
-    emitZone(zoneId, { color: current.color, text: rawText });
+  function commitText(zoneId: string, rawText: string, clearSourceZoneId?: string) {
+    const nextAll: ColorDropAnswer = { ...value };
+    if (clearSourceZoneId && clearSourceZoneId !== zoneId) {
+      const src = nextAll[clearSourceZoneId] ?? {};
+      if (src.color) nextAll[clearSourceZoneId] = { color: src.color };
+      else delete nextAll[clearSourceZoneId];
+    }
+    const current = nextAll[zoneId] ?? {};
+    const text = rawText.trim();
+    const cleaned: ColorZoneAnswer = {};
+    if (current.color) cleaned.color = current.color;
+    if (text) cleaned.text = text;
+    if (cleaned.color || cleaned.text) nextAll[zoneId] = cleaned;
+    else delete nextAll[zoneId];
+    onChange(nextAll);
+  }
+
+  function handleAddTextCard() {
+    const trimmed = newCardDraft.trim();
+    if (!trimmed) return;
+    const id = `tc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setTextCards((prev) => [...prev, { id, text: trimmed }]);
+    setSelectedTextCardId(id);
+    setSelectedColorId(null);
+    setNewCardDraft("");
+  }
+
+  function handleEditTextCard(id: string, nextText: string) {
+    setTextCards((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, text: nextText } : c)),
+    );
+  }
+
+  function handleRemoveTextCard(id: string) {
+    setTextCards((prev) => prev.filter((c) => c.id !== id));
+    setSelectedTextCardId((curr) => (curr === id ? null : curr));
   }
 
   function openEditor(zone: ImageColorZone) {
@@ -360,25 +620,36 @@ export default function ImageColorDropInput({
 
   function handleZoneClick(zone: ImageColorZone) {
     if (zone.isExample) return;
-    // Text zones always open the typing bar, even when a colour is selected.
-    if (zone.kind === "text") {
-      openEditor(zone);
+    if (selectedTextCard && zone.kind !== "color") {
+      commitText(zone.id, selectedTextCard.text);
       return;
     }
-    if (selectedColorId) {
+    if (selectedColorId && zone.kind !== "text") {
       commitColor(zone.id, selectedColorId);
       return;
     }
-    if (zone.kind === "both") openEditor(zone);
+    if (zone.kind === "text" || zone.kind === "both") {
+      openEditor(zone);
+    }
   }
 
   function handleDrop(event: DragEvent<HTMLDivElement>, zone: ImageColorZone) {
-    if (zone.isExample || zone.kind === "text") return;
+    if (zone.isExample) return;
     event.preventDefault();
-    const colorId = event.dataTransfer.getData("text/plain") || dragColorId;
+    const payload = decodeDrag(event, dragPayload);
     setDragOverZoneId(null);
-    setDragColorId(null);
-    if (colorId && paletteById.has(colorId)) commitColor(zone.id, colorId);
+    setDragPayload(null);
+    if (!payload) return;
+
+    if (payload.kind === "color" && zone.kind !== "text") {
+      if (paletteById.has(payload.colorId)) {
+        commitColor(zone.id, payload.colorId);
+      }
+      return;
+    }
+    if (payload.kind === "text" && zone.kind !== "color") {
+      commitText(zone.id, payload.text, payload.sourceZoneId);
+    }
   }
 
   function handleDragLeave(zone: ImageColorZone) {
@@ -387,7 +658,7 @@ export default function ImageColorDropInput({
 
   if (!imagePath) {
     return (
-      <div className="rounded-lg border border-dashed border-zinc-700 p-6 text-center text-sm text-zinc-400">
+      <div className="border border-dashed border-hub-border p-6 text-center text-sm text-hub-muted">
         Missing picture for this question.
       </div>
     );
@@ -395,15 +666,13 @@ export default function ImageColorDropInput({
 
   return (
     <div className="exam-split-grid">
-      {/* Picture column. Below `lg` the palette panel is ordered first so a
-          colour can be picked before scrolling down to the picture. */}
       <div className="order-2 min-w-0 space-y-3 lg:order-1">
-        <div className="relative w-full rounded-lg border border-zinc-800 bg-zinc-950">
+        <div className="relative w-full border border-hub-border bg-hub-bg">
           <MediaImage
             path={imagePath}
             alt="Picture for this question"
             draggable={false}
-            className="block h-auto w-full rounded-lg select-none"
+            className="block h-auto w-full select-none"
           />
 
           <div className="absolute inset-0">
@@ -424,6 +693,18 @@ export default function ImageColorDropInput({
                   hovered={dragOverZoneId === zone.id}
                   onActivate={handleZoneClick}
                   onOpenEditor={openEditor}
+                  onClearZone={(item) => emitZone(item.id, {})}
+                  onDragStartZoneText={(item, txt) =>
+                    setDragPayload({
+                      kind: "text",
+                      text: txt,
+                      sourceZoneId: item.id,
+                    })
+                  }
+                  onDragEnd={() => {
+                    setDragPayload(null);
+                    setDragOverZoneId(null);
+                  }}
                   onDragOverZone={(item) => setDragOverZoneId(item.id)}
                   onDragLeaveZone={handleDragLeave}
                   onDropZone={handleDrop}
@@ -434,8 +715,8 @@ export default function ImageColorDropInput({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs font-medium text-zinc-400">
-            Filled {filledCount}/{scorableTotal} zones
+          <p className="font-mono text-xs font-medium text-hub-muted">
+            Filled {filledCount}/{scorableTotal} targets
           </p>
           {filledCount > 0 && (
             <button
@@ -443,9 +724,10 @@ export default function ImageColorDropInput({
               onClick={() => {
                 closeEditor();
                 setSelectedColorId(null);
+                setSelectedTextCardId(null);
                 onChange({});
               }}
-              className={`rounded text-xs font-medium text-zinc-400 underline decoration-dotted underline-offset-4 transition hover:text-zinc-200 ${focusRingClass}`}
+              className={`font-mono text-xs font-medium text-hub-muted underline decoration-dotted underline-offset-4 transition hover:text-hub-text ${focusRingClass}`}
             >
               Clear all
             </button>
@@ -453,23 +735,56 @@ export default function ImageColorDropInput({
         </div>
       </div>
 
-      {/* Palette panel: instructions, swatches and the typing bar. Sticky, so
-          the palette stays in view while a long picture scrolls. */}
-      <aside className="exam-panel order-1 min-w-0 space-y-3 lg:order-2 lg:sticky lg:top-4">
-        <p className="text-sm text-zinc-400">
-          Drag a colour onto a zone, or tap a colour and then tap a zone. Tap a
-          text zone to type a word.
+      <aside className="exam-panel order-1 min-w-0 space-y-4 border border-hub-border bg-hub-surface lg:sticky lg:top-4 lg:order-2">
+        <p className="text-xs leading-5 text-hub-muted">
+          Drag a colour or text card onto a target, or click to select and click
+          a target to place it.
         </p>
 
-        <ColorPaletteBar
-          palette={question.palette}
-          selectedId={selectedColorId}
-          onSelect={setSelectedColorId}
-          onDragStartColor={(id) => {
-            setDragColorId(id);
+        <div className="space-y-2">
+          <p className="font-mono text-[11px] font-semibold tracking-wider text-hub-muted uppercase">
+            Colours
+          </p>
+          <ColorPaletteBar
+            palette={question.palette}
+            selectedId={selectedColorId}
+            onSelect={(id) => {
+              setSelectedColorId(id);
+              if (id) setSelectedTextCardId(null);
+            }}
+            onDragStartColor={(id) => {
+              setDragPayload({ kind: "color", colorId: id });
+              setSelectedColorId(null);
+              setSelectedTextCardId(null);
+            }}
+            onDragEnd={() => {
+              setDragPayload(null);
+              setDragOverZoneId(null);
+            }}
+          />
+        </div>
+
+        <TextCardTray
+          cards={textCards}
+          selectedCardId={selectedTextCardId}
+          draft={newCardDraft}
+          onDraftChange={setNewCardDraft}
+          onAddCard={handleAddTextCard}
+          onSelectCard={(id) => {
+            setSelectedTextCardId(id);
+            if (id) setSelectedColorId(null);
+          }}
+          onEditCard={handleEditTextCard}
+          onRemoveCard={handleRemoveTextCard}
+          onDragStartText={(text) => {
+            setDragPayload({ kind: "text", text });
+            setSelectedTextCardId(null);
             setSelectedColorId(null);
           }}
-          onDragEndColor={() => setDragColorId(null)}
+          onDragEnd={() => {
+            setDragPayload(null);
+            setDragOverZoneId(null);
+          }}
         />
 
         {editingZone && (
