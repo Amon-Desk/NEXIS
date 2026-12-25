@@ -1,0 +1,129 @@
+"use client";
+
+import type { ComponentType, ReactNode } from "react";
+import AudioPlayer from "@/components/exam/AudioPlayer";
+import ExamTopBar from "@/components/exam/ExamTopBar";
+import { useExamSession } from "@/components/exam/ExamSessionContext";
+import { examBodyClass } from "@/components/exam/PartContent";
+import { PartTabs } from "@/components/exam/PartNav";
+
+/**
+ * Exam Chrome Registry
+ *
+ * The chrome is everything around the active part: the top row, the part tabs
+ * and the scrolling body. `ActiveExamView` resolves the chrome key from
+ * `exam.ui.chrome`, so a custom chrome can be registered here (or by an exam
+ * specific module) and selected from JSON without touching core exam logic.
+ * Chrome components read the running exam from `useExamSession()`.
+ */
+
+export interface ExamChromeProps {
+  /** The active part body (`PartContent`), placed in the scrolling body. */
+  children: ReactNode;
+  /** Part navigation (`PartPager`); book-first layouts place it themselves. */
+  footer?: ReactNode;
+}
+
+export type ExamChromeComponent = ComponentType<ExamChromeProps>;
+
+/** Chrome used when `exam.ui.chrome` is missing or unrecognised. */
+const DEFAULT_CHROME_KEY = "default";
+
+const chromeRegistry = new Map<string, ExamChromeComponent>();
+
+/** Registers (or replaces) the chrome of a `key`. */
+export function registerExamChrome(
+  key: string,
+  chrome: ExamChromeComponent,
+): void {
+  chromeRegistry.set(key, chrome);
+}
+
+/**
+ * Chrome of a key; an unknown or missing key falls back to `"default"`, and a
+ * registry with no `"default"` entry falls back to a plain scrolling body.
+ */
+export function resolveExamChrome(key?: string): ExamChromeComponent {
+  const requested = key ? chromeRegistry.get(key) : undefined;
+  return (
+    requested ?? chromeRegistry.get(DEFAULT_CHROME_KEY) ?? PassthroughChrome
+  );
+}
+
+/* -------------------------------------------------------------------------
+ * Built-in chrome
+ * ---------------------------------------------------------------------- */
+
+/** Plain scrolling body used only when no chrome is registered at all. */
+function PassthroughChrome({ children, footer }: ExamChromeProps) {
+  return (
+    <div className={examBodyClass}>
+      <div className="exam-container px-3 py-3 sm:px-6 sm:py-4">
+        {children}
+        {footer ? <div className="mt-4">{footer}</div> : null}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Default chrome: the 48px top bar, the 36px part tab row and one scrolling
+ * body that keeps the chrome put while the part scrolls.
+ */
+function DefaultExamChrome({ children, footer }: ExamChromeProps) {
+  const {
+    exam,
+    part,
+    currentPartIndex,
+    remainingSec,
+    answeredCount,
+    totalQuestions,
+    partProgress,
+    audioSrc,
+    examHasAudio,
+    bookFirst,
+    onGoToPart,
+    onRequestSubmit,
+  } = useExamSession();
+
+  return (
+    <>
+      <ExamTopBar
+        title={exam.title}
+        remainingSec={remainingSec}
+        answeredCount={answeredCount}
+        totalQuestions={totalQuestions}
+        onSubmit={onRequestSubmit}
+        audioVisible={Boolean(audioSrc)}
+        audio={
+          examHasAudio ? (
+            <AudioPlayer src={audioSrc} partStartSec={part?.audioStartSec} />
+          ) : undefined
+        }
+      />
+
+      <PartTabs
+        parts={exam.parts}
+        progress={partProgress}
+        currentIndex={currentPartIndex}
+        onSelect={onGoToPart}
+      />
+
+      {/* Single scroll container: the chrome stays put while the part scrolls. */}
+      <div className={examBodyClass}>
+        <div
+          className={
+            bookFirst
+              ? "exam-container flex flex-col px-3 py-3 sm:px-6 sm:py-4 lg:h-full lg:min-h-0"
+              : "exam-container px-3 py-3 sm:px-6 sm:py-4"
+          }
+        >
+          {children}
+          {!bookFirst && footer ? <div className="mt-4">{footer}</div> : null}
+        </div>
+      </div>
+    </>
+  );
+}
+
+registerExamChrome(DEFAULT_CHROME_KEY, DefaultExamChrome);

@@ -16,10 +16,13 @@ import type {
   UserAnswer,
   UserAnswersMap,
 } from "@/types/exam";
-import AudioPlayer from "./AudioPlayer";
-import ExamTopBar from "./ExamTopBar";
-import PartContent, { examBodyClass, examShellClass } from "./PartContent";
-import { PartPager, PartTabs } from "./PartNav";
+import { resolveExamChrome } from "./chrome/registry";
+import {
+  ExamSessionProvider,
+  type ExamSessionValue,
+} from "./ExamSessionContext";
+import PartContent, { examShellClass } from "./PartContent";
+import { PartPager } from "./PartNav";
 import SubmitCheckDialog from "./SubmitCheckDialog";
 
 interface ActiveExamViewProps {
@@ -35,7 +38,12 @@ interface ActiveExamViewProps {
   onGoToPart: (index: number) => void;
 }
 
-/** The running exam: compact chrome rows above a single scrolling body. */
+/**
+ * The running exam: publishes the session, resolves the chrome registered for
+ * `exam.ui.chrome` (default chrome = two compact rows above one scrolling body)
+ * and renders the active part inside it. `data-level` / `data-theme` / `data-chrome`
+ * stay on the shell so a level, theme or chrome can be restyled from CSS only.
+ */
 export default function ActiveExamView({
   exam,
   part,
@@ -48,6 +56,7 @@ export default function ActiveExamView({
 }: ActiveExamViewProps) {
   const [submitOpen, setSubmitOpen] = useState(false);
   const closeSubmit = useCallback(() => setSubmitOpen(false), []);
+  const requestSubmit = useCallback(() => setSubmitOpen(true), []);
   const confirmSubmit = useCallback(() => {
     setSubmitOpen(false);
     onSubmit();
@@ -79,6 +88,10 @@ export default function ActiveExamView({
   const bookFirst = isBookFirstLayout(resolvePartLayout(part), part);
   // Level and theme CSS hooks read from `data-level` / `data-theme` below.
   const theme = typeof exam.ui?.theme === "string" ? exam.ui.theme : undefined;
+  // Chrome key from the exam JSON; unknown keys fall back to the default chrome.
+  const chromeKey =
+    typeof exam.ui?.chrome === "string" ? exam.ui.chrome : "default";
+  const Chrome = resolveExamChrome(chromeKey);
   const pager = (
     <PartPager
       parts={exam.parts}
@@ -86,6 +99,23 @@ export default function ActiveExamView({
       onSelect={onGoToPart}
     />
   );
+  const session: ExamSessionValue = {
+    exam,
+    part,
+    currentPartIndex,
+    answers,
+    remainingSec,
+    totalQuestions,
+    answeredCount,
+    partProgress,
+    missingParts,
+    audioSrc,
+    examHasAudio,
+    bookFirst,
+    onAnswerChange,
+    onGoToPart,
+    onRequestSubmit: requestSubmit,
+  };
 
   function jumpToPart(index: number) {
     onGoToPart(index);
@@ -93,58 +123,33 @@ export default function ActiveExamView({
   }
 
   return (
-    <div className={examShellClass} data-level={exam.level} data-theme={theme}>
-      <ExamTopBar
-        title={exam.title}
-        remainingSec={remainingSec}
-        answeredCount={answeredCount}
-        totalQuestions={totalQuestions}
-        onSubmit={() => setSubmitOpen(true)}
-        audioVisible={Boolean(audioSrc)}
-        audio={
-          examHasAudio ? (
-            <AudioPlayer src={audioSrc} partStartSec={part.audioStartSec} />
-          ) : undefined
-        }
-      />
-
-      <PartTabs
-        parts={exam.parts}
-        progress={partProgress}
-        currentIndex={currentPartIndex}
-        onSelect={onGoToPart}
-      />
-
-      {/* Single scroll container: the chrome stays put while the part scrolls. */}
-      <div className={examBodyClass}>
-        <div
-          className={
-            bookFirst
-              ? "exam-container flex flex-col px-3 py-3 sm:px-6 sm:py-4 lg:h-full lg:min-h-0"
-              : "exam-container px-3 py-3 sm:px-6 sm:py-4"
-          }
-        >
+    <div
+      className={examShellClass}
+      data-level={exam.level}
+      data-theme={theme}
+      data-chrome={chromeKey}
+    >
+      <ExamSessionProvider value={session}>
+        <Chrome footer={pager}>
           <PartContent
             part={part}
             answers={answers}
             onAnswerChange={onAnswerChange}
             footer={bookFirst ? pager : undefined}
           />
+        </Chrome>
 
-          {!bookFirst && <div className="mt-4">{pager}</div>}
-        </div>
-      </div>
-
-      {submitOpen && (
-        <SubmitCheckDialog
-          missingParts={missingParts}
-          answeredCount={answeredCount}
-          totalQuestions={totalQuestions}
-          onGoToPart={jumpToPart}
-          onConfirm={confirmSubmit}
-          onClose={closeSubmit}
-        />
-      )}
+        {submitOpen && (
+          <SubmitCheckDialog
+            missingParts={missingParts}
+            answeredCount={answeredCount}
+            totalQuestions={totalQuestions}
+            onGoToPart={jumpToPart}
+            onConfirm={confirmSubmit}
+            onClose={closeSubmit}
+          />
+        )}
+      </ExamSessionProvider>
     </div>
   );
 }
