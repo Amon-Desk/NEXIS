@@ -2,7 +2,12 @@
 
 import { useEffect, useRef } from "react";
 import SlideActionButton from "@/components/SlideActionButton";
-import { secondaryButtonClass } from "@/components/ui/styles";
+import {
+  swissFocusRing,
+  swissMonoClass,
+  swissPanelClass,
+  swissTagWarnClass,
+} from "@/components/ui/swissStyles";
 import type { MissingPart } from "@/lib/answers";
 
 interface SubmitCheckDialogProps {
@@ -53,37 +58,48 @@ export default function SubmitCheckDialog({
   const hasMissing = missingParts.length > 0;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm sm:items-center sm:p-6">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-3 backdrop-blur-sm sm:items-center sm:p-6">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="submit-check-title"
-        className="w-full max-w-md space-y-4 rounded-xl border border-zinc-800 bg-zinc-900 p-4 shadow-lg shadow-black/40 sm:p-5"
+        className={`${swissPanelClass} w-full max-w-md space-y-4 p-5 sm:p-6`}
       >
-        <div className="space-y-1">
+        <div className="space-y-1.5">
+          <p
+            className={`${swissMonoClass} text-[10px] tracking-[0.16em] ${
+              hasMissing ? "text-amber-300" : "text-hub-accent"
+            }`}
+          >
+            Submit check · {answeredCount}/{totalQuestions}
+          </p>
           <h2
             id="submit-check-title"
-            className="text-base font-semibold text-zinc-100"
+            className="text-base font-semibold tracking-tight text-hub-text"
           >
             {dialogTitle(missingParts)}
           </h2>
-          <p className="text-sm text-zinc-400">
+          <p className="text-sm text-hub-muted">
             Answered {answeredCount}/{totalQuestions}. You can still go back and
             finish before you submit.
           </p>
         </div>
 
         {hasMissing && (
-          <ul className="space-y-2">
+          <ul className="max-h-[45vh] space-y-1.5 overflow-y-auto pr-0.5">
             {missingParts.map((part) => (
               <li key={part.index}>
                 <button
                   type="button"
                   onClick={() => onGoToPart(part.index)}
-                  className={`${secondaryButtonClass} w-full justify-between text-sm`}
+                  className={`${swissFocusRing} flex w-full items-center justify-between gap-3 rounded-[2px] border border-hub-border bg-hub-bg px-3 py-2.5 text-left transition-colors duration-150 hover:border-hub-accent/60 hover:bg-hub-surface-hover`}
                 >
-                  <span>Part {part.index + 1}</span>
-                  <span className="font-mono text-xs tabular-nums text-amber-300">
+                  <span
+                    className={`${swissMonoClass} text-xs font-medium tracking-[0.08em] text-hub-text`}
+                  >
+                    Part {part.index + 1}
+                  </span>
+                  <span className={swissTagWarnClass}>
                     {part.missing}/{part.total} left
                   </span>
                 </button>
@@ -92,12 +108,12 @@ export default function SubmitCheckDialog({
           </ul>
         )}
 
-        <div className="flex items-center justify-between gap-3 border-t border-zinc-800 pt-4">
+        <div className="flex items-center justify-between gap-3 border-t border-hub-border pt-4">
           <button
             ref={continueRef}
             type="button"
             onClick={onClose}
-            className={`${secondaryButtonClass} text-sm`}
+            className={`${swissFocusRing} inline-flex min-h-[36px] items-center justify-center rounded-[2px] border border-hub-border bg-hub-bg px-3.5 font-mono text-[11px] font-medium tracking-[0.12em] text-hub-text uppercase transition-colors duration-150 hover:border-hub-accent hover:text-hub-accent`}
           >
             Keep working
           </button>
@@ -107,7 +123,8 @@ export default function SubmitCheckDialog({
             groupLabel="Confirm submission"
             thumbLabel="Slide to submit"
             thumbTitle="Drag to the right to submit"
-            widthClass="w-40"
+            widthClass="w-44"
+            tone="swiss"
             onComplete={onConfirm}
           />
         </div>
