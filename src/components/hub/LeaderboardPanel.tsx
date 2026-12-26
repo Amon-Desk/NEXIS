@@ -16,8 +16,8 @@ const RANGES: readonly { id: LeaderboardRange; label: string }[] = [
 const SKELETON_ROWS = 5;
 
 const EMPTY_COPY: Record<LeaderboardRange, string> = {
-  week: "Chưa có lượt làm bài nào trong 7 ngày qua.",
-  all: "Chưa có lượt làm bài nào được ghi nhận.",
+  week: "Chưa có lượt thi xếp hạng nào trong 7 ngày qua.",
+  all: "Chưa có lượt thi xếp hạng nào được ghi nhận.",
 };
 
 interface LeaderboardPanelProps {
@@ -44,8 +44,9 @@ function RankBadge({ rank }: { rank: number }) {
 
 function BoardRow({ entry }: { entry: LeaderboardEntry }) {
   const top = entry.rank === 1;
+  // Privacy-safe metadata: never display class, teacher email, submission code,
+  // or private account identifiers. Elapsed time is informational metadata only.
   const meta = [
-    entry.studentClass,
     examCode(entry.examId),
     formatClock(entry.durationSeconds),
     formatDay(entry.submittedAt),
@@ -131,7 +132,7 @@ export default function LeaderboardPanel({
       </div>
 
       <p className="border-b border-hub-border px-4 py-2 font-mono text-[11px] leading-none text-hub-muted">
-        Top 10 · {scopeLabel}
+        Thi xếp hạng · Top 10 · {scopeLabel}
       </p>
 
       {status === "loading" && <SkeletonRows />}
@@ -156,7 +157,7 @@ export default function LeaderboardPanel({
         <div className="px-4 py-6">
           <p className="text-sm text-hub-muted">{EMPTY_COPY[range]}</p>
           <p className="mt-2 text-xs text-hub-muted/70">
-            Hoàn thành một đề để ghi tên vào bảng.
+            Hoàn thành bài Thi xếp hạng để ghi tên vào bảng.
           </p>
         </div>
       )}
@@ -164,7 +165,10 @@ export default function LeaderboardPanel({
       {status === "ready" && entries.length > 0 && (
         <ol className="divide-y divide-hub-border">
           {entries.map((entry) => (
-            <BoardRow key={`${entry.rank}-${entry.studentName}`} entry={entry} />
+            <BoardRow
+              key={`${entry.rank}-${entry.examId}-${entry.submittedAt}`}
+              entry={entry}
+            />
           ))}
         </ol>
       )}

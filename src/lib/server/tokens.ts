@@ -21,6 +21,20 @@ export interface SubmissionTokenPayload {
   exp: number;
 }
 
+export interface RankedSessionTokenPayload {
+  generatedId: string;
+  blueprintId: string;
+  blueprintVersion: number;
+  teacherId: string;
+  studentName: string;
+  studentClass: string;
+  sessionMode: "test";
+  compositionMode: "generated";
+  startedAt: string;
+  /** Expiry as a Unix timestamp in seconds. */
+  exp: number;
+}
+
 /** Hashes a PIN as `${saltHex}:${hashHex}` with scrypt and a random salt. */
 export function hashPin(pin: string): string {
   const salt = crypto.randomBytes(SALT_BYTES);
@@ -177,6 +191,83 @@ export function verifySubmissionToken(
     if (typeof exp !== "number" || exp * 1000 <= nowMs) return null;
 
     return { teacherId, code, exp };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Creates an HMAC-signed token locking a Ranked Test session to its immutable
+ * generated exam instance, blueprint, teacher, and student identity.
+ */
+export function createRankedSessionToken(
+  input: Omit<RankedSessionTokenPayload, "exp">,
+  nowMs: number = Date.now(),
+): string {
+  const payload: RankedSessionTokenPayload = {
+    ...input,
+    exp: Math.floor(nowMs / 1000) + SUBMISSION_TOKEN_TTL_SECONDS,
+  };
+  const segment = Buffer.from(JSON.stringify(payload), "utf8").toString(
+    "base64url",
+  );
+  return `${segment}.${signPayload(`ranked:${segment}`)}`;
+}
+
+/** Verifies a signed Ranked Test session token; null if invalid, tampered, or expired. */
+export function verifyRankedSessionToken(
+  token: string | null | undefined,
+  nowMs: number = Date.now(),
+): RankedSessionTokenPayload | null {
+  if (!token) return null;
+
+  const [segment, signature] = token.split(".");
+  if (!segment || !signature) return null;
+
+  const given = Buffer.from(signature, "utf8");
+  const expected = Buffer.from(signPayload(`ranked:${segment}`), "utf8");
+  if (
+    given.length !== expected.length ||
+    !crypto.timingSafeEqual(given, expected)
+  ) {
+    return null;
+  }
+
+  try {
+    const parsed: unknown = JSON.parse(
+      Buffer.from(segment, "base64url").toString("utf8"),
+    );
+    if (typeof parsed !== "object" || parsed === null) return null;
+
+    const p = parsed as Partial<RankedSessionTokenPayload>;
+    if (typeof p.generatedId !== "string" || !p.generatedId.startsWith("gen-")) {
+      return null;
+    }
+    if (typeof p.blueprintId !== "string" || !p.blueprintId) return null;
+    if (typeof p.blueprintVersion !== "number" || !Number.isInteger(p.blueprintVersion)) {
+      return null;
+    }
+    if (!isUuid(p.teacherId)) return null;
+    if (typeof p.studentName !== "string" || !p.studentName.trim()) return null;
+    if (typeof p.studentClass !== "string" || !p.studentClass.trim()) return null;
+    if (p.sessionMode !== "test" || p.compositionMode !== "generated") return null;
+    if (typeof p.startedAt !== "string" || !Number.isFinite(Date.parse(p.startedAt))) {
+      return null;
+    }
+    if (typeof p.exp !== "number" || p.exp * 1000 <= nowMs) return null;
+
+    return {
+      generatedId: p.generatedId,
+      blueprintId: p.blueprintId,
+      blueprintVersion: p.blueprintVersion,
+      teacherId: p.teacherId,
+      studentName: p.studentName,
+      studentClass: p.studentClass,
+      sessionMode: "test",
+      compositionMode: "generated",
+      startedAt: p.startedAt,
+      exp: p.exp,
+    };
   } catch {
     return null;
   }

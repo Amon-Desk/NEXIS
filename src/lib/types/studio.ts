@@ -65,6 +65,14 @@ export interface ExamResultRow {
   duration_seconds: number | null;
   answers_json: unknown;
   submitted_at: string;
+  session_mode?: "practice" | "test";
+  composition_mode?: "fixed" | "generated";
+  is_ranked?: boolean;
+  server_graded?: boolean;
+  generated_exam_id?: string | null;
+  blueprint_id?: string | null;
+  blueprint_version?: number | null;
+  provenance?: unknown;
 }
 
 /** Response of the studio auth and profile endpoints. */
@@ -105,13 +113,27 @@ export interface ExamSubmissionResult extends SubmitPayload {
   clientSubmissionId?: string;
 }
 
+/** Server-verified grading summary returned after a Ranked Test submission. */
+export interface VerifiedRankedResult {
+  generatedId: string;
+  blueprintId: string;
+  blueprintVersion: number;
+  score: number;
+  total: number;
+  percentage: number;
+  durationSec: number;
+  submittedAt: string;
+  rankedEligible: boolean;
+}
+
 /** Response of `POST /api/student/submit`. */
 export interface SubmitResponse {
   ok: boolean;
-  code?: "TEACHER_MISMATCH";
+  code?: "TEACHER_MISMATCH" | "RANKED_SESSION_INVALID";
   error?: string;
   savedToStudio?: boolean;
   sheetsConfigured?: boolean;
   sentToSheets?: boolean;
   sheetsError?: string;
+  verifiedResult?: VerifiedRankedResult;
 }

@@ -1,5 +1,9 @@
 import { gradeExam } from "@/lib/grading";
-import type { ExamSubmissionResult, SubmitResponse } from "@/lib/types/studio";
+import type {
+  ExamSubmissionResult,
+  SubmitResponse,
+  VerifiedRankedResult,
+} from "@/lib/types/studio";
 import type { ExamData, SubmitPayload, UserAnswersMap } from "@/types/exam";
 
 /**
@@ -23,6 +27,7 @@ export type SubmitStatus =
 export interface SubmitOutcome {
   status: Exclude<SubmitStatus, "idle" | "sending">;
   message?: string;
+  verifiedResult?: VerifiedRankedResult;
 }
 
 /** Input for an official submission: who to credit and what was graded. */
@@ -31,6 +36,8 @@ export interface OfficialSubmitInput {
   reportCode: string;
   /** Signed session token locked when Test Mode started. */
   submissionToken?: string;
+  /** Signed ranked session token for server-side graded Ranked Tests. */
+  rankedSessionToken?: string;
   result: ExamSubmissionResult;
 }
 
@@ -114,12 +121,25 @@ export async function submitOfficialResult(
   }
 
   if (!response.ok || !payload?.ok || !payload.savedToStudio) {
-    return { status: "error" };
+    return {
+      status: "error",
+      ...(payload?.error ? { message: payload.error } : {}),
+    };
   }
 
   if (!payload.sheetsConfigured) {
-    return { status: "saved-no-sheets" };
+    return {
+      status: "saved-no-sheets",
+      ...(payload.verifiedResult
+        ? { verifiedResult: payload.verifiedResult }
+        : {}),
+    };
   }
 
-  return { status: payload.sentToSheets ? "saved-with-sheets" : "sheets-failed" };
+  return {
+    status: payload.sentToSheets ? "saved-with-sheets" : "sheets-failed",
+    ...(payload.verifiedResult
+      ? { verifiedResult: payload.verifiedResult }
+      : {}),
+  };
 }

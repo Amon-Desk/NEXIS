@@ -2,13 +2,16 @@ import crypto from "node:crypto";
 import { validateExamQuestions } from "@/lib/examValidate";
 import { questionPointCount } from "@/lib/imageScoring";
 import type { ExamData, ExamPart, Question } from "@/types/exam";
+import { isListeningOrAudioPart } from "./tagger";
 import type {
   BlueprintFeasibilityReport,
   BlueprintPartFeasibility,
   BlueprintPartRule,
+  DependencyScope,
   EditorialDifficulty,
   ExamBlueprint,
   GeneratedExamInstance,
+  PaperModuleRecord,
   PartModuleRecord,
   QuestionBankRecord,
   RegistrySnapshot,
@@ -127,6 +130,64 @@ function selectComposableWithDifficulty(
   return selected;
 }
 
+function resolveRuleScope(rule: BlueprintPartRule): DependencyScope {
+  if (rule.dependencyScope) return rule.dependencyScope;
+  return rule.compositionMode === "composable" ? "question" : "part";
+}
+
+function filterEligiblePaperModules(
+  blueprint: ExamBlueprint,
+  rule: BlueprintPartRule,
+  registry: RegistrySnapshot,
+  usedPaperModuleIds: Set<string>,
+  requireVerifiedOnly: boolean,
+): PaperModuleRecord[] {
+  return registry.paperModules.filter((paper) => {
+    if (usedPaperModuleIds.has(paper.paperModuleId)) return false;
+    if (requireVerifiedOnly && paper.auditStatus !== "verified") return false;
+    if (paper.category !== blueprint.category) return false;
+    if (paper.level !== blueprint.level) return false;
+    if (paper.mediaDependencies.audioDependencyType === "uncertain") return false;
+    if (paper.partIds.length === 0) return false;
+
+    if (rule.canonicalPaperTypes && rule.canonicalPaperTypes.length > 0) {
+      if (!rule.canonicalPaperTypes.includes(paper.canonicalPaperType)) {
+        return false;
+      }
+    }
+
+    if (
+      rule.expectedPartCount !== undefined &&
+      paper.partCount !== rule.expectedPartCount
+    ) {
+      return false;
+    }
+
+    if (
+      rule.expectedCanonicalPartTypes &&
+      rule.expectedCanonicalPartTypes.length > 0
+    ) {
+      if (
+        paper.canonicalPartTypes.length !==
+        rule.expectedCanonicalPartTypes.length
+      ) {
+        return false;
+      }
+      for (let i = 0; i < rule.expectedCanonicalPartTypes.length; i += 1) {
+        if (paper.canonicalPartTypes[i] !== rule.expectedCanonicalPartTypes[i]) {
+          return false;
+        }
+      }
+    }
+
+    return matchesTaxonomyFilters(
+      paper.taxonomyTags,
+      rule.requiredTaxonomyPrefixes,
+      rule.excludedTaxonomyPrefixes,
+    );
+  });
+}
+
 function filterEligibleAtomicModules(
   blueprint: ExamBlueprint,
   rule: BlueprintPartRule,
@@ -136,6 +197,15 @@ function filterEligibleAtomicModules(
 ): PartModuleRecord[] {
   return registry.modules.filter((mod) => {
     if (usedModuleIds.has(mod.moduleId)) return false;
+    // Paper-level precedence: a Part belonging to a paper-level dependency
+    // bundle MUST NOT be independently selected by the general Part generator
+    // unless independent part composition has been explicitly verified.
+    if (
+      mod.dependencyScope === "paper" &&
+      !mod.mediaDependencies.independentPartVerified
+    ) {
+      return false;
+    }
     if (requireVerifiedOnly && mod.auditStatus !== "verified") return false;
     if (mod.category !== blueprint.category) return false;
     if (mod.level !== blueprint.level) return false;
@@ -174,6 +244,7 @@ function filterEligibleComposableQuestions(
 ): QuestionBankRecord[] {
   return registry.questions.filter((q) => {
     if (usedQuestionIds.has(q.bankId)) return false;
+    if (q.dependencyScope !== "question" || q.paperModuleId !== null) return false;
     if (requireVerifiedOnly && q.auditStatus !== "verified") return false;
     if (q.category !== blueprint.category) return false;
     if (q.level !== blueprint.level) return false;
@@ -196,8 +267,8 @@ function filterEligibleComposableQuestions(
 }
 
 /**
- * Evaluates whether the current Question Bank can satisfy every part rule of
- * a Blueprint, reporting exact pool sizes and missing requirements.
+ * Evaluates whether the current Question Bank can satisfy every part/paper rule
+ * of a Blueprint, reporting exact pool sizes and missing requirements.
  */
 export function evaluateBlueprintFeasibility(
   blueprint: ExamBlueprint,
@@ -208,20 +279,36 @@ export function evaluateBlueprintFeasibility(
   const emptySet = new Set<string>();
 
   for (const rule of blueprint.parts) {
-    const requiredCount = rule.compositionMode === "atomic" ? Math.max(1, rule.count) : rule.count;
+    const scope = resolveRuleScope(rule);
+    const requiredCount =
+      scope === "paper" || rule.compositionMode === "atomic"
+        ? Math.max(1, rule.count)
+        : rule.count;
+
     const availableCount =
-      rule.compositionMode === "atomic"
-        ? filterEligibleAtomicModules(blueprint, rule, registry, emptySet, false).length
-        : filterEligibleComposableQuestions(blueprint, rule, registry, emptySet, false).length;
+      scope === "paper"
+        ? filterEligiblePaperModules(blueprint, rule, registry, emptySet, false).length
+        : rule.compositionMode === "atomic"
+          ? filterEligibleAtomicModules(blueprint, rule, registry, emptySet, false).length
+          : filterEligibleComposableQuestions(blueprint, rule, registry, emptySet, false).length;
+
     const verifiedAvailableCount =
-      rule.compositionMode === "atomic"
-        ? filterEligibleAtomicModules(blueprint, rule, registry, emptySet, true).length
-        : filterEligibleComposableQuestions(blueprint, rule, registry, emptySet, true).length;
+      scope === "paper"
+        ? filterEligiblePaperModules(blueprint, rule, registry, emptySet, true).length
+        : rule.compositionMode === "atomic"
+          ? filterEligibleAtomicModules(blueprint, rule, registry, emptySet, true).length
+          : filterEligibleComposableQuestions(blueprint, rule, registry, emptySet, true).length;
 
     const feasible = availableCount >= requiredCount;
     const verifiedFeasible = verifiedAvailableCount >= requiredCount;
+    const unitLabel =
+      scope === "paper"
+        ? "paper bundle(s)"
+        : rule.compositionMode === "atomic"
+          ? "atomic module(s)"
+          : "composable question(s)";
     const missingReason = !feasible
-      ? `Part "${rule.title}" requires ${requiredCount} ${rule.compositionMode === "atomic" ? "atomic module(s)" : "composable question(s)"}, found ${availableCount}.`
+      ? `Part "${rule.title}" requires ${requiredCount} ${unitLabel}, found ${availableCount}.`
       : null;
 
     if (missingReason) missingRequirements.push(missingReason);
@@ -230,6 +317,7 @@ export function evaluateBlueprintFeasibility(
       partId: rule.id,
       title: rule.title,
       compositionMode: rule.compositionMode,
+      dependencyScope: scope,
       requiredCount,
       availableCount,
       verifiedAvailableCount,
@@ -318,6 +406,239 @@ function remapPartNumbering(
   }
 
   return cursor;
+}
+
+function resolvePaperRule(
+  blueprint: ExamBlueprint,
+  rule: BlueprintPartRule,
+  registry: RegistrySnapshot,
+  usedPaperModuleIds: Set<string>,
+  requireVerifiedOnly: boolean,
+  rng: () => number,
+):
+  | {
+      parts: ExamPart[];
+      paper: PaperModuleRecord;
+      examAudioPath: string | undefined;
+      questionBankIds: string[];
+    }
+  | { error: string } {
+  const eligible = filterEligiblePaperModules(
+    blueprint,
+    rule,
+    registry,
+    usedPaperModuleIds,
+    requireVerifiedOnly,
+  );
+
+  if (eligible.length === 0) {
+    return {
+      error: `Blueprint "${blueprint.blueprintId}" rule "${rule.id}": no eligible ${requireVerifiedOnly ? "verified " : ""}paper bundle found.`,
+    };
+  }
+
+  const chosen = shuffleWithRng(eligible, rng)[0];
+  const sourceKey = `${chosen.source.level}:${chosen.source.examId}`;
+  const sourceEntry = registry.sourceExams.get(sourceKey);
+  if (!sourceEntry) {
+    return {
+      error: `Blueprint "${blueprint.blueprintId}" rule "${rule.id}": source exam "${sourceKey}" could not be resolved.`,
+    };
+  }
+
+  // Resolve EVERY part in the Listening paper in exact original source order.
+  // Never mix parts from different sources, never shuffle questions, never alter order.
+  const resolvedParts: ExamPart[] = [];
+  const questionBankIds: string[] = [];
+
+  for (let orderIdx = 0; orderIdx < chosen.partIds.length; orderIdx += 1) {
+    const sourcePartId = chosen.partIds[orderIdx];
+    const sourcePart = sourceEntry.exam.parts.find((p) => p.id === sourcePartId);
+    if (!sourcePart) {
+      return {
+        error: `Blueprint "${blueprint.blueprintId}" rule "${rule.id}": incomplete Listening bundle "${chosen.paperModuleId}" (missing part "${sourcePartId}").`,
+      };
+    }
+
+    const clonedPart = cloneJson(sourcePart);
+    const modId = `${chosen.source.level}:${chosen.source.examId}:${sourcePart.id}`;
+    clonedPart.ui = {
+      ...(clonedPart.ui ?? {}),
+      sourceExamId: chosen.source.examId,
+      sourcePartId: sourcePart.id,
+      sourcePaperModuleId: chosen.paperModuleId,
+      sourceOrderIndex: orderIdx,
+    };
+
+    // Preserve exact question order, answer keys, examples, images, spreads, and coordinates.
+    clonedPart.questions = clonedPart.questions.map((q, qIdx) => ({
+      ...q,
+      id: `${clonedPart.id}-q${qIdx + 1}`,
+      ui: { ...(q.ui ?? {}), sourceBankId: `${modId}:${q.id}` },
+    }));
+
+    const partBankIds = registry.questions
+      .filter((q) => q.moduleId === modId)
+      .map((q) => q.bankId);
+    questionBankIds.push(...partBankIds);
+    resolvedParts.push(clonedPart);
+  }
+
+  return {
+    parts: resolvedParts,
+    paper: chosen,
+    examAudioPath: sourceEntry.exam.audioPath,
+    questionBankIds,
+  };
+}
+
+/**
+ * Validates that Listening paper integrity holds across a compiled ExamData:
+ * - Rejects Listening parts from incompatible/multiple source papers
+ * - Rejects missing shared audio
+ * - Rejects broken or non-monotonic timestamps (`audioStartSec`)
+ * - Rejects invalid/split Listening part ordering
+ * - Rejects incomplete dependency bundles
+ * - Rejects mismatched audio and visual assets
+ */
+export function validateCompiledListeningIntegrity(
+  exam: ExamData,
+  registry?: RegistrySnapshot,
+): string[] {
+  const errors: string[] = [];
+  const listeningEntries: Array<{ part: ExamPart; index: number }> = [];
+
+  exam.parts.forEach((part, index) => {
+    if (isListeningOrAudioPart(part)) {
+      listeningEntries.push({ part, index });
+    }
+  });
+
+  if (listeningEntries.length === 0) return errors;
+
+  // 1. Contiguous block check (Listening paper parts must not be split apart).
+  for (let i = 1; i < listeningEntries.length; i += 1) {
+    if (listeningEntries[i].index !== listeningEntries[i - 1].index + 1) {
+      errors.push(
+        `Invalid Listening part ordering: "${listeningEntries[i].part.id}" is not contiguous with "${listeningEntries[i - 1].part.id}".`,
+      );
+    }
+  }
+
+  // 2. Single source paper & order preservation check.
+  const sourceExamIds = new Set<string>();
+  const sourcePaperIds = new Set<string>();
+  let lastOrderIdx = -1;
+  const lastOffsetByTrack = new Map<string, number>();
+
+  for (const { part } of listeningEntries) {
+    const effectiveAudio = part.audioPath ?? exam.audioPath ?? null;
+    if (!effectiveAudio) {
+      errors.push(
+        `Missing shared audio on Listening part "${part.id}".`,
+      );
+    }
+
+    // Validate timestamps
+    if (part.audioStartSec !== undefined) {
+      if (
+        typeof part.audioStartSec !== "number" ||
+        !Number.isFinite(part.audioStartSec) ||
+        part.audioStartSec < 0
+      ) {
+        errors.push(
+          `Broken timestamp on Listening part "${part.id}": audioStartSec=${String(part.audioStartSec)}.`,
+        );
+      } else if (effectiveAudio) {
+        const prev = lastOffsetByTrack.get(effectiveAudio);
+        if (prev !== undefined && part.audioStartSec < prev) {
+          errors.push(
+            `Broken timestamp order on Listening part "${part.id}": ${part.audioStartSec}s < previous ${prev}s.`,
+          );
+        }
+        lastOffsetByTrack.set(effectiveAudio, part.audioStartSec);
+      }
+    }
+
+    const srcExam =
+      typeof part.ui?.sourceExamId === "string" ? part.ui.sourceExamId : null;
+    const srcPaper =
+      typeof part.ui?.sourcePaperModuleId === "string"
+        ? part.ui.sourcePaperModuleId
+        : null;
+    const srcOrder =
+      typeof part.ui?.sourceOrderIndex === "number"
+        ? part.ui.sourceOrderIndex
+        : null;
+
+    if (srcExam) sourceExamIds.add(srcExam);
+    if (srcPaper) sourcePaperIds.add(srcPaper);
+
+    if (srcOrder !== null) {
+      if (srcOrder <= lastOrderIdx) {
+        errors.push(
+          `Invalid Listening part ordering: "${part.id}" order index (${srcOrder}) is out of sequence.`,
+        );
+      }
+      lastOrderIdx = srcOrder;
+    }
+
+    // Check audio vs visual asset provenance consistency when both live under exam folders.
+    if (effectiveAudio && srcExam) {
+      const partImages: string[] = [];
+      if (part.imagePath) partImages.push(part.imagePath);
+      if (part.imagePaths) partImages.push(...part.imagePaths);
+      for (const q of part.questions) {
+        if (q.imagePath) partImages.push(q.imagePath);
+        if (q.type === "mcq") {
+          for (const opt of q.options) {
+            if (opt.imagePath) partImages.push(opt.imagePath);
+          }
+        }
+      }
+      for (const img of partImages) {
+        const match = /^(?:\/)?(?:starters|movers|flyers|ket|pet|ielts)\/([^/]+)\//i.exec(
+          img,
+        );
+        if (match && match[1].toLowerCase() !== srcExam.toLowerCase()) {
+          errors.push(
+            `Mismatched audio and visual assets on Listening part "${part.id}": visual "${img}" does not belong to source exam "${srcExam}".`,
+          );
+        }
+      }
+    }
+  }
+
+  if (sourceExamIds.size > 1 || sourcePaperIds.size > 1) {
+    errors.push(
+      `Incompatible Listening parts mixed from multiple source papers: ${[...sourceExamIds].join(", ")}.`,
+    );
+  }
+
+  // 3. Complete dependency bundle verification against registry (when provided).
+  if (registry && sourcePaperIds.size === 1) {
+    const paperId = [...sourcePaperIds][0];
+    const expectedPaper = registry.paperModules.find(
+      (pm) => pm.paperModuleId === paperId,
+    );
+    if (expectedPaper) {
+      const presentPartIds = listeningEntries.map(({ part }) =>
+        typeof part.ui?.sourcePartId === "string"
+          ? part.ui.sourcePartId
+          : part.id,
+      );
+      if (
+        presentPartIds.length !== expectedPaper.partIds.length ||
+        expectedPaper.partIds.some((id, idx) => presentPartIds[idx] !== id)
+      ) {
+        errors.push(
+          `Incomplete Listening dependency bundle "${paperId}": expected parts [${expectedPaper.partIds.join(", ")}], got [${presentPartIds.join(", ")}].`,
+        );
+      }
+    }
+  }
+
+  return errors;
 }
 
 function resolveAtomicRule(
@@ -467,16 +788,46 @@ export function compileExamFromBlueprint(
     options.generatedId ??
     `gen-${blueprint.blueprintId}-${seed.slice(0, 8).toLowerCase()}`;
 
+  const usedPaperModuleIds = new Set<string>();
   const usedModuleIds = new Set<string>();
   const usedQuestionIds = new Set<string>();
   const sourceExamIds = new Set<string>();
+  const sourcePaperModuleIds = new Set<string>();
   const sourceModuleIds = new Set<string>();
   const sourceQuestionBankIds: string[] = [];
   const compiledParts: ExamPart[] = [];
+  let resolvedExamAudioPath: string | undefined;
   const errors: string[] = [];
 
   for (const rule of blueprint.parts) {
-    if (rule.compositionMode === "atomic") {
+    const scope = resolveRuleScope(rule);
+
+    if (scope === "paper") {
+      const res = resolvePaperRule(
+        blueprint,
+        rule,
+        registry,
+        usedPaperModuleIds,
+        requireVerifiedOnly,
+        rng,
+      );
+      if ("error" in res) {
+        errors.push(res.error);
+        continue;
+      }
+      usedPaperModuleIds.add(res.paper.paperModuleId);
+      sourcePaperModuleIds.add(res.paper.paperModuleId);
+      sourceExamIds.add(res.paper.source.examId);
+      for (const modId of res.paper.partModuleIds) {
+        usedModuleIds.add(modId);
+        sourceModuleIds.add(modId);
+      }
+      sourceQuestionBankIds.push(...res.questionBankIds);
+      if (res.examAudioPath) {
+        resolvedExamAudioPath = res.examAudioPath;
+      }
+      compiledParts.push(...res.parts);
+    } else if (rule.compositionMode === "atomic") {
       const res = resolveAtomicRule(
         blueprint,
         rule,
@@ -539,6 +890,7 @@ export function compileExamFromBlueprint(
       : {}),
     title: options.title ?? blueprint.title,
     durationMin: blueprint.durationMin,
+    ...(resolvedExamAudioPath ? { audioPath: resolvedExamAudioPath } : {}),
     status: "published",
     parts: compiledParts,
   };
@@ -549,6 +901,18 @@ export function compileExamFromBlueprint(
     return {
       ok: false,
       errors: validationErrors.map((msg) => `Validation failed: ${msg}`),
+    };
+  }
+
+  // Enforce paper-level Listening atomicity, audio/visual consistency, and timestamps.
+  const listeningErrors = validateCompiledListeningIntegrity(
+    resolvedExam,
+    registry,
+  );
+  if (listeningErrors.length > 0) {
+    return {
+      ok: false,
+      errors: listeningErrors.map((msg) => `Listening integrity failed: ${msg}`),
     };
   }
 
@@ -566,6 +930,7 @@ export function compileExamFromBlueprint(
         seed,
         generatedAt: new Date().toISOString(),
         sourceExamIds: [...sourceExamIds],
+        sourcePaperModuleIds: [...sourcePaperModuleIds],
         sourceModuleIds: [...sourceModuleIds],
         sourceQuestionBankIds,
       },

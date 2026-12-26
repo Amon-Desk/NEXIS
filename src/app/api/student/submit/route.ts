@@ -1,5 +1,14 @@
 import crypto from "node:crypto";
-import { verifySubmissionToken } from "@/lib/server/auth";
+import { gradeExam } from "@/lib/grading";
+import {
+  verifyRankedSessionToken,
+  verifySubmissionToken,
+} from "@/lib/server/auth";
+import {
+  markGeneratedExamSubmitted,
+  readGeneratedExamRecordFromSupabase,
+} from "@/lib/server/modularStore";
+import { buildRankedStudentKey } from "@/lib/server/rankedIdentity";
 import { forwardToSheets } from "@/lib/server/sheets";
 import { supabaseRequest } from "@/lib/server/supabase";
 import {
@@ -16,11 +25,16 @@ import {
   parseJsonBody,
   toFiniteNumber,
 } from "@/lib/server/validation";
-import type { SubmitResponse } from "@/lib/types/studio";
-import type { SubmitPayload } from "@/types/exam";
+import type {
+  SubmitResponse,
+  VerifiedRankedResult,
+} from "@/lib/types/studio";
+import type { SubmitPayload, UserAnswersMap } from "@/types/exam";
 
 const TEACHER_MISMATCH_ERROR =
   "Không tìm thấy giáo viên hoặc tài khoản giáo viên không còn hoạt động. Hỏi giáo viên mã nộp bài mới.";
+const RANKED_SESSION_ERROR =
+  "Phiên thi xếp hạng không hợp lệ hoặc đã hết hạn. Vui lòng bắt đầu phiên thi mới từ trang chủ.";
 
 /** Validated `result` object posted by the exam room. */
 interface SubmissionFields {
@@ -153,10 +167,234 @@ async function resolveSubmissionTeacher(
   return findTeacherTargetByIdAndCode(teacherId, code);
 }
 
+interface ExistingRankedRow {
+  id: string;
+  score: number;
+  total_questions: number;
+  percentage: number | null;
+  duration_seconds: number | null;
+  submitted_at: string;
+  blueprint_id: string | null;
+  blueprint_version: number | null;
+}
+
+async function handleRankedSubmission(
+  body: Record<string, unknown>,
+  rankedTokenRaw: string,
+): Promise<Response> {
+  const token = verifyRankedSessionToken(rankedTokenRaw);
+  if (
+    !token ||
+    token.sessionMode !== "test" ||
+    token.compositionMode !== "generated"
+  ) {
+    const resp: SubmitResponse = {
+      ok: false,
+      code: "RANKED_SESSION_INVALID",
+      error: RANKED_SESSION_ERROR,
+    };
+    return Response.json(resp, { status: 403 });
+  }
+
+  const record = await readGeneratedExamRecordFromSupabase(token.generatedId);
+  if (!record) {
+    const resp: SubmitResponse = {
+      ok: false,
+      code: "RANKED_SESSION_INVALID",
+      error: RANKED_SESSION_ERROR,
+    };
+    return Response.json(resp, { status: 404 });
+  }
+
+  if (record.teacher_id && record.teacher_id !== token.teacherId) {
+    const resp: SubmitResponse = {
+      ok: false,
+      code: "RANKED_SESSION_INVALID",
+      error: RANKED_SESSION_ERROR,
+    };
+    return Response.json(resp, { status: 403 });
+  }
+
+  const teacher = await findTeacherTargetById(token.teacherId);
+  if (!teacher) {
+    const mismatch: SubmitResponse = {
+      ok: false,
+      code: "TEACHER_MISMATCH",
+      error: TEACHER_MISMATCH_ERROR,
+    };
+    return Response.json(mismatch, { status: 404 });
+  }
+
+  // Idempotency & immutability: once officially submitted, retries return the
+  // existing authoritative result and can never alter the official score.
+  const existingRows = await supabaseRequest<ExistingRankedRow[]>({
+    method: "GET",
+    path: `exam_results?select=id,score,total_questions,percentage,duration_seconds,submitted_at,blueprint_id,blueprint_version&generated_exam_id=eq.${encodeURIComponent(token.generatedId)}&is_ranked=eq.true&limit=1`,
+  });
+  const existing = existingRows?.[0];
+  if (existing) {
+    const total = Number(existing.total_questions) || 0;
+    const score = Number(existing.score) || 0;
+    const percentage =
+      existing.percentage !== null && existing.percentage !== undefined
+        ? Number(existing.percentage)
+        : total > 0
+          ? Math.round((score / total) * 10000) / 100
+          : 0;
+    const verifiedResult: VerifiedRankedResult = {
+      generatedId: token.generatedId,
+      blueprintId: existing.blueprint_id ?? record.blueprint_id,
+      blueprintVersion: existing.blueprint_version ?? record.blueprint_version,
+      score,
+      total,
+      percentage,
+      durationSec: Number(existing.duration_seconds) || 0,
+      submittedAt: existing.submitted_at,
+      rankedEligible: true,
+    };
+    const webhookUrl = teacher.sheets_webhook_url?.trim() ?? "";
+    const resp: SubmitResponse = {
+      ok: true,
+      savedToStudio: true,
+      sheetsConfigured: Boolean(webhookUrl),
+      sentToSheets: Boolean(webhookUrl),
+      verifiedResult,
+    };
+    return Response.json(resp);
+  }
+
+  // Server-side grading against the persisted authoritative ExamData.
+  // Never trust client-provided score, total, percentage, or duration.
+  const rawResult = asPlainObject(body.result);
+  const rawAnswers = asPlainObject(rawResult?.answers) ?? {};
+  const answers = rawAnswers as UserAnswersMap;
+  const grade = gradeExam(record.resolved_exam, answers);
+
+  const submittedAtMs = Date.now();
+  const submittedAt = new Date(submittedAtMs).toISOString();
+  const startedAtMs = Date.parse(record.started_at ?? token.startedAt);
+  const maxDurationSec = Math.max(1, record.resolved_exam.durationMin * 60);
+  const elapsedSec = Number.isFinite(startedAtMs)
+    ? Math.min(
+        maxDurationSec,
+        Math.max(0, Math.round((submittedAtMs - startedAtMs) / 1000)),
+      )
+    : maxDurationSec;
+
+  const percentage =
+    grade.total > 0
+      ? Math.round((grade.score / grade.total) * 10000) / 100
+      : 0;
+
+  const rankedStudentKey = buildRankedStudentKey({
+    teacherId: teacher.id,
+    studentName: token.studentName,
+    studentClass: token.studentClass,
+  });
+
+  const clientSubmissionId = `ranked-${token.generatedId}`;
+  const inserted = await supabaseRequest<ExistingRankedRow[]>({
+    method: "POST",
+    path: "exam_results?on_conflict=client_submission_id",
+    prefer: "return=representation,resolution=ignore-duplicates",
+    body: {
+      teacher_id: teacher.id,
+      client_submission_id: clientSubmissionId,
+      exam_id: record.generated_id,
+      exam_title: record.resolved_exam.title || null,
+      student_name: token.studentName,
+      student_class: token.studentClass,
+      score: grade.score,
+      total_questions: Math.round(grade.total),
+      percentage,
+      duration_seconds: elapsedSec,
+      answers_json: answers,
+      submitted_at: submittedAt,
+      session_mode: "test",
+      composition_mode: "generated",
+      is_ranked: true,
+      server_graded: true,
+      generated_exam_id: record.generated_id,
+      blueprint_id: record.blueprint_id,
+      blueprint_version: record.blueprint_version,
+      provenance: record.provenance ?? null,
+      ranked_student_key: rankedStudentKey,
+    },
+  });
+
+  const persistedRow = inserted?.[0] ?? null;
+  await markGeneratedExamSubmitted(
+    record.generated_id,
+    submittedAt,
+    persistedRow?.id ?? null,
+  );
+
+  const verifiedResult: VerifiedRankedResult = {
+    generatedId: record.generated_id,
+    blueprintId: record.blueprint_id,
+    blueprintVersion: record.blueprint_version,
+    score: grade.score,
+    total: Math.round(grade.total),
+    percentage,
+    durationSec: elapsedSec,
+    submittedAt,
+    rankedEligible: true,
+  };
+
+  const sheetFields: SubmissionFields = {
+    timestamp: submittedAt,
+    studentName: token.studentName,
+    className: token.studentClass,
+    examId: record.generated_id,
+    examTitle: record.resolved_exam.title,
+    score: grade.score,
+    total: Math.round(grade.total),
+    durationSec: elapsedSec,
+    wrongQuestions: grade.wrongQuestions,
+    answers,
+    providedId: clientSubmissionId,
+  };
+
+  const webhookUrl = teacher.sheets_webhook_url?.trim() ?? "";
+  if (!webhookUrl) {
+    const saved: SubmitResponse = {
+      ok: true,
+      savedToStudio: true,
+      sheetsConfigured: false,
+      sentToSheets: false,
+      verifiedResult,
+    };
+    return Response.json(saved);
+  }
+
+  const sheets = await forwardToSheets(
+    webhookUrl,
+    buildSheetPayload(teacher, sheetFields),
+  );
+  const response: SubmitResponse = {
+    ok: true,
+    savedToStudio: true,
+    sheetsConfigured: true,
+    sentToSheets: sheets.sent,
+    ...(sheets.error ? { sheetsError: sheets.error } : {}),
+    verifiedResult,
+  };
+  return Response.json(response);
+}
+
 export async function POST(request: Request) {
   try {
     const body = await parseJsonBody(request);
     if (!body) return invalid("Dữ liệu gửi lên không hợp lệ.");
+
+    // Dedicated Ranked Test path: server-side grading against persisted instance.
+    const rankedTokenRaw =
+      typeof body.rankedSessionToken === "string"
+        ? body.rankedSessionToken.trim()
+        : "";
+    if (rankedTokenRaw) {
+      return await handleRankedSubmission(body, rankedTokenRaw);
+    }
 
     const fields = parseSubmission(body.result);
     if (!fields) return invalid("Dữ liệu bài làm không hợp lệ.");

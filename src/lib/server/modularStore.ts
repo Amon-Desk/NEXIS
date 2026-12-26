@@ -370,9 +370,101 @@ export async function updateQuestionMetadataInSupabase(input: {
   }
 }
 
+export interface GeneratedExamSessionLock {
+  sessionMode: "test";
+  compositionMode: "generated";
+  teacherId: string;
+  studentName: string;
+  studentClass: string;
+  startedAt: string;
+}
+
+export interface PersistedGeneratedExamRecord {
+  generated_id: string;
+  level: LevelId;
+  category: "certificate" | "school";
+  blueprint_id: string;
+  blueprint_version: number;
+  provenance: unknown;
+  resolved_exam: ExamData;
+  session_mode?: "practice" | "test" | null;
+  composition_mode?: "generated" | null;
+  teacher_id?: string | null;
+  student_name?: string | null;
+  student_class?: string | null;
+  started_at?: string | null;
+  submitted_at?: string | null;
+  submission_result_id?: string | null;
+  created_at?: string | null;
+}
+
+/**
+ * Reads verified, non-stale `source_hash` maps from Supabase `part_modules`
+ * and `question_bank` so the runtime registry accurately reflects curated
+ * verification state. Returns empty maps if Supabase is unconfigured or fails.
+ */
+export async function fetchVerifiedAuditHashesFromSupabase(): Promise<{
+  verifiedModules: Map<string, string>;
+  verifiedQuestions: Map<string, string>;
+}> {
+  const verifiedModules = new Map<string, string>();
+  const verifiedQuestions = new Map<string, string>();
+  if (!isSupabaseConfigured()) {
+    return { verifiedModules, verifiedQuestions };
+  }
+
+  try {
+    const [modRows, qRows] = await Promise.all([
+      supabaseRequest<Array<{ module_id: string; source_hash: string }>>({
+        method: "GET",
+        path: "part_modules?select=module_id,source_hash&audit_status=eq.verified&stale=eq.false&limit=5000",
+      }),
+      supabaseRequest<Array<{ bank_id: string; source_hash: string }>>({
+        method: "GET",
+        path: "question_bank?select=bank_id,source_hash&audit_status=eq.verified&stale=eq.false&limit=10000",
+      }),
+    ]);
+
+    for (const row of modRows ?? []) {
+      if (row.module_id && row.source_hash) {
+        verifiedModules.set(row.module_id, row.source_hash);
+      }
+    }
+    for (const row of qRows ?? []) {
+      if (row.bank_id && row.source_hash) {
+        verifiedQuestions.set(row.bank_id, row.source_hash);
+      }
+    }
+  } catch (error) {
+    console.warn(
+      `[supabase] Could not hydrate verified audit hashes: ${describeError(error)}`,
+    );
+  }
+
+  return { verifiedModules, verifiedQuestions };
+}
+
+/**
+ * Verifies that Supabase is configured and `generated_exam_instances` is
+ * accessible for persisting Ranked Exam instances.
+ */
+export async function isGeneratedExamPersistenceAvailable(): Promise<boolean> {
+  if (!isSupabaseConfigured()) return false;
+  try {
+    await supabaseRequest<Array<{ generated_id: string }>>({
+      method: "GET",
+      path: "generated_exam_instances?select=generated_id&limit=1",
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Persists an immutable generated ExamData snapshot to Supabase. */
 export async function saveGeneratedExamToSupabase(
   instance: GeneratedExamInstance,
+  sessionLock?: GeneratedExamSessionLock,
 ): Promise<PersistenceOutcome> {
   if (!isSupabaseConfigured()) {
     return {
@@ -394,11 +486,94 @@ export async function saveGeneratedExamToSupabase(
         blueprint_version: instance.blueprintVersion,
         provenance: instance.provenance,
         resolved_exam: instance.resolvedExam,
+        ...(sessionLock
+          ? {
+              session_mode: sessionLock.sessionMode,
+              composition_mode: sessionLock.compositionMode,
+              teacher_id: sessionLock.teacherId,
+              student_name: sessionLock.studentName,
+              student_class: sessionLock.studentClass,
+              started_at: sessionLock.startedAt,
+            }
+          : {}),
       },
     });
     return { status: "saved" };
   } catch (error) {
     return { status: "failed", detail: describeError(error) };
+  }
+}
+
+/**
+ * Reads the full persisted generated exam instance record from Supabase
+ * (server-only, includes authoritative answer keys for server-side grading).
+ */
+export async function readGeneratedExamRecordFromSupabase(
+  generatedId: string,
+): Promise<PersistedGeneratedExamRecord | null> {
+  if (!isSupabaseConfigured() || !generatedId) return null;
+
+  try {
+    const rows = await supabaseRequest<Array<Record<string, unknown>>>({
+      method: "GET",
+      path: `generated_exam_instances?select=generated_id,level,category,blueprint_id,blueprint_version,provenance,resolved_exam,session_mode,composition_mode,teacher_id,student_name,student_class,started_at,submitted_at,submission_result_id,created_at&generated_id=eq.${encodeURIComponent(generatedId)}&limit=1`,
+    });
+    const row = rows?.[0];
+    if (!row || !isExamDataShape(row.resolved_exam)) return null;
+
+    return {
+      generated_id: String(row.generated_id),
+      level: row.level as LevelId,
+      category: row.category as "certificate" | "school",
+      blueprint_id: String(row.blueprint_id),
+      blueprint_version: Number(row.blueprint_version),
+      provenance: row.provenance,
+      resolved_exam: row.resolved_exam,
+      session_mode: (row.session_mode as "practice" | "test" | null) ?? null,
+      composition_mode: (row.composition_mode as "generated" | null) ?? null,
+      teacher_id: typeof row.teacher_id === "string" ? row.teacher_id : null,
+      student_name:
+        typeof row.student_name === "string" ? row.student_name : null,
+      student_class:
+        typeof row.student_class === "string" ? row.student_class : null,
+      started_at: typeof row.started_at === "string" ? row.started_at : null,
+      submitted_at:
+        typeof row.submitted_at === "string" ? row.submitted_at : null,
+      submission_result_id:
+        typeof row.submission_result_id === "string"
+          ? row.submission_result_id
+          : null,
+      created_at: typeof row.created_at === "string" ? row.created_at : null,
+    };
+  } catch (error) {
+    console.error(
+      `[supabase] Failed to load generated exam record "${generatedId}": ${describeError(error)}`,
+    );
+    return null;
+  }
+}
+
+/** Locks a generated exam instance after its official submission is persisted. */
+export async function markGeneratedExamSubmitted(
+  generatedId: string,
+  submittedAt: string,
+  resultId: string | null,
+): Promise<void> {
+  if (!isSupabaseConfigured() || !generatedId) return;
+  try {
+    await supabaseRequest({
+      method: "PATCH",
+      path: `generated_exam_instances?generated_id=eq.${encodeURIComponent(generatedId)}&submitted_at=is.null`,
+      prefer: "return=minimal",
+      body: {
+        submitted_at: submittedAt,
+        ...(resultId ? { submission_result_id: resultId } : {}),
+      },
+    });
+  } catch (error) {
+    console.warn(
+      `[supabase] Could not lock submitted_at on "${generatedId}": ${describeError(error)}`,
+    );
   }
 }
 

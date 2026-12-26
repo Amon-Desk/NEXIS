@@ -3,6 +3,7 @@ import { tagExam } from "./tagger";
 import type {
   ClassificationCoverageReport,
   MetadataAuditStatus,
+  PaperModuleRecord,
   PartModuleRecord,
   QuestionBankRecord,
   RegistrySnapshot,
@@ -15,12 +16,13 @@ export interface SourceExamInput {
 }
 
 /**
- * Builds an in-memory Question Bank & Part Module registry from authoritative
- * source ExamData JSONs (bundled files and/or runtime overrides).
+ * Builds an in-memory Question Bank, Part Module, and Paper Module registry
+ * from authoritative source ExamData JSONs (bundled files and/or overrides).
  */
 export function buildRegistryFromExams(
   sources: readonly SourceExamInput[],
 ): RegistrySnapshot {
+  const paperModules: PaperModuleRecord[] = [];
   const modules: PartModuleRecord[] = [];
   const questions: QuestionBankRecord[] = [];
   const sourceExams = new Map<
@@ -32,14 +34,17 @@ export function buildRegistryFromExams(
     const key = `${exam.level}:${exam.id}`;
     const tagged = tagExam(exam, origin);
     sourceExams.set(key, { exam, origin, sourceHash: tagged.sourceHash });
+    paperModules.push(...tagged.paperModules);
     modules.push(...tagged.modules);
     questions.push(...tagged.questions);
   }
 
   return {
     sourceCount: sourceExams.size,
+    paperCount: paperModules.length,
     moduleCount: modules.length,
     questionCount: questions.length,
+    paperModules,
     modules,
     questions,
     sourceExams,
@@ -48,6 +53,7 @@ export function buildRegistryFromExams(
 
 export interface RegistryAuditSummary {
   sourceCount: number;
+  paperCount: number;
   moduleCount: number;
   questionCount: number;
   atomicModules: number;
@@ -91,6 +97,7 @@ export function summarizeRegistry(
 
   return {
     sourceCount: snapshot.sourceCount,
+    paperCount: snapshot.paperCount,
     moduleCount: snapshot.moduleCount,
     questionCount: snapshot.questionCount,
     atomicModules,

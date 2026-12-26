@@ -300,6 +300,8 @@ export interface ExamDraft {
   compositionMode?: "fixed" | "generated";
   /** Immutable resolved ExamData snapshot when resuming a generated exam session. */
   generatedExam?: ExamData;
+  /** Signed ranked session token binding a generated Ranked Test to its persisted instance. */
+  rankedSessionToken?: string;
 }
 
 export interface SubmitPayload {

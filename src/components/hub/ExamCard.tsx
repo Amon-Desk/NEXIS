@@ -108,10 +108,10 @@ export default function ExamCard({ exam, best }: ExamCardProps) {
 
         <Link
           href={`/exam/${exam.level}/${exam.id}`}
-          aria-label={`Bắt đầu làm đề ${exam.title}`}
+          aria-label={`Luyện tập đề ${exam.title}`}
           className={`${hubFocusRing} inline-flex items-center text-[13px] font-medium whitespace-nowrap text-hub-muted transition-colors duration-150 after:absolute after:inset-0 after:content-[''] group-hover:text-hub-accent`}
         >
-          Bắt đầu
+          Luyện tập
           <span aria-hidden="true" className="ml-1.5">
             →
           </span>

@@ -6,20 +6,42 @@
 /** Time window toggle of the leaderboard panel. */
 export type LeaderboardRange = "week" | "all";
 
-/** One ranked leaderboard row; the best attempt of a single student. */
+/** One ranked leaderboard row; the best eligible ranked attempt of a student. */
 export interface LeaderboardEntry {
-  /** 1-based position inside the top 10. */
+  /** 1-based position inside the top 10 (tied scores share the same rank). */
   rank: number;
   studentName: string;
-  studentClass: string | null;
   score: number;
   total: number;
-  /** Score as a 0-100 percentage, one decimal at most. */
+  /** Normalized score as a 0-100 percentage, one decimal at most. */
   percentage: number;
   examId: string;
   examTitle: string | null;
+  blueprintId?: string | null;
+  blueprintVersion?: number | null;
+  /** Informational elapsed time in seconds (not primary ranking criterion). */
   durationSeconds: number | null;
   submittedAt: string;
+}
+
+/** Availability and metadata of the Ranked Test for the active Hub scope. */
+export interface RankedAvailabilityResponse {
+  available: boolean;
+  reason?: string;
+  scopeLabel: string;
+  blueprint: {
+    blueprintId: string;
+    version: number;
+    title: string;
+    category: "certificate" | "school";
+    level: string;
+    grade: number | null;
+    semester: number | null;
+    curriculum: string | null;
+    durationMin: number;
+    questionCount: number;
+    enabledForGeneration: boolean;
+  } | null;
 }
 
 /** Response of `GET /api/hub/leaderboard`. */

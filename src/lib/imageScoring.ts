@@ -75,10 +75,27 @@ export function scorableColorZones(
 /** Points a question is worth; image questions score one point per item. */
 export function questionPointCount(question: Question): number {
   if (question.type === "image_pin_matching") {
-    return scorablePinLabels(question).length;
+    const scorable = scorablePinLabels(question).length;
+    if (scorable > 0) return scorable;
+    return typeof question.points === "number" && question.points > 0
+      ? question.points
+      : 0;
   }
   if (question.type === "image_color_drop") {
-    return scorableColorZones(question).length;
+    const scorable = scorableColorZones(question).length;
+    if (
+      typeof question.points === "number" &&
+      question.points > 0 &&
+      question.zones.every(
+        (z) =>
+          z.acceptedColors === undefined &&
+          z.acceptedTexts === undefined &&
+          z.isDistractor === undefined,
+      )
+    ) {
+      return question.points;
+    }
+    return scorable;
   }
   return question.points ?? 1;
 }

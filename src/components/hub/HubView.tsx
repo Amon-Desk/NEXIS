@@ -25,6 +25,7 @@ import ExamCard from "./ExamCard";
 import HubTopBar from "./HubTopBar";
 import LeaderboardPanel from "./LeaderboardPanel";
 import LevelTabs from "./LevelTabs";
+import RankedTestPanel from "./RankedTestPanel";
 import { hubMonoClass, hubPanelClass } from "./hubStyles";
 import type { LeaderboardTarget } from "./useLeaderboard";
 import { useLocalBest } from "./useLocalBest";
@@ -412,7 +413,11 @@ export default function HubView({
             )}
           </section>
 
-          <div className="min-w-0 lg:col-span-4">
+          <div className="flex min-w-0 flex-col gap-6 lg:col-span-4">
+            <RankedTestPanel
+              target={leaderboardTarget}
+              scopeLabel={scopeLabel}
+            />
             <LeaderboardPanel
               target={leaderboardTarget}
               scopeLabel={scopeLabel}

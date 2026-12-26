@@ -213,23 +213,34 @@ export const BUILTIN_BLUEPRINTS: readonly ExamBlueprint[] = [
     version: 1,
     title: "Cambridge Movers · Modular Full Exam",
     description:
-      "Assembles a complete Cambridge Movers exam from atomic Listening and Reading & Writing part modules.",
+      "Assembles a complete Cambridge Movers exam from one indivisible Listening paper bundle and compatible Reading & Writing part modules.",
     category: "certificate",
     level: "movers",
     durationMin: 60,
     enabledForGeneration: false,
     parts: [
-      { id: "l-p1", title: "Listening - Part 1", compositionMode: "atomic", count: 1, canonicalPartTypes: ["movers.listening.picture-matching"] },
-      { id: "l-p2", title: "Listening - Part 2", compositionMode: "atomic", count: 1, canonicalPartTypes: ["movers.listening.note-completion"] },
-      { id: "l-p3", title: "Listening - Part 3", compositionMode: "atomic", count: 1, canonicalPartTypes: ["movers.listening.multiple-matching"] },
-      { id: "l-p4", title: "Listening - Part 4", compositionMode: "atomic", count: 1, canonicalPartTypes: ["movers.listening.picture-mcq"] },
-      { id: "l-p5", title: "Listening - Part 5", compositionMode: "atomic", count: 1, canonicalPartTypes: ["movers.listening.color-and-write"] },
-      { id: "rw-p1", title: "Reading & Writing - Part 1", compositionMode: "atomic", count: 1, canonicalPartTypes: ["movers.rw.definition-matching"] },
-      { id: "rw-p2", title: "Reading & Writing - Part 2", compositionMode: "atomic", count: 1, canonicalPartTypes: ["movers.rw.dialogue-mcq"] },
-      { id: "rw-p3", title: "Reading & Writing - Part 3", compositionMode: "atomic", count: 1, canonicalPartTypes: ["movers.rw.story-cloze"] },
-      { id: "rw-p4", title: "Reading & Writing - Part 4", compositionMode: "atomic", count: 1, canonicalPartTypes: ["movers.rw.vocabulary-cloze"] },
-      { id: "rw-p5", title: "Reading & Writing - Part 5", compositionMode: "atomic", count: 1, canonicalPartTypes: ["movers.rw.story-completion"] },
-      { id: "rw-p6", title: "Reading & Writing - Part 6", compositionMode: "atomic", count: 1, canonicalPartTypes: ["movers.rw.guided-picture-writing"] },
+      {
+        id: "listening-paper",
+        title: "Listening Paper (Parts 1–5)",
+        compositionMode: "atomic",
+        dependencyScope: "paper",
+        count: 1,
+        canonicalPaperTypes: ["movers.listening.full-paper"],
+        expectedPartCount: 5,
+        expectedCanonicalPartTypes: [
+          "movers.listening.picture-matching",
+          "movers.listening.note-completion",
+          "movers.listening.multiple-matching",
+          "movers.listening.picture-mcq",
+          "movers.listening.color-and-write",
+        ],
+      },
+      { id: "rw-p1", title: "Reading & Writing - Part 1", compositionMode: "atomic", dependencyScope: "part", count: 1, canonicalPartTypes: ["movers.rw.definition-matching"] },
+      { id: "rw-p2", title: "Reading & Writing - Part 2", compositionMode: "atomic", dependencyScope: "part", count: 1, canonicalPartTypes: ["movers.rw.dialogue-mcq"] },
+      { id: "rw-p3", title: "Reading & Writing - Part 3", compositionMode: "atomic", dependencyScope: "part", count: 1, canonicalPartTypes: ["movers.rw.story-cloze"] },
+      { id: "rw-p4", title: "Reading & Writing - Part 4", compositionMode: "atomic", dependencyScope: "part", count: 1, canonicalPartTypes: ["movers.rw.vocabulary-cloze"] },
+      { id: "rw-p5", title: "Reading & Writing - Part 5", compositionMode: "atomic", dependencyScope: "part", count: 1, canonicalPartTypes: ["movers.rw.story-completion"] },
+      { id: "rw-p6", title: "Reading & Writing - Part 6", compositionMode: "atomic", dependencyScope: "part", count: 1, canonicalPartTypes: ["movers.rw.guided-picture-writing"] },
     ],
   },
   {
@@ -237,24 +248,35 @@ export const BUILTIN_BLUEPRINTS: readonly ExamBlueprint[] = [
     version: 1,
     title: "Cambridge KET (A2 Key) · Modular Full Exam",
     description:
-      "Assembles a complete KET Reading & Writing + Listening exam from atomic canonical part modules.",
+      "Assembles a complete KET exam from compatible Reading & Writing part modules and one indivisible Listening paper bundle.",
     category: "certificate",
     level: "ket",
     durationMin: 90,
     enabledForGeneration: false,
     parts: [
-      { id: "rw-p1", title: "Reading & Writing - Part 1", compositionMode: "atomic", count: 1, canonicalPartTypes: ["ket.rw.notice-sign-mcq"] },
-      { id: "rw-p2", title: "Reading & Writing - Part 2", compositionMode: "atomic", count: 1, canonicalPartTypes: ["ket.rw.multiple-matching"] },
-      { id: "rw-p3", title: "Reading & Writing - Part 3", compositionMode: "atomic", count: 1, canonicalPartTypes: ["ket.rw.reading-comprehension"] },
-      { id: "rw-p4", title: "Reading & Writing - Part 4", compositionMode: "atomic", count: 1, canonicalPartTypes: ["ket.rw.vocabulary-cloze"] },
-      { id: "rw-p5", title: "Reading & Writing - Part 5", compositionMode: "atomic", count: 1, canonicalPartTypes: ["ket.rw.open-cloze"] },
-      { id: "rw-p6", title: "Reading & Writing - Part 6", compositionMode: "atomic", count: 1, canonicalPartTypes: ["ket.rw.short-message"] },
-      { id: "rw-p7", title: "Reading & Writing - Part 7", compositionMode: "atomic", count: 1, canonicalPartTypes: ["ket.rw.picture-story"] },
-      { id: "l-p1", title: "Listening - Part 1", compositionMode: "atomic", count: 1, canonicalPartTypes: ["ket.listening.picture-mcq"] },
-      { id: "l-p2", title: "Listening - Part 2", compositionMode: "atomic", count: 1, canonicalPartTypes: ["ket.listening.note-completion"] },
-      { id: "l-p3", title: "Listening - Part 3", compositionMode: "atomic", count: 1, canonicalPartTypes: ["ket.listening.long-dialogue-mcq"] },
-      { id: "l-p4", title: "Listening - Part 4", compositionMode: "atomic", count: 1, canonicalPartTypes: ["ket.listening.short-extract-mcq"] },
-      { id: "l-p5", title: "Listening - Part 5", compositionMode: "atomic", count: 1, canonicalPartTypes: ["ket.listening.multiple-matching"] },
+      { id: "rw-p1", title: "Reading & Writing - Part 1", compositionMode: "atomic", dependencyScope: "part", count: 1, canonicalPartTypes: ["ket.rw.notice-sign-mcq"] },
+      { id: "rw-p2", title: "Reading & Writing - Part 2", compositionMode: "atomic", dependencyScope: "part", count: 1, canonicalPartTypes: ["ket.rw.multiple-matching"] },
+      { id: "rw-p3", title: "Reading & Writing - Part 3", compositionMode: "atomic", dependencyScope: "part", count: 1, canonicalPartTypes: ["ket.rw.reading-comprehension"] },
+      { id: "rw-p4", title: "Reading & Writing - Part 4", compositionMode: "atomic", dependencyScope: "part", count: 1, canonicalPartTypes: ["ket.rw.vocabulary-cloze"] },
+      { id: "rw-p5", title: "Reading & Writing - Part 5", compositionMode: "atomic", dependencyScope: "part", count: 1, canonicalPartTypes: ["ket.rw.open-cloze"] },
+      { id: "rw-p6", title: "Reading & Writing - Part 6", compositionMode: "atomic", dependencyScope: "part", count: 1, canonicalPartTypes: ["ket.rw.short-message"] },
+      { id: "rw-p7", title: "Reading & Writing - Part 7", compositionMode: "atomic", dependencyScope: "part", count: 1, canonicalPartTypes: ["ket.rw.picture-story"] },
+      {
+        id: "listening-paper",
+        title: "Listening Paper (Parts 1–5)",
+        compositionMode: "atomic",
+        dependencyScope: "paper",
+        count: 1,
+        canonicalPaperTypes: ["ket.listening.full-paper"],
+        expectedPartCount: 5,
+        expectedCanonicalPartTypes: [
+          "ket.listening.picture-mcq",
+          "ket.listening.note-completion",
+          "ket.listening.long-dialogue-mcq",
+          "ket.listening.short-extract-mcq",
+          "ket.listening.multiple-matching",
+        ],
+      },
     ],
   },
 ];
@@ -266,11 +288,11 @@ export function findBuiltinBlueprint(
 }
 
 /**
- * Finds an enabled compatible Blueprint for a given exam's scope (used when
- * Test Mode defaults to generated composition). Returns null when no enabled
- * blueprint matches (e.g. Certificate exams prior to format verification).
+ * Finds the matching Blueprint for a Hub scope (regardless of whether
+ * `enabledForGeneration` is true), used to display scope metadata and
+ * evaluate Ranked Test availability.
  */
-export function findEnabledBlueprintForScope(scope: {
+export function findBlueprintForScope(scope: {
   category: "certificate" | "school";
   level: string;
   grade?: number;
@@ -278,7 +300,6 @@ export function findEnabledBlueprintForScope(scope: {
 }): ExamBlueprint | null {
   return (
     BUILTIN_BLUEPRINTS.find((bp) => {
-      if (!bp.enabledForGeneration) return false;
       if (bp.category !== scope.category || bp.level !== scope.level) {
         return false;
       }
@@ -288,4 +309,97 @@ export function findEnabledBlueprintForScope(scope: {
       return true;
     }) ?? null
   );
+}
+
+/**
+ * Finds an enabled compatible Blueprint for a given exam's scope.
+ * Returns null when no enabled blueprint matches (e.g. Certificate exams
+ * prior to format verification).
+ */
+export function findEnabledBlueprintForScope(scope: {
+  category: "certificate" | "school";
+  level: string;
+  grade?: number;
+  semester?: number;
+}): ExamBlueprint | null {
+  const bp = findBlueprintForScope(scope);
+  return bp && bp.enabledForGeneration ? bp : null;
+}
+
+/**
+ * Computes the expected total question count for a Blueprint by summing
+ * composable rule counts and resolving atomic part counts from eligible
+ * modules in the registry (when provided).
+ */
+export function estimateBlueprintQuestionCount(
+  blueprint: ExamBlueprint,
+  modules?: readonly {
+    category: string;
+    level: string;
+    grade: number | null;
+    semester: number | null;
+    compositionMode: string;
+    questionCount: number;
+    profile:
+      | { profile: "certificate"; canonicalPartType: string; blueprintCompatibility: string[] }
+      | { profile: "school"; blueprintCompatibility: string[] };
+  }[],
+  paperModules?: readonly {
+    category: string;
+    level: string;
+    canonicalPaperType: string;
+    questionCount: number;
+    totalPoints: number;
+  }[],
+): number {
+  let total = 0;
+  for (const rule of blueprint.parts) {
+    if (rule.dependencyScope === "paper") {
+      const matchingPaper = paperModules?.find((pm) => {
+        if (pm.category !== blueprint.category || pm.level !== blueprint.level) {
+          return false;
+        }
+        if (rule.canonicalPaperTypes && rule.canonicalPaperTypes.length > 0) {
+          return rule.canonicalPaperTypes.includes(pm.canonicalPaperType);
+        }
+        return true;
+      });
+      total += (matchingPaper?.totalPoints ?? matchingPaper?.questionCount ?? 25) * Math.max(1, rule.count);
+      continue;
+    }
+
+    if (rule.compositionMode === "composable") {
+      total += rule.count;
+      continue;
+    }
+
+    const matchingMod = modules?.find((mod) => {
+      if (mod.compositionMode !== "atomic") return false;
+      if (mod.category !== blueprint.category || mod.level !== blueprint.level) {
+        return false;
+      }
+      if (blueprint.grade !== undefined && mod.grade !== blueprint.grade) {
+        return false;
+      }
+      if (blueprint.semester !== undefined && mod.semester !== blueprint.semester) {
+        return false;
+      }
+      if (rule.canonicalPartTypes && rule.canonicalPartTypes.length > 0) {
+        if (mod.profile.profile !== "certificate") return false;
+        if (!rule.canonicalPartTypes.includes(mod.profile.canonicalPartType)) {
+          return false;
+        }
+      }
+      if (rule.compatibilityKeys && rule.compatibilityKeys.length > 0) {
+        const matches = rule.compatibilityKeys.some((k) =>
+          mod.profile.blueprintCompatibility.includes(k),
+        );
+        if (!matches) return false;
+      }
+      return true;
+    });
+
+    total += (matchingMod?.questionCount ?? 5) * Math.max(1, rule.count);
+  }
+  return total;
 }

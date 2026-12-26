@@ -23,6 +23,18 @@ import type { TaxonomyDomain } from "./taxonomy";
 
 export type CompositionMode = "atomic" | "composable";
 
+/** Three-level modular dependency granularity. Paper-level takes precedence. */
+export type DependencyScope = "question" | "part" | "paper";
+
+/** Audio dependency classification discovered during retroactive audit. */
+export type AudioDependencyType =
+  | "none"
+  | "exam-shared"
+  | "paper-shared"
+  | "part-local"
+  | "cross-part"
+  | "uncertain";
+
 /** Independent session & exam-level composition modes (Section 12). */
 export type ExamSessionMode = "practice" | "test";
 export type ExamCompositionMode = "fixed" | "generated";
@@ -53,8 +65,21 @@ export interface MediaDependencies {
   imagePaths: string[];
   hasPassage: boolean;
   hasCoordinates: boolean;
+  hasSpread?: boolean;
   /** Shared dependency bundle key when multiple parts share an audio track or spread. */
   dependencyBundleKey: string | null;
+  /** Granularity scope governing selection precedence (`paper` > `part` > `question`). */
+  dependencyScope: DependencyScope;
+  /** Audio dependency classification for listening/audio-dependent content. */
+  audioDependencyType: AudioDependencyType;
+  /** Playback start offset in seconds when part uses timestamped shared audio. */
+  audioStartSec: number | null;
+  /**
+   * Explicitly true ONLY when separate compatible audio assets, instructions,
+   * and playback dependencies have been verified for independent part selection.
+   * Defaults to false (paper-level atomicity).
+   */
+  independentPartVerified?: boolean;
 }
 
 export interface CertificateMetadataProfile {
@@ -94,6 +119,36 @@ export type ClassificationProfile =
   | CertificateMetadataProfile
   | SchoolMetadataProfile;
 
+/** Indivisible Paper-Level Module (e.g. a complete Listening paper sharing audio). */
+export interface PaperModuleRecord {
+  /** Stable paper module ID: `${level}:${examId}:paper:${paper}`. */
+  paperModuleId: string;
+  source: SourceReference;
+  category: ExamCategory;
+  level: LevelId;
+  paper: CertificateMetadataProfile["paper"];
+  /** Canonical paper type (e.g. `movers.listening.full-paper`). */
+  canonicalPaperType: string;
+  /** Constituent part IDs in exact original source order. */
+  partIds: string[];
+  /** Constituent PartModuleRecord IDs in exact original source order. */
+  partModuleIds: string[];
+  /** Canonical part types in exact original source order. */
+  canonicalPartTypes: string[];
+  partCount: number;
+  questionCount: number;
+  totalPoints: number;
+  /** Shared exam-level or paper-level audio path, if applicable. */
+  sharedAudioPath: string | null;
+  /** Playback timestamps per part in exact original source order. */
+  audioStartOffsets: Array<{ partId: string; audioStartSec: number | null }>;
+  dependencyScope: "paper";
+  mediaDependencies: MediaDependencies;
+  taxonomyTags: string[];
+  auditStatus: MetadataAuditStatus;
+  auditNotes: string[];
+}
+
 /** Reusable Part Module registered from an original ExamPart. */
 export interface PartModuleRecord {
   /** Stable module ID: `${level}:${examId}:${partId}`. */
@@ -111,6 +166,10 @@ export interface PartModuleRecord {
   questionCount: number;
   totalPoints: number;
   compositionMode: CompositionMode;
+  /** Dependency scope (`paper` parts cannot be independently selected by part rules). */
+  dependencyScope: DependencyScope;
+  /** Parent paper module ID when `dependencyScope === "paper"`; null otherwise. */
+  paperModuleId: string | null;
   /** Compatibility key required to merge composable items into one part. */
   compatibilityKey: string | null;
   mediaDependencies: MediaDependencies;
@@ -133,6 +192,10 @@ export interface QuestionBankRecord {
   questionType: Question["type"];
   points: number;
   compositionMode: CompositionMode;
+  /** Dependency scope (`paper` / `part` / `question`). */
+  dependencyScope: DependencyScope;
+  /** Parent paper module ID when `dependencyScope === "paper"`; null otherwise. */
+  paperModuleId: string | null;
   /** Matches PartModuleRecord.compatibilityKey when composable; null when atomic. */
   compatibilityKey: string | null;
   mediaDependencies: MediaDependencies;
@@ -144,15 +207,26 @@ export interface QuestionBankRecord {
   auditNotes: string[];
 }
 
-/** Blueprint rule for one generated exam section/part. */
+/** Blueprint rule for one generated exam section/part or complete paper bundle. */
 export interface BlueprintPartRule {
   id: string;
   title: string;
   /** Optional custom instruction for newly composed parts; atomic modules keep their own. */
   instruction?: string;
   compositionMode: CompositionMode;
-  /** Required number of items (questions for composable; 1 module for atomic). */
+  /**
+   * Dependency scope for this rule. Defaults to `"question"` for composable rules
+   * and `"part"` for atomic rules. Set to `"paper"` for complete Listening papers.
+   */
+  dependencyScope?: DependencyScope;
+  /** Required number of items (questions for composable; 1 module/paper for atomic). */
   count: number;
+  /** Eligible canonical paper types when `dependencyScope === "paper"`. */
+  canonicalPaperTypes?: string[];
+  /** Required number of parts in the selected paper bundle (optional guard). */
+  expectedPartCount?: number;
+  /** Required canonical part types in exact order for a paper bundle (optional guard). */
+  expectedCanonicalPartTypes?: string[];
   /** Eligible canonical part types (Certificate) or compatibility keys (School). */
   canonicalPartTypes?: string[];
   compatibilityKeys?: string[];
@@ -189,6 +263,7 @@ export interface BlueprintPartFeasibility {
   partId: string;
   title: string;
   compositionMode: CompositionMode;
+  dependencyScope: DependencyScope;
   requiredCount: number;
   availableCount: number;
   verifiedAvailableCount: number;
@@ -225,6 +300,7 @@ export interface GeneratedExamProvenance {
   seed: string;
   generatedAt: string;
   sourceExamIds: string[];
+  sourcePaperModuleIds: string[];
   sourceModuleIds: string[];
   sourceQuestionBankIds: string[];
 }
@@ -243,8 +319,10 @@ export interface GeneratedExamInstance {
 
 export interface RegistrySnapshot {
   sourceCount: number;
+  paperCount: number;
   moduleCount: number;
   questionCount: number;
+  paperModules: PaperModuleRecord[];
   modules: PartModuleRecord[];
   questions: QuestionBankRecord[];
   /** Indexed source exams keyed by `${level}:${examId}` for content resolution. */

@@ -17,11 +17,14 @@ import {
   type TaxonomyDomain,
 } from "./taxonomy";
 import type {
+  AudioDependencyType,
   CertificateMetadataProfile,
   CompositionMode,
+  DependencyScope,
   EditorialDifficulty,
   MediaDependencies,
   MetadataAuditStatus,
+  PaperModuleRecord,
   PartModuleRecord,
   QuestionBankRecord,
   SchoolMetadataProfile,
@@ -46,21 +49,108 @@ export function fingerprintInstruction(instruction: string): string {
   return crypto.createHash("sha256").update(normalized).digest("hex").slice(0, 12);
 }
 
+/** Returns true if a part is a Listening section or has any audio dependency. */
+export function isListeningOrAudioPart(part: ExamPart): boolean {
+  return (
+    part.id.toLowerCase().startsWith("l-") ||
+    part.title.toLowerCase().includes("listening") ||
+    Boolean(part.audioPath) ||
+    typeof part.audioStartSec === "number"
+  );
+}
+
+/**
+ * Classifies how a Listening / audio-dependent part depends on audio within
+ * its source exam. Uncertain or shared audio always defaults to paper-level
+ * atomicity unless explicitly verified otherwise.
+ */
+function classifyAudioDependency(
+  exam: ExamData,
+  part: ExamPart,
+  listeningParts: readonly ExamPart[],
+): {
+  audioDependencyType: AudioDependencyType;
+  effectiveAudioPath: string | null;
+  sharedAcrossPaper: boolean;
+} {
+  const isListening = isListeningOrAudioPart(part);
+  if (!isListening) {
+    return {
+      audioDependencyType: "none",
+      effectiveAudioPath: null,
+      sharedAcrossPaper: false,
+    };
+  }
+
+  const effectiveAudioPath = part.audioPath ?? exam.audioPath ?? null;
+  if (!effectiveAudioPath) {
+    return {
+      audioDependencyType: "uncertain",
+      effectiveAudioPath: null,
+      sharedAcrossPaper: true,
+    };
+  }
+
+  const partsUsingSameAudio = listeningParts.filter(
+    (p) => (p.audioPath ?? exam.audioPath ?? null) === effectiveAudioPath,
+  );
+  const hasTimestamps = partsUsingSameAudio.some(
+    (p) => typeof p.audioStartSec === "number",
+  );
+
+  if (partsUsingSameAudio.length > 1) {
+    if (hasTimestamps) {
+      return {
+        audioDependencyType: "cross-part",
+        effectiveAudioPath,
+        sharedAcrossPaper: true,
+      };
+    }
+    if (exam.audioPath && effectiveAudioPath === exam.audioPath) {
+      return {
+        audioDependencyType: "exam-shared",
+        effectiveAudioPath,
+        sharedAcrossPaper: true,
+      };
+    }
+    return {
+      audioDependencyType: "paper-shared",
+      effectiveAudioPath,
+      sharedAcrossPaper: true,
+    };
+  }
+
+  if (exam.audioPath && effectiveAudioPath === exam.audioPath) {
+    return {
+      audioDependencyType: "exam-shared",
+      effectiveAudioPath,
+      sharedAcrossPaper: true,
+    };
+  }
+
+  return {
+    audioDependencyType: "part-local",
+    effectiveAudioPath,
+    sharedAcrossPaper: false,
+  };
+}
+
 function collectMediaDependencies(
   exam: ExamData,
   part: ExamPart,
+  listeningParts: readonly ExamPart[],
+  defaultScope: DependencyScope,
   question?: Question,
 ): MediaDependencies {
   const audioSet = new Set<string>();
   const imageSet = new Set<string>();
 
-  const isListeningPart =
-    part.id.toLowerCase().startsWith("l-") ||
-    part.title.toLowerCase().includes("listening") ||
-    Boolean(part.audioPath);
+  const isListening = isListeningOrAudioPart(part);
+  const audioClass = classifyAudioDependency(exam, part, listeningParts);
 
-  if (part.audioPath) audioSet.add(part.audioPath);
-  else if (isListeningPart && exam.audioPath) audioSet.add(exam.audioPath);
+  if (audioClass.effectiveAudioPath) {
+    audioSet.add(audioClass.effectiveAudioPath);
+  }
 
   if (part.imagePath) imageSet.add(part.imagePath);
   for (const p of part.imagePaths ?? []) {
@@ -83,12 +173,15 @@ function collectMediaDependencies(
   }
 
   const hasPassage = Boolean(part.passage && part.passage.trim().length > 0);
+  const hasSpread = Boolean(part.imagePaths && part.imagePaths.length > 1);
 
-  // Multiple listening parts sharing the same exam-level audio file form a dependency bundle.
+  // Listening/audio-dependent parts default to paper-level atomicity until explicitly verified.
+  const dependencyScope: DependencyScope = isListening ? "paper" : defaultScope;
+
   let dependencyBundleKey: string | null = null;
-  if (isListeningPart && exam.audioPath && !part.audioPath) {
-    dependencyBundleKey = `${exam.level}:${exam.id}:audio:${exam.audioPath}`;
-  } else if (part.imagePath && !question) {
+  if (isListening) {
+    dependencyBundleKey = `${exam.level}:${exam.id}:paper:listening`;
+  } else if ((part.imagePath || hasSpread) && !question) {
     dependencyBundleKey = `${exam.level}:${exam.id}:part-media:${part.id}`;
   }
 
@@ -97,7 +190,13 @@ function collectMediaDependencies(
     imagePaths: [...imageSet],
     hasPassage,
     hasCoordinates,
+    hasSpread,
     dependencyBundleKey,
+    dependencyScope,
+    audioDependencyType: audioClass.audioDependencyType,
+    audioStartSec:
+      typeof part.audioStartSec === "number" ? part.audioStartSec : null,
+    independentPartVerified: false,
   };
 }
 
@@ -471,14 +570,15 @@ const COMPOSABLE_SCHOOL_SECTIONS = new Set<SchoolSectionKind>([
 ]);
 
 /**
- * Retroactively tags an entire ExamData into PartModuleRecords and
- * QuestionBankRecords without mutating or duplicating the source JSON.
+ * Retroactively tags an entire ExamData into PaperModuleRecords, PartModuleRecords,
+ * and QuestionBankRecords without mutating or duplicating the source JSON.
  */
 export function tagExam(
   exam: ExamData,
   origin: SourceOrigin = "bundled",
 ): {
   sourceHash: string;
+  paperModules: PaperModuleRecord[];
   modules: PartModuleRecord[];
   questions: QuestionBankRecord[];
 } {
@@ -490,8 +590,16 @@ export function tagExam(
   const curriculum = category === "school" ? detectSchoolCurriculum(exam) : null;
   const examUnit = category === "school" ? detectExplicitUnit(exam.title) : null;
 
+  const listeningParts = exam.parts.filter((part) => isListeningOrAudioPart(part));
+  const listeningPaperModuleId =
+    listeningParts.length > 0
+      ? `${exam.level}:${exam.id}:paper:listening`
+      : null;
+
+  const paperModules: PaperModuleRecord[] = [];
   const modules: PartModuleRecord[] = [];
   const questions: QuestionBankRecord[] = [];
+  const listeningPartModules: PartModuleRecord[] = [];
 
   for (const part of exam.parts) {
     const moduleId = `${exam.level}:${exam.id}:${part.id}`;
@@ -501,16 +609,32 @@ export function tagExam(
       (sum, q) => sum + questionPointCount(q),
       0,
     );
-    const partMedia = collectMediaDependencies(exam, part);
+    const isListening = isListeningOrAudioPart(part);
     const instructionFingerprint = fingerprintInstruction(part.instruction);
 
     if (category === "certificate") {
       const qualification = exam.level as CertificateLevelId;
-      const { spec, auditStatus, notes } = classifyCertificatePart(
-        qualification,
-        part,
-      );
+      const { spec, auditStatus: baseStatus, notes: baseNotes } =
+        classifyCertificatePart(qualification, part);
       const { valid: partTags } = validateControlledTags(spec.tags);
+
+      const partMedia = collectMediaDependencies(
+        exam,
+        part,
+        listeningParts,
+        "part",
+      );
+      const dependencyScope: DependencyScope = isListening ? "paper" : "part";
+      const paperModuleId = isListening ? listeningPaperModuleId : null;
+
+      const notes = [...baseNotes];
+      let auditStatus: MetadataAuditStatus = baseStatus;
+      if (isListening && partMedia.audioDependencyType === "uncertain") {
+        auditStatus = "needs_review";
+        notes.push(
+          "Listening part has missing or uncertain audio; locked to paper-level atomicity.",
+        );
+      }
 
       // Certificate parts with shared audio, scenes, passages, or book spreads stay atomic.
       const compositionMode: CompositionMode = "atomic";
@@ -526,7 +650,7 @@ export function tagExam(
         blueprintCompatibility: [spec.canonicalPartType],
       };
 
-      modules.push({
+      const modRecord: PartModuleRecord = {
         moduleId,
         source: {
           origin,
@@ -547,16 +671,28 @@ export function tagExam(
         questionCount: part.questions.length,
         totalPoints,
         compositionMode,
+        dependencyScope,
+        paperModuleId,
         compatibilityKey: null,
         mediaDependencies: partMedia,
         taxonomyTags: partTags,
         profile: certProfile,
         auditStatus,
         auditNotes: notes,
-      });
+      };
+      modules.push(modRecord);
+      if (isListening) {
+        listeningPartModules.push(modRecord);
+      }
 
       for (const question of part.questions) {
-        const qMedia = collectMediaDependencies(exam, part, question);
+        const qMedia = collectMediaDependencies(
+          exam,
+          part,
+          listeningParts,
+          "part",
+          question,
+        );
         questions.push({
           bankId: `${moduleId}:${question.id}`,
           moduleId,
@@ -575,6 +711,8 @@ export function tagExam(
           questionType: question.type,
           points: questionPointCount(question),
           compositionMode,
+          dependencyScope,
+          paperModuleId,
           compatibilityKey: null,
           mediaDependencies: qMedia,
           skill: spec.skill,
@@ -590,11 +728,18 @@ export function tagExam(
 
     // School exam classification
     const sectionKind = detectSchoolSectionKind(part);
+    const provisionalMedia = collectMediaDependencies(
+      exam,
+      part,
+      listeningParts,
+      "part",
+    );
     const hasSharedContext =
-      partMedia.hasPassage ||
-      partMedia.hasCoordinates ||
-      partMedia.audioPaths.length > 0 ||
-      partMedia.imagePaths.length > 0;
+      provisionalMedia.hasPassage ||
+      provisionalMedia.hasCoordinates ||
+      provisionalMedia.audioPaths.length > 0 ||
+      provisionalMedia.imagePaths.length > 0 ||
+      isListening;
     const uniformQuestionType = questionTypes.length === 1;
     const isComposable =
       !hasSharedContext &&
@@ -602,8 +747,24 @@ export function tagExam(
       COMPOSABLE_SCHOOL_SECTIONS.has(sectionKind);
 
     const compositionMode: CompositionMode = isComposable ? "composable" : "atomic";
+    const dependencyScope: DependencyScope = isListening
+      ? "paper"
+      : isComposable
+        ? "question"
+        : "part";
+    const paperModuleId = isListening ? listeningPaperModuleId : null;
+    const partMedia = collectMediaDependencies(
+      exam,
+      part,
+      listeningParts,
+      dependencyScope,
+    );
+
     const auditStatus: MetadataAuditStatus =
-      sectionKind === "unknown" ? "needs_review" : "classified";
+      sectionKind === "unknown" ||
+      (isListening && partMedia.audioDependencyType === "uncertain")
+        ? "needs_review"
+        : "classified";
     const auditNotes: string[] =
       sectionKind === "unknown"
         ? [`Unrecognized school section "${part.title}"; defaulted to atomic.`]
@@ -660,8 +821,16 @@ export function tagExam(
         questionType: question.type,
         points: questionPointCount(question),
         compositionMode,
+        dependencyScope,
+        paperModuleId,
         compatibilityKey,
-        mediaDependencies: collectMediaDependencies(exam, part, question),
+        mediaDependencies: collectMediaDependencies(
+          exam,
+          part,
+          listeningParts,
+          dependencyScope,
+          question,
+        ),
         skill: sem.skill,
         taxonomyTags: validTags,
         difficulty: sem.difficulty,
@@ -697,7 +866,7 @@ export function tagExam(
       blueprintCompatibility: [compatibilityKey ?? atomicBlueprintKey],
     };
 
-    modules.push({
+    const schoolMod: PartModuleRecord = {
       moduleId,
       source: {
         origin,
@@ -718,14 +887,118 @@ export function tagExam(
       questionCount: part.questions.length,
       totalPoints,
       compositionMode,
+      dependencyScope,
+      paperModuleId,
       compatibilityKey,
       mediaDependencies: partMedia,
       taxonomyTags: partTags,
       profile: partProfile,
       auditStatus,
       auditNotes,
+    };
+    modules.push(schoolMod);
+    if (isListening) {
+      listeningPartModules.push(schoolMod);
+    }
+  }
+
+  // Register complete Listening paper as one indivisible paper-level dependency bundle.
+  if (listeningPaperModuleId && listeningPartModules.length > 0) {
+    const audioPaths = [
+      ...new Set(
+        listeningPartModules.flatMap((m) => m.mediaDependencies.audioPaths),
+      ),
+    ];
+    const imagePaths = [
+      ...new Set(
+        listeningPartModules.flatMap((m) => m.mediaDependencies.imagePaths),
+      ),
+    ];
+    const tagSet = new Set<string>(
+      listeningPartModules.flatMap((m) => m.taxonomyTags),
+    );
+    const audioStartOffsets = listeningParts.map((p) => ({
+      partId: p.id,
+      audioStartSec: typeof p.audioStartSec === "number" ? p.audioStartSec : null,
+    }));
+
+    const sharedAudioPath =
+      exam.audioPath ?? (audioPaths.length === 1 ? audioPaths[0] : null);
+    const hasUncertain = listeningPartModules.some(
+      (m) => m.mediaDependencies.audioDependencyType === "uncertain",
+    );
+    const hasCrossPart = listeningPartModules.some(
+      (m) => m.mediaDependencies.audioDependencyType === "cross-part",
+    );
+    const paperAudioType: AudioDependencyType = hasUncertain
+      ? "uncertain"
+      : hasCrossPart
+        ? "cross-part"
+        : exam.audioPath
+          ? "exam-shared"
+          : audioPaths.length === 1 && listeningPartModules.length > 1
+            ? "paper-shared"
+            : "part-local";
+
+    const paperAuditStatus: MetadataAuditStatus = listeningPartModules.some(
+      (m) => m.auditStatus === "needs_review",
+    )
+      ? "needs_review"
+      : "classified";
+
+    paperModules.push({
+      paperModuleId: listeningPaperModuleId,
+      source: {
+        origin,
+        level: exam.level,
+        examId: exam.id,
+        partId: "paper:listening",
+        sourceHash,
+      },
+      category,
+      level: exam.level,
+      paper: "listening",
+      canonicalPaperType: `${exam.level}.listening.full-paper`,
+      partIds: listeningParts.map((p) => p.id),
+      partModuleIds: listeningPartModules.map((m) => m.moduleId),
+      canonicalPartTypes: listeningPartModules.map((m) =>
+        m.profile.profile === "certificate"
+          ? m.profile.canonicalPartType
+          : m.moduleId,
+      ),
+      partCount: listeningPartModules.length,
+      questionCount: listeningPartModules.reduce(
+        (sum, m) => sum + m.questionCount,
+        0,
+      ),
+      totalPoints: listeningPartModules.reduce(
+        (sum, m) => sum + m.totalPoints,
+        0,
+      ),
+      sharedAudioPath,
+      audioStartOffsets,
+      dependencyScope: "paper",
+      mediaDependencies: {
+        audioPaths,
+        imagePaths,
+        hasPassage: listeningPartModules.some((m) => m.mediaDependencies.hasPassage),
+        hasCoordinates: listeningPartModules.some(
+          (m) => m.mediaDependencies.hasCoordinates,
+        ),
+        hasSpread: listeningPartModules.some((m) =>
+          Boolean(m.mediaDependencies.hasSpread),
+        ),
+        dependencyBundleKey: listeningPaperModuleId,
+        dependencyScope: "paper",
+        audioDependencyType: paperAudioType,
+        audioStartSec: audioStartOffsets[0]?.audioStartSec ?? null,
+        independentPartVerified: false,
+      },
+      taxonomyTags: [...tagSet],
+      auditStatus: paperAuditStatus,
+      auditNotes: listeningPartModules.flatMap((m) => m.auditNotes),
     });
   }
 
-  return { sourceHash, modules, questions };
+  return { sourceHash, paperModules, modules, questions };
 }

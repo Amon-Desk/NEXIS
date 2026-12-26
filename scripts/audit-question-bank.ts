@@ -1,8 +1,10 @@
+import path from "node:path";
 import { BUILTIN_BLUEPRINTS } from "@/lib/modular/blueprints";
 import {
   compileExamFromBlueprint,
   evaluateBlueprintFeasibility,
 } from "@/lib/modular/compiler";
+import { auditListeningDependencies } from "@/lib/modular/listeningAudit";
 import {
   buildClassificationCoverageReport,
   summarizeRegistry,
@@ -28,6 +30,7 @@ async function main() {
   console.log("=== NEXIS Question Bank Retroactive Tagging Audit ===");
   console.log(`Controlled taxonomy nodes : ${CONTROLLED_TAXONOMY.length}`);
   console.log(`Indexed source exams      : ${summary.sourceCount}`);
+  console.log(`Listening paper bundles   : ${summary.paperCount}`);
   console.log(`Part modules              : ${summary.moduleCount} (atomic=${summary.atomicModules}, composable=${summary.composableModules}, needs_review=${summary.needsReviewModules})`);
   console.log(`Question bank records     : ${summary.questionCount} (atomic=${summary.atomicQuestions}, composable=${summary.composableQuestions}, needs_review=${summary.needsReviewQuestions})`);
   console.log(`Classification coverage   : modules=${coverage.classifiedModulePct}% classified / ${coverage.verifiedModulePct}% verified | questions=${coverage.classifiedQuestionPct}% classified / ${coverage.verifiedQuestionPct}% verified`);
@@ -54,7 +57,20 @@ async function main() {
     }
   }
 
-  if (invalidTagCount > 0 || failures > 0) {
+  const listeningAudit = auditListeningDependencies(
+    [...registry.sourceExams.values()].map((entry) => entry.exam),
+    { publicDir: path.join(process.cwd(), "public") },
+  );
+  console.log("\n=== Retroactive Listening Paper Dependency Audit ===");
+  console.log(
+    `Audited audio-dependent exams : ${listeningAudit.auditedExams} | Paper bundles registered: ${listeningAudit.registeredPaperBundles} | Status: ${listeningAudit.passed ? "PASS" : "FAIL"}`,
+  );
+  console.log(`By audio dependency type      :`, listeningAudit.byAudioDependencyType);
+  for (const issue of listeningAudit.issues) {
+    console.error(`[LISTENING AUDIT ISSUE] ${issue}`);
+  }
+
+  if (invalidTagCount > 0 || failures > 0 || !listeningAudit.passed) {
     process.exitCode = 1;
   }
 }

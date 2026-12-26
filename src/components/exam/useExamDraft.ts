@@ -90,6 +90,12 @@ function parseDraft(raw: string | null): ExamDraft | null {
         ? candidate.generatedExam
         : undefined;
 
+    const rankedSessionToken =
+      typeof candidate.rankedSessionToken === "string" &&
+      candidate.rankedSessionToken.trim().length > 0
+        ? candidate.rankedSessionToken.trim()
+        : undefined;
+
     return {
       studentName: candidate.studentName as string,
       className: candidate.className as string,
@@ -102,6 +108,7 @@ function parseDraft(raw: string | null): ExamDraft | null {
       flaggedQuestionIds,
       compositionMode,
       ...(generatedExam ? { generatedExam } : {}),
+      ...(rankedSessionToken ? { rankedSessionToken } : {}),
     };
   } catch {
     return null;

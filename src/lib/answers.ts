@@ -2,8 +2,6 @@ import {
   filledNonExampleZones,
   placedNonExampleLabels,
   questionPointCount,
-  scorableColorZones,
-  scorablePinLabels,
 } from "@/lib/imageScoring";
 import type {
   ExamData,
@@ -38,13 +36,13 @@ export function questionAnsweredPoints(
   if (question.type === "image_pin_matching") {
     return Math.min(
       placedNonExampleLabels(question, answer),
-      scorablePinLabels(question).length,
+      questionPointCount(question),
     );
   }
   if (question.type === "image_color_drop") {
     return Math.min(
       filledNonExampleZones(question, answer),
-      scorableColorZones(question).length,
+      questionPointCount(question),
     );
   }
   return isAnswerFilled(answer) ? questionPointCount(question) : 0;

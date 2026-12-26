@@ -1,6 +1,4 @@
-import { getAllCatalogs, getSchoolCatalog } from "@/lib/catalog";
-import { isSchoolGrade, isSchoolSemester } from "@/lib/category";
-import { detectExamLevel, detectSchoolScope } from "@/lib/leaderboardLevel";
+import { findBlueprintForScope } from "@/lib/modular/blueprints";
 import { supabaseRequest } from "@/lib/server/supabase";
 import type { LeaderboardEntry, LeaderboardRange } from "@/lib/types/hub";
 import type {
@@ -10,60 +8,59 @@ import type {
 } from "@/types/exam";
 
 /**
- * Public Hub leaderboard backed by `exam_results`. Server-only: the query runs
- * with the service-role key, so no RLS policy is needed for students to read
- * the anonymised top list through `/api/hub/leaderboard`.
+ * Dedicated Ranked Test Leaderboard backed by `exam_results`.
+ *
+ * Server-only: reads with service_role so no public RLS policy is needed.
+ * Strictly filters for server-graded, generated Ranked Test submissions
+ * (`is_ranked=true`, `server_graded=true`, `composition_mode='generated'`)
+ * matching the active Hub scope's Blueprint. Never mixes historical fixed-exam
+ * results and never exposes teacher emails, class info, submission codes, or
+ * private identity keys.
  */
 
-/** Only the columns the leaderboard renders. */
 const LEADERBOARD_COLUMNS =
-  "student_name,student_class,score,total_questions,percentage,duration_seconds,exam_id,exam_title,submitted_at";
+  "id,student_name,score,total_questions,percentage,duration_seconds,exam_id,exam_title,blueprint_id,blueprint_version,ranked_student_key,submitted_at";
 
-/** How many attempts are pulled before picking each student's best one. */
 const FETCH_LIMIT = 500;
-
-/** Number of ranked rows returned to the Hub. */
 export const LEADERBOARD_SIZE = 10;
-
-/** Length of the "this week" window in days. */
 const WEEK_DAYS = 7;
 
 export type LeaderboardFilter =
   | { category: "certificate"; level: CertificateLevelId }
   | { category: "school"; grade: SchoolGrade; semester: SchoolSemester };
 
-/** Subset of `exam_results` used here; malformed values are tolerated. */
-interface LeaderboardRow {
+interface RankedLeaderboardRow {
+  id?: string | null;
   student_name?: string | null;
-  student_class?: string | null;
   score?: number | null;
   total_questions?: number | null;
   percentage?: number | null;
   duration_seconds?: number | null;
   exam_id?: string | null;
   exam_title?: string | null;
+  blueprint_id?: string | null;
+  blueprint_version?: number | null;
+  ranked_student_key?: string | null;
   submitted_at?: string | null;
 }
 
-type ExamScopeMeta =
-  | { category: "certificate"; level: CertificateLevelId }
-  | { category: "school"; grade: SchoolGrade; semester: SchoolSemester };
-
-interface Candidate {
-  scope: ExamScopeMeta | null;
+export interface RankedCandidate {
+  /** Reliable server-side identity key; never returned to clients. */
+  identityKey: string;
   studentName: string;
-  studentClass: string | null;
   score: number;
   total: number;
-  /** 0-100 score rate used for ranking. */
-  rate: number;
+  /** Normalized 0–100 score percentage (primary ranking criterion). */
+  percentage: number;
   examId: string;
   examTitle: string | null;
+  blueprintId: string | null;
+  blueprintVersion: number | null;
+  /** Informational metadata only — never used as primary rank criterion. */
   durationSeconds: number | null;
   submittedAt: string;
 }
 
-/** Numeric column value, tolerating PostgREST strings but never `null`. */
 function toFiniteNumber(value: unknown): number | null {
   if (typeof value === "number") return Number.isFinite(value) ? value : null;
   if (typeof value === "string" && value.trim() !== "") {
@@ -73,79 +70,12 @@ function toFiniteNumber(value: unknown): number | null {
   return null;
 }
 
-async function buildCatalogScopeLookup(): Promise<Map<string, ExamScopeMeta>> {
-  const map = new Map<string, ExamScopeMeta>();
-  try {
-    const [certCatalogs, schoolCatalog] = await Promise.all([
-      getAllCatalogs(),
-      getSchoolCatalog(),
-    ]);
-    for (const [level, items] of Object.entries(certCatalogs) as [
-      CertificateLevelId,
-      { id: string }[],
-    ][]) {
-      for (const item of items) {
-        map.set(item.id.toLowerCase(), { category: "certificate", level });
-      }
-    }
-    for (const item of schoolCatalog) {
-      if (isSchoolGrade(item.grade) && isSchoolSemester(item.semester)) {
-        map.set(item.id.toLowerCase(), {
-          category: "school",
-          grade: item.grade,
-          semester: item.semester,
-        });
-      }
-    }
-  } catch {
-    // Fall back to id/title heuristics if catalog read fails.
-  }
-  return map;
+function normalizePct(score: number, total: number, stored: number | null): number {
+  const raw = stored !== null ? stored : (score / total) * 100;
+  return Math.round(raw * 10) / 10;
 }
 
-function resolveCandidateScope(
-  examId: string,
-  examTitle: string | null,
-  lookup: Map<string, ExamScopeMeta>,
-): ExamScopeMeta | null {
-  const known = lookup.get(examId.toLowerCase());
-  if (known) return known;
-
-  const school = detectSchoolScope(examId, examTitle);
-  if (school) {
-    return {
-      category: "school",
-      grade: school.grade,
-      semester: school.semester,
-    };
-  }
-
-  const level = detectExamLevel(examId, examTitle);
-  if (level) {
-    return { category: "certificate", level };
-  }
-
-  return null;
-}
-
-function matchesFilter(
-  scope: ExamScopeMeta | null,
-  filter: LeaderboardFilter,
-): boolean {
-  if (!scope || scope.category !== filter.category) return false;
-  if (filter.category === "certificate" && scope.category === "certificate") {
-    return scope.level === filter.level;
-  }
-  if (filter.category === "school" && scope.category === "school") {
-    return scope.grade === filter.grade && scope.semester === filter.semester;
-  }
-  return false;
-}
-
-function toCandidate(
-  row: LeaderboardRow,
-  lookup: Map<string, ExamScopeMeta>,
-): Candidate | null {
+function toRankedCandidate(row: RankedLeaderboardRow): RankedCandidate | null {
   const studentName = row.student_name?.trim();
   const examId = row.exam_id?.trim();
   const submittedAt = row.submitted_at?.trim();
@@ -156,77 +86,136 @@ function toCandidate(
   if (score === null || total === null || total <= 0) return null;
 
   const storedPercentage = toFiniteNumber(row.percentage);
-  const rate = storedPercentage ?? (score / total) * 100;
+  const percentage = normalizePct(score, total, storedPercentage);
+
+  // Never assume identical display names represent the same student:
+  // only deduplicate when a reliable server-computed `ranked_student_key` exists.
+  const identityKey = row.ranked_student_key?.trim()
+    ? `key:${row.ranked_student_key.trim()}`
+    : `row:${row.id ?? `${examId}:${submittedAt}`}`;
 
   return {
-    scope: resolveCandidateScope(examId, row.exam_title ?? null, lookup),
+    identityKey,
     studentName,
-    studentClass: row.student_class?.trim() || null,
     score,
     total,
-    rate,
+    percentage,
     examId,
     examTitle: row.exam_title ?? null,
+    blueprintId: row.blueprint_id ?? null,
+    blueprintVersion: toFiniteNumber(row.blueprint_version),
     durationSeconds: toFiniteNumber(row.duration_seconds),
     submittedAt,
   };
 }
 
-/** Higher rate wins; equal rates fall back to the higher raw score. */
-function isBetterAttempt(next: Candidate, current: Candidate): boolean {
-  if (next.rate !== current.rate) return next.rate > current.rate;
-  if (next.score !== current.score) return next.score > current.score;
-  return Date.parse(next.submittedAt) > Date.parse(current.submittedAt);
+/** Higher normalized percentage wins; equal percentages keep the earliest achievement. */
+function isBetterRankedAttempt(
+  next: RankedCandidate,
+  current: RankedCandidate,
+): boolean {
+  if (next.percentage !== current.percentage) {
+    return next.percentage > current.percentage;
+  }
+  if (next.score !== current.score) {
+    return next.score > current.score;
+  }
+  return Date.parse(next.submittedAt) < Date.parse(current.submittedAt);
 }
 
-/** Best attempt per student, ignoring case so `An` and `an` are one student. */
-function bestPerStudent(candidates: Candidate[]): Candidate[] {
-  const best = new Map<string, Candidate>();
+/**
+ * Selects each student's best eligible result using their reliable server-side
+ * `identityKey`. Distinct students with identical display names stay separate.
+ */
+export function selectBestPerIdentity(
+  candidates: readonly RankedCandidate[],
+): RankedCandidate[] {
+  const best = new Map<string, RankedCandidate>();
 
   for (const candidate of candidates) {
-    const key = `${candidate.studentName.toLowerCase()}|${(candidate.studentClass ?? "").toLowerCase()}`;
-    const current = best.get(key);
-    if (!current || isBetterAttempt(candidate, current)) {
-      best.set(key, candidate);
+    const current = best.get(candidate.identityKey);
+    if (!current || isBetterRankedAttempt(candidate, current)) {
+      best.set(candidate.identityKey, candidate);
     }
   }
 
   return [...best.values()];
 }
 
-function rankEntries(candidates: Candidate[]): LeaderboardEntry[] {
-  return [...candidates]
-    .sort(
-      (a, b) =>
-        b.rate - a.rate ||
-        b.score - a.score ||
-        Date.parse(a.submittedAt) - Date.parse(b.submittedAt),
-    )
-    .slice(0, LEADERBOARD_SIZE)
-    .map((candidate, index) => ({
-      rank: index + 1,
+/**
+ * Ranks deduplicated candidates by normalized score percentage.
+ * Tied percentages share the same rank (standard competition ranking: 1, 1, 3).
+ * Elapsed time is informational metadata only and never breaks ties.
+ */
+export function rankLeaderboardCandidates(
+  candidates: readonly RankedCandidate[],
+  limit: number = LEADERBOARD_SIZE,
+): LeaderboardEntry[] {
+  const sorted = [...candidates].sort((a, b) => {
+    if (b.percentage !== a.percentage) return b.percentage - a.percentage;
+    return Date.parse(a.submittedAt) - Date.parse(b.submittedAt);
+  });
+
+  const entries: LeaderboardEntry[] = [];
+  let currentRank = 1;
+
+  for (let i = 0; i < sorted.length && entries.length < limit; i += 1) {
+    const candidate = sorted[i];
+    if (i > 0 && candidate.percentage < sorted[i - 1].percentage) {
+      currentRank = i + 1;
+    }
+
+    entries.push({
+      rank: currentRank,
       studentName: candidate.studentName,
-      studentClass: candidate.studentClass,
       score: candidate.score,
       total: candidate.total,
-      percentage: Math.round(candidate.rate * 10) / 10,
+      percentage: candidate.percentage,
       examId: candidate.examId,
       examTitle: candidate.examTitle,
+      blueprintId: candidate.blueprintId,
+      blueprintVersion: candidate.blueprintVersion,
       durationSeconds: candidate.durationSeconds,
       submittedAt: candidate.submittedAt,
-    }));
+    });
+  }
+
+  return entries;
 }
 
-/** Top `LEADERBOARD_SIZE` best-per-student scores of one category scope and window. */
+/**
+ * Top `LEADERBOARD_SIZE` best-per-student Ranked Test results for the active
+ * Hub scope (compatible Blueprint + version) and ranking window.
+ */
 export async function fetchLeaderboard(
   filter: LeaderboardFilter,
   range: LeaderboardRange,
   now: number = Date.now(),
 ): Promise<LeaderboardEntry[]> {
+  const blueprint = findBlueprintForScope(
+    filter.category === "school"
+      ? {
+          category: "school",
+          level: "school",
+          grade: filter.grade,
+          semester: filter.semester,
+        }
+      : { category: "certificate", level: filter.level },
+  );
+
+  // If no compatible Blueprint exists for this Hub scope, no ranked entries exist.
+  if (!blueprint) {
+    return [];
+  }
+
   const query = [
     `select=${LEADERBOARD_COLUMNS}`,
-    // Score rates decide the rank; the DB order only shapes the fetched slice.
-    "order=percentage.desc.nullslast,score.desc,submitted_at.desc",
+    "is_ranked=eq.true",
+    "server_graded=eq.true",
+    "composition_mode=eq.generated",
+    `blueprint_id=eq.${encodeURIComponent(blueprint.blueprintId)}`,
+    `blueprint_version=eq.${blueprint.version}`,
+    "order=percentage.desc.nullslast,submitted_at.asc",
     `limit=${FETCH_LIMIT}`,
   ];
 
@@ -235,18 +224,14 @@ export async function fetchLeaderboard(
     query.push(`submitted_at=gte.${encodeURIComponent(since)}`);
   }
 
-  const [rows, lookup] = await Promise.all([
-    supabaseRequest<LeaderboardRow[]>({
-      method: "GET",
-      path: `exam_results?${query.join("&")}`,
-    }),
-    buildCatalogScopeLookup(),
-  ]);
+  const rows = await supabaseRequest<RankedLeaderboardRow[]>({
+    method: "GET",
+    path: `exam_results?${query.join("&")}`,
+  });
 
   const candidates = (rows ?? [])
-    .map((row) => toCandidate(row, lookup))
-    .filter((candidate): candidate is Candidate => candidate !== null)
-    .filter((candidate) => matchesFilter(candidate.scope, filter));
+    .map((row) => toRankedCandidate(row))
+    .filter((candidate): candidate is RankedCandidate => candidate !== null);
 
-  return rankEntries(bestPerStudent(candidates));
+  return rankLeaderboardCandidates(selectBestPerIdentity(candidates));
 }
