@@ -10,7 +10,10 @@ import {
 } from "@/lib/category";
 import { examCacheTag, isExamData } from "@/lib/exams";
 import { buildExamHealthReport } from "@/lib/pipeline/healthReport";
-import { getSession } from "@/lib/server/auth";
+import {
+  requireAuthenticatedTeacher,
+  studioUnauthorizedResponse,
+} from "@/lib/server/studioAuth";
 import {
   createExamFile,
   isLevelId,
@@ -27,20 +30,13 @@ function localAssetExists(objectKey: string): boolean {
   return fs.existsSync(path.join(PUBLIC_ROOT, clean));
 }
 
-function unauthorized(): Response {
-  return Response.json(
-    { error: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại." },
-    { status: 401 },
-  );
-}
-
 function badRequest(error: string): Response {
   return Response.json({ error }, { status: 400 });
 }
 
 export async function GET() {
-  const session = await getSession();
-  if (!session) return unauthorized();
+  const teacher = await requireAuthenticatedTeacher();
+  if (!teacher) return studioUnauthorizedResponse();
 
   try {
     const exams = await listExamFiles();
@@ -55,8 +51,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const session = await getSession();
-  if (!session) return unauthorized();
+  const teacher = await requireAuthenticatedTeacher();
+  if (!teacher) return studioUnauthorizedResponse();
 
   try {
     const body = await parseJsonBody(request);

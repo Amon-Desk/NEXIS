@@ -62,7 +62,7 @@ export async function POST(request: Request) {
     const reportCode = await generateUniqueReportCode();
     if (!reportCode) {
       return Response.json(
-        { error: "Không tạo được mã báo cáo. Vui lòng thử lại." },
+        { error: "Không tạo được mã nộp bài. Vui lòng thử lại." },
         { status: 500 },
       );
     }
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
       return Response.json({ error: CREATE_FAILED }, { status: 500 });
     }
 
-    await setSessionCookie(teacher.id);
+    await setSessionCookie(teacher.id, 1);
     const payload: TeacherResponse = { teacher };
     return Response.json(payload, { status: 201 });
   } catch (error) {
@@ -86,7 +86,7 @@ export async function POST(request: Request) {
       return Response.json(
         {
           error: isReportCode
-            ? "Mã báo cáo vừa bị trùng. Vui lòng thử lại."
+            ? "Mã nộp bài vừa bị trùng. Vui lòng thử lại."
             : EMAIL_TAKEN,
         },
         { status: 409 },

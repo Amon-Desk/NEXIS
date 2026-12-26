@@ -1,9 +1,15 @@
 import crypto from "node:crypto";
+import { verifySubmissionToken } from "@/lib/server/auth";
 import { forwardToSheets } from "@/lib/server/sheets";
 import { supabaseRequest } from "@/lib/server/supabase";
-import { findTeacherTarget } from "@/lib/server/teachers";
+import {
+  findTeacherTargetById,
+  findTeacherTargetByIdAndCode,
+  type TeacherTarget,
+} from "@/lib/server/teachers";
 import {
   asPlainObject,
+  normalizeLegacyReportCode,
   normalizeReportCode,
   normalizeText,
   normalizeTimestamp,
@@ -14,7 +20,7 @@ import type { SubmitResponse } from "@/lib/types/studio";
 import type { SubmitPayload } from "@/types/exam";
 
 const TEACHER_MISMATCH_ERROR =
-  "Không tìm thấy giáo viên hoặc mã báo bài đã thay đổi. Hỏi giáo viên mã nộp bài mới.";
+  "Không tìm thấy giáo viên hoặc tài khoản giáo viên không còn hoạt động. Hỏi giáo viên mã nộp bài mới.";
 
 /** Validated `result` object posted by the exam room. */
 interface SubmissionFields {
@@ -37,23 +43,22 @@ function invalid(error: string): Response {
 }
 
 /**
- * Validates the graded result payload; null when the required `studentName`
- * or the structural `examId` is missing.
+ * Validates the graded result payload for Test Mode; null when required
+ * `studentName`, `className`, or structural `examId` is missing or whitespace-only.
  */
 function parseSubmission(raw: unknown): SubmissionFields | null {
   const result = asPlainObject(raw);
   if (!result) return null;
 
-  // `studentName` is the only field the student must fill in. Class and
-  // teacher name stay optional and fall back to empty strings.
   const studentName = normalizeText(result.studentName, 120);
+  const className = normalizeText(result.className, 60);
   const examId = normalizeText(result.examId, 120);
-  if (!studentName || !examId) return null;
+  if (!studentName || !className || !examId) return null;
 
   return {
     timestamp: normalizeTimestamp(result.timestamp) ?? new Date().toISOString(),
     studentName,
-    className: normalizeText(result.className, 60),
+    className,
     examId,
     examTitle: normalizeText(result.examTitle, 200),
     score: Math.max(0, toFiniteNumber(result.score, 0)),
@@ -97,14 +102,14 @@ function buildClientSubmissionId(
   return `auto-${fingerprint}`;
 }
 
-/** Builds the exact JSON row the existing Google Sheet webhook expects. */
+/** Builds the JSON row the teacher's Google Sheet webhook expects. */
 function buildSheetPayload(
-  teacherName: string,
+  teacher: TeacherTarget,
   fields: SubmissionFields,
 ): SubmitPayload {
   return {
     timestamp: fields.timestamp,
-    teacherName,
+    teacherName: teacher.name,
     studentName: fields.studentName,
     className: fields.className,
     examId: fields.examId,
@@ -113,7 +118,39 @@ function buildSheetPayload(
     total: fields.total,
     durationSec: fields.durationSec,
     wrongQuestions: fields.wrongQuestions,
+    ...(teacher.sheets_worksheet_name
+      ? { sheetName: teacher.sheets_worksheet_name }
+      : {}),
   };
+}
+
+/**
+ * Resolves the authoritative active teacher target:
+ * 1. Primary: verified signed `submissionToken` -> immutable `teacherId`
+ *    (remains valid even if the teacher renamed themselves or rotated their code mid-exam).
+ * 2. Fallback: in-progress legacy drafts without a token -> `teacherId` + current
+ *    5-char code or archived legacy/retired code in `teacher_code_history`.
+ * Never resolves deleted accounts and never reroutes to another teacher.
+ */
+async function resolveSubmissionTeacher(
+  body: Record<string, unknown>,
+): Promise<TeacherTarget | null> {
+  const tokenRaw =
+    typeof body.submissionToken === "string" ? body.submissionToken.trim() : "";
+  if (tokenRaw) {
+    const tokenPayload = verifySubmissionToken(tokenRaw);
+    if (!tokenPayload) return null;
+    return findTeacherTargetById(tokenPayload.teacherId);
+  }
+
+  const teacherId =
+    typeof body.teacherId === "string" ? body.teacherId.trim() : "";
+  const code =
+    normalizeReportCode(body.reportCode) ??
+    normalizeLegacyReportCode(body.reportCode);
+  if (!teacherId || !code) return null;
+
+  return findTeacherTargetByIdAndCode(teacherId, code);
 }
 
 export async function POST(request: Request) {
@@ -124,13 +161,7 @@ export async function POST(request: Request) {
     const fields = parseSubmission(body.result);
     if (!fields) return invalid("Dữ liệu bài làm không hợp lệ.");
 
-    const teacherId =
-      typeof body.teacherId === "string" ? body.teacherId.trim() : "";
-    const reportCode = normalizeReportCode(body.reportCode);
-    const teacher = reportCode
-      ? await findTeacherTarget(teacherId, reportCode)
-      : null;
-
+    const teacher = await resolveSubmissionTeacher(body);
     if (!teacher) {
       const mismatch: SubmitResponse = {
         ok: false,
@@ -184,7 +215,7 @@ export async function POST(request: Request) {
     // A Sheets failure must never discard a submission saved to Studio.
     const sheets = await forwardToSheets(
       webhookUrl,
-      buildSheetPayload(teacher.name, fields),
+      buildSheetPayload(teacher, fields),
     );
     const response: SubmitResponse = {
       ok: true,

@@ -1,17 +1,34 @@
-import type { SubmitPayload } from "@/types/exam";
+import type {
+  CertificateLevelId,
+  ExamCategory,
+  SchoolGrade,
+  SchoolSemester,
+  SubmitPayload,
+} from "@/types/exam";
 
 /**
- * Shared types for Teacher Studio and student teacher-code verification.
+ * Shared types for Teacher Studio and student submission-code verification.
  * Safe to import from both server and client code.
  */
 
-/** Teacher row returned to the browser; never includes `pin_hash`. */
+export type SheetsConnectionStatus = "connected" | "error";
+
+/** Teacher row returned to the browser; never includes `pin_hash` or tokens. */
 export interface TeacherProfile {
   id: string;
   name: string;
   email: string;
   report_code: string;
   sheets_webhook_url: string | null;
+  sheets_spreadsheet_url: string | null;
+  sheets_worksheet_name: string | null;
+  sheets_last_tested_at: string | null;
+  sheets_last_test_status: SheetsConnectionStatus | null;
+  sheets_last_test_error: string | null;
+  pref_default_category: ExamCategory;
+  pref_default_cert_level: CertificateLevelId;
+  pref_default_school_grade: SchoolGrade;
+  pref_default_school_semester: SchoolSemester;
   created_at: string;
   updated_at: string;
 }
@@ -21,11 +38,16 @@ export interface TeacherRow extends TeacherProfile {
   pin_hash: string;
 }
 
-/** Teacher columns exposed to students on verification. */
+/**
+ * Minimal teacher info exposed to students on submission-code lookup.
+ * Never includes email, PIN hash, Google Sheets URL or account preferences.
+ */
 export interface PublicTeacher {
   id: string;
   name: string;
   reportCode: string;
+  /** Opaque signed token binding the active exam session to `id`. */
+  token: string;
 }
 
 /** Row shape of `public.exam_results`. */
@@ -55,6 +77,24 @@ export interface VerifyResponse {
   valid: boolean;
   teacher?: PublicTeacher;
   error?: string;
+}
+
+/** Response of `GET /api/studio/account/code/check`. */
+export interface CodeCheckResponse {
+  normalized: string;
+  valid: boolean;
+  available: boolean;
+  isCurrent?: boolean;
+  message: string;
+}
+
+/** Response of `POST /api/studio/sheets/test`. */
+export interface SheetsTestResponse {
+  ok: boolean;
+  connected: boolean;
+  message: string;
+  testedAt: string;
+  teacher?: TeacherProfile;
 }
 
 /** Graded result posted by the exam room; mirrors `SubmitPayload`. */

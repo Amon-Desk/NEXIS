@@ -7,10 +7,30 @@ create table if not exists public.teachers (
   pin_hash text not null,
   report_code text not null unique,
   sheets_webhook_url text,
+  sheets_spreadsheet_url text,
+  sheets_worksheet_name text,
+  sheets_last_tested_at timestamptz,
+  sheets_last_test_status text check (sheets_last_test_status in ('connected', 'error')),
+  sheets_last_test_error text,
+  pref_default_category text not null default 'certificate'
+    check (pref_default_category in ('certificate', 'school')),
+  pref_default_cert_level text not null default 'movers'
+    check (pref_default_cert_level in ('starters', 'movers', 'flyers', 'ket', 'pet', 'ielts')),
+  pref_default_school_grade smallint not null default 1
+    check (pref_default_school_grade between 1 and 12),
+  pref_default_school_semester smallint not null default 1
+    check (pref_default_school_semester in (1, 2)),
+  pending_email text,
+  pending_email_token_hash text,
+  pending_email_expires_at timestamptz,
+  session_version integer not null default 1,
+  deleted_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint teachers_report_code_format check (
-    report_code ~ '^[A-Z0-9]{3}$'
+    report_code ~ '^[A-Z0-9]{5}$'
+    and report_code ~ '[A-Z]'
+    and report_code ~ '[0-9]'
   ),
   constraint teachers_name_not_empty check (
     char_length(btrim(name)) > 0
@@ -19,6 +39,82 @@ create table if not exists public.teachers (
 
 create index if not exists idx_teachers_name_lower
   on public.teachers (lower(btrim(name)));
+
+create index if not exists idx_teachers_active_report_code
+  on public.teachers (report_code)
+  where deleted_at is null;
+
+create table if not exists public.teacher_code_history (
+  code text primary key,
+  teacher_id uuid not null references public.teachers(id) on delete cascade,
+  code_type text not null default 'retired'
+    check (code_type in ('legacy_3char', 'retired', 'deleted')),
+  retired_at timestamptz not null default now()
+);
+
+create index if not exists idx_teacher_code_history_teacher
+  on public.teacher_code_history (teacher_id);
+
+alter table public.teacher_code_history enable row level security;
+grant select, insert, update, delete on public.teacher_code_history to service_role;
+
+-- Atomically soft-deletes a teacher account: scrubs PII, disconnects Sheets,
+-- permanently retires the submission code, increments session_version to revoke
+-- all active sessions, and preserves historical exam_results without broken FKs.
+create or replace function public.delete_teacher_account(p_teacher_id uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_code text;
+begin
+  select report_code into v_code
+  from public.teachers
+  where id = p_teacher_id
+    and deleted_at is null
+  for update;
+
+  if not found then
+    return false;
+  end if;
+
+  insert into public.teacher_code_history (code, teacher_id, code_type, retired_at)
+  values (v_code, p_teacher_id, 'deleted', now())
+  on conflict (code) do update
+    set code_type = 'deleted',
+        retired_at = now();
+
+  update public.teachers
+  set
+    name = 'Tài khoản đã xóa',
+    email = 'deleted+' || p_teacher_id::text || '@deleted.nexis.local',
+    pin_hash = 'DELETED:' || encode(gen_random_bytes(32), 'hex'),
+    sheets_webhook_url = null,
+    sheets_spreadsheet_url = null,
+    sheets_worksheet_name = null,
+    sheets_last_tested_at = null,
+    sheets_last_test_status = null,
+    sheets_last_test_error = null,
+    pending_email = null,
+    pending_email_token_hash = null,
+    pending_email_expires_at = null,
+    pref_default_category = 'certificate',
+    pref_default_cert_level = 'movers',
+    pref_default_school_grade = 1,
+    pref_default_school_semester = 1,
+    session_version = session_version + 1,
+    deleted_at = now()
+  where id = p_teacher_id
+    and deleted_at is null;
+
+  return true;
+end;
+$$;
+
+revoke all on function public.delete_teacher_account(uuid) from public;
+grant execute on function public.delete_teacher_account(uuid) to service_role;
 
 create table if not exists public.exam_results (
   id uuid primary key default gen_random_uuid(),

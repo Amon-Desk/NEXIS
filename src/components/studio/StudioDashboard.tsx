@@ -1,21 +1,31 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import LevelTabs from "@/components/hub/LevelTabs";
 import { useCategoryNav } from "@/components/shared/CategoryContext";
 import CategorySwitch from "@/components/shared/CategorySwitch";
 import SchoolNav from "@/components/shared/SchoolNav";
+import {
+  CheckIcon,
+  CopyIcon,
+  PencilIcon,
+} from "@/components/studio/StudioAccountIcons";
+import type { AccountFocusRequest } from "@/components/studio/StudioAccountProfilePanel";
+import StudioAccountTab from "@/components/studio/StudioAccountTab";
 import StudioCoordinateEditor from "@/components/studio/StudioCoordinateEditor";
 import StudioExamsPanel from "@/components/studio/StudioExamsPanel";
 import StudioExitSlideButton from "@/components/studio/StudioExitSlideButton";
 import StudioPipelinePanel from "@/components/studio/StudioPipelinePanel";
 import StudioResultsTable from "@/components/studio/StudioResultsTable";
-import StudioSettingsCard from "@/components/studio/StudioSettingsCard";
 import StudioTabs, { type StudioTab } from "@/components/studio/StudioTabs";
 import StudioTopBar from "@/components/studio/StudioTopBar";
 import SlideButton from "@/components/ui/SlideButton";
-import { swissMonoClass, swissPanelClass } from "@/components/ui/swissStyles";
+import {
+  swissFocusRing,
+  swissMonoClass,
+  swissPanelClass,
+} from "@/components/ui/swissStyles";
 import {
   CERTIFICATE_LEVELS,
   formatSchoolScope,
@@ -44,9 +54,9 @@ const LOGOUT_FALLBACK_ERROR = "Không đăng xuất được. Vui lòng thử l�
  * discards the App Router's client cache, so the signed-in payload (and the
  * stacked thumb of the sign-out control) can never be restored afterwards.
  */
-function hardNavigateToLogin() {
+function hardNavigateToLogin(deleted = false) {
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-  window.location.assign("/studio/login");
+  window.location.assign(deleted ? "/studio/login?deleted=1" : "/studio/login");
 }
 
 type LoadState =
@@ -62,6 +72,7 @@ export default function StudioDashboard() {
     certificateLevel,
     grade,
     semester,
+    persisted,
     setCategory,
     setCertificateLevel,
     setGrade,
@@ -79,6 +90,11 @@ export default function StudioDashboard() {
   // only way to drop its internal thumb offset without an extra effect.
   const [slideKey, setSlideKey] = useState(0);
   const [activeTab, setActiveTab] = useState<StudioTab>("results");
+  const [accountFocus, setAccountFocus] = useState<AccountFocusRequest | null>(
+    null,
+  );
+  const [headerCopied, setHeaderCopied] = useState(false);
+  const appliedPrefsRef = useRef(false);
 
   const refreshExams = useCallback(async () => {
     setExamsLoading(true);
@@ -108,8 +124,18 @@ export default function StudioDashboard() {
         teacher: outcome.teacher,
         resultsError: outcome.resultsError,
       });
+
+      // Apply teacher's saved default workspace preferences on initial load
+      // when the browser hasn't explicitly overridden them yet.
+      if (!appliedPrefsRef.current && !persisted) {
+        appliedPrefsRef.current = true;
+        setCategory(outcome.teacher.pref_default_category);
+        setCertificateLevel(outcome.teacher.pref_default_cert_level);
+        setGrade(outcome.teacher.pref_default_school_grade);
+        setSemester(outcome.teacher.pref_default_school_semester);
+      }
     },
-    [router],
+    [persisted, router, setCategory, setCertificateLevel, setGrade, setSemester],
   );
 
   useEffect(() => {
@@ -262,8 +288,29 @@ export default function StudioDashboard() {
   }
 
   function handleAccountDeleted() {
-    // Same hard navigation as signing out: the session cookie is already gone.
-    hardNavigateToLogin();
+    setResults([]);
+    setExamList([]);
+    try {
+      window.localStorage.removeItem("nexis:category-nav:v1");
+    } catch {
+      // Ignore blocked storage.
+    }
+    hardNavigateToLogin(true);
+  }
+
+  function handleQuickEdit(field: "name" | "code") {
+    setActiveTab("account");
+    setAccountFocus((prev) => ({ field, seq: (prev?.seq ?? 0) + 1 }));
+  }
+
+  async function handleCopyHeaderCode(code: string) {
+    try {
+      await navigator.clipboard.writeText(code);
+      setHeaderCopied(true);
+      window.setTimeout(() => setHeaderCopied(false), 1800);
+    } catch {
+      // Clipboard API unavailable.
+    }
   }
 
   function handleResultsDeleted(deletedIds: string[]) {
@@ -326,6 +373,7 @@ export default function StudioDashboard() {
     >
       <StudioTopBar
         teacher={{ name: teacher.name, reportCode: teacher.report_code }}
+        onOpenAccount={() => setActiveTab("account")}
       >
         <StudioExitSlideButton
           key={slideKey}
@@ -337,56 +385,96 @@ export default function StudioDashboard() {
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-6 sm:px-6 sm:py-8">
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <h1 className="text-xl font-semibold tracking-tight text-hub-text sm:text-2xl">
-              {teacher.name}
-            </h1>
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-hub-muted">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-xl font-semibold tracking-tight text-hub-text sm:text-2xl">
+                {teacher.name}
+              </h1>
+              <button
+                type="button"
+                onClick={() => handleQuickEdit("name")}
+                aria-label="Chỉnh sửa tên giáo viên"
+                title="Chỉnh sửa tên giáo viên"
+                className={`inline-flex h-7 w-7 items-center justify-center rounded-[2px] border border-hub-border bg-hub-surface text-hub-muted transition-colors hover:border-hub-accent hover:text-hub-text ${swissFocusRing}`}
+              >
+                <PencilIcon className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[13px] text-hub-muted">
               <span>{teacher.email}</span>
               <span aria-hidden="true">·</span>
               <span className="font-mono text-[11px] tracking-[0.12em] uppercase">
-                Mã báo cáo
+                Mã nộp bài
               </span>
-              <span className="font-mono text-[11px] tracking-[0.14em] text-hub-accent tabular-nums">
+              <span className="font-mono text-[11px] font-semibold tracking-[0.16em] text-hub-accent tabular-nums">
                 {teacher.report_code}
               </span>
-            </p>
+              <button
+                type="button"
+                onClick={() => handleQuickEdit("code")}
+                aria-label="Chỉnh sửa mã nộp bài"
+                title="Chỉnh sửa mã nộp bài"
+                className={`inline-flex h-6 w-6 items-center justify-center rounded-[2px] border border-hub-border bg-hub-surface text-hub-muted transition-colors hover:border-hub-accent hover:text-hub-text ${swissFocusRing}`}
+              >
+                <PencilIcon className="h-3 w-3" />
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleCopyHeaderCode(teacher.report_code)}
+                aria-label="Sao chép mã nộp bài"
+                title={headerCopied ? "Đã sao chép" : "Sao chép mã nộp bài"}
+                className={`inline-flex h-6 items-center gap-1 rounded-[2px] border border-hub-border bg-hub-surface px-1.5 font-mono text-[10px] tracking-[0.08em] text-hub-muted uppercase transition-colors hover:border-hub-accent hover:text-hub-text ${swissFocusRing}`}
+              >
+                {headerCopied ? (
+                  <>
+                    <CheckIcon className="h-3 w-3 text-emerald-400" />
+                    <span className="text-emerald-400">Đã chép</span>
+                  </>
+                ) : (
+                  <CopyIcon className="h-3 w-3" />
+                )}
+              </button>
+            </div>
           </div>
 
-          <CategorySwitch value={category} onChange={setCategory} />
-        </div>
-
-        {/* Shared mode-dependent navigation mirroring Hub */}
-        <div className="space-y-3">
-          <div className="flex items-end justify-between gap-3">
-            <p
-              className={`${swissMonoClass} text-[11px] tracking-[0.16em] text-hub-muted`}
-            >
-              Không gian làm việc · {activeScopeLabel}
-            </p>
-            <p
-              className={`${swissMonoClass} text-[11px] tracking-[0.12em] text-hub-muted`}
-            >
-              {pad2(scopedExams.length)} đề
-            </p>
-          </div>
-
-          {category === "school" ? (
-            <SchoolNav
-              grade={grade}
-              semester={semester}
-              onSelectGrade={setGrade}
-              onSelectSemester={setSemester}
-              bucketCounts={schoolBucketCounts}
-            />
-          ) : (
-            <LevelTabs
-              levels={CERTIFICATE_LEVELS}
-              counts={certCounts}
-              activeLevel={certificateLevel}
-              onSelect={setCertificateLevel}
-            />
+          {activeTab !== "account" && (
+            <CategorySwitch value={category} onChange={setCategory} />
           )}
         </div>
+
+        {/* Shared mode-dependent navigation mirroring Hub (hidden on Account tab) */}
+        {activeTab !== "account" && (
+          <div className="space-y-3">
+            <div className="flex items-end justify-between gap-3">
+              <p
+                className={`${swissMonoClass} text-[11px] tracking-[0.16em] text-hub-muted`}
+              >
+                Không gian làm việc · {activeScopeLabel}
+              </p>
+              <p
+                className={`${swissMonoClass} text-[11px] tracking-[0.12em] text-hub-muted`}
+              >
+                {pad2(scopedExams.length)} đề
+              </p>
+            </div>
+
+            {category === "school" ? (
+              <SchoolNav
+                grade={grade}
+                semester={semester}
+                onSelectGrade={setGrade}
+                onSelectSemester={setSemester}
+                bucketCounts={schoolBucketCounts}
+              />
+            ) : (
+              <LevelTabs
+                levels={CERTIFICATE_LEVELS}
+                counts={certCounts}
+                activeLevel={certificateLevel}
+                onSelect={setCertificateLevel}
+              />
+            )}
+          </div>
+        )}
 
         {logoutError && (
           <p
@@ -406,12 +494,6 @@ export default function StudioDashboard() {
             aria-labelledby="studio-tab-results"
             className="studio-panel-in space-y-5"
           >
-            <StudioSettingsCard
-              teacher={teacher}
-              onUpdated={handleTeacherUpdated}
-              onDeleted={handleAccountDeleted}
-            />
-
             <StudioResultsTable
               results={scopedResults}
               error={resultsError}
@@ -453,6 +535,21 @@ export default function StudioDashboard() {
             className="studio-panel-in"
           >
             <StudioPipelinePanel scopedExams={scopedExams} />
+          </div>
+        ) : activeTab === "account" ? (
+          <div
+            role="tabpanel"
+            id="studio-tabpanel-account"
+            aria-labelledby="studio-tab-account"
+            className="studio-panel-in"
+          >
+            <StudioAccountTab
+              teacher={teacher}
+              results={results}
+              focusRequest={accountFocus}
+              onUpdated={handleTeacherUpdated}
+              onDeleted={handleAccountDeleted}
+            />
           </div>
         ) : null}
       </main>

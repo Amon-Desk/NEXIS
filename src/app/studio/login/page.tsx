@@ -6,21 +6,21 @@ import CategoryShell from "@/components/shared/CategoryShell";
 import StudioAuthForm from "@/components/studio/StudioAuthForm";
 import StudioTopBar from "@/components/studio/StudioTopBar";
 import { swissPanelClass } from "@/components/ui/swissStyles";
-import { getSession } from "@/lib/server/auth";
+import { getAuthenticatedTeacherReadOnly } from "@/lib/server/studioAuth";
 
 export const metadata: Metadata = {
   title: "Đăng nhập Teacher Studio",
 };
 
 /**
- * Resolves the session per request inside <Suspense>; signed-in teachers skip
- * login. `connection()` keeps the cookie check out of the prefetch pass.
+ * Resolves the session per request inside <Suspense>; signed-in active teachers
+ * skip login. `connection()` keeps the cookie check out of the prefetch pass.
  */
 async function LoginGate() {
   await connection();
 
-  const session = await getSession();
-  if (session) redirect("/studio");
+  const teacher = await getAuthenticatedTeacherReadOnly();
+  if (teacher) redirect("/studio");
 
   return <StudioAuthForm />;
 }
@@ -47,7 +47,7 @@ export default function StudioLoginPage() {
               Teacher Studio
             </h1>
             <p className="text-sm text-hub-muted">
-              Quản lý mã báo cáo, Google Sheets và bài nộp của học viên.
+              Quản lý mã nộp bài, Google Sheets và bài nộp của học viên.
             </p>
           </div>
 

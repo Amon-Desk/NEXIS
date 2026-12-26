@@ -29,6 +29,8 @@ export interface SubmitOutcome {
 export interface OfficialSubmitInput {
   teacherId: string;
   reportCode: string;
+  /** Signed session token locked when Test Mode started. */
+  submissionToken?: string;
   result: ExamSubmissionResult;
 }
 
@@ -76,7 +78,7 @@ export function createSubmissionId(): string {
 }
 
 const MISMATCH_FALLBACK =
-  "Không tìm thấy giáo viên hoặc mã báo bài đã thay đổi. Hỏi giáo viên mã nộp bài mới.";
+  "Không tìm thấy giáo viên hoặc tài khoản giáo viên không còn hoạt động. Hỏi giáo viên mã nộp bài mới.";
 
 /**
  * Posts the graded result to `POST /api/student/submit`. The route stores the

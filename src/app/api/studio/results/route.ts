@@ -1,4 +1,7 @@
-import { getSession } from "@/lib/server/auth";
+import {
+  requireAuthenticatedTeacher,
+  studioUnauthorizedResponse,
+} from "@/lib/server/studioAuth";
 import { supabaseRequest } from "@/lib/server/supabase";
 import { normalizeUuidList, parseJsonBody } from "@/lib/server/validation";
 import type { ExamResultRow } from "@/lib/types/studio";
@@ -6,13 +9,6 @@ import type { ExamResultRow } from "@/lib/types/studio";
 /** Every `exam_results` column, shared by the list and delete responses. */
 const RESULT_COLUMNS =
   "id,teacher_id,client_submission_id,exam_id,exam_title,student_name,student_class,score,total_questions,percentage,duration_seconds,answers_json,submitted_at";
-
-function unauthorized(): Response {
-  return Response.json(
-    { error: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại." },
-    { status: 401 },
-  );
-}
 
 function badRequest(error: string): Response {
   return Response.json({ error }, { status: 400 });
@@ -27,12 +23,12 @@ function serverError(): Response {
 
 export async function GET() {
   try {
-    const session = await getSession();
-    if (!session) return unauthorized();
+    const teacher = await requireAuthenticatedTeacher();
+    if (!teacher) return studioUnauthorizedResponse();
 
     const results = await supabaseRequest<ExamResultRow[]>({
       method: "GET",
-      path: `exam_results?select=${RESULT_COLUMNS}&teacher_id=eq.${session.teacherId}&order=submitted_at.desc`,
+      path: `exam_results?select=${RESULT_COLUMNS}&teacher_id=eq.${teacher.id}&order=submitted_at.desc`,
     });
 
     return Response.json({ results: results ?? [] });
@@ -44,8 +40,8 @@ export async function GET() {
 
 export async function DELETE(request: Request) {
   try {
-    const session = await getSession();
-    if (!session) return unauthorized();
+    const teacher = await requireAuthenticatedTeacher();
+    if (!teacher) return studioUnauthorizedResponse();
 
     const body = await parseJsonBody(request);
     if (!body) return badRequest("Yêu cầu không hợp lệ.");
@@ -58,7 +54,7 @@ export async function DELETE(request: Request) {
     // Both filters are applied so a teacher can never delete another's rows.
     const deleted = await supabaseRequest<{ id: string }[]>({
       method: "DELETE",
-      path: `exam_results?id=in.(${ids.join(",")})&teacher_id=eq.${session.teacherId}&select=id`,
+      path: `exam_results?id=in.(${ids.join(",")})&teacher_id=eq.${teacher.id}&select=id`,
       prefer: "return=representation",
     });
 

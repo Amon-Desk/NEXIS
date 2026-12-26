@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import StudioDashboard from "@/components/studio/StudioDashboard";
 import StudioTopBar from "@/components/studio/StudioTopBar";
-import { getSession } from "@/lib/server/auth";
+import { getAuthenticatedTeacherReadOnly } from "@/lib/server/studioAuth";
 
 export const metadata: Metadata = {
   title: "Teacher Studio",
@@ -17,8 +17,8 @@ export const metadata: Metadata = {
 async function StudioGate() {
   await connection();
 
-  const session = await getSession();
-  if (!session) redirect("/studio/login");
+  const teacher = await getAuthenticatedTeacherReadOnly();
+  if (!teacher) redirect("/studio/login");
 
   return <StudioDashboard />;
 }

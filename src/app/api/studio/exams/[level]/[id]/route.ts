@@ -5,7 +5,10 @@ import { CATALOG_CACHE_TAG } from "@/lib/catalog";
 import { validateExamQuestions } from "@/lib/examValidate";
 import { examCacheTag, isExamData } from "@/lib/exams";
 import { buildExamHealthReport } from "@/lib/pipeline/healthReport";
-import { getSession } from "@/lib/server/auth";
+import {
+  requireAuthenticatedTeacher,
+  studioUnauthorizedResponse,
+} from "@/lib/server/studioAuth";
 import {
   isLevelId,
   isSafeExamId,
@@ -23,13 +26,6 @@ function localAssetExists(objectKey: string): boolean {
 
 interface RouteContext {
   params: Promise<{ level: string; id: string }>;
-}
-
-function unauthorized(): Response {
-  return Response.json(
-    { error: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại." },
-    { status: 401 },
-  );
 }
 
 function badRequest(error: string): Response {
@@ -70,8 +66,8 @@ function saveFailure(error: string, fields: SaveFailureFields): Response {
 
 export async function GET(_request: Request, { params }: RouteContext) {
   try {
-    const session = await getSession();
-    if (!session) return unauthorized();
+    const teacher = await requireAuthenticatedTeacher();
+    if (!teacher) return studioUnauthorizedResponse();
 
     const { level, id } = await params;
     if (!isLevelId(level) || !isSafeExamId(id)) {
@@ -98,8 +94,8 @@ export async function GET(_request: Request, { params }: RouteContext) {
 
 export async function PUT(request: Request, { params }: RouteContext) {
   try {
-    const session = await getSession();
-    if (!session) return unauthorized();
+    const teacher = await requireAuthenticatedTeacher();
+    if (!teacher) return studioUnauthorizedResponse();
 
     const { level, id } = await params;
     if (!isLevelId(level) || !isSafeExamId(id)) {

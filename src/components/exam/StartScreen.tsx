@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import type { FormEvent } from "react";
 import SlideButton from "@/components/ui/SlideButton";
 import {
   cardClass,
@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/styles";
 import { swissMonoClass } from "@/components/ui/swissStyles";
 import { countQuestions } from "@/lib/answers";
+import { LOBBY_FEEDBACK } from "@/lib/examLobby";
 import type {
   ExamData,
   ExamDraft,
@@ -16,8 +17,7 @@ import type {
   ExamTarget,
   UserAnswersMap,
 } from "@/types/exam";
-import TeacherAccessFields from "./TeacherAccessFields";
-import { useTeacherAccess } from "./useTeacherAccess";
+import { useExamLobby } from "./useExamLobby";
 
 /** Everything the shell needs to enter the `'active'` phase. */
 export interface StartPayload {
@@ -25,7 +25,7 @@ export interface StartPayload {
   className: string;
   teacherName: string;
   mode: ExamMode;
-  /** Verified teacher target; `null` for a mock (practice) test. */
+  /** Verified teacher target; `null` for a Practice Mode session. */
   target: ExamTarget | null;
   answers: UserAnswersMap;
   remainingSec: number;
@@ -39,57 +39,59 @@ interface StartScreenProps {
   onDiscardDraft: () => void;
 }
 
-/** Entry screen: exam summary, student/class form, teacher code and draft. */
+/**
+ * Exam Lobby: bilingual Practice/Test guidance, 3-field all-or-nothing form,
+ * live submission-code teacher resolution, and draft resume.
+ */
 export default function StartScreen({
   exam,
   savedDraft,
   onStart,
   onDiscardDraft,
 }: StartScreenProps) {
-  const [studentName, setStudentName] = useState("");
-  const [className, setClassName] = useState("");
-  const [error, setError] = useState("");
   const totalQuestions = countQuestions(exam);
-  const access = useTeacherAccess(exam.level, exam.id, savedDraft !== null);
+  const lobby = useExamLobby();
+  const { evaluation } = lobby;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!evaluation.canStart || lobby.starting) return;
 
-    // Only the student name is required; class and teacher fields are optional.
-    const name = studentName.trim();
-    const klass = className.trim();
-
-    if (!name) {
-      setError("Vui lòng nhập họ và tên.");
-      return;
-    }
-
-    setError("");
     const base = {
-      studentName: name,
-      className: klass,
       answers: {},
       remainingSec: exam.durationMin * 60,
       currentPartIndex: 0,
     };
 
-    if (access.state === "mock") {
-      onStart({ ...base, teacherName: "", mode: "mock", target: null });
+    if (evaluation.mode === "practice") {
+      onStart({
+        ...base,
+        studentName: "",
+        className: "",
+        teacherName: "",
+        mode: "mock",
+        target: null,
+      });
       return;
     }
 
-    // Official mode: the server must confirm the teacher name + report code.
-    const teacher = await access.verify();
+    if (evaluation.mode !== "test") return;
+
+    // Server-side validation and locked session token confirmation.
+    const teacher = await lobby.confirmTestStart();
     if (!teacher) return;
 
     onStart({
       ...base,
+      studentName: evaluation.trimmedName,
+      className: evaluation.trimmedClass,
       teacherName: teacher.name,
       mode: "official",
       target: {
         teacherId: teacher.id,
         teacherName: teacher.name,
-        reportCode: access.reportCode,
+        reportCode: teacher.reportCode,
+        token: teacher.token,
       },
     });
   }
@@ -137,7 +139,7 @@ export default function StartScreen({
                 Đã tìm thấy bài làm dở
               </p>
               <p className="text-xs text-amber-200/80">
-                {savedDraft.studentName}
+                {savedDraft.studentName || "Luyện tập / Practice"}
                 {savedDraft.className ? ` · ${savedDraft.className}` : ""}
               </p>
             </div>
@@ -166,47 +168,137 @@ export default function StartScreen({
           </div>
         )}
 
+        <div className="grid gap-3 border border-hub-border bg-hub-bg p-4 sm:grid-cols-2">
+          <div className="space-y-1">
+            <p
+              className={`${swissMonoClass} text-[10px] font-semibold tracking-[0.14em] text-hub-accent`}
+            >
+              Luyện tập / Practice
+            </p>
+            <p className="text-xs leading-relaxed text-hub-text">
+              Bỏ trống tất cả các ô để luyện tập.
+            </p>
+            <p className="text-xs leading-relaxed text-hub-muted">
+              Leave all fields blank to practise.
+            </p>
+          </div>
+          <div className="space-y-1 border-t border-hub-border pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-3">
+            <p
+              className={`${swissMonoClass} text-[10px] font-semibold tracking-[0.14em] text-hub-accent`}
+            >
+              Làm bài thi / Test
+            </p>
+            <p className="text-xs leading-relaxed text-hub-text">
+              Điền đầy đủ thông tin để gửi kết quả cho giáo viên.
+            </p>
+            <p className="text-xs leading-relaxed text-hub-muted">
+              Fill in all fields to send your results to your teacher.
+            </p>
+          </div>
+        </div>
+
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div className="space-y-1.5">
             <label htmlFor="student-name" className={labelClass}>
-              Họ và tên
+              Họ và tên / Full name
             </label>
             <input
               id="student-name"
               name="studentName"
               type="text"
-              required
               autoComplete="name"
-              value={studentName}
-              onChange={(event) => setStudentName(event.target.value)}
+              value={lobby.studentName}
+              onChange={(event) => lobby.setStudentName(event.target.value)}
               className={inputClass}
             />
           </div>
 
           <div className="space-y-1.5">
             <label htmlFor="class-name" className={labelClass}>
-              Lớp
+              Lớp / Class
             </label>
             <input
               id="class-name"
               name="className"
               type="text"
-              value={className}
-              onChange={(event) => setClassName(event.target.value)}
+              autoComplete="off"
+              value={lobby.className}
+              onChange={(event) => lobby.setClassName(event.target.value)}
               className={inputClass}
             />
           </div>
 
-          <TeacherAccessFields access={access} />
+          <div className="space-y-1.5">
+            <label htmlFor="submission-code" className={labelClass}>
+              Mã nộp bài / Submission code
+            </label>
+            <input
+              id="submission-code"
+              name="reportCode"
+              type="text"
+              inputMode="text"
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              maxLength={16}
+              placeholder="VD: AB12C"
+              value={lobby.submissionCode}
+              onChange={(event) => lobby.setSubmissionCode(event.target.value)}
+              onBlur={lobby.handleSubmissionCodeBlur}
+              className={`${inputClass} tracking-[0.22em] uppercase placeholder:tracking-normal placeholder:normal-case`}
+            />
 
-          <p className="text-xs text-hub-muted">
-            Chỉ bắt buộc nhập Họ và tên. Lớp, Tên giáo viên và Mã báo bài có thể
-            để trống.
-          </p>
+            {evaluation.isCheckingCode && (
+              <p role="status" className="text-xs text-hub-muted">
+                Đang kiểm tra mã... / Checking code...
+              </p>
+            )}
 
-          {error && (
-            <p role="alert" className="text-sm font-medium text-rose-400">
-              {error}
+            {evaluation.isCodeValid && evaluation.resolvedTeacherName && (
+              <p
+                role="status"
+                className="border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-medium text-emerald-300"
+              >
+                {LOBBY_FEEDBACK.teacherPrefix}{" "}
+                <span className="font-semibold text-emerald-200">
+                  {evaluation.resolvedTeacherName}
+                </span>
+              </p>
+            )}
+
+            {evaluation.isCodeInvalid && !lobby.serverError && (
+              <div
+                role="alert"
+                className="space-y-0.5 border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+              >
+                <p className="font-medium">{LOBBY_FEEDBACK.invalidCodeVi}</p>
+                <p className="text-rose-300/90">{LOBBY_FEEDBACK.invalidCodeEn}</p>
+              </div>
+            )}
+          </div>
+
+          {evaluation.isFormIncomplete && (
+            <div
+              role="alert"
+              className="flex flex-col gap-2 border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-200 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="space-y-0.5">
+                <p className="font-medium">{LOBBY_FEEDBACK.incompleteVi}</p>
+                <p className="text-amber-200/85">{LOBBY_FEEDBACK.incompleteEn}</p>
+              </div>
+              <button
+                type="button"
+                onClick={lobby.clearAll}
+                className="shrink-0 self-start border border-amber-400/50 px-2.5 py-1 font-mono text-[10px] tracking-[0.1em] text-amber-200 uppercase transition-colors hover:border-amber-300 hover:bg-amber-400/15 sm:self-center"
+              >
+                Xoá tất cả / Clear all
+              </button>
+            </div>
+          )}
+
+          {lobby.serverError && (
+            <p role="alert" className="text-xs font-medium text-rose-400">
+              {lobby.serverError}
             </p>
           )}
 
@@ -214,13 +306,11 @@ export default function StartScreen({
             type="submit"
             variant="primary"
             size="md"
-            arrow={access.state === "verifying" ? "none" : "right"}
-            className="w-full"
-            disabled={!access.canStart}
+            arrow={evaluation.canStart && !lobby.starting ? "right" : "none"}
+            className="w-full whitespace-normal text-center"
+            disabled={!evaluation.canStart || lobby.starting}
           >
-            {access.state === "verifying"
-              ? "Đang kiểm tra mã báo bài..."
-              : "Bắt đầu làm bài"}
+            {evaluation.buttonLabel}
           </SlideButton>
         </form>
       </div>

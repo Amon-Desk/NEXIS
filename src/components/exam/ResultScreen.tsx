@@ -92,7 +92,11 @@ export default function ResultScreen({
   }, [exam.id, exam.level, grade.score, grade.total]);
 
   const infoItems = [
-    { label: "Học sinh", value: studentName, mono: false },
+    {
+      label: "Học sinh",
+      value: studentName || "Luyện tập / Practice",
+      mono: false,
+    },
     { label: "Lớp", value: className || "—", mono: false },
     { label: "Giáo viên", value: teacherName || "—", mono: false },
     { label: "Thời gian làm bài", value: formatTime(durationSec), mono: true },

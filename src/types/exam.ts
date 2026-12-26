@@ -277,6 +277,8 @@ export interface ExamTarget {
   teacherId: string;
   teacherName: string;
   reportCode: string;
+  /** Opaque signed session token preserving teacher identity during the exam. */
+  token?: string;
 }
 
 /** Draft auto-saved to localStorage while the exam is in progress. */
@@ -303,4 +305,6 @@ export interface SubmitPayload {
   total: number;
   durationSec: number;
   wrongQuestions: string;
+  /** Optional target worksheet/tab name configured by the teacher. */
+  sheetName?: string;
 }

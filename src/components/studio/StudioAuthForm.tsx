@@ -5,6 +5,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type ClipboardEvent,
   type FormEvent,
   type KeyboardEvent,
@@ -62,10 +63,27 @@ function CornerMarks() {
   );
 }
 
+function subscribeQuery(): () => void {
+  return () => {};
+}
+
+function readDeletedQueryFlag(): boolean {
+  return new URLSearchParams(window.location.search).get("deleted") === "1";
+}
+
+function getServerDeletedFlag(): boolean {
+  return false;
+}
+
 /** Login / register card for Teacher Studio: sharp card, 4-box PIN entry. */
 export default function StudioAuthForm() {
   const router = useRouter();
   const { category } = useCategoryNav();
+  const accountDeletedNotice = useSyncExternalStore(
+    subscribeQuery,
+    readDeletedQueryFlag,
+    getServerDeletedFlag,
+  );
   const [mode, setMode] = useState<AuthMode>("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -224,6 +242,15 @@ export default function StudioAuthForm() {
         </header>
 
         <div className="mt-5 space-y-5">
+          {accountDeletedNotice && (
+            <p
+              role="status"
+              className="border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-[13px] font-medium text-emerald-300"
+            >
+              Tài khoản của bạn đã được xóa.
+            </p>
+          )}
+
           <SlidingTabs
             items={MODES}
             value={mode}

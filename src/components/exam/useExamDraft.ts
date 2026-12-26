@@ -38,6 +38,9 @@ function parseTarget(value: unknown): ExamTarget | null {
     teacherId: candidate.teacherId,
     teacherName: candidate.teacherName,
     reportCode: candidate.reportCode,
+    ...(typeof candidate.token === "string" && candidate.token
+      ? { token: candidate.token }
+      : {}),
   };
 }
 
@@ -61,9 +64,15 @@ function parseDraft(raw: string | null): ExamDraft | null {
     if (!valid) return null;
 
     // Older drafts have no `mode`/`target`: treat them as practice tests.
+    // Official drafts also require non-empty studentName and className.
     const target = parseTarget(candidate.target);
+    const hasStudentIdentity =
+      Boolean((candidate.studentName as string).trim()) &&
+      Boolean((candidate.className as string).trim());
     const mode: ExamMode =
-      candidate.mode === "official" && target ? "official" : "mock";
+      candidate.mode === "official" && target && hasStudentIdentity
+        ? "official"
+        : "mock";
 
     return {
       studentName: candidate.studentName as string,

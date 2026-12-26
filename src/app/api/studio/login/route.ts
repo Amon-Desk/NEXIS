@@ -51,7 +51,7 @@ export async function POST(request: Request) {
     }
 
     clearLoginAttempts(email);
-    await setSessionCookie(teacher.id);
+    await setSessionCookie(teacher.id, teacher.session_version ?? 1);
 
     const payload: TeacherResponse = { teacher: toTeacherProfile(teacher) };
     return Response.json(payload);

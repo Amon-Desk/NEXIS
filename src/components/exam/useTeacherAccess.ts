@@ -1,156 +1,158 @@
 "use client";
 
-import { useCallback, useState, useSyncExternalStore } from "react";
-import { useVerifyGate } from "@/components/exam/useVerifyGate";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  CLIENT_SUBMISSION_CODE_REGEX,
+  SUBMISSION_CODE_LENGTH,
+  type CodeLookupStatus,
+} from "@/lib/lobbyMode";
 import type { PublicTeacher } from "@/lib/types/studio";
-import { verifyTeacher } from "@/lib/verify";
-import { MAX_VERIFY_ATTEMPTS } from "@/lib/verifyGate";
-import type { LevelId } from "@/types/exam";
+import { verifyTeacherCode } from "@/lib/verify";
 
-/** Report code length accepted by `/api/student/verify`. */
-const REPORT_CODE_LENGTH = 3;
-
-const PARTIAL_HINT =
-  "Vui lòng nhập đủ Tên giáo viên và Mã báo bài, hoặc để trống cả hai để làm bài luyện tập.";
-const INVALID_CODE_HINT = "Mã báo bài gồm đúng 3 ký tự chữ hoặc số.";
-
-/** Where the Start button stands, derived from the inputs and the gate. */
-export type TeacherAccessState =
-  | "mock"
-  | "partial"
-  | "invalid-code"
-  | "locked"
-  | "verifying"
-  | "ready";
+const MAX_CLIENT_ATTEMPTS = 4;
+const CLIENT_LOCKOUT_MS = 15_000;
 
 export interface UseTeacherAccessResult {
-  teacherName: string;
   reportCode: string;
-  setTeacherName: (value: string) => void;
   setReportCode: (value: string) => void;
-  /** Derived state that drives the hints and the Start button. */
-  state: TeacherAccessState;
-  /** True when the Start button may be pressed. */
-  canStart: boolean;
-  /** Short Vietnamese hint for partial input or an invalid code; else empty. */
-  hint: string;
-  /** Vietnamese error from the last verification attempt; empty when none. */
+  status: CodeLookupStatus;
+  resolvedTeacher: PublicTeacher | null;
   error: string;
-  /** Whole seconds left on the lockout, 0 when unlocked. */
   lockSeconds: number;
-  /** Verifies the pair; resolves the teacher or null when it failed. */
-  verify: () => Promise<PublicTeacher | null>;
-}
-
-/** Uppercases the code, drops other symbols and caps it at three characters. */
-export function normalizeReportCodeInput(value: string): string {
-  return value
-    .toUpperCase()
-    .replace(/[^A-Z0-9]/g, "")
-    .slice(0, REPORT_CODE_LENGTH);
-}
-
-/** The query string is not a subscribed store, so this never fires. */
-function subscribeToQuery(): () => void {
-  return () => {};
-}
-
-/** Client snapshot: the optional `?teacher=` query value, trimmed. */
-function readTeacherFromUrl(): string {
-  const value = new URLSearchParams(window.location.search).get("teacher");
-  return value?.trim() ?? "";
-}
-
-/** Server snapshot: the query string is unknown during prerender. */
-function getServerTeacher(): string {
-  return "";
 }
 
 /**
- * Owns the "Tên giáo viên" + "Mã báo bài" pair: empty pair means a mock test,
- * a complete pair is verified against the server before the exam can start.
+ * Manages the 5-character submission code field in the Exam Lobby.
+ * Automatically normalizes to uppercase and looks up the teacher via
+ * `POST /api/student/verify` as soon as a valid 5-character code is entered.
  */
-export function useTeacherAccess(
-  level: LevelId,
-  examId: string,
-  hasSavedDraft: boolean,
-): UseTeacherAccessResult {
-  // `null` means untouched, so the `?teacher=` prefill still applies.
-  const [teacherInput, setTeacherInput] = useState<string | null>(null);
-  const [codeInput, setCodeInput] = useState("");
-  const [error, setError] = useState("");
-  const [verifying, setVerifying] = useState(false);
-  const { locked, lockSeconds, registerFailure, reset: resetGate } =
-    useVerifyGate(level, examId);
-
-  const urlTeacher = useSyncExternalStore(
-    subscribeToQuery,
-    readTeacherFromUrl,
-    getServerTeacher,
+export function useTeacherAccess(): UseTeacherAccessResult {
+  const [reportCode, setReportCodeRaw] = useState("");
+  const [resolvedTeacher, setResolvedTeacher] = useState<PublicTeacher | null>(
+    null,
   );
-  const teacherName = teacherInput ?? (hasSavedDraft ? "" : urlTeacher);
-  const trimmedTeacher = teacherName.trim();
+  const [lookupPhase, setLookupPhase] = useState<
+    "idle" | "verifying" | "verified" | "not-found" | "error"
+  >("idle");
+  const [error, setError] = useState("");
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [lockoutUntil, setLockoutUntil] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
+  const abortRef = useRef<AbortController | null>(null);
 
-  let state: TeacherAccessState;
-  if (!trimmedTeacher && !codeInput) state = "mock";
-  else if (!trimmedTeacher || !codeInput) state = "partial";
-  else if (codeInput.length !== REPORT_CODE_LENGTH) state = "invalid-code";
-  else if (locked) state = "locked";
-  else if (verifying) state = "verifying";
-  else state = "ready";
+  const remainingMs = lockoutUntil - now;
+  const locked = remainingMs > 0;
+  const lockSeconds = locked ? Math.ceil(remainingMs / 1000) : 0;
 
-  const hint =
-    state === "partial"
-      ? PARTIAL_HINT
-      : state === "invalid-code"
-        ? INVALID_CODE_HINT
-        : "";
+  useEffect(() => {
+    if (lockoutUntil <= Date.now()) return;
+    const timer = window.setInterval(() => {
+      const current = Date.now();
+      setNow(current);
+      if (current >= lockoutUntil) {
+        window.clearInterval(timer);
+        setLockoutUntil(0);
+        setFailedAttempts(0);
+      }
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [lockoutUntil]);
 
-  const setTeacherName = useCallback((value: string) => {
-    setTeacherInput(value);
-    setError("");
-  }, []);
+  const normalized = reportCode.toUpperCase();
+  const hasWhitespaceOrSpecial = /[^A-Z0-9]/.test(normalized);
+  const isCompleteValidFormat =
+    !hasWhitespaceOrSpecial &&
+    normalized.length === SUBMISSION_CODE_LENGTH &&
+    CLIENT_SUBMISSION_CODE_REGEX.test(normalized);
 
   const setReportCode = useCallback((value: string) => {
-    setCodeInput(normalizeReportCodeInput(value));
+    abortRef.current?.abort();
+    const next = value.toUpperCase().slice(0, SUBMISSION_CODE_LENGTH);
+    setReportCodeRaw(next);
+    setResolvedTeacher(null);
+    setLookupPhase("idle");
     setError("");
   }, []);
 
-  const verify = useCallback(async (): Promise<PublicTeacher | null> => {
-    setError("");
-    setVerifying(true);
-    try {
-      const outcome = await verifyTeacher(trimmedTeacher, codeInput);
+  // Automatically resolve teacher once a complete valid 5-char code is entered.
+  useEffect(() => {
+    if (!isCompleteValidFormat || locked) return;
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const timer = window.setTimeout(async () => {
+      setLookupPhase("verifying");
+      setError("");
+
+      const outcome = await verifyTeacherCode(normalized, controller.signal);
+      if (controller.signal.aborted) return;
+
       if (outcome.ok) {
-        resetGate();
-        return outcome.teacher;
+        setFailedAttempts(0);
+        setLockoutUntil(0);
+        setResolvedTeacher(outcome.teacher);
+        setLookupPhase("verified");
+        setError("");
+        return;
       }
+
+      if (!outcome.error) return;
+
+      setResolvedTeacher(null);
       if (outcome.countsAsAttempt) {
-        const next = registerFailure();
-        // A fresh lockout is announced by the countdown instead.
-        if (next.lockoutUntil === 0) {
-          const left = MAX_VERIFY_ATTEMPTS - next.attempts;
+        const nextAttempts = failedAttempts + 1;
+        setFailedAttempts(nextAttempts);
+        setLookupPhase("not-found");
+        if (nextAttempts >= MAX_CLIENT_ATTEMPTS) {
+          const until = Date.now() + CLIENT_LOCKOUT_MS;
+          setNow(Date.now());
+          setLockoutUntil(until);
+          setError("");
+        } else {
+          const left = MAX_CLIENT_ATTEMPTS - nextAttempts;
           setError(`${outcome.error} Bạn còn ${left} lần thử.`);
         }
-        return null;
+        return;
       }
+
+      setLookupPhase("error");
       setError(outcome.error);
-      return null;
-    } finally {
-      setVerifying(false);
-    }
-  }, [trimmedTeacher, codeInput, registerFailure, resetGate]);
+    }, 180);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [failedAttempts, isCompleteValidFormat, locked, normalized]);
+
+  let status: CodeLookupStatus;
+  if (!reportCode.trim()) {
+    status = "empty";
+  } else if (hasWhitespaceOrSpecial) {
+    status = "invalid-format";
+  } else if (normalized.length < SUBMISSION_CODE_LENGTH) {
+    status = "incomplete";
+  } else if (!CLIENT_SUBMISSION_CODE_REGEX.test(normalized)) {
+    status = "invalid-format";
+  } else if (locked) {
+    status = "locked";
+  } else if (lookupPhase === "verified" && resolvedTeacher) {
+    status = "verified";
+  } else if (lookupPhase === "not-found") {
+    status = "not-found";
+  } else if (lookupPhase === "error") {
+    status = "error";
+  } else {
+    status = "verifying";
+  }
 
   return {
-    teacherName,
-    reportCode: codeInput,
-    setTeacherName,
+    reportCode,
     setReportCode,
-    state,
-    canStart: state === "mock" || state === "ready",
-    hint,
+    status,
+    resolvedTeacher,
     error,
     lockSeconds,
-    verify,
   };
 }

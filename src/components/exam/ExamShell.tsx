@@ -69,6 +69,7 @@ export default function ExamShell({ exam }: ExamShellProps) {
     void send({
       teacherId: target.teacherId,
       reportCode: target.reportCode,
+      ...(target.token ? { submissionToken: target.token } : {}),
       result: {
         ...buildSubmitPayload({
           exam,

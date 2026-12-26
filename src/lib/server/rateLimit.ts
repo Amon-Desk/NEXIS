@@ -85,3 +85,60 @@ export function registerFailedLogin(
 export function clearLoginAttempts(key: string): void {
   attempts.delete(key);
 }
+
+interface WindowBucket {
+  count: number;
+  resetAt: number;
+}
+
+const windowBuckets = new Map<string, WindowBucket>();
+
+/**
+ * Fixed-window request throttle used to prevent submission-code enumeration
+ * and credential brute-forcing on sensitive account endpoints.
+ */
+export function checkRateLimit(
+  key: string,
+  maxRequests: number,
+  windowMs: number,
+  now: number = Date.now(),
+): { allowed: boolean; retryAfterSeconds: number } {
+  if (windowBuckets.size >= MAX_TRACKED_KEYS) {
+    for (const [bucketKey, bucket] of windowBuckets) {
+      if (bucket.resetAt <= now) windowBuckets.delete(bucketKey);
+    }
+    while (windowBuckets.size >= MAX_TRACKED_KEYS) {
+      const oldest = windowBuckets.keys().next();
+      if (oldest.done) break;
+      windowBuckets.delete(oldest.value);
+    }
+  }
+
+  const current = windowBuckets.get(key);
+  if (!current || current.resetAt <= now) {
+    windowBuckets.set(key, { count: 1, resetAt: now + windowMs });
+    return { allowed: true, retryAfterSeconds: 0 };
+  }
+
+  if (current.count >= maxRequests) {
+    const remainingMs = Math.max(1_000, current.resetAt - now);
+    return {
+      allowed: false,
+      retryAfterSeconds: Math.ceil(remainingMs / 1000),
+    };
+  }
+
+  current.count += 1;
+  return { allowed: true, retryAfterSeconds: 0 };
+}
+
+/** Extracts a best-effort client IP for per-client rate limiting. */
+export function getClientIp(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  return realIp || "unknown";
+}
