@@ -16,6 +16,7 @@ import {
   resolveAssessmentOrigin,
   type TeacherDropProfileConfig,
 } from "@/lib/modular/types";
+import { isLeaderboardCompatibleConfig } from "@/lib/server/leaderboard";
 import {
   createRankedSessionToken,
   verifyRankedSessionToken,
@@ -280,4 +281,67 @@ test("8. Teacher result attribution, Test Run isolation, and concurrent submissi
   assert.match(submitRoute, /on_conflict=client_submission_id/);
   assert.match(submitRoute, /resolution=ignore-duplicates/);
   assert.match(submitRoute, /disposeGeneratedExamFromSupabase\(record\.generated_id\)/);
+});
+
+test("9. Leaderboard isolation excludes teacher-restricted or priority-skewed pools from shared global rankings", () => {
+  const fullScope = new Set(["movers:mv1-01", "movers:mv1-02", "movers:mv1-03"]);
+
+  // Legacy global run (no dropProfile) -> eligible
+  assert.equal(isLeaderboardCompatibleConfig({}, fullScope), true);
+
+  // Full uniform ON (1) across every eligible source -> eligible
+  assert.equal(
+    isLeaderboardCompatibleConfig(
+      {
+        dropProfile: {
+          scopeKey: "certificate:movers",
+          version: 1,
+          sourceWeights: {
+            "movers:mv1-01": 1,
+            "movers:mv1-02": 1,
+            "movers:mv1-03": 1,
+          },
+        },
+      },
+      fullScope,
+    ),
+    true,
+  );
+
+  // Subset allowlist (mv1-03 omitted/OFF) -> isolated from shared global leaderboard
+  assert.equal(
+    isLeaderboardCompatibleConfig(
+      {
+        dropProfile: {
+          scopeKey: "certificate:movers",
+          version: 1,
+          sourceWeights: {
+            "movers:mv1-01": 1,
+            "movers:mv1-02": 1,
+          },
+        },
+      },
+      fullScope,
+    ),
+    false,
+  );
+
+  // Priority-skewed (weight 3) -> isolated from shared global leaderboard
+  assert.equal(
+    isLeaderboardCompatibleConfig(
+      {
+        dropProfile: {
+          scopeKey: "certificate:movers",
+          version: 1,
+          sourceWeights: {
+            "movers:mv1-01": 3,
+            "movers:mv1-02": 1,
+            "movers:mv1-03": 1,
+          },
+        },
+      },
+      fullScope,
+    ),
+    false,
+  );
 });

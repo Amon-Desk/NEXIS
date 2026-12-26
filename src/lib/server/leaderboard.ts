@@ -1,4 +1,8 @@
-import { resolveBlueprintForScope } from "@/lib/server/modularRuntime";
+import { resolveExamCategory } from "@/lib/category";
+import {
+  loadQuestionBankRegistry,
+  resolveBlueprintForScope,
+} from "@/lib/server/modularRuntime";
 import { supabaseRequest } from "@/lib/server/supabase";
 import type { LeaderboardEntry, LeaderboardRange } from "@/lib/types/hub";
 import type {
@@ -19,7 +23,7 @@ import type {
  */
 
 const LEADERBOARD_COLUMNS =
-  "id,student_name,score,total_questions,percentage,duration_seconds,exam_id,exam_title,blueprint_id,blueprint_version,ranked_student_key,submitted_at";
+  "id,student_name,score,total_questions,percentage,duration_seconds,exam_id,exam_title,blueprint_id,blueprint_version,provenance,ranked_student_key,submitted_at";
 
 const FETCH_LIMIT = 500;
 export const LEADERBOARD_SIZE = 10;
@@ -40,6 +44,7 @@ interface RankedLeaderboardRow {
   exam_title?: string | null;
   blueprint_id?: string | null;
   blueprint_version?: number | null;
+  provenance?: unknown;
   ranked_student_key?: string | null;
   submitted_at?: string | null;
 }
@@ -184,28 +189,78 @@ export function rankLeaderboardCandidates(
 }
 
 /**
+ * Ensures the public cross-teacher leaderboard never mixes incompatible
+ * generation configurations:
+ * - Legacy global-pool ranked runs (no `dropProfile` in provenance) remain eligible.
+ * - Teacher-Directed Runs with a `dropProfile` are eligible for the shared
+ *   public leaderboard ONLY when every eligible published source in the scope
+ *   is enabled with uniform ON (weight 1) weighting — never when restricted to
+ *   a teacher subset or skewed with PRIORITY (3x) weights.
+ */
+export function isLeaderboardCompatibleConfig(
+  provenance: unknown,
+  eligibleSourceKeys: ReadonlySet<string>,
+): boolean {
+  if (!provenance || typeof provenance !== "object") return true;
+  const dropProfile = (provenance as { dropProfile?: unknown }).dropProfile;
+  if (!dropProfile || typeof dropProfile !== "object") return true;
+
+  const rawWeights = (dropProfile as { sourceWeights?: unknown }).sourceWeights;
+  if (!rawWeights || typeof rawWeights !== "object" || Array.isArray(rawWeights)) {
+    return false;
+  }
+
+  if (eligibleSourceKeys.size === 0) return false;
+  const weights = rawWeights as Record<string, unknown>;
+  for (const key of eligibleSourceKeys) {
+    if (weights[key] !== 1) return false;
+  }
+  return true;
+}
+
+/**
  * Top `LEADERBOARD_SIZE` best-per-student Ranked Test results for the active
- * Hub scope (compatible Blueprint + version) and ranking window.
+ * Hub scope (compatible Blueprint + version + compatible full-pool config)
+ * and ranking window.
  */
 export async function fetchLeaderboard(
   filter: LeaderboardFilter,
   range: LeaderboardRange,
   now: number = Date.now(),
 ): Promise<LeaderboardEntry[]> {
-  const blueprint = await resolveBlueprintForScope(
-    filter.category === "school"
-      ? {
-          category: "school",
-          level: "school",
-          grade: filter.grade,
-          semester: filter.semester,
-        }
-      : { category: "certificate", level: filter.level },
-  );
+  const [blueprint, registry] = await Promise.all([
+    resolveBlueprintForScope(
+      filter.category === "school"
+        ? {
+            category: "school",
+            level: "school",
+            grade: filter.grade,
+            semester: filter.semester,
+          }
+        : { category: "certificate", level: filter.level },
+    ),
+    loadQuestionBankRegistry({ publishedOnly: true }),
+  ]);
 
   // If no compatible Blueprint exists for this Hub scope, no ranked entries exist.
   if (!blueprint) {
     return [];
+  }
+
+  const eligibleSourceKeys = new Set<string>();
+  for (const [sourceKey, entry] of registry.sourceExams.entries()) {
+    const cat = resolveExamCategory(entry.exam);
+    if (cat !== filter.category) continue;
+    if (filter.category === "school") {
+      if (
+        entry.exam.grade === filter.grade &&
+        entry.exam.semester === filter.semester
+      ) {
+        eligibleSourceKeys.add(sourceKey);
+      }
+    } else if (entry.exam.level === filter.level) {
+      eligibleSourceKeys.add(sourceKey);
+    }
   }
 
   const query = [
@@ -232,6 +287,9 @@ export async function fetchLeaderboard(
   });
 
   const candidates = (rows ?? [])
+    .filter((row) =>
+      isLeaderboardCompatibleConfig(row.provenance, eligibleSourceKeys),
+    )
     .map((row) => toRankedCandidate(row))
     .filter((candidate): candidate is RankedCandidate => candidate !== null);
 

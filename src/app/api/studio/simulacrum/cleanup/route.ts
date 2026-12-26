@@ -23,11 +23,35 @@ function hasValidCronSecret(request: Request): boolean {
 }
 
 /**
- * Purges expired or abandoned temporary SIMULACRUM attempts from
- * `generated_exam_instances` ONLY.
- *
- * Authorized either via `Authorization: Bearer <CRON_SECRET>` (for scheduled
- * cleanup jobs) or an authenticated curator session (`STUDIO_CURATOR_EMAILS`).
+ * Vercel Cron entrypoint (`GET /api/studio/simulacrum/cleanup`).
+ * Strictly requires `Authorization: Bearer <CRON_SECRET>`.
+ */
+export async function GET(request: Request) {
+  if (!hasValidCronSecret(request)) {
+    return Response.json(
+      { ok: false, error: "Unauthorized cron cleanup request." },
+      { status: 401 },
+    );
+  }
+
+  const outcome = await cleanupExpiredGeneratedAttemptsFromSupabase();
+  if (!outcome.ok) {
+    return Response.json(
+      { ok: false, error: outcome.detail ?? "Không thể dọn dẹp phiên thi tạm." },
+      { status: 500 },
+    );
+  }
+
+  return Response.json({
+    ok: true,
+    deleted: outcome.deleted ?? 0,
+  });
+}
+
+/**
+ * Manual/webhook cleanup entrypoint (`POST /api/studio/simulacrum/cleanup`).
+ * Authorized either via `Authorization: Bearer <CRON_SECRET>` or an
+ * authenticated curator session (`STUDIO_CURATOR_EMAILS`).
  * Never touches source exams, question bank tables, `exam_results`, or R2 media.
  */
 export async function POST(request: Request) {

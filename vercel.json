@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/studio/simulacrum/cleanup",
+      "schedule": "0 3 * * *"
+    }
+  ]
+}
