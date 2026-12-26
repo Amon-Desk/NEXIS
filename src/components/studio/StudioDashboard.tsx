@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import StudioCoordinateEditor from "@/components/studio/StudioCoordinateEditor";
 import StudioExitSlideButton from "@/components/studio/StudioExitSlideButton";
+import StudioPipelinePanel from "@/components/studio/StudioPipelinePanel";
 import StudioResultsTable from "@/components/studio/StudioResultsTable";
 import StudioSettingsCard from "@/components/studio/StudioSettingsCard";
 import StudioTabs, { type StudioTab } from "@/components/studio/StudioTabs";
@@ -246,6 +247,15 @@ export default function StudioDashboard() {
             className="studio-panel-in"
           >
             <StudioCoordinateEditor />
+          </div>
+        ) : activeTab === "pipeline" ? (
+          <div
+            role="tabpanel"
+            id="studio-tabpanel-pipeline"
+            aria-labelledby="studio-tab-pipeline"
+            className="studio-panel-in"
+          >
+            <StudioPipelinePanel />
           </div>
         ) : null}
       </main>

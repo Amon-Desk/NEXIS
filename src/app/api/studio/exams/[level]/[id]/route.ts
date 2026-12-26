@@ -1,6 +1,9 @@
+import fs from "node:fs";
+import path from "node:path";
 import { revalidateTag } from "next/cache";
 import { validateExamQuestions } from "@/lib/examValidate";
 import { examCacheTag, isExamData } from "@/lib/exams";
+import { buildExamHealthReport } from "@/lib/pipeline/healthReport";
 import { getSession } from "@/lib/server/auth";
 import {
   isLevelId,
@@ -9,6 +12,13 @@ import {
   writeExamFile,
 } from "@/lib/server/exams";
 import { parseJsonBody } from "@/lib/server/validation";
+
+const PUBLIC_ROOT = path.join(process.cwd(), "public");
+
+function localAssetExists(objectKey: string): boolean {
+  const clean = objectKey.replace(/^\/+/, "");
+  return fs.existsSync(path.join(PUBLIC_ROOT, clean));
+}
 
 interface RouteContext {
   params: Promise<{ level: string; id: string }>;
@@ -75,7 +85,10 @@ export async function GET(_request: Request, { params }: RouteContext) {
       );
     }
 
-    return Response.json({ exam });
+    const health = buildExamHealthReport(exam, {
+      assetExists: localAssetExists,
+    });
+    return Response.json({ exam, health });
   } catch (error) {
     console.error("[studio/exams] GET one failed:", error);
     return serverError();
@@ -101,9 +114,25 @@ export async function PUT(request: Request, { params }: RouteContext) {
       return badRequest("id hoặc level của đề không khớp đường dẫn yêu cầu.");
     }
 
-    const errors = validateExamQuestions(exam);
-    if (errors.length > 0) {
-      return badRequest(`Dữ liệu đề không hợp lệ: ${errors[0]}`);
+    const health = buildExamHealthReport(exam, {
+      assetExists: localAssetExists,
+    });
+
+    // Anti-softlock policy: draft saves are always permitted so admins can
+    // save work-in-progress annotations and answers without being locked out.
+    if (exam.status === "published") {
+      if (!health.canPublish) {
+        const reason =
+          health.blockerCount > 0
+            ? `${health.blockerCount} lỗi chặn xuất bản (BLOCKER).`
+            : `${health.unacknowledgedWarnings.length} cảnh báo chưa được xác nhận.`;
+        return badRequest(`Không thể xuất bản đề: ${reason}`);
+      }
+    } else if (exam.status !== "draft") {
+      const errors = validateExamQuestions(exam);
+      if (errors.length > 0) {
+        return badRequest(`Dữ liệu đề không hợp lệ: ${errors[0]}`);
+      }
     }
 
     // Writes the JSON file when the disk is writable (local dev) and upserts a
@@ -120,7 +149,7 @@ export async function PUT(request: Request, { params }: RouteContext) {
 
     // Expire the cached exam immediately so students see the saved version.
     revalidateTag(examCacheTag(level, id), { expire: 0 });
-    return Response.json({ ok: true, exam });
+    return Response.json({ ok: true, exam, health });
   } catch (error) {
     console.error("[studio/exams] PUT failed:", error);
     return saveFailure("Máy chủ gặp sự cố. Vui lòng thử lại.", {

@@ -17,7 +17,7 @@ import {
   saveExamFile,
   type ExamFileSummary,
 } from "@/lib/studioClient";
-import type { ExamData, LevelId } from "@/types/exam";
+import type { ColorZoneKind, ExamData, LevelId } from "@/types/exam";
 
 /** Result of a save attempt, so the confirm modal can show feedback. */
 export type CoordinateSaveOutcome = { ok: true } | { ok: false; error: string };
@@ -35,6 +35,7 @@ export function useCoordinateEditor() {
   const [loadError, setLoadError] = useState("");
   const [activeKey, setActiveKey] = useState("");
   const [selectedMarkerId, setSelectedMarkerId] = useState<string | null>(null);
+  const [newZoneKind, setNewZoneKind] = useState<ColorZoneKind>("color");
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
   const [actionError, setActionError] = useState("");
@@ -126,12 +127,12 @@ export function useCoordinateEditor() {
         return;
       }
       if (question.type === "image_color_drop") {
-        const next = addZoneAt(question, x, y);
+        const next = addZoneAt(question, x, y, newZoneKind);
         replaceQuestion(next);
         setSelectedMarkerId(next.zones[next.zones.length - 1]?.id ?? null);
       }
     },
-    [activeEntry, replaceQuestion],
+    [activeEntry, newZoneKind, replaceQuestion],
   );
 
   const save = useCallback(async (): Promise<CoordinateSaveOutcome> => {
@@ -153,6 +154,29 @@ export function useCoordinateEditor() {
     setExam(outcome.exam);
     setSavedExam(outcome.exam);
     setStatus("Đã lưu. Học sinh sẽ thấy toạ độ mới ở lần tải đề tiếp theo.");
+    return { ok: true };
+  }, [exam, saving, router]);
+
+  const saveDraft = useCallback(async (): Promise<CoordinateSaveOutcome> => {
+    if (!exam) return { ok: false, error: "Chưa có đề nào được tải để lưu." };
+    if (saving) return { ok: false, error: "Đang có một lần lưu khác chạy." };
+    setSaving(true);
+    setStatus("");
+    setActionError("");
+    const draftExam: ExamData = { ...exam, status: "draft" };
+    const outcome = await saveExamFile(exam.level, exam.id, draftExam);
+    setSaving(false);
+    if (!outcome.ok) {
+      if (outcome.unauthorized) {
+        router.replace("/studio/login");
+        return { ok: false, error: outcome.error };
+      }
+      setActionError(outcome.error);
+      return { ok: false, error: outcome.error };
+    }
+    setExam(outcome.exam);
+    setSavedExam(outcome.exam);
+    setStatus("Đã lưu bản nháp (draft).");
     return { ok: true };
   }, [exam, saving, router]);
 
@@ -193,6 +217,8 @@ export function useCoordinateEditor() {
     },
     selectedMarkerId,
     selectMarker: setSelectedMarkerId,
+    newZoneKind,
+    setNewZoneKind,
     dirty,
     issues,
     saving,
@@ -201,6 +227,7 @@ export function useCoordinateEditor() {
     replaceQuestion,
     addAt,
     save,
+    saveDraft,
     reset,
     copyJson: () => void copyJson(),
   };

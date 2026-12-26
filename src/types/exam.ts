@@ -207,6 +207,14 @@ export interface ExamData {
   title: string;
   durationMin: number;
   audioPath?: string;
+  /** Canonical schema version written by the Exam Compiler. */
+  schemaVersion?: number;
+  /** Golden Template id used to compile/validate this exam (e.g. "movers-2018"). */
+  templateId?: string;
+  /** Publication lifecycle status; defaults to "published" for legacy files. */
+  status?: "draft" | "published";
+  /** Warning finding keys explicitly acknowledged by an administrator. */
+  acknowledgedWarnings?: string[];
   /** Optional exam-level custom config, e.g. `theme` or `chrome`. */
   ui?: Record<string, unknown>;
   parts: ExamPart[];

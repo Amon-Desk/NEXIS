@@ -2,6 +2,7 @@ import { clampPercent, clampRect, type PercentRect } from "@/lib/coords";
 import { isImageQuestion } from "@/lib/imageScoring";
 import type {
   ColorPaletteEntry,
+  ColorZoneKind,
   ExamData,
   ImageColorDropQuestion,
   ImageColorZone,
@@ -140,6 +141,7 @@ export function addZoneAt(
   question: ImageColorDropQuestion,
   x: number,
   y: number,
+  kind: ColorZoneKind = "color",
 ): ImageColorDropQuestion {
   const id = nextMarkerId("zone", question.zones);
   const rect = clampRect({
@@ -150,7 +152,7 @@ export function addZoneAt(
   });
   return {
     ...question,
-    zones: [...question.zones, { id, ...rect, kind: "color" }],
+    zones: [...question.zones, { id, ...rect, kind }],
   };
 }
 

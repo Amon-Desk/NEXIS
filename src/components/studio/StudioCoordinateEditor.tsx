@@ -94,21 +94,56 @@ export default function StudioCoordinateEditor() {
 
           {exam && activeEntry && question && (
             <>
-              <div className="flex flex-wrap gap-2">
-                {editor.entries.map((entry) => (
-                  <button
-                    key={entry.key}
-                    type="button"
-                    onClick={() => editor.selectQuestion(entry.key)}
-                    className={`min-h-[32px] rounded-[2px] border px-3 py-1.5 font-mono text-[11px] tracking-[0.08em] uppercase transition-colors duration-150 ${swissFocusRing} ${
-                      entry.key === activeEntry.key
-                        ? "border-hub-accent bg-hub-accent/10 text-hub-text"
-                        : "border-hub-border text-hub-muted hover:border-hub-accent hover:text-hub-text"
-                    }`}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap gap-2">
+                  {editor.entries.map((entry) => (
+                    <button
+                      key={entry.key}
+                      type="button"
+                      onClick={() => editor.selectQuestion(entry.key)}
+                      className={`min-h-[32px] rounded-[2px] border px-3 py-1.5 font-mono text-[11px] tracking-[0.08em] uppercase transition-colors duration-150 ${swissFocusRing} ${
+                        entry.key === activeEntry.key
+                          ? "border-hub-accent bg-hub-accent/10 text-hub-text"
+                          : "border-hub-border text-hub-muted hover:border-hub-accent hover:text-hub-text"
+                      }`}
+                    >
+                      {entry.label}
+                    </button>
+                  ))}
+                </div>
+
+                {question.type === "image_color_drop" && (
+                  <div
+                    role="group"
+                    aria-label="Loại vùng mới khi nhấp ảnh"
+                    className="flex items-center gap-1"
                   >
-                    {entry.label}
-                  </button>
-                ))}
+                    <span className="font-mono text-[10px] tracking-[0.08em] text-hub-muted uppercase">
+                      Tạo mới:
+                    </span>
+                    {(
+                      [
+                        { id: "color", label: "Vùng màu" },
+                        { id: "text", label: "Vùng chữ" },
+                        { id: "both", label: "Cả hai" },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        aria-pressed={editor.newZoneKind === opt.id}
+                        onClick={() => editor.setNewZoneKind(opt.id)}
+                        className={`min-h-[28px] rounded-[2px] border px-2 py-1 font-mono text-[10px] tracking-[0.08em] uppercase transition-colors ${swissFocusRing} ${
+                          editor.newZoneKind === opt.id
+                            ? "border-hub-accent bg-hub-accent/15 text-hub-accent"
+                            : "border-hub-border text-hub-muted hover:text-hub-text"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -169,6 +204,16 @@ export default function StudioCoordinateEditor() {
                   arrow="none"
                 >
                   {editor.saving ? "Đang lưu…" : "Lưu thay đổi"}
+                </SlideButton>
+                <SlideButton
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => void editor.saveDraft()}
+                  disabled={!editor.dirty || editor.saving}
+                  arrow="none"
+                >
+                  Lưu nháp
                 </SlideButton>
                 <SlideButton
                   type="button"

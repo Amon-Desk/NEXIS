@@ -1,3 +1,4 @@
+import type { ExamHealthReport } from "@/lib/pipeline/types";
 import type { ExamData, LevelId } from "@/types/exam";
 import type {
   ExamResultRow,
@@ -113,10 +114,10 @@ export interface ExamListOutcome {
 export type ExamLoadOutcome =
   | { kind: "unauthorized" }
   | { kind: "error"; message: string }
-  | { kind: "ready"; exam: ExamData };
+  | { kind: "ready"; exam: ExamData; health?: ExamHealthReport };
 
 export type ExamSaveOutcome =
-  | { ok: true; exam: ExamData }
+  | { ok: true; exam: ExamData; health?: ExamHealthReport }
   | { ok: false; unauthorized?: boolean; error: string };
 
 const EXAM_LIST_FALLBACK_ERROR = "Không tải được danh sách đề.";
@@ -165,9 +166,12 @@ export async function loadExamFile(
         message: await readApiError(response, EXAM_FALLBACK_ERROR),
       };
     }
-    const payload = (await response.json()) as { exam?: ExamData };
+    const payload = (await response.json()) as {
+      exam?: ExamData;
+      health?: ExamHealthReport;
+    };
     if (!payload.exam) return { kind: "error", message: EXAM_FALLBACK_ERROR };
-    return { kind: "ready", exam: payload.exam };
+    return { kind: "ready", exam: payload.exam, health: payload.health };
   } catch {
     return { kind: "error", message: STUDIO_NETWORK_ERROR };
   }
@@ -197,8 +201,11 @@ export async function saveExamFile(
         error: await readApiError(response, EXAM_SAVE_FALLBACK_ERROR),
       };
     }
-    const payload = (await response.json()) as { exam?: ExamData };
-    return { ok: true, exam: payload.exam ?? exam };
+    const payload = (await response.json()) as {
+      exam?: ExamData;
+      health?: ExamHealthReport;
+    };
+    return { ok: true, exam: payload.exam ?? exam, health: payload.health };
   } catch {
     return { ok: false, error: STUDIO_NETWORK_ERROR };
   }
