@@ -9,6 +9,7 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
+import { useCategoryNav } from "@/components/shared/CategoryContext";
 import SlideButton from "@/components/ui/SlideButton";
 import SlidingTabs from "@/components/ui/SlidingTabs";
 import {
@@ -64,6 +65,7 @@ function CornerMarks() {
 /** Login / register card for Teacher Studio: sharp card, 4-box PIN entry. */
 export default function StudioAuthForm() {
   const router = useRouter();
+  const { category } = useCategoryNav();
   const [mode, setMode] = useState<AuthMode>("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -208,7 +210,7 @@ export default function StudioAuthForm() {
   }
 
   return (
-    <div className="relative">
+    <div className="relative" data-category={category}>
       <CornerMarks />
 
       <section className={`${swissPanelClass} p-5 sm:p-6`}>
@@ -216,7 +218,7 @@ export default function StudioAuthForm() {
           <p
             className={`${swissMonoClass} text-[11px] tracking-[0.18em] text-hub-text`}
           >
-            NEXIS <span className="text-hub-accent">//</span> STUDIO
+            NEXIS <span className="text-hub-accent">{"//"}</span> STUDIO
           </p>
           <span className={swissTagMutedClass}>Giáo viên</span>
         </header>

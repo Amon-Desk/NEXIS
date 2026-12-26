@@ -7,6 +7,12 @@ import {
   useState,
   type KeyboardEvent,
 } from "react";
+import {
+  swissActiveControlClass,
+  swissActiveGlowClass,
+  swissInsetFocusRing,
+  swissSegmentedTrackClass,
+} from "@/components/ui/swissStyles";
 
 export interface SlidingTabItem<T extends string> {
   id: T;
@@ -55,8 +61,9 @@ const SIZES: Record<SlidingTabsSize, { track: string; tab: string }> = {
 
 /**
  * Segmented bar with a solid accent highlight that slides between tabs using
- * measured DOM rects (`offsetLeft` / `offsetWidth`). The track scrolls
- * horizontally on narrow screens and the highlight moves with the content.
+ * subpixel-clamped DOM rects (`getBoundingClientRect`). The solid fill stays
+ * strictly inside the track borders and 1px dividers while its subtle accent
+ * glow extends cleanly beyond the container.
  */
 export default function SlidingTabs<T extends string>({
   items,
@@ -81,13 +88,39 @@ export default function SlidingTabs<T extends string>({
   const [animate, setAnimate] = useState(false);
 
   const measure = useCallback(() => {
+    const track = trackRef.current;
     const tab = tabsRef.current.get(value);
-    if (!tab) return;
-    const next = { left: tab.offsetLeft, width: tab.offsetWidth };
+    if (!track || !tab) return;
+
+    const trackRect = track.getBoundingClientRect();
+    const tabRect = tab.getBoundingClientRect();
+    const trackStyle = window.getComputedStyle(track);
+    const tabStyle = window.getComputedStyle(tab);
+
+    const trackBorderLeft = parseFloat(trackStyle.borderLeftWidth) || 0;
+    const trackBorderRight = parseFloat(trackStyle.borderRightWidth) || 0;
+    const tabBorderLeft = parseFloat(tabStyle.borderLeftWidth) || 0;
+
+    const innerOrigin = trackRect.left + trackBorderLeft;
+    const innerWidth = Math.max(
+      0,
+      trackRect.width - trackBorderLeft - trackBorderRight,
+    );
+
+    // Exclude the tab's own 1px left divider so the solid fill sits strictly
+    // inside its cell bounds and never overflows dividers or outer borders.
+    const rawLeft = tabRect.left - innerOrigin + tabBorderLeft;
+    const rawRight = tabRect.right - innerOrigin;
+
+    const left = Math.max(0, Math.min(rawLeft, innerWidth));
+    const right = Math.max(left, Math.min(rawRight, innerWidth));
+    const width = Math.max(0, right - left);
+
     setBox((previous) =>
-      previous.left === next.left && previous.width === next.width
+      Math.abs(previous.left - left) < 0.05 &&
+      Math.abs(previous.width - width) < 0.05
         ? previous
-        : next,
+        : { left, width },
     );
   }, [value]);
 
@@ -97,11 +130,35 @@ export default function SlidingTabs<T extends string>({
 
   useEffect(() => {
     const track = trackRef.current;
-    if (!track || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(track);
-    for (const tab of tabsRef.current.values()) observer.observe(tab);
-    return () => observer.disconnect();
+    if (!track) return;
+
+    let rafId = 0;
+    const scheduleMeasure = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(measure);
+    };
+
+    const observer =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(scheduleMeasure)
+        : null;
+    if (observer) {
+      observer.observe(track);
+      for (const tab of tabsRef.current.values()) observer.observe(tab);
+    }
+
+    window.addEventListener("resize", scheduleMeasure);
+    let active = true;
+    document.fonts?.ready.then(() => {
+      if (active) scheduleMeasure();
+    });
+
+    return () => {
+      active = false;
+      cancelAnimationFrame(rafId);
+      observer?.disconnect();
+      window.removeEventListener("resize", scheduleMeasure);
+    };
   }, [measure, items.length]);
 
   useEffect(() => {
@@ -124,28 +181,33 @@ export default function SlidingTabs<T extends string>({
 
   const sizing = SIZES[size];
   const isTablist = role === "tabs";
+  const measured = box.width > 0;
 
   return (
     <div
-      className={`${bleed ? "-mx-4 px-4 sm:mx-0 sm:px-0" : ""} overflow-x-auto ${className}`.trim()}
+      className={`${
+        bleed
+          ? "-mx-4 -my-4 px-4 py-4"
+          : "-m-4 max-w-[calc(100%+2rem)] p-4"
+      } pointer-events-none overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${className}`.trim()}
     >
       <div
         ref={trackRef}
         role={isTablist ? "tablist" : "group"}
         aria-label={ariaLabel}
-        className={`relative flex rounded-[2px] border border-hub-border bg-hub-surface ${sizing.track}`}
+        className={`pointer-events-auto ${swissSegmentedTrackClass} ${sizing.track}`}
       >
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute top-0 bottom-0 left-0 bg-hub-accent ${
+          className={`pointer-events-none absolute top-0 bottom-0 left-0 rounded-none bg-hub-accent ${swissActiveGlowClass} ${
             animate
               ? "transition-[transform,width] duration-[180ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none"
               : ""
           }`}
           style={{
-            transform: `translateX(${box.left}px)`,
-            width: box.width,
-            opacity: box.width > 0 ? 1 : 0,
+            transform: `translate3d(${box.left}px, 0, 0)`,
+            width: `${box.width}px`,
+            opacity: measured ? 1 : 0,
           }}
         />
 
@@ -171,15 +233,25 @@ export default function SlidingTabs<T extends string>({
               tabIndex={isTablist && !active ? -1 : 0}
               onClick={() => onChange(item.id)}
               onKeyDown={(event) => handleKeyDown(event, index)}
-              className={`relative flex items-center justify-center whitespace-nowrap transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-hub-accent focus-visible:ring-inset focus-visible:outline-none motion-reduce:transition-none ${
+              className={`relative box-border flex items-center justify-center rounded-none bg-clip-padding whitespace-nowrap transition-colors duration-150 motion-reduce:transition-none ${swissInsetFocusRing} ${
                 sizing.tab
               } ${index > 0 ? "border-l border-hub-border" : ""} ${
                 active
-                  ? "font-semibold text-hub-accent-fg"
+                  ? measured
+                    ? "font-semibold text-hub-accent-fg"
+                    : swissActiveControlClass
                   : `text-hub-muted hover:text-hub-text ${item.dim ? "opacity-45" : ""}`
               }`}
             >
-              <span>{item.label}</span>
+              <span className="grid place-items-center">
+                <span className="col-start-1 row-start-1">{item.label}</span>
+                <span
+                  aria-hidden="true"
+                  className="invisible col-start-1 row-start-1 font-semibold select-none"
+                >
+                  {item.label}
+                </span>
+              </span>
               {item.meta && (
                 <span className="font-mono text-[11px] leading-none tabular-nums">
                   {item.meta}

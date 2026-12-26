@@ -26,8 +26,9 @@
   --exam-control-min-h: 2.5rem;
   --exam-stem-size: 15px;
 
-  /* Hub design tokens: matte charcoal catalog surface, crisp 1px borders and
-     one flat accent. The exam room keeps its own `--exam-*` tokens above. */
+  /* Hub & Studio shared design tokens: matte charcoal catalog surface, crisp
+     1px borders, sharp rectangular edges, and one calibrated accent + glow.
+     The exam room keeps its own `--exam-*` tokens above. */
   --hub-bg: #0B0C0D;
   --hub-surface: #121416;
   --hub-surface-hover: #181B1E;
@@ -36,12 +37,23 @@
   --hub-muted: #8A9099;
   --hub-accent: #00E599;
   --hub-accent-fg: #0B0C0D;
+  --accent-rgb: 0, 229, 153;
+  --accent-glow-inner-alpha: 0.18;
+  --accent-glow-outer-alpha: 0.06;
+  --accent-glow:
+    0 0 8px rgba(var(--accent-rgb), var(--accent-glow-inner-alpha)),
+    0 0 18px rgba(var(--accent-rgb), var(--accent-glow-outer-alpha));
 }
 
 /* Category-dependent accent theme shared by Hub and Studio. */
 [data-category="school"] {
   --hub-accent: #F4DF39;
   --hub-accent-fg: #0B0C0D;
+  --accent-rgb: 244, 223, 57;
+  /* Neon yellow carries ~24% higher relative luminance than jade green on
+     charcoal; scale alpha slightly so perceived glow stays equivalent. */
+  --accent-glow-inner-alpha: 0.15;
+  --accent-glow-outer-alpha: 0.05;
 }
 
 @theme inline {
@@ -79,6 +91,13 @@ body {
   background-size: 24px 24px;
   color: var(--hub-text);
   color-scheme: dark;
+}
+
+/* Shared subtle luminous effect for active interactive controls across Hub and
+   Studio. The glow may radiate beyond the container while solid fills stay
+   strictly contained inside their borders. */
+.swiss-active-glow {
+  box-shadow: var(--accent-glow);
 }
 
 /* Hub & Studio motion: 150ms panel slide-in, 200ms PIN shake, both opt-out

@@ -8,6 +8,28 @@
 export const swissFocusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hub-accent focus-visible:ring-offset-2 focus-visible:ring-offset-hub-bg";
 
+/** Inset keyboard focus ring for segmented controls and dense grid selectors. */
+export const swissInsetFocusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hub-accent focus-visible:ring-inset";
+
+/** Subtle luminous glow for active interactive controls (Certificate & School). */
+export const swissActiveGlowClass = "swiss-active-glow";
+
+/**
+ * Shared segmented control track shell: sharp rectangular edges, crisp 1px
+ * border, matte surface, box-border. Keeps overflow visible so active control
+ * glow can extend beyond the container while solid fills stay strictly inside.
+ */
+export const swissSegmentedTrackClass =
+  "relative box-border flex rounded-none border border-hub-border bg-hub-surface";
+
+/**
+ * Shared active control surface: solid accent fill, high-contrast dark ink,
+ * and theme-calibrated outer glow.
+ */
+export const swissActiveControlClass =
+  "bg-hub-accent font-semibold text-hub-accent-fg swiss-active-glow";
+
 /** Flat panel: 1px border on the card surface, sharp 2px corners, no shadow. */
 export const swissPanelClass =
   "rounded-[2px] border border-hub-border bg-hub-surface";

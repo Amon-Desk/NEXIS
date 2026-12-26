@@ -8,14 +8,20 @@ import PinEditorPanel from "@/components/studio/PinEditorPanel";
 import StudioSaveConfirmModal from "@/components/studio/StudioSaveConfirmModal";
 import { useCoordinateEditor } from "@/components/studio/useCoordinateEditor";
 import SlideButton from "@/components/ui/SlideButton";
+import SlidingTabs from "@/components/ui/SlidingTabs";
 import {
   swissCardClass,
-  swissFocusRing,
   swissTagWarnClass,
 } from "@/components/ui/swissStyles";
 import type { PercentRect } from "@/lib/coords";
 import { movePin, updateZoneRect } from "@/lib/examEdit";
 import type { ExamFileSummary } from "@/lib/studioClient";
+
+const ZONE_KIND_OPTIONS = [
+  { id: "color", label: "Vùng màu" },
+  { id: "text", label: "Vùng chữ" },
+  { id: "both", label: "Cả hai" },
+] as const;
 
 interface StudioCoordinateEditorProps {
   /** Exams matching the active Studio category/scope. */
@@ -102,54 +108,34 @@ export default function StudioCoordinateEditor({
 
           {exam && activeEntry && question && (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap gap-2">
-                  {editor.entries.map((entry) => (
-                    <button
-                      key={entry.key}
-                      type="button"
-                      onClick={() => editor.selectQuestion(entry.key)}
-                      className={`min-h-[32px] rounded-[2px] border px-3 py-1.5 font-mono text-[11px] tracking-[0.08em] uppercase transition-colors duration-150 ${swissFocusRing} ${
-                        entry.key === activeEntry.key
-                          ? "border-hub-accent bg-hub-accent/10 text-hub-text"
-                          : "border-hub-border text-hub-muted hover:border-hub-accent hover:text-hub-text"
-                      }`}
-                    >
-                      {entry.label}
-                    </button>
-                  ))}
-                </div>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <SlidingTabs
+                  items={editor.entries.map((entry) => ({
+                    id: entry.key,
+                    label: entry.label,
+                  }))}
+                  value={activeEntry.key}
+                  onChange={editor.selectQuestion}
+                  ariaLabel="Chọn câu hỏi chỉnh toạ độ"
+                  role="toggle"
+                  size="sm"
+                  bleed={false}
+                />
 
                 {question.type === "image_color_drop" && (
-                  <div
-                    role="group"
-                    aria-label="Loại vùng mới khi nhấp ảnh"
-                    className="flex items-center gap-1"
-                  >
+                  <div className="flex items-center gap-2">
                     <span className="font-mono text-[10px] tracking-[0.08em] text-hub-muted uppercase">
                       Tạo mới:
                     </span>
-                    {(
-                      [
-                        { id: "color", label: "Vùng màu" },
-                        { id: "text", label: "Vùng chữ" },
-                        { id: "both", label: "Cả hai" },
-                      ] as const
-                    ).map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        aria-pressed={editor.newZoneKind === opt.id}
-                        onClick={() => editor.setNewZoneKind(opt.id)}
-                        className={`min-h-[28px] rounded-[2px] border px-2 py-1 font-mono text-[10px] tracking-[0.08em] uppercase transition-colors ${swissFocusRing} ${
-                          editor.newZoneKind === opt.id
-                            ? "border-hub-accent bg-hub-accent/15 text-hub-accent"
-                            : "border-hub-border text-hub-muted hover:text-hub-text"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
+                    <SlidingTabs
+                      items={ZONE_KIND_OPTIONS}
+                      value={editor.newZoneKind}
+                      onChange={editor.setNewZoneKind}
+                      ariaLabel="Loại vùng mới khi nhấp ảnh"
+                      role="toggle"
+                      size="sm"
+                      bleed={false}
+                    />
                   </div>
                 )}
               </div>

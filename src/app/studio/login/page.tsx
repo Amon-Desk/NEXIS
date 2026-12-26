@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import CategoryShell from "@/components/shared/CategoryShell";
 import StudioAuthForm from "@/components/studio/StudioAuthForm";
 import StudioTopBar from "@/components/studio/StudioTopBar";
 import SlideButton from "@/components/ui/SlideButton";
@@ -37,7 +38,7 @@ function LoginLoading() {
 
 export default function StudioLoginPage() {
   return (
-    <div className="studio-shell flex min-h-screen flex-1 flex-col">
+    <CategoryShell className="studio-shell flex min-h-screen flex-1 flex-col">
       <StudioTopBar>
         <SlideButton href="/" variant="secondary" size="sm" arrow="left">
           Về trang chủ
@@ -60,6 +61,6 @@ export default function StudioLoginPage() {
           </Suspense>
         </div>
       </main>
-    </div>
+    </CategoryShell>
   );
 }
