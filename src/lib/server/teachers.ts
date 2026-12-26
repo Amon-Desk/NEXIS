@@ -331,6 +331,25 @@ export async function updateTeacherPin(
   return rows?.[0] ?? null;
 }
 
+/** Updates login email and increments session_version to revoke older sessions. */
+export async function updateTeacherEmail(
+  teacherId: string,
+  email: string,
+  nextSessionVersion: number,
+): Promise<TeacherAuthRow | null> {
+  const rows = await supabaseRequest<TeacherAuthRow[]>({
+    method: "PATCH",
+    path: `teachers?id=eq.${teacherId}&deleted_at=is.null&select=${AUTH_COLUMNS}`,
+    prefer: "return=representation",
+    body: {
+      email,
+      session_version: nextSessionVersion,
+    },
+  });
+
+  return rows?.[0] ?? null;
+}
+
 /**
  * Atomically soft-deletes a teacher account via `public.delete_teacher_account`:
  * scrubs PII, disconnects Google Sheets, permanently retires the submission code,

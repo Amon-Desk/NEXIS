@@ -1,4 +1,4 @@
-import { verifyPin } from "@/lib/server/auth";
+import { setSessionCookie, verifyPin } from "@/lib/server/auth";
 import {
   clearLoginAttempts,
   getLoginLockRemainingMs,
@@ -8,7 +8,11 @@ import {
   requireAuthenticatedTeacher,
   studioUnauthorizedResponse,
 } from "@/lib/server/studioAuth";
-import { isEmailTaken } from "@/lib/server/teachers";
+import {
+  isEmailTaken,
+  toTeacherProfile,
+  updateTeacherEmail,
+} from "@/lib/server/teachers";
 import {
   isValidPin,
   normalizeEmail,
@@ -20,10 +24,9 @@ function badRequest(error: string): Response {
 }
 
 /**
- * Secure email-change endpoint.
- * Requires current PIN reauthentication, validates format & uniqueness, and
- * refuses to silently mutate login email when outbound email-verification
- * infrastructure is not configured.
+ * Direct email-change endpoint for internal/small-team studio accounts.
+ * Requires current PIN reauthentication, confirmed new email, uniqueness check,
+ * and increments session_version to revoke other active sessions.
  */
 export async function POST(request: Request) {
   try {
@@ -34,10 +37,14 @@ export async function POST(request: Request) {
     if (!body) return badRequest("Yêu cầu không hợp lệ.");
 
     const newEmail = normalizeEmail(body.newEmail);
+    const confirmEmail = normalizeEmail(body.confirmEmail);
     const currentPin = body.currentPin;
 
     if (!newEmail) {
       return badRequest("Địa chỉ email mới không hợp lệ.");
+    }
+    if (!confirmEmail || confirmEmail !== newEmail) {
+      return badRequest("Xác nhận email mới không khớp.");
     }
     if (newEmail === teacher.email.toLowerCase()) {
       return badRequest("Email mới trùng với email đăng nhập hiện tại.");
@@ -73,21 +80,36 @@ export async function POST(request: Request) {
       );
     }
 
-    // NEXIS does not yet have an outbound transactional email service configured
-    // (e.g. SMTP / Resend / Postmark) to verify ownership of the new address.
-    // Never silently update login email without verifying the new inbox.
-    return Response.json(
-      {
-        code: "EMAIL_VERIFICATION_UNAVAILABLE",
-        error:
-          "Hệ thống chưa cấu hình dịch vụ gửi email xác minh (SMTP/Transactional Email). Để đảm bảo an toàn tài khoản, NEXIS không cho phép đổi email đăng nhập khi chưa thể xác minh hộp thư mới. Vui lòng liên hệ quản trị viên.",
-      },
-      { status: 501 },
-    );
+    const nextVersion = (teacher.session_version ?? 1) + 1;
+    let updated;
+    try {
+      updated = await updateTeacherEmail(teacher.id, newEmail, nextVersion);
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : "";
+      if (msg.includes("23505") || msg.includes("409")) {
+        return Response.json(
+          { error: "Email này đã được sử dụng bởi một tài khoản khác." },
+          { status: 409 },
+        );
+      }
+      throw error;
+    }
+
+    if (!updated) return studioUnauthorizedResponse();
+
+    // Re-issue cookie for this browser so all other active sessions are revoked.
+    await setSessionCookie(updated.id, updated.session_version ?? nextVersion);
+
+    return Response.json({
+      ok: true,
+      teacher: toTeacherProfile(updated),
+      message:
+        "Đã đổi email đăng nhập thành công. Các phiên đăng nhập khác đã được đăng xuất.",
+    });
   } catch (error) {
     console.error("[studio/account/email] POST failed:", error);
     return Response.json(
-      { error: "Không thể xử lý yêu cầu đổi email. Vui lòng thử lại." },
+      { error: "Không thể đổi email đăng nhập. Vui lòng thử lại." },
       { status: 500 },
     );
   }
