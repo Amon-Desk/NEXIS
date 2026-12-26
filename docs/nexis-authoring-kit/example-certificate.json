@@ -1,0 +1,73 @@
+{
+  "id": "st-example-01",
+  "level": "starters",
+  "category": "certificate",
+  "title": "Starters - Portable Authoring Example (Atomic Format)",
+  "durationMin": 40,
+  "audioPath": "starters/st-01/STARTERS-1-1.m4a",
+  "status": "draft",
+  "ui": {
+    "authoringNote": "Demonstrates canonical Starters atomic parts referencing existing bundled media assets. Replace media paths with newly uploaded R2/public assets before publishing a real exam."
+  },
+  "parts": [
+    {
+      "id": "l-p1",
+      "title": "Listening - Part 1",
+      "instruction": "Listen and draw lines. Drag each name to the correct person. Mark is an example.",
+      "audioPath": "starters/st-01/STARTERS-1-1.m4a",
+      "audioStartSec": 0,
+      "imagePath": "starters/st-01/l-p1/scene.jpg",
+      "layout": "interactive_canvas",
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "stex-l1",
+          "number": 1,
+          "type": "image_pin_matching",
+          "prompt": "Match the names to the people in the scene.",
+          "imagePath": "starters/st-01/l-p1/scene.jpg",
+          "labels": [
+            { "id": "mark", "text": "Mark", "isExample": true },
+            { "id": "eva", "text": "Eva" },
+            { "id": "dan", "text": "Dan" }
+          ],
+          "targets": [
+            { "id": "t_mark", "x": 69, "y": 46, "note": "Mark - example" },
+            { "id": "t_eva", "x": 12, "y": 50, "note": "Eva - flying a kite" },
+            { "id": "t_dan", "x": 40, "y": 34, "note": "Dan - waving" }
+          ],
+          "answers": {
+            "mark": "t_mark",
+            "eva": "t_eva",
+            "dan": "t_dan"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rw-p1",
+      "title": "Reading & Writing - Part 1",
+      "instruction": "Look and read. Put a tick (✓) or a cross (✗) in the box.",
+      "layout": "question_list",
+      "optionStyle": "tick_cross_right",
+      "questions": [
+        {
+          "id": "stex-rw1",
+          "number": 3,
+          "type": "true_false",
+          "prompt": "This is a guitar.",
+          "labels": ["✓", "✗"],
+          "answer": "true"
+        },
+        {
+          "id": "stex-rw2",
+          "number": 4,
+          "type": "true_false",
+          "prompt": "These are shoes.",
+          "labels": ["✓", "✗"],
+          "answer": "false"
+        }
+      ]
+    }
+  ]
+}

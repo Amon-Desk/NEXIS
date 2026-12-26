@@ -2,11 +2,18 @@
 
 import SlidingTabs from "@/components/ui/SlidingTabs";
 
-export type StudioTab = "results" | "exams" | "coords" | "pipeline" | "account";
+export type StudioTab =
+  | "results"
+  | "exams"
+  | "question-bank"
+  | "coords"
+  | "pipeline"
+  | "account";
 
 const TABS: readonly { id: StudioTab; label: string }[] = [
   { id: "results", label: "Kết quả" },
   { id: "exams", label: "Quản lý đề thi" },
+  { id: "question-bank", label: "Ngân hàng câu hỏi" },
   { id: "coords", label: "Chỉnh tọa độ" },
   { id: "pipeline", label: "Pipeline & Health" },
   { id: "account", label: "Tài khoản" },

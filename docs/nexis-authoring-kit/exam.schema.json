@@ -1,0 +1,387 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexis.local/schemas/exam.schema.json",
+  "title": "NEXIS ExamData Schema",
+  "description": "Canonical JSON schema for NEXIS examination files. Matches src/types/exam.ts and src/lib/examValidate.ts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "level", "title", "durationMin", "parts"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+      "description": "URL- and filename-safe unique exam identifier (e.g. g7-hk1-gs11, mv1-04)."
+    },
+    "level": {
+      "type": "string",
+      "enum": ["starters", "movers", "flyers", "ket", "pet", "ielts", "school"]
+    },
+    "category": {
+      "type": "string",
+      "enum": ["certificate", "school"],
+      "description": "Defaults to 'certificate' when omitted on legacy files; must be 'school' when level is 'school'."
+    },
+    "grade": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12,
+      "description": "Required when category is 'school'."
+    },
+    "semester": {
+      "type": "integer",
+      "enum": [1, 2],
+      "description": "Required when category is 'school' (1 = HK1, 2 = HK2)."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "durationMin": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "audioPath": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Relative media path to exam-level audio track (e.g. starters/st-01/STARTERS-1-1.m4a)."
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "templateId": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "published"],
+      "default": "draft"
+    },
+    "acknowledgedWarnings": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "ui": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/ExamPart" }
+    }
+  },
+  "$defs": {
+    "ImageCrop": {
+      "type": "object",
+      "required": ["x", "y", "w", "h"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": "number", "minimum": 0, "maximum": 100 },
+        "y": { "type": "number", "minimum": 0, "maximum": 100 },
+        "w": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 },
+        "h": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 }
+      }
+    },
+    "ImageSize": {
+      "type": "object",
+      "required": ["width", "height"],
+      "additionalProperties": false,
+      "properties": {
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "ExamPart": {
+      "type": "object",
+      "required": ["id", "title", "instruction", "questions"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "instruction": { "type": "string" },
+        "audioPath": { "type": "string", "minLength": 1 },
+        "audioStartSec": { "type": "number", "minimum": 0 },
+        "passage": { "type": "string" },
+        "imagePath": { "type": "string", "minLength": 1 },
+        "imagePaths": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "imageCrop": { "$ref": "#/$defs/ImageCrop" },
+        "imageSize": { "$ref": "#/$defs/ImageSize" },
+        "layout": {
+          "type": "string",
+          "description": "Built-in layouts: interactive_canvas, split_media_left, question_list, paired_scenes."
+        },
+        "optionStyle": {
+          "type": "string",
+          "description": "Built-in styles: abc_horizontal, tick_cross_right, yes_no_toggle, unscramble_side, inline_cloze."
+        },
+        "showHintText": { "type": "boolean" },
+        "zoomable": { "type": "boolean" },
+        "ui": { "type": "object", "additionalProperties": true },
+        "questions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/Question" }
+        }
+      }
+    },
+    "QuestionBaseProps": {
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "number": { "type": "integer", "minimum": 1 },
+        "prompt": { "type": "string" },
+        "imagePath": { "type": "string", "minLength": 1 },
+        "imageCrop": { "$ref": "#/$defs/ImageCrop" },
+        "imageSize": { "$ref": "#/$defs/ImageSize" },
+        "optionStyle": { "type": "string" },
+        "sceneGroupId": { "type": "string" },
+        "zoomable": { "type": "boolean" },
+        "points": { "type": "number", "exclusiveMinimum": 0, "default": 1 },
+        "explanation": {
+          "type": "string",
+          "description": "Optional validated explanation shown only after checking in Practice Mode or post-submission."
+        },
+        "ui": { "type": "object", "additionalProperties": true }
+      }
+    },
+    "McqQuestion": {
+      "type": "object",
+      "required": ["id", "number", "type", "prompt", "options", "answer"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "number": { "type": "integer", "minimum": 1 },
+        "type": { "const": "mcq" },
+        "prompt": { "type": "string" },
+        "points": { "type": "number", "exclusiveMinimum": 0 },
+        "explanation": { "type": "string" },
+        "imagePath": { "type": "string" },
+        "imageCrop": { "$ref": "#/$defs/ImageCrop" },
+        "imageSize": { "$ref": "#/$defs/ImageSize" },
+        "optionStyle": { "type": "string" },
+        "sceneGroupId": { "type": "string" },
+        "zoomable": { "type": "boolean" },
+        "ui": { "type": "object", "additionalProperties": true },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["id", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "text": { "type": "string" },
+              "imagePath": { "type": "string" }
+            }
+          }
+        },
+        "answer": { "type": "string", "minLength": 1 }
+      }
+    },
+    "FillBlankQuestion": {
+      "type": "object",
+      "required": ["id", "number", "type", "prompt", "acceptedAnswers"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "number": { "type": "integer", "minimum": 1 },
+        "type": { "const": "fill_blank" },
+        "prompt": { "type": "string" },
+        "points": { "type": "number", "exclusiveMinimum": 0 },
+        "explanation": { "type": "string" },
+        "imagePath": { "type": "string" },
+        "imageCrop": { "$ref": "#/$defs/ImageCrop" },
+        "imageSize": { "$ref": "#/$defs/ImageSize" },
+        "optionStyle": { "type": "string" },
+        "sceneGroupId": { "type": "string" },
+        "zoomable": { "type": "boolean" },
+        "ui": { "type": "object", "additionalProperties": true },
+        "acceptedAnswers": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "TrueFalseQuestion": {
+      "type": "object",
+      "required": ["id", "number", "type", "prompt", "answer"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "number": { "type": "integer", "minimum": 1 },
+        "type": { "const": "true_false" },
+        "prompt": { "type": "string" },
+        "points": { "type": "number", "exclusiveMinimum": 0 },
+        "explanation": { "type": "string" },
+        "imagePath": { "type": "string" },
+        "imageCrop": { "$ref": "#/$defs/ImageCrop" },
+        "imageSize": { "$ref": "#/$defs/ImageSize" },
+        "optionStyle": { "type": "string" },
+        "sceneGroupId": { "type": "string" },
+        "zoomable": { "type": "boolean" },
+        "ui": { "type": "object", "additionalProperties": true },
+        "labels": {
+          "type": "array",
+          "prefixItems": [{ "type": "string" }, { "type": "string" }],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "answer": { "type": "string", "enum": ["true", "false"] }
+      }
+    },
+    "MatchingQuestion": {
+      "type": "object",
+      "required": ["id", "number", "type", "prompt", "leftItems", "rightItems", "answers"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "number": { "type": "integer", "minimum": 1 },
+        "type": { "const": "matching" },
+        "prompt": { "type": "string" },
+        "points": { "type": "number", "exclusiveMinimum": 0 },
+        "explanation": { "type": "string" },
+        "ui": { "type": "object", "additionalProperties": true },
+        "leftItems": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "text": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "rightItems": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "text": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "answers": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "ImagePinMatchingQuestion": {
+      "type": "object",
+      "required": ["id", "number", "type", "prompt", "labels", "targets", "answers"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "number": { "type": "integer", "minimum": 1 },
+        "type": { "const": "image_pin_matching" },
+        "prompt": { "type": "string" },
+        "imagePath": { "type": "string" },
+        "points": { "type": "number", "exclusiveMinimum": 0 },
+        "explanation": { "type": "string" },
+        "ui": { "type": "object", "additionalProperties": true },
+        "labels": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "text": { "type": "string", "minLength": 1 },
+              "isExample": { "type": "boolean" }
+            }
+          }
+        },
+        "targets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "x", "y"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "x": { "type": "number", "minimum": 0, "maximum": 100 },
+              "y": { "type": "number", "minimum": 0, "maximum": 100 },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        "answers": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "ImageColorDropQuestion": {
+      "type": "object",
+      "required": ["id", "number", "type", "prompt", "palette", "zones"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "number": { "type": "integer", "minimum": 1 },
+        "type": { "const": "image_color_drop" },
+        "prompt": { "type": "string" },
+        "imagePath": { "type": "string" },
+        "points": { "type": "number", "exclusiveMinimum": 0 },
+        "explanation": { "type": "string" },
+        "ui": { "type": "object", "additionalProperties": true },
+        "palette": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "label", "hex"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "label": { "type": "string", "minLength": 1 },
+              "hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+            }
+          }
+        },
+        "zones": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "x", "y", "w", "h", "kind"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "x": { "type": "number", "minimum": 0, "maximum": 100 },
+              "y": { "type": "number", "minimum": 0, "maximum": 100 },
+              "w": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 },
+              "h": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 },
+              "kind": { "type": "string", "enum": ["color", "text", "both"] },
+              "acceptedColors": { "type": "array", "items": { "type": "string" } },
+              "acceptedTexts": { "type": "array", "items": { "type": "string" } },
+              "isExample": { "type": "boolean" },
+              "exampleColor": { "type": "string" },
+              "exampleText": { "type": "string" },
+              "isDistractor": { "type": "boolean" },
+              "note": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "Question": {
+      "oneOf": [
+        { "$ref": "#/$defs/McqQuestion" },
+        { "$ref": "#/$defs/FillBlankQuestion" },
+        { "$ref": "#/$defs/TrueFalseQuestion" },
+        { "$ref": "#/$defs/MatchingQuestion" },
+        { "$ref": "#/$defs/ImagePinMatchingQuestion" },
+        { "$ref": "#/$defs/ImageColorDropQuestion" }
+      ]
+    }
+  }
+}

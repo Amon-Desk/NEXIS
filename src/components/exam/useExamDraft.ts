@@ -80,6 +80,16 @@ function parseDraft(raw: string | null): ExamDraft | null {
         )
       : [];
 
+    const compositionMode =
+      candidate.compositionMode === "generated" ? "generated" : "fixed";
+    const generatedExam =
+      compositionMode === "generated" &&
+      typeof candidate.generatedExam === "object" &&
+      candidate.generatedExam !== null &&
+      Array.isArray((candidate.generatedExam as Partial<ExamDraft["generatedExam"]>)?.parts)
+        ? candidate.generatedExam
+        : undefined;
+
     return {
       studentName: candidate.studentName as string,
       className: candidate.className as string,
@@ -90,6 +100,8 @@ function parseDraft(raw: string | null): ExamDraft | null {
       remainingSec: candidate.remainingSec as number,
       currentPartIndex: candidate.currentPartIndex as number,
       flaggedQuestionIds,
+      compositionMode,
+      ...(generatedExam ? { generatedExam } : {}),
     };
   } catch {
     return null;

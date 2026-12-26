@@ -1,0 +1,138 @@
+{
+  "id": "g7-hk1-gs-example",
+  "level": "school",
+  "category": "school",
+  "grade": 7,
+  "semester": 1,
+  "title": "Global Success 7 - HK1 - Portable Authoring Example",
+  "durationMin": 45,
+  "status": "draft",
+  "parts": [
+    {
+      "id": "part-1-pronunciation",
+      "title": "Part 1: Pronunciation",
+      "instruction": "Choose the word whose bracketed part is pronounced differently from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "ex-q01",
+          "number": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed -ed ending is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "watch[ed]" },
+            { "id": "B", "text": "wash[ed]" },
+            { "id": "C", "text": "help[ed]" },
+            { "id": "D", "text": "play[ed]" }
+          ],
+          "answer": "D",
+          "explanation": "'played' ends with a voiced sound so -ed is pronounced /d/, whereas the others end in /t/."
+        }
+      ]
+    },
+    {
+      "id": "part-2-vocab-grammar",
+      "title": "Part 2: Vocabulary and Grammar",
+      "instruction": "Choose the best option (A, B, C, or D) to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "ex-q02",
+          "number": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "My sister enjoys ____ watercolour pictures in her free time.",
+          "options": [
+            { "id": "A", "text": "paint" },
+            { "id": "B", "text": "painting" },
+            { "id": "C", "text": "to paint" },
+            { "id": "D", "text": "painted" }
+          ],
+          "answer": "B",
+          "explanation": "'enjoy' is followed by a gerund (V-ing)."
+        },
+        {
+          "id": "ex-q03",
+          "number": 3,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Last weekend, our club ____ (collect) warm clothes for children in the mountains.",
+          "acceptedAnswers": ["collected"],
+          "explanation": "'Last weekend' indicates Past Simple."
+        }
+      ]
+    },
+    {
+      "id": "part-3-cloze-reading",
+      "title": "Part 3: Cloze Reading",
+      "instruction": "Read the passage and fill each gap (4) to (5) with one word from the box.",
+      "layout": "question_list",
+      "passage": "Word box: healthy | vegetables | exercise\n\nTo stay (4) ____ every day, Grade 7 students should sleep at least eight hours and eat plenty of fresh (5) ____.",
+      "questions": [
+        {
+          "id": "ex-q04",
+          "number": 4,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (4): Choose a word from the box.",
+          "acceptedAnswers": ["healthy"]
+        },
+        {
+          "id": "ex-q05",
+          "number": 5,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (5): Choose a word from the box.",
+          "acceptedAnswers": ["vegetables"]
+        }
+      ]
+    },
+    {
+      "id": "part-4-reading-comprehension",
+      "title": "Part 4: Reading Comprehension",
+      "instruction": "Read the passage and decide if each statement is True or False.",
+      "layout": "question_list",
+      "passage": "Every Saturday morning, Minh and his classmates clean the neighbourhood park. They pick up plastic bottles and water the young trees near the gate. Afterwards, they share fruit and talk about their next project.",
+      "questions": [
+        {
+          "id": "ex-q06",
+          "number": 6,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "Minh and his classmates clean the park on Sunday afternoons.",
+          "labels": ["True", "False"],
+          "answer": "false",
+          "explanation": "The passage states they clean the park every Saturday morning."
+        }
+      ]
+    },
+    {
+      "id": "part-5-matching",
+      "title": "Part 5: Functional Matching",
+      "instruction": "Match each hobby with its correct description.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "ex-q07",
+          "number": 7,
+          "type": "matching",
+          "points": 1,
+          "prompt": "Match each item on the left to the correct meaning on the right.",
+          "leftItems": [
+            { "id": "l1", "text": "gardening" },
+            { "id": "l2", "text": "photography" }
+          ],
+          "rightItems": [
+            { "id": "r1", "text": "taking pictures with a camera" },
+            { "id": "r2", "text": "growing flowers and plants" }
+          ],
+          "answers": {
+            "l1": "r2",
+            "l2": "r1"
+          }
+        }
+      ]
+    }
+  ]
+}

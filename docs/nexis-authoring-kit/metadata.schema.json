@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexis.local/schemas/metadata.schema.json",
+  "title": "NEXIS Companion Metadata & Registry Classification Schema",
+  "description": "Distinguishes optional author-provided classification suggestions (*.meta.json) from curator-verified Neon registry metadata. Author suggestions are never auto-verified during import.",
+  "type": "object",
+  "required": ["examId", "level", "metadataKind"],
+  "additionalProperties": false,
+  "properties": {
+    "metadataKind": {
+      "type": "string",
+      "enum": ["author_suggestion", "verified_registry_export"],
+      "description": "External AI models MUST always emit 'author_suggestion'. Only NEXIS curators/Neon produce 'verified_registry_export'."
+    },
+    "examId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]*$"
+    },
+    "level": {
+      "type": "string",
+      "enum": ["starters", "movers", "flyers", "ket", "pet", "ielts", "school"]
+    },
+    "curriculum": {
+      "type": ["string", "null"],
+      "description": "Explicit curriculum name (e.g. 'Global Success') or null if not applicable."
+    },
+    "unitsCovered": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Explicit unit coverage (e.g. ['Unit 1', 'Unit 2']). Omit or leave empty if unknown; never fabricate."
+    },
+    "parts": {
+      "type": "object",
+      "description": "Keyed by ExamPart.id.",
+      "additionalProperties": { "$ref": "#/$defs/PartMetadataSuggestion" }
+    },
+    "questions": {
+      "type": "object",
+      "description": "Keyed by Question.id.",
+      "additionalProperties": { "$ref": "#/$defs/QuestionMetadataSuggestion" }
+    }
+  },
+  "$defs": {
+    "CompositionMode": {
+      "type": "string",
+      "enum": ["atomic", "composable"]
+    },
+    "EditorialDifficulty": {
+      "type": "string",
+      "enum": ["easy", "medium", "hard", "unclassified"],
+      "description": "Provisional editorial estimate, not a psychometrically calibrated measurement."
+    },
+    "MetadataAuditStatus": {
+      "type": "string",
+      "enum": ["unclassified", "classified", "needs_review", "verified"]
+    },
+    "PartMetadataSuggestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "suggestedCompositionMode": { "$ref": "#/$defs/CompositionMode" },
+        "canonicalPartType": { "type": "string" },
+        "suggestedTags": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "MUST contain only IDs from taxonomy.json."
+        },
+        "unit": { "type": ["string", "null"] },
+        "notes": { "type": "string" }
+      }
+    },
+    "QuestionMetadataSuggestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "suggestedTags": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" },
+          "description": "MUST contain only IDs from taxonomy.json."
+        },
+        "suggestedDifficulty": { "$ref": "#/$defs/EditorialDifficulty" },
+        "unit": { "type": ["string", "null"] },
+        "notes": { "type": "string" },
+        "registryStatus": {
+          "$ref": "#/$defs/MetadataAuditStatus",
+          "description": "Read-only when exported from Neon; ignored on import of author_suggestion."
+        },
+        "verifiedBy": { "type": ["string", "null"] },
+        "verifiedAt": { "type": ["string", "null"], "format": "date-time" }
+      }
+    }
+  }
+}

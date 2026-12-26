@@ -296,6 +296,10 @@ export interface ExamDraft {
   currentPartIndex: number;
   /** Question ids flagged by the student during the attempt; never affects grading. */
   flaggedQuestionIds?: string[];
+  /** Independent exam composition mode (`fixed` or `generated`); defaults to `fixed`. */
+  compositionMode?: "fixed" | "generated";
+  /** Immutable resolved ExamData snapshot when resuming a generated exam session. */
+  generatedExam?: ExamData;
 }
 
 export interface SubmitPayload {

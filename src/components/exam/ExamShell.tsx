@@ -26,6 +26,10 @@ interface ExamShellProps {
 /** Exam room state machine: start form, active exam with timer/draft, submitted. */
 export default function ExamShell({ exam }: ExamShellProps) {
   const [phase, setPhase] = useState<Phase>("start");
+  const [activeExam, setActiveExam] = useState<ExamData>(exam);
+  const [compositionMode, setCompositionMode] = useState<"fixed" | "generated">(
+    "fixed",
+  );
   const [studentName, setStudentName] = useState("");
   const [className, setClassName] = useState("");
   const [teacherName, setTeacherName] = useState("");
@@ -45,9 +49,9 @@ export default function ExamShell({ exam }: ExamShellProps) {
     useExamDraft(exam.level, exam.id, phase === "start");
   const { submitStatus, submitMessage, send, retry, reset } = useSubmission();
 
-  const partCount = exam.parts.length;
-  const currentPart = exam.parts[currentPartIndex];
-  const maxDurationSec = exam.durationMin * 60;
+  const partCount = activeExam.parts.length;
+  const currentPart = activeExam.parts[currentPartIndex];
+  const maxDurationSec = activeExam.durationMin * 60;
 
   const finishExam = useCallback(() => {
     if (submittedRef.current) return;
@@ -74,7 +78,7 @@ export default function ExamShell({ exam }: ExamShellProps) {
       ...(target.token ? { submissionToken: target.token } : {}),
       result: {
         ...buildSubmitPayload({
-          exam,
+          exam: activeExam,
           answers,
           studentName,
           className,
@@ -85,7 +89,7 @@ export default function ExamShell({ exam }: ExamShellProps) {
         clientSubmissionId: submissionId,
       },
     });
-  }, [exam, answers, studentName, className, mode, target, startedAt, maxDurationSec, clearSavedDraft, send]);
+  }, [activeExam, answers, studentName, className, mode, target, startedAt, maxDurationSec, clearSavedDraft, send]);
 
   // The timer always calls the latest finishExam without restarting its interval.
   const finishRef = useRef(finishExam);
@@ -127,14 +131,22 @@ export default function ExamShell({ exam }: ExamShellProps) {
       remainingSec,
       currentPartIndex,
       flaggedQuestionIds,
+      compositionMode,
+      ...(compositionMode === "generated" ? { generatedExam: activeExam } : {}),
     });
-  }, [phase, saveCurrentDraft, studentName, className, teacherName, mode, target, answers, remainingSec, currentPartIndex, flaggedQuestionIds]);
+  }, [phase, saveCurrentDraft, studentName, className, teacherName, mode, target, answers, remainingSec, currentPartIndex, flaggedQuestionIds, compositionMode, activeExam]);
 
   function startExam(payload: StartPayload) {
     const now = Date.now();
+    const resolvedExam = payload.generatedExam ?? exam;
     const safeRemainingSec = Math.max(0, payload.remainingSec);
-    const safePartIndex = Math.min(Math.max(0, payload.currentPartIndex), partCount - 1);
+    const safePartIndex = Math.min(
+      Math.max(0, payload.currentPartIndex),
+      Math.max(0, resolvedExam.parts.length - 1),
+    );
 
+    setActiveExam(resolvedExam);
+    setCompositionMode(payload.compositionMode);
     setStudentName(payload.studentName);
     setClassName(payload.className);
     setTeacherName(payload.teacherName);
@@ -157,10 +169,12 @@ export default function ExamShell({ exam }: ExamShellProps) {
     submissionIdRef.current = null;
     reset();
     setPhase("start");
+    setActiveExam(exam);
+    setCompositionMode("fixed");
     setMode("mock");
     setTarget(null);
     setAnswers({});
-    setRemainingSec(maxDurationSec);
+    setRemainingSec(exam.durationMin * 60);
     setStartedAt(null);
     setCurrentPartIndex(0);
     setFlaggedQuestionIds([]);
@@ -207,7 +221,7 @@ export default function ExamShell({ exam }: ExamShellProps) {
         />
       ) : phase === "submitted" ? (
         <ResultScreen
-          exam={exam}
+          exam={activeExam}
           answers={answers}
           studentName={studentName}
           className={className}
@@ -221,7 +235,7 @@ export default function ExamShell({ exam }: ExamShellProps) {
         />
       ) : (
         <ActiveExamView
-          exam={exam}
+          exam={activeExam}
           part={currentPart}
           currentPartIndex={currentPartIndex}
           answers={answers}

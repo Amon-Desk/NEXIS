@@ -17,6 +17,7 @@ import StudioCoordinateEditor from "@/components/studio/StudioCoordinateEditor";
 import StudioExamsPanel from "@/components/studio/StudioExamsPanel";
 import StudioExitSlideButton from "@/components/studio/StudioExitSlideButton";
 import StudioPipelinePanel from "@/components/studio/StudioPipelinePanel";
+import StudioQuestionBankPanel from "@/components/studio/StudioQuestionBankPanel";
 import StudioResultsTable from "@/components/studio/StudioResultsTable";
 import StudioTabs, { type StudioTab } from "@/components/studio/StudioTabs";
 import StudioTopBar from "@/components/studio/StudioTopBar";
@@ -517,6 +518,15 @@ export default function StudioDashboard() {
               activeSemester={semester}
               onRefresh={() => void refreshExams()}
             />
+          </div>
+        ) : activeTab === "question-bank" ? (
+          <div
+            role="tabpanel"
+            id="studio-tabpanel-question-bank"
+            aria-labelledby="studio-tab-question-bank"
+            className="studio-panel-in"
+          >
+            <StudioQuestionBankPanel />
           </div>
         ) : activeTab === "coords" ? (
           <div

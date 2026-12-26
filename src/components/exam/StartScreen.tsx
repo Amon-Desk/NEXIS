@@ -1,6 +1,6 @@
 "use client";
 
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import SlideButton from "@/components/ui/SlideButton";
 import {
   cardClass,
@@ -9,7 +9,10 @@ import {
 } from "@/components/ui/styles";
 import { swissMonoClass } from "@/components/ui/swissStyles";
 import { countQuestions } from "@/lib/answers";
+import { resolveExamCategory } from "@/lib/category";
 import { LOBBY_FEEDBACK } from "@/lib/examLobby";
+import { findEnabledBlueprintForScope } from "@/lib/modular/blueprints";
+import type { ExamCompositionMode } from "@/lib/modular/types";
 import type {
   ExamData,
   ExamDraft,
@@ -31,6 +34,10 @@ export interface StartPayload {
   remainingSec: number;
   currentPartIndex: number;
   flaggedQuestionIds: string[];
+  /** Independent exam composition mode (`fixed` or `generated`). */
+  compositionMode: ExamCompositionMode;
+  /** Present when starting or resuming a generated exam instance. */
+  generatedExam?: ExamData;
 }
 
 interface StartScreenProps {
@@ -53,10 +60,13 @@ export default function StartScreen({
   const totalQuestions = countQuestions(exam);
   const lobby = useExamLobby();
   const { evaluation } = lobby;
+  const [generating, setGenerating] = useState(false);
+  const [generationError, setGenerationError] = useState("");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!evaluation.canStart || lobby.starting) return;
+    if (!evaluation.canStart || lobby.starting || generating) return;
+    setGenerationError("");
 
     const base = {
       answers: {},
@@ -73,6 +83,7 @@ export default function StartScreen({
         teacherName: "",
         mode: "mock",
         target: null,
+        compositionMode: "fixed",
       });
       return;
     }
@@ -82,6 +93,69 @@ export default function StartScreen({
     // Server-side validation and locked session token confirmation.
     const teacher = await lobby.confirmTestStart();
     if (!teacher) return;
+
+    const category = resolveExamCategory(exam);
+    const compatibleBlueprint = !exam.id.startsWith("gen-")
+      ? findEnabledBlueprintForScope({
+          category,
+          level: exam.level,
+          grade: exam.grade,
+          semester: exam.semester,
+        })
+      : null;
+
+    if (compatibleBlueprint) {
+      setGenerating(true);
+      try {
+        const res = await fetch("/api/modular/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            blueprintId: compatibleBlueprint.blueprintId,
+            persist: true,
+            requirePersistence: true,
+            requireVerifiedOnly: true,
+          }),
+        });
+        const data = (await res.json()) as {
+          ok?: boolean;
+          errors?: string[];
+          resolvedExam?: ExamData;
+        };
+        if (!res.ok || !data.ok || !data.resolvedExam) {
+          setGenerationError(
+            data.errors?.[0] ??
+              "Không thể khởi tạo bài kiểm tra lúc này. Vui lòng báo cho giáo viên.",
+          );
+          return;
+        }
+
+        onStart({
+          ...base,
+          remainingSec: data.resolvedExam.durationMin * 60,
+          studentName: evaluation.trimmedName,
+          className: evaluation.trimmedClass,
+          teacherName: teacher.name,
+          mode: "official",
+          target: {
+            teacherId: teacher.id,
+            teacherName: teacher.name,
+            reportCode: teacher.reportCode,
+            token: teacher.token,
+          },
+          compositionMode: "generated",
+          generatedExam: data.resolvedExam,
+        });
+        return;
+      } catch {
+        setGenerationError(
+          "Mất kết nối khi khởi tạo bài kiểm tra. Vui lòng thử lại.",
+        );
+        return;
+      } finally {
+        setGenerating(false);
+      }
+    }
 
     onStart({
       ...base,
@@ -95,6 +169,7 @@ export default function StartScreen({
         reportCode: teacher.reportCode,
         token: teacher.token,
       },
+      compositionMode: "fixed",
     });
   }
 
@@ -111,6 +186,8 @@ export default function StartScreen({
       remainingSec: savedDraft.remainingSec,
       currentPartIndex: savedDraft.currentPartIndex,
       flaggedQuestionIds: savedDraft.flaggedQuestionIds ?? [],
+      compositionMode: savedDraft.compositionMode ?? "fixed",
+      generatedExam: savedDraft.generatedExam,
     });
   }
 
@@ -305,15 +382,30 @@ export default function StartScreen({
             </p>
           )}
 
+          {generationError && (
+            <div
+              role="alert"
+              className="border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+            >
+              {generationError}
+            </div>
+          )}
+
           <SlideButton
             type="submit"
             variant="primary"
             size="md"
-            arrow={evaluation.canStart && !lobby.starting ? "right" : "none"}
+            arrow={
+              evaluation.canStart && !lobby.starting && !generating
+                ? "right"
+                : "none"
+            }
             className="w-full whitespace-normal text-center"
-            disabled={!evaluation.canStart || lobby.starting}
+            disabled={!evaluation.canStart || lobby.starting || generating}
           >
-            {evaluation.buttonLabel}
+            {generating
+              ? "Đang khởi tạo đề kiểm tra..."
+              : evaluation.buttonLabel}
           </SlideButton>
         </form>
       </div>

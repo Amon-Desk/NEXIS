@@ -81,8 +81,8 @@ export default function ResultScreen({
   const grade = gradeExam(exam, answers);
   const review = SHOW_CORRECT_ANSWERS ? buildAnswerReview(exam, answers) : [];
 
-  // Mirrors the graded score into this device's Hub best-score record and
-  // records any incorrect questions into the local Wrong Answer Review queue.
+  // Mirrors the graded score into this device's Hub best-score record.
+  // Wrong Answer Review is strictly Practice-only.
   useEffect(() => {
     if (grade.total <= 0) return;
     saveLocalBest(exam.level, exam.id, {
@@ -90,8 +90,10 @@ export default function ResultScreen({
       total: grade.total,
       at: Date.now(),
     });
-    recordWrongAnswersFromExam(exam, answers);
-  }, [exam, answers, grade.score, grade.total]);
+    if (mode === "mock") {
+      recordWrongAnswersFromExam(exam, answers);
+    }
+  }, [exam, answers, mode, grade.score, grade.total]);
 
   const infoItems = [
     {
