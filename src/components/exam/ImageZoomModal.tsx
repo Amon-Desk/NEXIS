@@ -9,11 +9,23 @@ import {
   type ReactNode,
 } from "react";
 import MediaImage from "@/components/ui/MediaImage";
-import { focusRingClass } from "@/components/ui/styles";
+import { swissFocusRing, swissMonoClass } from "@/components/ui/swissStyles";
 import type { ImageSize } from "@/types/exam";
 import { useImageZoom } from "./useImageZoom";
 
-const STAGE_PADDING_PX = 12;
+const STAGE_PADDING_PX = 16;
+/** Half-height fraction used when splitting a vertically stitched 2-page JPEG. */
+const STITCHED_HALF_RATIO = 0.498;
+/** Small horizontal gutter fraction between two spread pages in the lightbox. */
+const SPREAD_GUTTER_FACTOR = 2.02;
+
+export interface SpreadZoomPage {
+  path: string;
+  alt: string;
+  /** Set when displaying one half of a vertically stitched 2-page asset. */
+  slice?: "top" | "bottom";
+  naturalSize?: ImageSize;
+}
 
 interface ImageZoomModalProps {
   /** Storage key, root-relative `public/` path or absolute URL of the picture. */
@@ -21,6 +33,8 @@ interface ImageZoomModalProps {
   alt: string;
   /** Natural size of the picture; measured on load when omitted. */
   naturalSize?: ImageSize;
+  /** Optional 2-page spread rendered side-by-side with synchronized zoom. */
+  spreadPages?: [SpreadZoomPage, SpreadZoomPage];
   /** Called on Escape, backdrop tap or the close button. */
   onClose: () => void;
 }
@@ -49,7 +63,7 @@ function ToolButton({ label, disabled, onClick, children }: ToolButtonProps) {
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-zinc-700 bg-zinc-900/90 px-3 text-sm font-semibold text-zinc-100 transition hover:border-zinc-500 hover:bg-zinc-800 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40 ${focusRingClass}`}
+      className={`inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-[2px] border border-hub-border bg-hub-surface px-3 font-mono text-xs font-medium tracking-[0.08em] text-hub-text uppercase transition hover:border-hub-accent hover:text-hub-accent active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40 ${swissFocusRing}`}
     >
       {children}
     </button>
@@ -57,13 +71,14 @@ function ToolButton({ label, disabled, onClick, children }: ToolButtonProps) {
 }
 
 /**
- * Full-viewport lightbox for one exam picture; wheel, pinch, drag and double
- * tap are handled by `useImageZoom`.
+ * Full-viewport lightbox for one exam picture or a synchronized two-page
+ * spread; wheel, pinch, drag and double tap are handled by `useImageZoom`.
  */
 export default function ImageZoomModal({
   path,
   alt,
   naturalSize,
+  spreadPages,
   onClose,
 }: ImageZoomModalProps) {
   const dialogRef = useRef<HTMLDivElement | null>(null);
@@ -71,18 +86,46 @@ export default function ImageZoomModal({
   const { viewportRef, stageRef, pointerHandlers } = zoom;
 
   const [viewportBox, setViewportBox] = useState({ width: 0, height: 0 });
-  const [measured, setMeasured] = useState<{
-    key: string;
-    width: number;
-    height: number;
-  } | null>(null);
+  const [measuredByPath, setMeasuredByPath] = useState<
+    Record<string, ImageSize>
+  >({});
 
-  const measuredSize =
-    measured && measured.key === path
-      ? { width: measured.width, height: measured.height }
-      : undefined;
-  const size = usableImageSize(naturalSize) ?? measuredSize;
-  const aspect = size ? size.width / size.height : undefined;
+  const captureForPath = useCallback(
+    (targetPath: string, img: HTMLImageElement | null) => {
+      if (!img || !img.complete) return;
+      const { naturalWidth: width, naturalHeight: height } = img;
+      if (width <= 0 || height <= 0) return;
+      setMeasuredByPath((current) =>
+        current[targetPath]
+          ? current
+          : { ...current, [targetPath]: { width, height } },
+      );
+    },
+    [],
+  );
+
+  const singleSize = usableImageSize(naturalSize) ?? measuredByPath[path];
+
+  let aspect: number | undefined;
+  if (spreadPages) {
+    const [left, right] = spreadPages;
+    const leftSize =
+      usableImageSize(left.naturalSize) ?? measuredByPath[left.path];
+    const rightSize =
+      usableImageSize(right.naturalSize) ?? measuredByPath[right.path];
+    const leftRatio = leftSize
+      ? (left.slice ? leftSize.height * STITCHED_HALF_RATIO : leftSize.height) /
+        leftSize.width
+      : 1.42;
+    const rightRatio = rightSize
+      ? (right.slice
+          ? rightSize.height * STITCHED_HALF_RATIO
+          : rightSize.height) / rightSize.width
+      : leftRatio;
+    aspect = SPREAD_GUTTER_FACTOR / Math.max(leftRatio, rightRatio);
+  } else if (singleSize) {
+    aspect = singleSize.width / singleSize.height;
+  }
 
   const freeWidth = Math.max(0, viewportBox.width - STAGE_PADDING_PX * 2);
   const freeHeight = Math.max(0, viewportBox.height - STAGE_PADDING_PX * 2);
@@ -93,18 +136,6 @@ export default function ImageZoomModal({
           height: Math.min(freeHeight, freeWidth / aspect),
         }
       : { width: 0, height: 0 };
-
-  const captureImage = useCallback(
-    (img: HTMLImageElement | null) => {
-      if (!img || !img.complete) return;
-      const { naturalWidth: width, naturalHeight: height } = img;
-      if (width <= 0 || height <= 0) return;
-      setMeasured((current) =>
-        current && current.key === path ? current : { key: path, width, height },
-      );
-    },
-    [path],
-  );
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -159,14 +190,23 @@ export default function ImageZoomModal({
       aria-modal="true"
       aria-label={alt ? `Zoomed picture: ${alt}` : "Zoomed picture"}
       tabIndex={-1}
-      className="fixed inset-0 z-50 flex flex-col bg-zinc-950/95 outline-none backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex flex-col bg-hub-bg/95 outline-none backdrop-blur-sm"
     >
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-zinc-800 bg-zinc-950/85 px-3 py-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="rounded-full border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-xs font-semibold text-emerald-300">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-hub-border bg-hub-bg px-3 py-2 sm:px-4">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span
+            className={`${swissMonoClass} rounded-[2px] border border-hub-accent/60 bg-hub-accent/10 px-2 py-1 text-xs font-semibold text-hub-accent`}
+          >
             {zoom.scalePercent}%
           </span>
-          <span className="hidden truncate text-xs text-zinc-400 sm:inline">
+          {spreadPages && (
+            <span
+              className={`${swissMonoClass} hidden rounded-[2px] border border-hub-border bg-hub-surface px-2 py-1 text-[10px] tracking-[0.12em] text-hub-muted sm:inline-flex`}
+            >
+              Two-page spread · synced zoom
+            </span>
+          )}
+          <span className="hidden truncate text-xs text-hub-muted md:inline">
             Scroll or pinch to zoom · Drag to move
           </span>
         </div>
@@ -206,17 +246,69 @@ export default function ImageZoomModal({
       >
         <div
           ref={stageRef}
-          className="absolute overflow-hidden rounded-lg bg-[#f3f3ef] shadow-2xl shadow-black/60"
+          className={`absolute overflow-hidden rounded-[2px] ${
+            spreadPages ? "bg-transparent" : "border border-hub-border bg-[#f3f3ef]"
+          }`}
           style={stageStyle}
         >
-          <MediaImage
-            ref={captureImage}
-            path={path}
-            alt={alt}
-            draggable={false}
-            onLoad={(event) => captureImage(event.currentTarget)}
-            className="pointer-events-none block h-auto w-full select-none"
-          />
+          {spreadPages ? (
+            <div className="grid h-full w-full grid-cols-2 items-start gap-2">
+              {spreadPages.map((page, index) => {
+                const pageSize =
+                  usableImageSize(page.naturalSize) ??
+                  measuredByPath[page.path];
+                return page.slice ? (
+                  <div
+                    key={`${page.path}-${page.slice}-${index}`}
+                    className="relative w-full overflow-hidden rounded-[2px] border border-hub-border bg-[#f3f3ef]"
+                    style={{
+                      aspectRatio: pageSize
+                        ? `${pageSize.width} / ${pageSize.height * STITCHED_HALF_RATIO}`
+                        : "1 / 1.42",
+                    }}
+                  >
+                    <MediaImage
+                      ref={(el) => captureForPath(page.path, el)}
+                      path={page.path}
+                      alt={page.alt}
+                      draggable={false}
+                      onLoad={(event) =>
+                        captureForPath(page.path, event.currentTarget)
+                      }
+                      className={`pointer-events-none absolute left-0 block h-auto w-full max-w-none brightness-[0.97] select-none ${
+                        page.slice === "top" ? "top-0" : "bottom-0"
+                      }`}
+                    />
+                  </div>
+                ) : (
+                  <div
+                    key={`${page.path}-${index}`}
+                    className="relative w-full overflow-hidden rounded-[2px] border border-hub-border bg-[#f3f3ef]"
+                  >
+                    <MediaImage
+                      ref={(el) => captureForPath(page.path, el)}
+                      path={page.path}
+                      alt={page.alt}
+                      draggable={false}
+                      onLoad={(event) =>
+                        captureForPath(page.path, event.currentTarget)
+                      }
+                      className="pointer-events-none block h-auto w-full brightness-[0.97] select-none"
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <MediaImage
+              ref={(el) => captureForPath(path, el)}
+              path={path}
+              alt={alt}
+              draggable={false}
+              onLoad={(event) => captureForPath(path, event.currentTarget)}
+              className="pointer-events-none block h-auto w-full brightness-[0.97] select-none"
+            />
+          )}
         </div>
       </div>
     </div>

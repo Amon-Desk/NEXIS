@@ -244,15 +244,18 @@ export default function ResultScreen({
               const partCorrect = partItems.filter(
                 (item) => item.isCorrect,
               ).length;
-              const partImages = part.imagePath
-                ? [part.imagePath]
-                : Array.from(
-                    new Set(
-                      part.questions
-                        .map((q) => q.imagePath)
-                        .filter((p): p is string => Boolean(p)),
-                    ),
-                  );
+              const partImages =
+                part.imagePaths && part.imagePaths.length > 0
+                  ? part.imagePaths
+                  : part.imagePath
+                    ? [part.imagePath]
+                    : Array.from(
+                        new Set(
+                          part.questions
+                            .map((q) => q.imagePath)
+                            .filter((p): p is string => Boolean(p)),
+                        ),
+                      );
               return (
                 <div key={part.id} className="space-y-3">
                   <div className="flex items-center justify-between gap-3 border-b border-hub-border pb-2">

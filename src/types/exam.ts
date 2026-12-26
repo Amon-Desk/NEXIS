@@ -187,6 +187,8 @@ export interface ExamPart {
   audioStartSec?: number;
   passage?: string;
   imagePath?: string;
+  /** Optional multi-page reference assets (e.g. two-page book spread). */
+  imagePaths?: string[];
   /** Crop of `imagePath`; inherited by questions without their own crop. */
   imageCrop?: ImageCrop;
   imageSize?: ImageSize;

@@ -1,9 +1,19 @@
 "use client";
 
-import { useId, useState, type ComponentType, type ReactNode } from "react";
+import {
+  useCallback,
+  useId,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import AnswerSheet from "@/components/exam/AnswerSheet";
 import { BookPagePane, PinnedBookStrip } from "@/components/exam/BookMedia";
 import QuestionCard from "@/components/exam/QuestionCard";
+import ReferenceSpread, {
+  hasStaticTwoPageSpread,
+  resolveSpreadMode,
+} from "@/components/exam/ReferenceSpread";
 import { cardClass, focusRingClass } from "@/components/ui/styles";
 import { isImageQuestion } from "@/lib/imageScoring";
 import { groupScenes, type NumberedQuestion } from "@/lib/partLayout";
@@ -87,9 +97,9 @@ export function PartInstructionBar({
 }
 
 /**
- * Book-first split: the page stays in the left column of the shared exam grid
- * while the answer sheet scrolls on the right. On small screens the page pins
- * to the top and the whole section scrolls as one column.
+ * Book-first split: single-page parts keep the page left of the answer sheet,
+ * while two-page spreads render both reference pages side-by-side at the top
+ * with a compact, accessible answer panel beside (desktop) or below (tablet).
  */
 function SplitMediaLayout({
   part,
@@ -99,6 +109,38 @@ function SplitMediaLayout({
   footer,
 }: PartLayoutProps) {
   const pagePath = part.imagePath;
+  const pagePaths = part.imagePaths;
+  const hasReferenceMedia =
+    Boolean(pagePath) || Boolean(pagePaths && pagePaths.length > 0);
+  const spreadMode = resolveSpreadMode(part.ui);
+  const staticSpread = hasStaticTwoPageSpread(part);
+
+  const [spreadByPart, setSpreadByPart] = useState<{
+    partId: string;
+    isSpread: boolean;
+  } | null>(null);
+
+  const isTwoPageSpread =
+    spreadByPart && spreadByPart.partId === part.id
+      ? spreadByPart.isSpread
+      : staticSpread;
+
+  const handleSpreadChange = useCallback(
+    (next: boolean) => {
+      setSpreadByPart((prev) =>
+        prev && prev.partId === part.id && prev.isSpread === next
+          ? prev
+          : { partId: part.id, isSpread: next },
+      );
+    },
+    [part.id],
+  );
+
+  const pinnedPaths = [
+    ...(pagePath ? [pagePath] : []),
+    ...(pagePaths ?? []),
+  ];
+
   const sheet = (
     <AnswerSheet
       part={part}
@@ -106,9 +148,40 @@ function SplitMediaLayout({
       answers={answers}
       onAnswerChange={onAnswerChange}
       footer={footer}
-      pinnedPaths={pagePath ? [pagePath] : undefined}
+      pinnedPaths={pinnedPaths.length > 0 ? pinnedPaths : undefined}
     />
   );
+
+  if (hasReferenceMedia && isTwoPageSpread) {
+    return (
+      <section
+        data-answer-sheet=""
+        data-spread="true"
+        className="space-y-3"
+      >
+        <PartInstructionBar part={part} />
+
+        <div className="exam-spread-layout">
+          <div className="min-w-0">
+            <ReferenceSpread
+              key={part.id}
+              imagePath={pagePath}
+              imagePaths={pagePaths}
+              imageSize={part.imageSize}
+              alt={`${part.title} reference pages`}
+              zoomable={part.zoomable}
+              spreadMode={spreadMode}
+              onSpreadChange={handleSpreadChange}
+            />
+          </div>
+
+          <div className="min-w-0 xl:sticky xl:top-2 xl:max-h-[calc(100dvh-116px)] xl:overflow-y-auto xl:overscroll-contain xl:pr-0.5">
+            {sheet}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section
@@ -124,16 +197,20 @@ function SplitMediaLayout({
         />
         <PartInstructionBar part={part} className="lg:shrink-0" />
 
-        {pagePath ? (
-          /* Shared split grid: page left, answer sheet right, both panes
+        {hasReferenceMedia ? (
+          /* Shared split grid: single page left, answer sheet right, both panes
              scrolling on their own and capped at one screen height. */
           <div className="exam-split-grid lg:min-h-0 lg:flex-1">
             <div className="hidden lg:block lg:max-h-[calc(100dvh-96px)] lg:min-h-0 lg:min-w-0 lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
-              <BookPagePane
-                path={pagePath}
+              <ReferenceSpread
+                key={part.id}
+                imagePath={pagePath}
+                imagePaths={pagePaths}
+                imageSize={part.imageSize}
                 alt={`${part.title} book page`}
-                size={part.imageSize}
                 zoomable={part.zoomable}
+                spreadMode={spreadMode}
+                onSpreadChange={handleSpreadChange}
               />
             </div>
 

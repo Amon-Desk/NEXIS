@@ -7,6 +7,7 @@
 
   /* Shared exam room layout tokens */
   --exam-max-width: 1280px;
+  --exam-spread-max-width: 1680px;
   --exam-left-col: 1.45fr;
   --exam-right-col: 1fr;
   --exam-right-min: 280px;
@@ -126,6 +127,28 @@ body {
   width: 100%;
   max-width: var(--exam-max-width);
   margin-inline: auto;
+}
+
+/* Widen the exam container and let the body scroll as one surface when a
+   two-page spread is active, avoiding independent per-page scrollbars. */
+.exam-container:has([data-spread="true"]) {
+  max-width: var(--exam-spread-max-width);
+  height: auto;
+}
+
+/* Two-page spread + compact answer panel: stacked on mobile/tablet, side by
+   side on wide desktop (>= 1280px) so both pages stay readable at once. */
+.exam-spread-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 1280px) {
+  .exam-spread-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(270px, 320px);
+  }
 }
 
 /* Panel inside a split grid: labels bank, colour palette, controls. */
