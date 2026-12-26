@@ -7,12 +7,15 @@ import {
   swissMonoClass,
   swissRowButtonClass,
 } from "@/components/ui/swissStyles";
-import { LEVELS } from "@/lib/catalog";
+import { CERTIFICATE_LEVELS } from "@/lib/category";
 import type { ExamFileSummary } from "@/lib/studioClient";
 import type { LevelId } from "@/types/exam";
 
 /** Known level display order; any extra level returned by the API is appended dynamically. */
-const KNOWN_LEVEL_ORDER: readonly string[] = LEVELS.map((item) => item.id);
+const KNOWN_LEVEL_ORDER: readonly string[] = [
+  ...CERTIFICATE_LEVELS.map((item) => item.id),
+  "school",
+];
 
 interface TreeTest {
   key: string;
@@ -131,66 +134,70 @@ export default function ExamFileTree({
         </p>
       </div>
 
-      <ul className="space-y-1">
-        {folders.map((folder) => {
-          const open = !collapsed.has(folder.key);
-          const total =
-            folder.loose.length +
-            folder.books.reduce((sum, book) => sum + book.tests.length, 0);
-          return (
-            <li key={folder.key}>
-              <FolderButton
-                label={folder.level}
-                count={total}
-                open={open}
-                onClick={() => toggle(folder.key)}
-              />
-              {open && (
-                <ul className="mt-1 space-y-1 border-l border-hub-border pl-3">
-                  {total === 0 && (
-                    <li className="px-2 py-1 text-xs text-hub-muted">
-                      Chưa có đề
-                    </li>
-                  )}
-                  {folder.books.map((book) => {
-                    const bookOpen = !collapsed.has(book.key);
-                    return (
-                      <li key={book.key}>
-                        <FolderButton
-                          label={book.label}
-                          count={book.tests.length}
-                          open={bookOpen}
-                          onClick={() => toggle(book.key)}
-                        />
-                        {bookOpen && (
-                          <ul className="mt-1 space-y-1 border-l border-hub-border pl-3">
-                            {book.tests.map((test) => (
-                              <TestButton
-                                key={test.key}
-                                test={test}
-                                selected={test.key === selectedFile}
-                                onSelect={onSelect}
-                              />
-                            ))}
-                          </ul>
-                        )}
+      {folders.length === 0 ? (
+        <p className="py-2 text-xs text-hub-muted">Chưa có đề thi.</p>
+      ) : (
+        <ul className="space-y-1">
+          {folders.map((folder) => {
+            const open = !collapsed.has(folder.key);
+            const total =
+              folder.loose.length +
+              folder.books.reduce((sum, book) => sum + book.tests.length, 0);
+            return (
+              <li key={folder.key}>
+                <FolderButton
+                  label={folder.level}
+                  count={total}
+                  open={open}
+                  onClick={() => toggle(folder.key)}
+                />
+                {open && (
+                  <ul className="mt-1 space-y-1 border-l border-hub-border pl-3">
+                    {total === 0 && (
+                      <li className="px-2 py-1 text-xs text-hub-muted">
+                        Chưa có đề
                       </li>
-                    );
-                  })}
-                  {folder.loose.map((test) => (
-                    <TestButton
-                      key={test.key}
-                      test={test}
-                      selected={test.key === selectedFile}
-                      onSelect={onSelect}
-                    />
-                  ))}
-                </ul>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+                    )}
+                    {folder.books.map((book) => {
+                      const bookOpen = !collapsed.has(book.key);
+                      return (
+                        <li key={book.key}>
+                          <FolderButton
+                            label={book.label}
+                            count={book.tests.length}
+                            open={bookOpen}
+                            onClick={() => toggle(book.key)}
+                          />
+                          {bookOpen && (
+                            <ul className="mt-1 space-y-1 border-l border-hub-border pl-3">
+                              {book.tests.map((test) => (
+                                <TestButton
+                                  key={test.key}
+                                  test={test}
+                                  selected={test.key === selectedFile}
+                                  onSelect={onSelect}
+                                />
+                              ))}
+                            </ul>
+                          )}
+                        </li>
+                      );
+                    })}
+                    {folder.loose.map((test) => (
+                      <TestButton
+                        key={test.key}
+                        test={test}
+                        selected={test.key === selectedFile}
+                        onSelect={onSelect}
+                      />
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </nav>
   );
 }

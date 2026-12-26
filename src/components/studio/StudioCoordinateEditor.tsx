@@ -15,10 +15,18 @@ import {
 } from "@/components/ui/swissStyles";
 import type { PercentRect } from "@/lib/coords";
 import { movePin, updateZoneRect } from "@/lib/examEdit";
+import type { ExamFileSummary } from "@/lib/studioClient";
+
+interface StudioCoordinateEditorProps {
+  /** Exams matching the active Studio category/scope. */
+  scopedExams?: ExamFileSummary[];
+}
 
 /** Teacher Studio panel for editing image pins and colour zones of an exam. */
-export default function StudioCoordinateEditor() {
-  const editor = useCoordinateEditor();
+export default function StudioCoordinateEditor({
+  scopedExams,
+}: StudioCoordinateEditorProps) {
+  const editor = useCoordinateEditor(scopedExams);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const { exam, activeEntry, replaceQuestion } = editor;
   const question = activeEntry?.question ?? null;

@@ -6,46 +6,76 @@ import type {
   LeaderboardRange,
   LeaderboardResponse,
 } from "@/lib/types/hub";
-import type { LevelId } from "@/types/exam";
+import type {
+  CertificateLevelId,
+  SchoolGrade,
+  SchoolSemester,
+} from "@/types/exam";
 
 export type LeaderboardStatus = "loading" | "ready" | "error";
+
+export type LeaderboardTarget =
+  | { category: "certificate"; level: CertificateLevelId }
+  | { category: "school"; grade: SchoolGrade; semester: SchoolSemester };
 
 export interface LeaderboardState {
   status: LeaderboardStatus;
   entries: LeaderboardEntry[];
-  /** Refetches the current level and range, e.g. after a failed request. */
+  /** Refetches the current scope and range, e.g. after a failed request. */
   reload: () => void;
 }
 
 interface BoardResult {
-  /** `${level}:${range}:${reloadToken}` the result belongs to. */
+  /** Stable request key the result belongs to. */
   key: string;
   entries: LeaderboardEntry[];
   failed: boolean;
 }
 
+function targetKey(target: LeaderboardTarget): string {
+  return target.category === "school"
+    ? `school:${target.grade}:${target.semester}`
+    : `certificate:${target.level}`;
+}
+
+function targetParams(
+  target: LeaderboardTarget,
+  range: LeaderboardRange,
+): URLSearchParams {
+  if (target.category === "school") {
+    return new URLSearchParams({
+      category: "school",
+      grade: String(target.grade),
+      semester: String(target.semester),
+      range,
+    });
+  }
+  return new URLSearchParams({
+    category: "certificate",
+    level: target.level,
+    range,
+  });
+}
+
 /**
- * Reads the Hub leaderboard for one level and time window.
- *
- * The request key is derived from the inputs, so switching tabs shows the
- * skeleton immediately without a synchronous state reset inside the effect.
- * Previous rows stay visible while the same key refreshes (e.g. when the hub
- * returns after an exam submission).
+ * Reads the Hub leaderboard for one category scope (certificate level or
+ * school grade + semester) and time window.
  */
 export function useLeaderboard(
-  level: LevelId,
+  target: LeaderboardTarget,
   range: LeaderboardRange,
 ): LeaderboardState {
   const [reloadToken, setReloadToken] = useState(0);
   const [result, setResult] = useState<BoardResult | null>(null);
-  const requestKey = `${level}:${range}:${reloadToken}`;
+  const scope = targetKey(target);
+  const requestKey = `${scope}:${range}:${reloadToken}`;
 
   useEffect(() => {
     const controller = new AbortController();
 
     async function load(key: string) {
       try {
-        const params = new URLSearchParams({ level, range });
+        const params = targetParams(target, range);
         const response = await fetch(
           `/api/hub/leaderboard?${params.toString()}`,
           { signal: controller.signal, cache: "no-store" },
@@ -69,7 +99,9 @@ export function useLeaderboard(
 
     void load(requestKey);
     return () => controller.abort();
-  }, [level, range, requestKey]);
+    // `scope` uniquely encodes `target` fields.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scope, range, requestKey]);
 
   const reload = useCallback(() => setReloadToken((token) => token + 1), []);
 

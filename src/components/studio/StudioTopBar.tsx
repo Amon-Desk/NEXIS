@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import SlideButton from "@/components/ui/SlideButton";
 import { swissMonoClass, swissPanelClass } from "@/components/ui/swissStyles";
 
 interface StudioTopBarProps {
@@ -8,16 +9,27 @@ interface StudioTopBarProps {
   children?: ReactNode;
 }
 
-/** Full-width Studio bar: mono brand mark left, teacher badge + actions right. */
+/** Full-width Studio bar: mono brand mark left, Hub link + teacher badge + actions right. */
 export default function StudioTopBar({ teacher, children }: StudioTopBarProps) {
   return (
     <header className="sticky top-0 z-20 border-b border-hub-border bg-hub-bg">
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <p
-          className={`${swissMonoClass} text-[12px] tracking-[0.2em] text-hub-text`}
-        >
-          NEXIS <span className="text-hub-accent">//</span> STUDIO
-        </p>
+        <div className="flex items-center gap-3">
+          <p
+            className={`${swissMonoClass} text-[12px] tracking-[0.2em] text-hub-text`}
+          >
+            NEXIS <span className="text-hub-accent">{"//"}</span> STUDIO
+          </p>
+          <SlideButton
+            href="/"
+            variant="secondary"
+            size="sm"
+            arrow="left"
+            ariaLabel="Quay lại NEXIS Hub"
+          >
+            Hub
+          </SlideButton>
+        </div>
 
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           {teacher && (

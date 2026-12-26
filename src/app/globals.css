@@ -38,6 +38,12 @@
   --hub-accent-fg: #0B0C0D;
 }
 
+/* Category-dependent accent theme shared by Hub and Studio. */
+[data-category="school"] {
+  --hub-accent: #F4DF39;
+  --hub-accent-fg: #0B0C0D;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

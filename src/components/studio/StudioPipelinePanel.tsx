@@ -42,16 +42,23 @@ const STATUS_BADGE: Record<HealthCheckStatus, string> = {
   skipped: swissTagMutedClass,
 };
 
+interface StudioPipelinePanelProps {
+  /** Exams matching the active Studio category/scope. */
+  scopedExams?: ExamFileSummary[];
+}
+
 /**
  * Teacher Studio Authoring Pipeline panel:
  * - Golden Template selector & Deterministic Exam Compiler
  * - Plain-Text Answer Key Importer
  * - Exam Health Report & Publication Gate (with warning acknowledgment)
  */
-export default function StudioPipelinePanel() {
+export default function StudioPipelinePanel({
+  scopedExams,
+}: StudioPipelinePanelProps) {
   const router = useRouter();
-  const [examList, setExamList] = useState<ExamFileSummary[]>([]);
-  const [listLoading, setListLoading] = useState(true);
+  const [fetchedList, setFetchedList] = useState<ExamFileSummary[]>([]);
+  const [fetchedLoading, setFetchedLoading] = useState(scopedExams === undefined);
   const [listError, setListError] = useState("");
   const [selectedFile, setSelectedFile] = useState("");
   const [exam, setExam] = useState<ExamData | null>(null);
@@ -66,6 +73,12 @@ export default function StudioPipelinePanel() {
   const [statusMsg, setStatusMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
 
+  const examList = scopedExams ?? fetchedList;
+  const listLoading = scopedExams === undefined ? fetchedLoading : false;
+  const selectionVisible =
+    !selectedFile ||
+    examList.some((item) => `${item.level}:${item.id}` === selectedFile);
+  const visibleSelectedFile = selectionVisible ? selectedFile : "";
   const templates = listGoldenTemplates();
 
   const loadFile = useCallback(
@@ -102,6 +115,7 @@ export default function StudioPipelinePanel() {
   );
 
   useEffect(() => {
+    if (scopedExams !== undefined) return;
     let cancelled = false;
     void loadExamFiles().then((outcome) => {
       if (cancelled) return;
@@ -109,16 +123,33 @@ export default function StudioPipelinePanel() {
         router.replace("/studio/login");
         return;
       }
-      setListLoading(false);
+      setFetchedLoading(false);
       setListError(outcome.error);
-      setExamList(outcome.exams);
+      setFetchedList(outcome.exams);
       const first = outcome.exams[0];
       if (first) void loadFile(first.level, first.id);
     });
     return () => {
       cancelled = true;
     };
-  }, [loadFile, router]);
+  }, [scopedExams, loadFile, router]);
+
+  useEffect(() => {
+    if (scopedExams === undefined || scopedExams.length === 0) return;
+    const stillVisible = scopedExams.some(
+      (item) => `${item.level}:${item.id}` === selectedFile,
+    );
+    if (!stillVisible) {
+      const first = scopedExams[0];
+      if (first) {
+        const timer = window.setTimeout(
+          () => void loadFile(first.level, first.id),
+          0,
+        );
+        return () => window.clearTimeout(timer);
+      }
+    }
+  }, [scopedExams, selectedFile, loadFile]);
 
   function refreshLocalHealth(nextExam: ExamData, tplId: string) {
     setExam(nextExam);
@@ -230,7 +261,7 @@ export default function StudioPipelinePanel() {
           ) : (
             <ExamFileTree
               files={examList}
-              selectedFile={selectedFile}
+              selectedFile={visibleSelectedFile}
               onSelect={(level, id) => void loadFile(level, id)}
             />
           )}
@@ -246,7 +277,7 @@ export default function StudioPipelinePanel() {
             </p>
           )}
 
-          {exam && health && !loadingExam && (
+          {selectionVisible && exam && health && !loadingExam && (
             <>
               {/* Header & Template Selection */}
               <div className="flex flex-wrap items-center justify-between gap-3 border border-hub-border bg-hub-bg p-3">
@@ -281,6 +312,7 @@ export default function StudioPipelinePanel() {
                       }}
                       className={`${swissInputClass} w-auto py-1 text-xs`}
                     >
+                      <option value="">Không dùng template (tự do)</option>
                       {templates.map((tpl) => (
                         <option key={tpl.id} value={tpl.id}>
                           {tpl.displayName} ({tpl.id})

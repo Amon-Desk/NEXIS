@@ -3,17 +3,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import ExamShell from "@/components/exam/ExamShell";
 import { secondaryButtonClass } from "@/components/ui/styles";
-import { LEVELS } from "@/lib/catalog";
+import { isLevelId } from "@/lib/category";
 import { getExamById } from "@/lib/exams";
-import type { LevelId } from "@/types/exam";
 
 export const metadata: Metadata = {
   title: "Phòng thi",
 };
-
-function isLevelId(value: string): value is LevelId {
-  return LEVELS.some((level) => level.id === value);
-}
 
 /** Awaits `params` inside <Suspense> so the static shell can still prerender. */
 async function ExamRoom({

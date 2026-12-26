@@ -1,22 +1,74 @@
-import { access, readFile, readdir, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { LEVELS } from "@/lib/catalog";
+import { countQuestions } from "@/lib/answers";
+import {
+  CERTIFICATE_LEVELS,
+  isLevelId as isValidLevelId,
+  isSchoolGrade,
+  isSchoolSemester,
+  resolveExamCategory,
+} from "@/lib/category";
 import { isExamData } from "@/lib/exams";
 import {
+  listExamOverrideRows,
   readExamOverrideData,
   saveExamOverride,
   type OverrideSaveOutcome,
   type OverrideSaveStatus,
 } from "@/lib/server/examOverrides";
-import type { ExamData, LevelId } from "@/types/exam";
+import type {
+  ExamCategory,
+  ExamData,
+  LevelId,
+  SchoolGrade,
+  SchoolSemester,
+} from "@/types/exam";
 
 const SAFE_EXAM_ID = /^[a-z0-9][a-z0-9_-]*$/i;
-const LEVEL_IDS: ReadonlySet<string> = new Set(LEVELS.map((level) => level.id));
+const ALL_LEVEL_IDS: readonly LevelId[] = [
+  ...CERTIFICATE_LEVELS.map((level) => level.id),
+  "school",
+];
 
 export interface ExamFileEntry {
   level: LevelId;
   id: string;
   title: string;
+  category: ExamCategory;
+  grade?: SchoolGrade;
+  semester?: SchoolSemester;
+  durationMin: number;
+  questionCount: number;
+  hasAudio: boolean;
+  status?: "draft" | "published";
+}
+
+function toSummary(level: LevelId, exam: ExamData): ExamFileEntry {
+  const category = resolveExamCategory({
+    category: exam.category,
+    level,
+  });
+  const hasAudio =
+    Boolean(exam.audioPath) || exam.parts.some((part) => Boolean(part.audioPath));
+
+  return {
+    level,
+    id: exam.id,
+    title: exam.title || exam.id,
+    category,
+    grade:
+      category === "school" && isSchoolGrade(exam.grade)
+        ? exam.grade
+        : undefined,
+    semester:
+      category === "school" && isSchoolSemester(exam.semester)
+        ? exam.semester
+        : undefined,
+    durationMin: exam.durationMin,
+    questionCount: countQuestions(exam),
+    hasAudio,
+    status: exam.status ?? "published",
+  };
 }
 
 export interface WriteExamResult {
@@ -39,7 +91,7 @@ function describeOverride(outcome: OverrideSaveOutcome): string {
 }
 
 export function isLevelId(value: string): value is LevelId {
-  return LEVEL_IDS.has(value);
+  return isValidLevelId(value);
 }
 
 export function isSafeExamId(value: string): boolean {
@@ -54,11 +106,11 @@ function examFilePath(level: string, id: string): string {
   return path.join(examsRoot(), level, `${id}.json`);
 }
 
-/** Lists every readable exam file across the known levels. */
+/** Lists every readable exam across bundled files and Supabase overrides. */
 export async function listExamFiles(): Promise<ExamFileEntry[]> {
-  const entries: ExamFileEntry[] = [];
+  const byKey = new Map<string, ExamFileEntry>();
 
-  for (const level of LEVELS.map((item) => item.id)) {
+  for (const level of ALL_LEVEL_IDS) {
     let fileNames: string[];
     try {
       const dirEntries = await readdir(path.join(examsRoot(), level), {
@@ -79,14 +131,22 @@ export async function listExamFiles(): Promise<ExamFileEntry[]> {
         const raw = await readFile(path.join(examsRoot(), level, fileName), "utf8");
         const parsed: unknown = JSON.parse(raw);
         if (!isExamData(parsed)) continue;
-        entries.push({ level, id, title: parsed.title || id });
+        byKey.set(`${level}:${id}`, toSummary(level, parsed));
       } catch {
         // Skip unreadable files so one bad exam never breaks the list.
       }
     }
   }
 
-  return entries;
+  // Merge Supabase overrides (covers edits and newly created exams on read-only hosts).
+  const overrides = await listExamOverrideRows();
+  for (const row of overrides) {
+    if (!isLevelId(row.level) || !isSafeExamId(row.examId)) continue;
+    if (!isExamData(row.data)) continue;
+    byKey.set(`${row.level}:${row.examId}`, toSummary(row.level, row.data));
+  }
+
+  return [...byKey.values()];
 }
 
 /** True when the bundled exam JSON file exists on disk. */
@@ -129,6 +189,7 @@ async function writeBundledExam(
   exam: ExamData,
 ): Promise<boolean> {
   try {
+    await mkdir(path.join(examsRoot(), level), { recursive: true });
     await writeFile(
       examFilePath(level, id),
       `${JSON.stringify(exam, null, 2)}\n`,
@@ -142,6 +203,42 @@ async function writeBundledExam(
     );
     return false;
   }
+}
+
+/**
+ * Creates a brand-new exam in local storage (when writable) and Supabase
+ * overrides. Fails with a clear message if an exam with the same level & id
+ * already exists.
+ */
+export async function createExamFile(exam: ExamData): Promise<WriteExamResult> {
+  if (!isLevelId(exam.level) || !isSafeExamId(exam.id)) {
+    return { ok: false, error: "Đường dẫn hoặc mã đề không hợp lệ." };
+  }
+
+  const existsOnDisk = await examFileExists(exam.level, exam.id);
+  const existsInOverride = Boolean(await readOverride(exam.level, exam.id));
+  if (existsOnDisk || existsInOverride) {
+    return { ok: false, error: "Mã đề này đã tồn tại." };
+  }
+
+  const diskSaved = await writeBundledExam(exam.level, exam.id, exam);
+  const override = await saveExamOverride(exam.level, exam.id, exam);
+
+  if (diskSaved || override.status === "saved") {
+    return { ok: true };
+  }
+
+  console.error(
+    `[studio/exams] Could not create "${exam.level}/${exam.id}": ${describeOverride(override)}`,
+  );
+  return {
+    ok: false,
+    error:
+      "Không tạo được đề mới: hệ thống tệp chỉ đọc và không lưu được trên Supabase.",
+    overrideStatus: override.status,
+    overrideHttpStatus: override.httpStatus,
+    overrideDetail: override.detail,
+  };
 }
 
 /** Reads one exam for the Teacher Studio editor; overrides win over disk. */

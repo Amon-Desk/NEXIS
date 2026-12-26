@@ -1,5 +1,11 @@
 import type { ExamHealthReport } from "@/lib/pipeline/types";
-import type { ExamData, LevelId } from "@/types/exam";
+import type {
+  ExamCategory,
+  ExamData,
+  LevelId,
+  SchoolGrade,
+  SchoolSemester,
+} from "@/types/exam";
 import type {
   ExamResultRow,
   TeacherProfile,
@@ -98,11 +104,18 @@ export async function loadStudioData(): Promise<StudioLoadOutcome> {
   }
 }
 
-/** One exam file offered by the coordinate editor. */
+/** One exam file offered by Teacher Studio. */
 export interface ExamFileSummary {
   level: LevelId;
   id: string;
   title: string;
+  category?: ExamCategory;
+  grade?: SchoolGrade;
+  semester?: SchoolSemester;
+  durationMin?: number;
+  questionCount?: number;
+  hasAudio?: boolean;
+  status?: "draft" | "published";
 }
 
 export interface ExamListOutcome {
@@ -174,6 +187,38 @@ export async function loadExamFile(
     return { kind: "ready", exam: payload.exam, health: payload.health };
   } catch {
     return { kind: "error", message: STUDIO_NETWORK_ERROR };
+  }
+}
+
+/** Creates a new exam file in Teacher Studio. */
+export async function createExamFile(
+  exam: ExamData,
+): Promise<ExamSaveOutcome> {
+  try {
+    const response = await fetch(
+      "/api/studio/exams",
+      jsonRequest("POST", { exam }),
+    );
+    if (response.status === 401) {
+      return {
+        ok: false,
+        unauthorized: true,
+        error: "Phiên đăng nhập đã hết hạn.",
+      };
+    }
+    if (!response.ok) {
+      return {
+        ok: false,
+        error: await readApiError(response, EXAM_SAVE_FALLBACK_ERROR),
+      };
+    }
+    const payload = (await response.json()) as {
+      exam?: ExamData;
+      health?: ExamHealthReport;
+    };
+    return { ok: true, exam: payload.exam ?? exam, health: payload.health };
+  } catch {
+    return { ok: false, error: STUDIO_NETWORK_ERROR };
   }
 }
 

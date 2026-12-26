@@ -97,6 +97,10 @@ function buildCatalogItem(exam, existing) {
     hasAudio,
   };
 
+  if (exam.category) item.category = exam.category;
+  if (typeof exam.grade === "number") item.grade = exam.grade;
+  if (typeof exam.semester === "number") item.semester = exam.semester;
+
   if (Array.isArray(existing?.tags) && existing.tags.length > 0) {
     item.tags = existing.tags;
   }

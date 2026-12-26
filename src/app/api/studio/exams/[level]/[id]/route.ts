@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { revalidateTag } from "next/cache";
+import { CATALOG_CACHE_TAG } from "@/lib/catalog";
 import { validateExamQuestions } from "@/lib/examValidate";
 import { examCacheTag, isExamData } from "@/lib/exams";
 import { buildExamHealthReport } from "@/lib/pipeline/healthReport";
@@ -147,8 +148,9 @@ export async function PUT(request: Request, { params }: RouteContext) {
       });
     }
 
-    // Expire the cached exam immediately so students see the saved version.
+    // Expire the cached exam and catalog immediately so students see the saved version.
     revalidateTag(examCacheTag(level, id), { expire: 0 });
+    revalidateTag(CATALOG_CACHE_TAG, { expire: 0 });
     return Response.json({ ok: true, exam, health });
   } catch (error) {
     console.error("[studio/exams] PUT failed:", error);

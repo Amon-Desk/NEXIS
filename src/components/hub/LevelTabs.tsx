@@ -1,16 +1,16 @@
 "use client";
 
 import SlidingTabs from "@/components/ui/SlidingTabs";
-import type { LevelOption } from "@/lib/catalog";
+import type { CertificateLevelOption } from "@/lib/category";
 import { pad2 } from "@/lib/hubFormat";
-import type { LevelId } from "@/types/exam";
+import type { CertificateLevelId } from "@/types/exam";
 
 interface LevelTabsProps {
-  levels: readonly LevelOption[];
+  levels: readonly CertificateLevelOption[];
   /** Real exam count per level, shown as mono digits on every tab. */
-  counts: Record<LevelId, number>;
-  activeLevel: LevelId;
-  onSelect: (level: LevelId) => void;
+  counts: Record<CertificateLevelId, number>;
+  activeLevel: CertificateLevelId;
+  onSelect: (level: CertificateLevelId) => void;
 }
 
 /**

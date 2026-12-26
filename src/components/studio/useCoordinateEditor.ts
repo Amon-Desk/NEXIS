@@ -23,10 +23,10 @@ import type { ColorZoneKind, ExamData, LevelId } from "@/types/exam";
 export type CoordinateSaveOutcome = { ok: true } | { ok: false; error: string };
 
 /** State and actions behind the Teacher Studio coordinate editor. */
-export function useCoordinateEditor() {
+export function useCoordinateEditor(scopedExams?: ExamFileSummary[]) {
   const router = useRouter();
-  const [examList, setExamList] = useState<ExamFileSummary[]>([]);
-  const [listLoading, setListLoading] = useState(true);
+  const [fetchedList, setFetchedList] = useState<ExamFileSummary[]>([]);
+  const [fetchedLoading, setFetchedLoading] = useState(scopedExams === undefined);
   const [listError, setListError] = useState("");
   const [selectedFile, setSelectedFile] = useState("");
   const [exam, setExam] = useState<ExamData | null>(null);
@@ -41,6 +41,15 @@ export function useCoordinateEditor() {
   const [actionError, setActionError] = useState("");
   // Guards against a slower response from an earlier file selection landing last.
   const requestRef = useRef(0);
+
+  const examList = scopedExams ?? fetchedList;
+  const listLoading = scopedExams === undefined ? fetchedLoading : false;
+  const selectionVisible =
+    !selectedFile ||
+    examList.some((item) => `${item.level}:${item.id}` === selectedFile);
+  const visibleExam = selectionVisible ? exam : null;
+  const visibleSavedExam = selectionVisible ? savedExam : null;
+  const visibleSelectedFile = selectionVisible ? selectedFile : "";
 
   const loadFile = useCallback(
     async (level: LevelId, id: string) => {
@@ -74,6 +83,7 @@ export function useCoordinateEditor() {
   );
 
   useEffect(() => {
+    if (scopedExams !== undefined) return;
     let cancelled = false;
     void loadExamFiles().then((outcome) => {
       if (cancelled) return;
@@ -81,27 +91,45 @@ export function useCoordinateEditor() {
         router.replace("/studio/login");
         return;
       }
-      setListLoading(false);
+      setFetchedLoading(false);
       setListError(outcome.error);
-      setExamList(outcome.exams);
+      setFetchedList(outcome.exams);
       const first = outcome.exams[0];
       if (first) void loadFile(first.level, first.id);
     });
     return () => {
       cancelled = true;
     };
-  }, [loadFile, router]);
+  }, [scopedExams, loadFile, router]);
 
-  const entries: ImageQuestionEntry[] = exam
-    ? collectImageQuestions(exam)
+  // Auto-load the first exam in the active scope when none is selected.
+  useEffect(() => {
+    if (scopedExams === undefined || scopedExams.length === 0) return;
+    const stillVisible = scopedExams.some(
+      (item) => `${item.level}:${item.id}` === selectedFile,
+    );
+    if (!stillVisible) {
+      const first = scopedExams[0];
+      if (first) {
+        const timer = window.setTimeout(
+          () => void loadFile(first.level, first.id),
+          0,
+        );
+        return () => window.clearTimeout(timer);
+      }
+    }
+  }, [scopedExams, selectedFile, loadFile]);
+
+  const entries: ImageQuestionEntry[] = visibleExam
+    ? collectImageQuestions(visibleExam)
     : [];
   const activeEntry =
     entries.find((entry) => entry.key === activeKey) ?? entries[0] ?? null;
   const dirty =
-    Boolean(exam) &&
-    Boolean(savedExam) &&
-    JSON.stringify(exam) !== JSON.stringify(savedExam);
-  const issues = exam ? validateExamQuestions(exam) : [];
+    Boolean(visibleExam) &&
+    Boolean(visibleSavedExam) &&
+    JSON.stringify(visibleExam) !== JSON.stringify(visibleSavedExam);
+  const issues = visibleExam ? validateExamQuestions(visibleExam) : [];
 
   const replaceQuestion = useCallback(
     (next: ImageQuestion) => {
@@ -203,11 +231,11 @@ export function useCoordinateEditor() {
     examList,
     listLoading,
     listError,
-    selectedFile,
+    selectedFile: visibleSelectedFile,
     loadFile: (level: LevelId, id: string) => void loadFile(level, id),
     loadingExam,
     loadError,
-    exam,
+    exam: visibleExam,
     entries,
     activeEntry,
     selectQuestion: (key: string) => {

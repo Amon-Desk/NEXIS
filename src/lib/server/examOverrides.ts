@@ -19,6 +19,9 @@ const SECRET_PATTERN =
   /sb_(?:secret|publishable)_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g;
 
 interface ExamOverrideRow {
+  id?: string;
+  level?: string;
+  exam_id?: string;
   data: unknown;
 }
 
@@ -84,6 +87,43 @@ export async function readExamOverrideData(
       }: ${detail}`,
     );
     return null;
+  }
+}
+
+/**
+ * Lists all exam override rows stored in Supabase. Never throws: returns an
+ * empty list when Supabase is unconfigured or unreachable so callers fall back
+ * to bundled files.
+ */
+export async function listExamOverrideRows(
+  level?: string,
+): Promise<{ level: string; examId: string; data: unknown }[]> {
+  if (!isSupabaseConfigured()) return [];
+
+  try {
+    const filter = level ? `&level=eq.${encodeURIComponent(level)}` : "";
+    const rows = await supabaseRequest<ExamOverrideRow[]>({
+      method: "GET",
+      path: `${TABLE}?select=level,exam_id,data${filter}&order=updated_at.desc`,
+    });
+    return (rows ?? [])
+      .filter(
+        (row): row is { level: string; exam_id: string; data: unknown } =>
+          typeof row.level === "string" && typeof row.exam_id === "string",
+      )
+      .map((row) => ({
+        level: row.level,
+        examId: row.exam_id,
+        data: row.data,
+      }));
+  } catch (error) {
+    const { httpStatus, detail } = describeFailure(error);
+    console.error(
+      `[exam-overrides] List failed${
+        httpStatus ? ` with HTTP ${httpStatus}` : ""
+      }: ${detail}`,
+    );
+    return [];
   }
 }
 

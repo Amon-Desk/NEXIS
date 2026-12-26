@@ -1,7 +1,13 @@
-import { detectExamLevel } from "@/lib/leaderboardLevel";
+import { getAllCatalogs, getSchoolCatalog } from "@/lib/catalog";
+import { isSchoolGrade, isSchoolSemester } from "@/lib/category";
+import { detectExamLevel, detectSchoolScope } from "@/lib/leaderboardLevel";
 import { supabaseRequest } from "@/lib/server/supabase";
 import type { LeaderboardEntry, LeaderboardRange } from "@/lib/types/hub";
-import type { LevelId } from "@/types/exam";
+import type {
+  CertificateLevelId,
+  SchoolGrade,
+  SchoolSemester,
+} from "@/types/exam";
 
 /**
  * Public Hub leaderboard backed by `exam_results`. Server-only: the query runs
@@ -22,6 +28,10 @@ export const LEADERBOARD_SIZE = 10;
 /** Length of the "this week" window in days. */
 const WEEK_DAYS = 7;
 
+export type LeaderboardFilter =
+  | { category: "certificate"; level: CertificateLevelId }
+  | { category: "school"; grade: SchoolGrade; semester: SchoolSemester };
+
 /** Subset of `exam_results` used here; malformed values are tolerated. */
 interface LeaderboardRow {
   student_name?: string | null;
@@ -35,8 +45,12 @@ interface LeaderboardRow {
   submitted_at?: string | null;
 }
 
+type ExamScopeMeta =
+  | { category: "certificate"; level: CertificateLevelId }
+  | { category: "school"; grade: SchoolGrade; semester: SchoolSemester };
+
 interface Candidate {
-  level: LevelId | null;
+  scope: ExamScopeMeta | null;
   studentName: string;
   studentClass: string | null;
   score: number;
@@ -59,7 +73,79 @@ function toFiniteNumber(value: unknown): number | null {
   return null;
 }
 
-function toCandidate(row: LeaderboardRow): Candidate | null {
+async function buildCatalogScopeLookup(): Promise<Map<string, ExamScopeMeta>> {
+  const map = new Map<string, ExamScopeMeta>();
+  try {
+    const [certCatalogs, schoolCatalog] = await Promise.all([
+      getAllCatalogs(),
+      getSchoolCatalog(),
+    ]);
+    for (const [level, items] of Object.entries(certCatalogs) as [
+      CertificateLevelId,
+      { id: string }[],
+    ][]) {
+      for (const item of items) {
+        map.set(item.id.toLowerCase(), { category: "certificate", level });
+      }
+    }
+    for (const item of schoolCatalog) {
+      if (isSchoolGrade(item.grade) && isSchoolSemester(item.semester)) {
+        map.set(item.id.toLowerCase(), {
+          category: "school",
+          grade: item.grade,
+          semester: item.semester,
+        });
+      }
+    }
+  } catch {
+    // Fall back to id/title heuristics if catalog read fails.
+  }
+  return map;
+}
+
+function resolveCandidateScope(
+  examId: string,
+  examTitle: string | null,
+  lookup: Map<string, ExamScopeMeta>,
+): ExamScopeMeta | null {
+  const known = lookup.get(examId.toLowerCase());
+  if (known) return known;
+
+  const school = detectSchoolScope(examId, examTitle);
+  if (school) {
+    return {
+      category: "school",
+      grade: school.grade,
+      semester: school.semester,
+    };
+  }
+
+  const level = detectExamLevel(examId, examTitle);
+  if (level) {
+    return { category: "certificate", level };
+  }
+
+  return null;
+}
+
+function matchesFilter(
+  scope: ExamScopeMeta | null,
+  filter: LeaderboardFilter,
+): boolean {
+  if (!scope || scope.category !== filter.category) return false;
+  if (filter.category === "certificate" && scope.category === "certificate") {
+    return scope.level === filter.level;
+  }
+  if (filter.category === "school" && scope.category === "school") {
+    return scope.grade === filter.grade && scope.semester === filter.semester;
+  }
+  return false;
+}
+
+function toCandidate(
+  row: LeaderboardRow,
+  lookup: Map<string, ExamScopeMeta>,
+): Candidate | null {
   const studentName = row.student_name?.trim();
   const examId = row.exam_id?.trim();
   const submittedAt = row.submitted_at?.trim();
@@ -73,7 +159,7 @@ function toCandidate(row: LeaderboardRow): Candidate | null {
   const rate = storedPercentage ?? (score / total) * 100;
 
   return {
-    level: detectExamLevel(examId, row.exam_title ?? null),
+    scope: resolveCandidateScope(examId, row.exam_title ?? null, lookup),
     studentName,
     studentClass: row.student_class?.trim() || null,
     score,
@@ -131,9 +217,9 @@ function rankEntries(candidates: Candidate[]): LeaderboardEntry[] {
     }));
 }
 
-/** Top `LEADERBOARD_SIZE` best-per-student scores of one level and window. */
+/** Top `LEADERBOARD_SIZE` best-per-student scores of one category scope and window. */
 export async function fetchLeaderboard(
-  level: LevelId,
+  filter: LeaderboardFilter,
   range: LeaderboardRange,
   now: number = Date.now(),
 ): Promise<LeaderboardEntry[]> {
@@ -149,16 +235,18 @@ export async function fetchLeaderboard(
     query.push(`submitted_at=gte.${encodeURIComponent(since)}`);
   }
 
-  const rows = await supabaseRequest<LeaderboardRow[]>({
-    method: "GET",
-    path: `exam_results?${query.join("&")}`,
-  });
+  const [rows, lookup] = await Promise.all([
+    supabaseRequest<LeaderboardRow[]>({
+      method: "GET",
+      path: `exam_results?${query.join("&")}`,
+    }),
+    buildCatalogScopeLookup(),
+  ]);
 
   const candidates = (rows ?? [])
-    .map(toCandidate)
+    .map((row) => toCandidate(row, lookup))
     .filter((candidate): candidate is Candidate => candidate !== null)
-    // `exam_results` has no level column, so level filtering happens here.
-    .filter((candidate) => candidate.level === level);
+    .filter((candidate) => matchesFilter(candidate.scope, filter));
 
   return rankEntries(bestPerStudent(candidates));
 }

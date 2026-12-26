@@ -5,9 +5,8 @@ import SlideButton from "@/components/ui/SlideButton";
 import SlidingTabs from "@/components/ui/SlidingTabs";
 import { examCode, formatClock, formatDay, pad2 } from "@/lib/hubFormat";
 import type { LeaderboardEntry, LeaderboardRange } from "@/lib/types/hub";
-import type { LevelId } from "@/types/exam";
 import { hubMonoClass, hubPanelClass } from "./hubStyles";
-import { useLeaderboard } from "./useLeaderboard";
+import { useLeaderboard, type LeaderboardTarget } from "./useLeaderboard";
 
 const RANGES: readonly { id: LeaderboardRange; label: string }[] = [
   { id: "week", label: "Tuần này" },
@@ -22,8 +21,8 @@ const EMPTY_COPY: Record<LeaderboardRange, string> = {
 };
 
 interface LeaderboardPanelProps {
-  level: LevelId;
-  levelLabel: string;
+  target: LeaderboardTarget;
+  scopeLabel: string;
 }
 
 /** Rank marker: solid accent square for first place, 1px outline otherwise. */
@@ -100,15 +99,15 @@ function SkeletonRows() {
   );
 }
 
-/** Live top-10 scores of the active level, read from `exam_results`. */
+/** Live top-10 scores of the active category scope, read from `exam_results`. */
 export default function LeaderboardPanel({
-  level,
-  levelLabel,
+  target,
+  scopeLabel,
 }: LeaderboardPanelProps) {
   // "Tất cả" opens first so the panel shows scores as soon as any exist; the
   // weekly window is one click away.
   const [range, setRange] = useState<LeaderboardRange>("all");
-  const { status, entries, reload } = useLeaderboard(level, range);
+  const { status, entries, reload } = useLeaderboard(target, range);
 
   return (
     <section
@@ -132,7 +131,7 @@ export default function LeaderboardPanel({
       </div>
 
       <p className="border-b border-hub-border px-4 py-2 font-mono text-[11px] leading-none text-hub-muted">
-        Top 10 · {levelLabel}
+        Top 10 · {scopeLabel}
       </p>
 
       {status === "loading" && <SkeletonRows />}

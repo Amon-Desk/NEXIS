@@ -1,3 +1,4 @@
+import { isSchoolGrade, isSchoolSemester, resolveExamCategory } from "@/lib/category";
 import { validateColorQuestion } from "@/lib/examValidateColor";
 import { isNonEmptyString } from "@/lib/examValidateCommon";
 import { validatePinQuestion } from "@/lib/examValidatePin";
@@ -107,6 +108,25 @@ export function validateCanonicalExam(
   }
   if (!Array.isArray(exam?.parts) || exam.parts.length === 0) {
     push("BLOCKER", "EXAM_NO_PARTS", "exam.parts", "Exam must contain at least one part.");
+  }
+
+  if (resolveExamCategory(exam) === "school") {
+    if (!isSchoolGrade(exam.grade)) {
+      push(
+        "BLOCKER",
+        "EXAM_INVALID_GRADE",
+        "exam.grade",
+        "School exam grade must be an integer between 1 and 12.",
+      );
+    }
+    if (!isSchoolSemester(exam.semester)) {
+      push(
+        "BLOCKER",
+        "EXAM_INVALID_SEMESTER",
+        "exam.semester",
+        "School exam semester must be 1 (HK1) or 2 (HK2).",
+      );
+    }
   }
 
   // 2. Template compatibility

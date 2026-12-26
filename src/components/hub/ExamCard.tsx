@@ -1,4 +1,10 @@
 import Link from "next/link";
+import {
+  formatSchoolScope,
+  isSchoolGrade,
+  isSchoolSemester,
+  resolveExamCategory,
+} from "@/lib/category";
 import { examCode, pad2 } from "@/lib/hubFormat";
 import type { LocalBestAttempt } from "@/lib/types/hub";
 import type { CatalogItem } from "@/types/exam";
@@ -55,6 +61,12 @@ function SkillTags({ tags }: { tags: string[] }) {
 
 /** Single exam entry in the hub grid. */
 export default function ExamCard({ exam, best }: ExamCardProps) {
+  const isSchool = resolveExamCategory(exam) === "school";
+  const headerCode =
+    isSchool && isSchoolGrade(exam.grade) && isSchoolSemester(exam.semester)
+      ? formatSchoolScope(exam.grade, exam.semester)
+      : examCode(exam.id);
+
   const tags =
     exam.tags && exam.tags.length > 0
       ? exam.tags
@@ -71,7 +83,7 @@ export default function ExamCard({ exam, best }: ExamCardProps) {
       <div
         className={`${hubMonoClass} flex items-baseline justify-between gap-3 text-[11px] tracking-[0.12em] text-hub-muted`}
       >
-        <span className="text-hub-text">{examCode(exam.id)}</span>
+        <span className="text-hub-text">{headerCode}</span>
         <span className="shrink-0">
           {exam.durationMin} phút · {pad2(exam.questionCount)} câu
         </span>
