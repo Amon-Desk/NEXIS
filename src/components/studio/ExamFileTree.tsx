@@ -7,11 +7,12 @@ import {
   swissMonoClass,
   swissRowButtonClass,
 } from "@/components/ui/swissStyles";
+import { LEVELS } from "@/lib/catalog";
 import type { ExamFileSummary } from "@/lib/studioClient";
 import type { LevelId } from "@/types/exam";
 
-/** Top-level folders shown in the tree, in display order. */
-const LEVEL_FOLDERS: readonly LevelId[] = ["starters", "movers", "flyers"];
+/** Known level display order; any extra level returned by the API is appended dynamically. */
+const KNOWN_LEVEL_ORDER: readonly string[] = LEVELS.map((item) => item.id);
 
 interface TreeTest {
   key: string;
@@ -35,20 +36,30 @@ interface TreeFolder {
 }
 
 /**
- * Reads the book and test numbers from an exam title. Matches both
- * "Cambridge Pre A1 Starters 1 - Test 1" and "Movers 1 - Test 1: ...".
+ * Reads the book and test numbers from an exam title. Matches:
+ * - "Cambridge Pre A1 Starters 1 - Test 1"
+ * - "Movers 1 - Test 1: ..."
+ * - "KET 1 (2020) - Test 1"
  */
 function parseBookTest(title: string): { book: number; test: number } | null {
   const match =
     /\bbook\s*(\d+)\D{0,12}\btest\s*(\d+)\b/i.exec(title) ??
-    /(\d+)\s*[-–—:]?\s*\btest\s*(\d+)\b/i.exec(title);
+    /(\d+)\s*(?:\(\d{4}\))?\s*[-–—:]?\s*\btest\s*(\d+)\b/i.exec(title);
   if (!match) return null;
   return { book: Number(match[1]), test: Number(match[2]) };
 }
 
-/** Groups the flat exam list into level -> book -> test folders. */
+/** Groups the flat exam list into level -> book -> test folders dynamically. */
 function buildTree(files: ExamFileSummary[]): TreeFolder[] {
-  return LEVEL_FOLDERS.map((level) => {
+  const presentLevels = new Set<string>(files.map((file) => file.level));
+  const orderedLevels: LevelId[] = [
+    ...(KNOWN_LEVEL_ORDER.filter((lvl) => presentLevels.has(lvl)) as LevelId[]),
+    ...([...presentLevels]
+      .filter((lvl) => !KNOWN_LEVEL_ORDER.includes(lvl))
+      .sort() as LevelId[]),
+  ];
+
+  return orderedLevels.map((level) => {
     const books = new Map<number, TreeTest[]>();
     const loose: TreeTest[] = [];
 
