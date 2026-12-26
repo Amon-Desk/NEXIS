@@ -1,0 +1,1896 @@
+{
+  "id": "ie19-1",
+  "level": "ielts",
+  "title": "IE19-1 — IELTS 19 (Test 1)",
+  "durationMin": 150,
+  "schemaVersion": 2,
+  "status": "published",
+  "parts": [
+    {
+      "id": "l-p1",
+      "title": "Listening - Part 1",
+      "instruction": "Questions 1–10. Listen and complete the notes/table below.",
+      "layout": "split_media_left",
+      "imagePath": "ielts/ie19-1/pages/l-p1.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 1695
+      },
+      "zoomable": true,
+      "audioPath": "ielts/ie19-1/audio/l-p1.mp3",
+      "questions": [
+        {
+          "id": "l-p1-q1",
+          "number": 1,
+          "type": "fill_blank",
+          "prompt": "Q1 · Fill in the blank",
+          "acceptedAnswers": [
+            "69",
+            "sixty-nine"
+          ]
+        },
+        {
+          "id": "l-p1-q2",
+          "number": 2,
+          "type": "fill_blank",
+          "prompt": "Q2 · Fill in the blank",
+          "acceptedAnswers": [
+            "stream"
+          ]
+        },
+        {
+          "id": "l-p1-q3",
+          "number": 3,
+          "type": "fill_blank",
+          "prompt": "Q3 · Fill in the blank",
+          "acceptedAnswers": [
+            "data"
+          ]
+        },
+        {
+          "id": "l-p1-q4",
+          "number": 4,
+          "type": "fill_blank",
+          "prompt": "Q4 · Fill in the blank",
+          "acceptedAnswers": [
+            "map"
+          ]
+        },
+        {
+          "id": "l-p1-q5",
+          "number": 5,
+          "type": "fill_blank",
+          "prompt": "Q5 · Fill in the blank",
+          "acceptedAnswers": [
+            "visitors"
+          ]
+        },
+        {
+          "id": "l-p1-q6",
+          "number": 6,
+          "type": "fill_blank",
+          "prompt": "Q6 · Fill in the blank",
+          "acceptedAnswers": [
+            "sounds"
+          ]
+        },
+        {
+          "id": "l-p1-q7",
+          "number": 7,
+          "type": "fill_blank",
+          "prompt": "Q7 · Fill in the blank",
+          "acceptedAnswers": [
+            "freedom"
+          ]
+        },
+        {
+          "id": "l-p1-q8",
+          "number": 8,
+          "type": "fill_blank",
+          "prompt": "Q8 · Fill in the blank",
+          "acceptedAnswers": [
+            "skills"
+          ]
+        },
+        {
+          "id": "l-p1-q9",
+          "number": 9,
+          "type": "fill_blank",
+          "prompt": "Q9 · Fill in the blank",
+          "acceptedAnswers": [
+            "4.95",
+            "£4.95"
+          ]
+        },
+        {
+          "id": "l-p1-q10",
+          "number": 10,
+          "type": "fill_blank",
+          "prompt": "Q10 · Fill in the blank",
+          "acceptedAnswers": [
+            "leaders"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "l-p2",
+      "title": "Listening - Part 2",
+      "instruction": "Questions 11–20. Choose the correct letter for each question.",
+      "layout": "split_media_left",
+      "imagePath": "ielts/ie19-1/pages/l-p2.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 3402
+      },
+      "zoomable": true,
+      "audioPath": "ielts/ie19-1/audio/l-p2.mp3",
+      "questions": [
+        {
+          "id": "l-p2-q11",
+          "number": 11,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q11 · Choose A–C",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "l-p2-q12",
+          "number": 12,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q12 · Choose A–C",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "l-p2-q13",
+          "number": 13,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q13 · Choose A–C",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "l-p2-q14",
+          "number": 14,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q14 · Choose A–C",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "l-p2-q15",
+          "number": 15,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q15 · Choose A–C",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "l-p2-q16",
+          "number": 16,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q16 · Choose A–C",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "l-p2-q17",
+          "number": 17,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q17 · Map labelling (A–I)",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            },
+            {
+              "id": "i",
+              "text": "I"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "l-p2-q18",
+          "number": 18,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q18 · Map labelling (A–I)",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            },
+            {
+              "id": "i",
+              "text": "I"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "l-p2-q19",
+          "number": 19,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q19 · Map labelling (A–I)",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            },
+            {
+              "id": "i",
+              "text": "I"
+            }
+          ],
+          "answer": "g"
+        },
+        {
+          "id": "l-p2-q20",
+          "number": 20,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q20 · Map labelling (A–I)",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            },
+            {
+              "id": "i",
+              "text": "I"
+            }
+          ],
+          "answer": "e"
+        }
+      ]
+    },
+    {
+      "id": "l-p3",
+      "title": "Listening - Part 3",
+      "instruction": "Questions 21–30. Choose TWO letters (21–24) and match A–H (25–30).",
+      "layout": "split_media_left",
+      "imagePath": "ielts/ie19-1/pages/l-p3.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 3402
+      },
+      "zoomable": true,
+      "audioPath": "ielts/ie19-1/audio/l-p3.mp3",
+      "questions": [
+        {
+          "id": "l-p3-q21",
+          "number": 21,
+          "type": "fill_blank",
+          "prompt": "Q21 · Choose TWO letters (A–E, either order)",
+          "acceptedAnswers": [
+            "B",
+            "D"
+          ]
+        },
+        {
+          "id": "l-p3-q22",
+          "number": 22,
+          "type": "fill_blank",
+          "prompt": "Q22 · Choose TWO letters (A–E, either order)",
+          "acceptedAnswers": [
+            "B",
+            "D"
+          ]
+        },
+        {
+          "id": "l-p3-q23",
+          "number": 23,
+          "type": "fill_blank",
+          "prompt": "Q23 · Choose TWO letters (A–E, either order)",
+          "acceptedAnswers": [
+            "A",
+            "E"
+          ]
+        },
+        {
+          "id": "l-p3-q24",
+          "number": 24,
+          "type": "fill_blank",
+          "prompt": "Q24 · Choose TWO letters (A–E, either order)",
+          "acceptedAnswers": [
+            "A",
+            "E"
+          ]
+        },
+        {
+          "id": "l-p3-q25",
+          "number": 25,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q25 · Match A–H",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "d"
+        },
+        {
+          "id": "l-p3-q26",
+          "number": 26,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q26 · Match A–H",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "g"
+        },
+        {
+          "id": "l-p3-q27",
+          "number": 27,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q27 · Match A–H",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "l-p3-q28",
+          "number": 28,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q28 · Match A–H",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "l-p3-q29",
+          "number": 29,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q29 · Match A–H",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "f"
+        },
+        {
+          "id": "l-p3-q30",
+          "number": 30,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q30 · Match A–H",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "h"
+        }
+      ]
+    },
+    {
+      "id": "l-p4",
+      "title": "Listening - Part 4",
+      "instruction": "Questions 31–40. Complete the notes below (ONE WORD ONLY).",
+      "layout": "split_media_left",
+      "imagePath": "ielts/ie19-1/pages/l-p4.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 1695
+      },
+      "zoomable": true,
+      "audioPath": "ielts/ie19-1/audio/l-p4.mp3",
+      "questions": [
+        {
+          "id": "l-p4-q31",
+          "number": 31,
+          "type": "fill_blank",
+          "prompt": "Q31 · Fill in the blank",
+          "acceptedAnswers": [
+            "walls"
+          ]
+        },
+        {
+          "id": "l-p4-q32",
+          "number": 32,
+          "type": "fill_blank",
+          "prompt": "Q32 · Fill in the blank",
+          "acceptedAnswers": [
+            "son"
+          ]
+        },
+        {
+          "id": "l-p4-q33",
+          "number": 33,
+          "type": "fill_blank",
+          "prompt": "Q33 · Fill in the blank",
+          "acceptedAnswers": [
+            "fuel"
+          ]
+        },
+        {
+          "id": "l-p4-q34",
+          "number": 34,
+          "type": "fill_blank",
+          "prompt": "Q34 · Fill in the blank",
+          "acceptedAnswers": [
+            "oxygen"
+          ]
+        },
+        {
+          "id": "l-p4-q35",
+          "number": 35,
+          "type": "fill_blank",
+          "prompt": "Q35 · Fill in the blank",
+          "acceptedAnswers": [
+            "rectangular"
+          ]
+        },
+        {
+          "id": "l-p4-q36",
+          "number": 36,
+          "type": "fill_blank",
+          "prompt": "Q36 · Fill in the blank",
+          "acceptedAnswers": [
+            "lamps"
+          ]
+        },
+        {
+          "id": "l-p4-q37",
+          "number": 37,
+          "type": "fill_blank",
+          "prompt": "Q37 · Fill in the blank",
+          "acceptedAnswers": [
+            "family"
+          ]
+        },
+        {
+          "id": "l-p4-q38",
+          "number": 38,
+          "type": "fill_blank",
+          "prompt": "Q38 · Fill in the blank",
+          "acceptedAnswers": [
+            "winter"
+          ]
+        },
+        {
+          "id": "l-p4-q39",
+          "number": 39,
+          "type": "fill_blank",
+          "prompt": "Q39 · Fill in the blank",
+          "acceptedAnswers": [
+            "soil"
+          ]
+        },
+        {
+          "id": "l-p4-q40",
+          "number": 40,
+          "type": "fill_blank",
+          "prompt": "Q40 · Fill in the blank",
+          "acceptedAnswers": [
+            "rain"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r-p1",
+      "title": "Reading - Passage 1",
+      "instruction": "Questions 1–13. TRUE/FALSE/NOT GIVEN (1–7) and note completion (8–13).",
+      "layout": "split_media_left",
+      "imagePath": "ielts/ie19-1/pages/r-p1.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 6816
+      },
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "r-p1-q1",
+          "number": 1,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q1 · TRUE / FALSE / NOT GIVEN",
+          "options": [
+            {
+              "id": "true",
+              "text": "TRUE"
+            },
+            {
+              "id": "false",
+              "text": "FALSE"
+            },
+            {
+              "id": "not_given",
+              "text": "NOT GIVEN"
+            }
+          ],
+          "answer": "false"
+        },
+        {
+          "id": "r-p1-q2",
+          "number": 2,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q2 · TRUE / FALSE / NOT GIVEN",
+          "options": [
+            {
+              "id": "true",
+              "text": "TRUE"
+            },
+            {
+              "id": "false",
+              "text": "FALSE"
+            },
+            {
+              "id": "not_given",
+              "text": "NOT GIVEN"
+            }
+          ],
+          "answer": "false"
+        },
+        {
+          "id": "r-p1-q3",
+          "number": 3,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q3 · TRUE / FALSE / NOT GIVEN",
+          "options": [
+            {
+              "id": "true",
+              "text": "TRUE"
+            },
+            {
+              "id": "false",
+              "text": "FALSE"
+            },
+            {
+              "id": "not_given",
+              "text": "NOT GIVEN"
+            }
+          ],
+          "answer": "not_given"
+        },
+        {
+          "id": "r-p1-q4",
+          "number": 4,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q4 · TRUE / FALSE / NOT GIVEN",
+          "options": [
+            {
+              "id": "true",
+              "text": "TRUE"
+            },
+            {
+              "id": "false",
+              "text": "FALSE"
+            },
+            {
+              "id": "not_given",
+              "text": "NOT GIVEN"
+            }
+          ],
+          "answer": "false"
+        },
+        {
+          "id": "r-p1-q5",
+          "number": 5,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q5 · TRUE / FALSE / NOT GIVEN",
+          "options": [
+            {
+              "id": "true",
+              "text": "TRUE"
+            },
+            {
+              "id": "false",
+              "text": "FALSE"
+            },
+            {
+              "id": "not_given",
+              "text": "NOT GIVEN"
+            }
+          ],
+          "answer": "not_given"
+        },
+        {
+          "id": "r-p1-q6",
+          "number": 6,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q6 · TRUE / FALSE / NOT GIVEN",
+          "options": [
+            {
+              "id": "true",
+              "text": "TRUE"
+            },
+            {
+              "id": "false",
+              "text": "FALSE"
+            },
+            {
+              "id": "not_given",
+              "text": "NOT GIVEN"
+            }
+          ],
+          "answer": "true"
+        },
+        {
+          "id": "r-p1-q7",
+          "number": 7,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q7 · TRUE / FALSE / NOT GIVEN",
+          "options": [
+            {
+              "id": "true",
+              "text": "TRUE"
+            },
+            {
+              "id": "false",
+              "text": "FALSE"
+            },
+            {
+              "id": "not_given",
+              "text": "NOT GIVEN"
+            }
+          ],
+          "answer": "true"
+        },
+        {
+          "id": "r-p1-q8",
+          "number": 8,
+          "type": "fill_blank",
+          "prompt": "Q8 · Fill in the blank",
+          "acceptedAnswers": [
+            "paint"
+          ]
+        },
+        {
+          "id": "r-p1-q9",
+          "number": 9,
+          "type": "fill_blank",
+          "prompt": "Q9 · Fill in the blank",
+          "acceptedAnswers": [
+            "topspin"
+          ]
+        },
+        {
+          "id": "r-p1-q10",
+          "number": 10,
+          "type": "fill_blank",
+          "prompt": "Q10 · Fill in the blank",
+          "acceptedAnswers": [
+            "training"
+          ]
+        },
+        {
+          "id": "r-p1-q11",
+          "number": 11,
+          "type": "fill_blank",
+          "prompt": "Q11 · Fill in the blank",
+          "acceptedAnswers": [
+            "intestines",
+            "gut"
+          ]
+        },
+        {
+          "id": "r-p1-q12",
+          "number": 12,
+          "type": "fill_blank",
+          "prompt": "Q12 · Fill in the blank",
+          "acceptedAnswers": [
+            "weights"
+          ]
+        },
+        {
+          "id": "r-p1-q13",
+          "number": 13,
+          "type": "fill_blank",
+          "prompt": "Q13 · Fill in the blank",
+          "acceptedAnswers": [
+            "grips"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r-p2",
+      "title": "Reading - Passage 2",
+      "instruction": "Questions 14–26. Match paragraphs (14–19), choose TWO letters (20–23), complete summary (24–26).",
+      "layout": "split_media_left",
+      "imagePath": "ielts/ie19-1/pages/r-p2.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 8523
+      },
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "r-p2-q14",
+          "number": 14,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q14 · Match paragraph A–G",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            }
+          ],
+          "answer": "d"
+        },
+        {
+          "id": "r-p2-q15",
+          "number": 15,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q15 · Match paragraph A–G",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            }
+          ],
+          "answer": "g"
+        },
+        {
+          "id": "r-p2-q16",
+          "number": 16,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q16 · Match paragraph A–G",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "r-p2-q17",
+          "number": 17,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q17 · Match paragraph A–G",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "r-p2-q18",
+          "number": 18,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q18 · Match paragraph A–G",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            }
+          ],
+          "answer": "g"
+        },
+        {
+          "id": "r-p2-q19",
+          "number": 19,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q19 · Match paragraph A–G",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "r-p2-q20",
+          "number": 20,
+          "type": "fill_blank",
+          "prompt": "Q20 · Choose TWO letters (A–E, either order)",
+          "acceptedAnswers": [
+            "B",
+            "D"
+          ]
+        },
+        {
+          "id": "r-p2-q21",
+          "number": 21,
+          "type": "fill_blank",
+          "prompt": "Q21 · Choose TWO letters (A–E, either order)",
+          "acceptedAnswers": [
+            "B",
+            "D"
+          ]
+        },
+        {
+          "id": "r-p2-q22",
+          "number": 22,
+          "type": "fill_blank",
+          "prompt": "Q22 · Choose TWO letters (A–E, either order)",
+          "acceptedAnswers": [
+            "C",
+            "E"
+          ]
+        },
+        {
+          "id": "r-p2-q23",
+          "number": 23,
+          "type": "fill_blank",
+          "prompt": "Q23 · Choose TWO letters (A–E, either order)",
+          "acceptedAnswers": [
+            "C",
+            "E"
+          ]
+        },
+        {
+          "id": "r-p2-q24",
+          "number": 24,
+          "type": "fill_blank",
+          "prompt": "Q24 · Fill in the blank",
+          "acceptedAnswers": [
+            "grain"
+          ]
+        },
+        {
+          "id": "r-p2-q25",
+          "number": 25,
+          "type": "fill_blank",
+          "prompt": "Q25 · Fill in the blank",
+          "acceptedAnswers": [
+            "punishment"
+          ]
+        },
+        {
+          "id": "r-p2-q26",
+          "number": 26,
+          "type": "fill_blank",
+          "prompt": "Q26 · Fill in the blank",
+          "acceptedAnswers": [
+            "ransom"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r-p3",
+      "title": "Reading - Passage 3",
+      "instruction": "Questions 27–40. Match headings (27–32), multiple choice (33–36), YES/NO/NOT GIVEN (37–40).",
+      "layout": "split_media_left",
+      "imagePath": "ielts/ie19-1/pages/r-p3.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 8523
+      },
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "r-p3-q27",
+          "number": 27,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q27 · Match heading i–viii",
+          "options": [
+            {
+              "id": "i",
+              "text": "i"
+            },
+            {
+              "id": "ii",
+              "text": "ii"
+            },
+            {
+              "id": "iii",
+              "text": "iii"
+            },
+            {
+              "id": "iv",
+              "text": "iv"
+            },
+            {
+              "id": "v",
+              "text": "v"
+            },
+            {
+              "id": "vi",
+              "text": "vi"
+            },
+            {
+              "id": "vii",
+              "text": "vii"
+            },
+            {
+              "id": "viii",
+              "text": "viii"
+            }
+          ],
+          "answer": "iii"
+        },
+        {
+          "id": "r-p3-q28",
+          "number": 28,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q28 · Match heading i–viii",
+          "options": [
+            {
+              "id": "i",
+              "text": "i"
+            },
+            {
+              "id": "ii",
+              "text": "ii"
+            },
+            {
+              "id": "iii",
+              "text": "iii"
+            },
+            {
+              "id": "iv",
+              "text": "iv"
+            },
+            {
+              "id": "v",
+              "text": "v"
+            },
+            {
+              "id": "vi",
+              "text": "vi"
+            },
+            {
+              "id": "vii",
+              "text": "vii"
+            },
+            {
+              "id": "viii",
+              "text": "viii"
+            }
+          ],
+          "answer": "viii"
+        },
+        {
+          "id": "r-p3-q29",
+          "number": 29,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q29 · Match heading i–viii",
+          "options": [
+            {
+              "id": "i",
+              "text": "i"
+            },
+            {
+              "id": "ii",
+              "text": "ii"
+            },
+            {
+              "id": "iii",
+              "text": "iii"
+            },
+            {
+              "id": "iv",
+              "text": "iv"
+            },
+            {
+              "id": "v",
+              "text": "v"
+            },
+            {
+              "id": "vi",
+              "text": "vi"
+            },
+            {
+              "id": "vii",
+              "text": "vii"
+            },
+            {
+              "id": "viii",
+              "text": "viii"
+            }
+          ],
+          "answer": "vi"
+        },
+        {
+          "id": "r-p3-q30",
+          "number": 30,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q30 · Match heading i–viii",
+          "options": [
+            {
+              "id": "i",
+              "text": "i"
+            },
+            {
+              "id": "ii",
+              "text": "ii"
+            },
+            {
+              "id": "iii",
+              "text": "iii"
+            },
+            {
+              "id": "iv",
+              "text": "iv"
+            },
+            {
+              "id": "v",
+              "text": "v"
+            },
+            {
+              "id": "vi",
+              "text": "vi"
+            },
+            {
+              "id": "vii",
+              "text": "vii"
+            },
+            {
+              "id": "viii",
+              "text": "viii"
+            }
+          ],
+          "answer": "v"
+        },
+        {
+          "id": "r-p3-q31",
+          "number": 31,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q31 · Match heading i–viii",
+          "options": [
+            {
+              "id": "i",
+              "text": "i"
+            },
+            {
+              "id": "ii",
+              "text": "ii"
+            },
+            {
+              "id": "iii",
+              "text": "iii"
+            },
+            {
+              "id": "iv",
+              "text": "iv"
+            },
+            {
+              "id": "v",
+              "text": "v"
+            },
+            {
+              "id": "vi",
+              "text": "vi"
+            },
+            {
+              "id": "vii",
+              "text": "vii"
+            },
+            {
+              "id": "viii",
+              "text": "viii"
+            }
+          ],
+          "answer": "vii"
+        },
+        {
+          "id": "r-p3-q32",
+          "number": 32,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q32 · Match heading i–viii",
+          "options": [
+            {
+              "id": "i",
+              "text": "i"
+            },
+            {
+              "id": "ii",
+              "text": "ii"
+            },
+            {
+              "id": "iii",
+              "text": "iii"
+            },
+            {
+              "id": "iv",
+              "text": "iv"
+            },
+            {
+              "id": "v",
+              "text": "v"
+            },
+            {
+              "id": "vi",
+              "text": "vi"
+            },
+            {
+              "id": "vii",
+              "text": "vii"
+            },
+            {
+              "id": "viii",
+              "text": "viii"
+            }
+          ],
+          "answer": "i"
+        },
+        {
+          "id": "r-p3-q33",
+          "number": 33,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q33 · Choose A–D",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "r-p3-q34",
+          "number": 34,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q34 · Choose A–D",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "r-p3-q35",
+          "number": 35,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q35 · Choose A–D",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "r-p3-q36",
+          "number": 36,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q36 · Choose A–D",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            }
+          ],
+          "answer": "d"
+        },
+        {
+          "id": "r-p3-q37",
+          "number": 37,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q37 · YES / NO / NOT GIVEN",
+          "options": [
+            {
+              "id": "yes",
+              "text": "YES"
+            },
+            {
+              "id": "no",
+              "text": "NO"
+            },
+            {
+              "id": "not_given",
+              "text": "NOT GIVEN"
+            }
+          ],
+          "answer": "yes"
+        },
+        {
+          "id": "r-p3-q38",
+          "number": 38,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q38 · YES / NO / NOT GIVEN",
+          "options": [
+            {
+              "id": "yes",
+              "text": "YES"
+            },
+            {
+              "id": "no",
+              "text": "NO"
+            },
+            {
+              "id": "not_given",
+              "text": "NOT GIVEN"
+            }
+          ],
+          "answer": "not_given"
+        },
+        {
+          "id": "r-p3-q39",
+          "number": 39,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q39 · YES / NO / NOT GIVEN",
+          "options": [
+            {
+              "id": "yes",
+              "text": "YES"
+            },
+            {
+              "id": "no",
+              "text": "NO"
+            },
+            {
+              "id": "not_given",
+              "text": "NOT GIVEN"
+            }
+          ],
+          "answer": "no"
+        },
+        {
+          "id": "r-p3-q40",
+          "number": 40,
+          "type": "mcq",
+          "optionStyle": "abc_horizontal",
+          "prompt": "Q40 · YES / NO / NOT GIVEN",
+          "options": [
+            {
+              "id": "yes",
+              "text": "YES"
+            },
+            {
+              "id": "no",
+              "text": "NO"
+            },
+            {
+              "id": "not_given",
+              "text": "NOT GIVEN"
+            }
+          ],
+          "answer": "yes"
+        }
+      ]
+    },
+    {
+      "id": "w-t1",
+      "title": "Writing - Task 1",
+      "instruction": "You should spend about 20 minutes on this task. Write at least 150 words.",
+      "layout": "split_media_left",
+      "imagePath": "ielts/ie19-1/pages/w-t1.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 1695
+      },
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "w-t1-q1",
+          "number": 1,
+          "type": "fill_blank",
+          "prompt": "Writing Task 1 — Write at least 150 words.",
+          "acceptedAnswers": [
+            "Manual grading — teacher review required"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w-t2",
+      "title": "Writing - Task 2",
+      "instruction": "You should spend about 40 minutes on this task. Write at least 250 words.",
+      "layout": "split_media_left",
+      "imagePath": "ielts/ie19-1/pages/w-t2.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 1695
+      },
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "w-t2-q2",
+          "number": 2,
+          "type": "fill_blank",
+          "prompt": "Writing Task 2 — Write at least 250 words.",
+          "acceptedAnswers": [
+            "Manual grading — teacher review required"
+          ]
+        }
+      ]
+    }
+  ]
+}
