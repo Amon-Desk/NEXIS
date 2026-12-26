@@ -1,0 +1,552 @@
+{
+  "id": "g7-hk2-gs04",
+  "level": "school",
+  "category": "school",
+  "grade": 7,
+  "semester": 2,
+  "title": "Global Success 7 - HK2 - Practice Test 04",
+  "durationMin": 60,
+  "status": "draft",
+  "parts": [
+    {
+      "id": "part-1-pronunciation",
+      "title": "Part 1: Pronunciation",
+      "instruction": "Choose the word whose bracketed part is pronounced differently from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs04-q01",
+          "number": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "r[ai]lway" },
+            { "id": "B", "text": "p[a]vement" },
+            { "id": "C", "text": "w[ai]t" },
+            { "id": "D", "text": "fl[igh]t" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk2-gs04-q02",
+          "number": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "squ[are]" },
+            { "id": "B", "text": "w[ear]" },
+            { "id": "C", "text": "b[ear]" },
+            { "id": "D", "text": "y[ear]" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-2-word-stress",
+      "title": "Part 2: Word Stress",
+      "instruction": "Choose the word that has a different primary stress pattern from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs04-q03",
+          "number": 3,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "review" },
+            { "id": "B", "text": "direct" },
+            { "id": "C", "text": "perform" },
+            { "id": "D", "text": "horror" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk2-gs04-q04",
+          "number": 4,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "government" },
+            { "id": "B", "text": "capital" },
+            { "id": "C", "text": "vehicle" },
+            { "id": "D", "text": "solution" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-3-vocab-grammar",
+      "title": "Part 3: Vocabulary and Grammar",
+      "instruction": "Choose the best option (A, B, C, or D) to complete each sentence or short exchange.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs04-q05",
+          "number": 5,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "There is often a heavy traffic ____ on this bridge during rush hour.",
+          "options": [
+            { "id": "A", "text": "jam" },
+            { "id": "B", "text": "sign" },
+            { "id": "C", "text": "helmet" },
+            { "id": "D", "text": "wheel" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs04-q06",
+          "number": 6,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "The audience cheered loudly during the colourful street ____ at the carnival.",
+          "options": [
+            { "id": "A", "text": "turbine" },
+            { "id": "B", "text": "parade" },
+            { "id": "C", "text": "battery" },
+            { "id": "D", "text": "fume" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs04-q07",
+          "number": 7,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Natural gas and coal are ____ sources of energy because they cannot be replaced quickly.",
+          "options": [
+            { "id": "A", "text": "eco-friendly" },
+            { "id": "B", "text": "non-renewable" },
+            { "id": "C", "text": "solar-powered" },
+            { "id": "D", "text": "driverless" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs04-q08",
+          "number": 8,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "A ____ can transport people from one place to another almost instantly in sci-fi stories.",
+          "options": [
+            { "id": "A", "text": "teleporter" },
+            { "id": "B", "text": "pavement" },
+            { "id": "C", "text": "kilt" },
+            { "id": "D", "text": "lantern" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs04-q09",
+          "number": 9,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "The Statue of Liberty is one of the most famous ____ in the United States.",
+          "options": [
+            { "id": "A", "text": "costumes" },
+            { "id": "B", "text": "appliances" },
+            { "id": "C", "text": "landmarks" },
+            { "id": "D", "text": "genres" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs04-q10",
+          "number": 10,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "You ____ look both ways carefully before stepping onto the zebra crossing.",
+          "options": [
+            { "id": "A", "text": "should" },
+            { "id": "B", "text": "shouldn't" },
+            { "id": "C", "text": "didn't" },
+            { "id": "D", "text": "aren't" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs04-q11",
+          "number": 11,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "The special effects looked amazing. ____, the storyline was a bit dull.",
+          "options": [
+            { "id": "A", "text": "Although" },
+            { "id": "B", "text": "Though" },
+            { "id": "C", "text": "However" },
+            { "id": "D", "text": "Because" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs04-q12",
+          "number": 12,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "\"Will your sister travel to Singapore next summer?\" - \"Yes, she ____.\"",
+          "options": [
+            { "id": "A", "text": "is" },
+            { "id": "B", "text": "does" },
+            { "id": "C", "text": "will" },
+            { "id": "D", "text": "did" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs04-q13",
+          "number": 13,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "That green backpack is not ____; I left mine in the classroom.",
+          "options": [
+            { "id": "A", "text": "my" },
+            { "id": "B", "text": "me" },
+            { "id": "C", "text": "mine" },
+            { "id": "D", "text": "I" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs04-q14",
+          "number": 14,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "My uncle works as ____ engineer at a solar power station.",
+          "options": [
+            { "id": "A", "text": "a" },
+            { "id": "B", "text": "an" },
+            { "id": "C", "text": "the" },
+            { "id": "D", "text": "no article" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs04-q15",
+          "number": 15,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Binh: \"Should we switch to LED light bulbs to save electricity?\"\nNga: \"____\"",
+          "options": [
+            { "id": "A", "text": "Definitely! They last longer and use less power." },
+            { "id": "B", "text": "It is about two kilometres from here." },
+            { "id": "C", "text": "The film starts at seven thirty." },
+            { "id": "D", "text": "Yes, kangaroos live in Australia." }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs04-q16",
+          "number": 16,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "An: \"Where is the Cannes Film Festival held every year?\"\nSon: \"____\"",
+          "options": [
+            { "id": "A", "text": "In France, usually in May." },
+            { "id": "B", "text": "You must wear a seatbelt." },
+            { "id": "C", "text": "I'm doing my homework right now." },
+            { "id": "D", "text": "No, this umbrella is hers." }
+          ],
+          "answer": "A"
+        }
+      ]
+    },
+    {
+      "id": "part-4-verb-forms",
+      "title": "Part 4: Verb Forms",
+      "instruction": "Write the correct form of the verb in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs04-q17",
+          "number": 17,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Listen! The students (practise) ____ a traditional Scottish song in the music room.",
+          "acceptedAnswers": ["are practising", "are practicing"]
+        },
+        {
+          "id": "g7-hk2-gs04-q18",
+          "number": 18,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "I think solar-powered planes (become) ____ popular in the next fifty years.",
+          "acceptedAnswers": ["will become", "'ll become"]
+        },
+        {
+          "id": "g7-hk2-gs04-q19",
+          "number": 19,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "You shouldn't (leave) ____ the television on when nobody is watching it.",
+          "acceptedAnswers": ["leave"]
+        }
+      ]
+    },
+    {
+      "id": "part-5-word-forms",
+      "title": "Part 5: Word Forms",
+      "instruction": "Write the correct form of the word in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs04-q20",
+          "number": 20,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "The film critic wrote a very positive review of the young (act) ____.",
+          "acceptedAnswers": ["actor", "actress"]
+        },
+        {
+          "id": "g7-hk2-gs04-q21",
+          "number": 21,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Using public buses is an (effect) ____ way to reduce city traffic jams.",
+          "acceptedAnswers": ["effective"]
+        },
+        {
+          "id": "g7-hk2-gs04-q22",
+          "number": 22,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Every year, thousands of tourists attend the colourful lantern (celebrate) ____ in Hoi An.",
+          "acceptedAnswers": ["celebration"]
+        }
+      ]
+    },
+    {
+      "id": "part-6-cloze-reading",
+      "title": "Part 6: Cloze Reading",
+      "instruction": "Read the passage and fill in each numbered blank with one suitable word from the word box. There are two extra words.",
+      "layout": "question_list",
+      "passage": "Word box: animation - funny - cinema - characters - moving - pedal - gas\n\nLast Sunday evening, my cousin and I went to the local (23) ____ to watch a new family (24) ____ called 'The Sky Explorer'. The film tells the story of a brave young inventor who builds a small flying boat to search for her lost grandfather. Although the adventure has several exciting moments, it is also very (25) ____ and made everyone laugh loudly. The colourful (26) ____ look lifelike, and the background music is unforgettable. Even the final scene was deeply (27) ____, reminding viewers of the value of family love.",
+      "questions": [
+        {
+          "id": "g7-hk2-gs04-q23",
+          "number": 23,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (23): Choose a word from the box.",
+          "acceptedAnswers": ["cinema"]
+        },
+        {
+          "id": "g7-hk2-gs04-q24",
+          "number": 24,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (24): Choose a word from the box.",
+          "acceptedAnswers": ["animation"]
+        },
+        {
+          "id": "g7-hk2-gs04-q25",
+          "number": 25,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (25): Choose a word from the box.",
+          "acceptedAnswers": ["funny"]
+        },
+        {
+          "id": "g7-hk2-gs04-q26",
+          "number": 26,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (26): Choose a word from the box.",
+          "acceptedAnswers": ["characters"]
+        },
+        {
+          "id": "g7-hk2-gs04-q27",
+          "number": 27,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (27): Choose a word from the box.",
+          "acceptedAnswers": ["moving"]
+        }
+      ]
+    },
+    {
+      "id": "part-7-reading-comprehension",
+      "title": "Part 7: Reading Comprehension",
+      "instruction": "Read the passage carefully and answer questions 28 to 32.",
+      "layout": "question_list",
+      "passage": "Scotland is a historic country in the northern part of the United Kingdom. Its capital city, Edinburgh, is famous for an ancient stone castle sitting high on a volcanic rock above the city streets. Visitors from all over the world love Scotland for its misty green hills, deep lakes called 'lochs', and warm local traditions. One well-known Scottish symbol is the kilt, a knee-length pleated garment made of colourful tartan cloth that men often wear at weddings and national festivals. Another famous tradition is bagpipe music, which fills the air during summer Highland Games. At these lively outdoor festivals, athletes compete in traditional strength events while dancers perform lively folk steps. Every August, Edinburgh also hosts a massive international arts festival with theatre, music, and street performances.",
+      "questions": [
+        {
+          "id": "g7-hk2-gs04-q28",
+          "number": 28,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Where is Scotland located?",
+          "options": [
+            { "id": "A", "text": "In the southern part of Australia" },
+            { "id": "B", "text": "In the northern part of the United Kingdom" },
+            { "id": "C", "text": "In the western part of Canada" },
+            { "id": "D", "text": "In the eastern part of New Zealand" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs04-q29",
+          "number": 29,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What is a 'kilt' according to the passage?",
+          "options": [
+            { "id": "A", "text": "A deep mountain lake" },
+            { "id": "B", "text": "A traditional musical instrument" },
+            { "id": "C", "text": "A knee-length garment made of tartan cloth" },
+            { "id": "D", "text": "An ancient stone castle" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs04-q30",
+          "number": 30,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "When does Edinburgh host its massive international arts festival?",
+          "options": [
+            { "id": "A", "text": "Every January" },
+            { "id": "B", "text": "Every May" },
+            { "id": "C", "text": "Every August" },
+            { "id": "D", "text": "Every December" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs04-q31",
+          "number": 31,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "Edinburgh Castle sits high on a volcanic rock above the city streets.",
+          "labels": ["True", "False"],
+          "answer": "true"
+        },
+        {
+          "id": "g7-hk2-gs04-q32",
+          "number": 32,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "Bagpipe music is never played during the summer Highland Games.",
+          "labels": ["True", "False"],
+          "answer": "false"
+        }
+      ]
+    },
+    {
+      "id": "part-8-rearrangement",
+      "title": "Part 8: Sentence Rearrangement",
+      "instruction": "Rearrange the given words or phrases to make a complete, correct sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs04-q33",
+          "number": 33,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "is / It / two kilometres / about / from here / to the cinema / .",
+          "acceptedAnswers": [
+            "It is about two kilometres from here to the cinema.",
+            "It is about two kilometres from here to the cinema",
+            "It is about two kilometers from here to the cinema.",
+            "It is about two kilometers from here to the cinema"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs04-q34",
+          "number": 34,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Are / decorating / they / the street / with / colourful lanterns / ?",
+          "acceptedAnswers": [
+            "Are they decorating the street with colourful lanterns?",
+            "Are they decorating the street with colourful lanterns",
+            "Are they decorating the street with colorful lanterns?",
+            "Are they decorating the street with colorful lanterns"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs04-q35",
+          "number": 35,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "will / Future trains / run / on / clean electricity / .",
+          "acceptedAnswers": [
+            "Future trains will run on clean electricity.",
+            "Future trains will run on clean electricity"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs04-q36",
+          "number": 36,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "is / Ottawa / the / capital city / of Canada / .",
+          "acceptedAnswers": [
+            "Ottawa is the capital city of Canada.",
+            "Ottawa is the capital city of Canada"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-9-transformation",
+      "title": "Part 9: Sentence Transformation",
+      "instruction": "Complete the second sentence so that it has the same meaning as the first one. Write only the missing part.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs04-q37",
+          "number": 37,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "The road was wet. However, he drove very carefully.\n-> Although the road was wet, ____",
+          "acceptedAnswers": [
+            "he drove very carefully.",
+            "he drove very carefully"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs04-q38",
+          "number": 38,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "This is his helmet, and that is my helmet.\n-> This helmet is his, and that one is ____",
+          "acceptedAnswers": [
+            "mine.",
+            "mine"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs04-q39",
+          "number": 39,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "It is about eight hundred metres from my house to the market.\n-> How far ____",
+          "acceptedAnswers": [
+            "is it from your house to the market?",
+            "is it from your house to the market",
+            "is it from my house to the market?",
+            "is it from my house to the market"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs04-q40",
+          "number": 40,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "It is a good idea to unplug electrical appliances when not in use.\n-> We should ____",
+          "acceptedAnswers": [
+            "unplug electrical appliances when not in use.",
+            "unplug electrical appliances when not in use"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,552 @@
+{
+  "id": "g7-hk2-gs03",
+  "level": "school",
+  "category": "school",
+  "grade": 7,
+  "semester": 2,
+  "title": "Global Success 7 - HK2 - Practice Test 03",
+  "durationMin": 60,
+  "status": "draft",
+  "parts": [
+    {
+      "id": "part-1-pronunciation",
+      "title": "Part 1: Pronunciation",
+      "instruction": "Choose the word whose bracketed part is pronounced differently from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs03-q01",
+          "number": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "dr[i]ve" },
+            { "id": "B", "text": "fl[y]" },
+            { "id": "C", "text": "st[a]tion" },
+            { "id": "D", "text": "t[i]me" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs03-q02",
+          "number": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "id[ea]" },
+            { "id": "B", "text": "th[ea]tre" },
+            { "id": "C", "text": "p[ear]" },
+            { "id": "D", "text": "f[ear]" }
+          ],
+          "answer": "C"
+        }
+      ]
+    },
+    {
+      "id": "part-2-word-stress",
+      "title": "Part 2: Word Stress",
+      "instruction": "Choose the word that has a different primary stress pattern from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs03-q03",
+          "number": 3,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "traffic" },
+            { "id": "B", "text": "helmet" },
+            { "id": "C", "text": "signal" },
+            { "id": "D", "text": "obey" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk2-gs03-q04",
+          "number": 4,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "expensive" },
+            { "id": "B", "text": "polluting" },
+            { "id": "C", "text": "effective" },
+            { "id": "D", "text": "plentiful" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-3-vocab-grammar",
+      "title": "Part 3: Vocabulary and Grammar",
+      "instruction": "Choose the best option (A, B, C, or D) to complete each sentence or short exchange.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs03-q05",
+          "number": 5,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "A red traffic ____ means all cars and motorbikes must stop immediately.",
+          "options": [
+            { "id": "A", "text": "signal" },
+            { "id": "B", "text": "review" },
+            { "id": "C", "text": "feast" },
+            { "id": "D", "text": "turbine" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs03-q06",
+          "number": 6,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "We watched a fascinating ____ about wild penguins in Antarctica.",
+          "options": [
+            { "id": "A", "text": "comedy" },
+            { "id": "B", "text": "documentary" },
+            { "id": "C", "text": "horror" },
+            { "id": "D", "text": "fantasy" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs03-q07",
+          "number": 7,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Families in the USA gather for a traditional roast turkey ____ on Thanksgiving.",
+          "options": [
+            { "id": "A", "text": "feast" },
+            { "id": "B", "text": "pedal" },
+            { "id": "C", "text": "sign" },
+            { "id": "D", "text": "lane" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs03-q08",
+          "number": 8,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Hydro energy is produced by using the power of fast-flowing ____.",
+          "options": [
+            { "id": "A", "text": "sunlight" },
+            { "id": "B", "text": "coal" },
+            { "id": "C", "text": "water" },
+            { "id": "D", "text": "gas" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs03-q09",
+          "number": 9,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "The red ____ leaf is the national symbol on the Canadian flag.",
+          "options": [
+            { "id": "A", "text": "bamboo" },
+            { "id": "B", "text": "maple" },
+            { "id": "C", "text": "lotus" },
+            { "id": "D", "text": "palm" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs03-q10",
+          "number": 10,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "____ about five hundred metres from the post office to the cinema.",
+          "options": [
+            { "id": "A", "text": "It is" },
+            { "id": "B", "text": "There is" },
+            { "id": "C", "text": "That is" },
+            { "id": "D", "text": "This is" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs03-q11",
+          "number": 11,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "____ the weather was windy, thousands of visitors still attended the kite festival.",
+          "options": [
+            { "id": "A", "text": "However" },
+            { "id": "B", "text": "Though" },
+            { "id": "C", "text": "Because" },
+            { "id": "D", "text": "So" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs03-q12",
+          "number": 12,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "\"Is your brother studying energy sources right now?\" - \"No, he ____.\"",
+          "options": [
+            { "id": "A", "text": "doesn't" },
+            { "id": "B", "text": "isn't" },
+            { "id": "C", "text": "didn't" },
+            { "id": "D", "text": "won't" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs03-q13",
+          "number": 13,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "My future car will be red, whereas ____ will be silver.",
+          "options": [
+            { "id": "A", "text": "him" },
+            { "id": "B", "text": "he" },
+            { "id": "C", "text": "his" },
+            { "id": "D", "text": "himself" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs03-q14",
+          "number": 14,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "London is famous for ____ River Thames and Big Ben.",
+          "options": [
+            { "id": "A", "text": "the" },
+            { "id": "B", "text": "a" },
+            { "id": "C", "text": "an" },
+            { "id": "D", "text": "no article" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs03-q15",
+          "number": 15,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Trang: \"How far is it from your house to the city stadium?\"\nDuc: \"____\"",
+          "options": [
+            { "id": "A", "text": "It is about six kilometres." },
+            { "id": "B", "text": "I usually go by bus." },
+            { "id": "C", "text": "Yes, I watched a comedy." },
+            { "id": "D", "text": "We should save electricity." }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs03-q16",
+          "number": 16,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Phong: \"What do people do during the Flower Festival in Da Lat?\"\nVy: \"____\"",
+          "options": [
+            { "id": "A", "text": "You shouldn't drive too fast." },
+            { "id": "B", "text": "They admire flower parades and colourful exhibitions." },
+            { "id": "C", "text": "No, that flying car is ours." },
+            { "id": "D", "text": "Wind power is renewable." }
+          ],
+          "answer": "B"
+        }
+      ]
+    },
+    {
+      "id": "part-4-verb-forms",
+      "title": "Part 4: Verb Forms",
+      "instruction": "Write the correct form of the verb in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs03-q17",
+          "number": 17,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "At the moment, engineers (build) ____ a large wind farm near the coast.",
+          "acceptedAnswers": ["are building"]
+        },
+        {
+          "id": "g7-hk2-gs03-q18",
+          "number": 18,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Next decade, many commuters (use) ____ skyTran pods to avoid traffic jams.",
+          "acceptedAnswers": ["will use", "'ll use"]
+        },
+        {
+          "id": "g7-hk2-gs03-q19",
+          "number": 19,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Drivers must (obey) ____ the speed limit when passing a school zone.",
+          "acceptedAnswers": ["obey"]
+        }
+      ]
+    },
+    {
+      "id": "part-5-word-forms",
+      "title": "Part 5: Word Forms",
+      "instruction": "Write the correct form of the word in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs03-q20",
+          "number": 20,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Burning coal releases smoke that causes serious air (pollute) ____.",
+          "acceptedAnswers": ["pollution"]
+        },
+        {
+          "id": "g7-hk2-gs03-q21",
+          "number": 21,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "The mystery movie was so (confuse) ____ that nobody understood the ending.",
+          "acceptedAnswers": ["confusing"]
+        },
+        {
+          "id": "g7-hk2-gs03-q22",
+          "number": 22,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Driverless electric buses will be very (convenience) ____ for elderly passengers.",
+          "acceptedAnswers": ["convenient"]
+        }
+      ]
+    },
+    {
+      "id": "part-6-cloze-reading",
+      "title": "Part 6: Cloze Reading",
+      "instruction": "Read the passage and fill in each numbered blank with one suitable word from the word box. There are two extra words.",
+      "layout": "question_list",
+      "passage": "Word box: helmet - cycle - lane - brakes - rules - turkey - castle\n\nCycling to school is healthy and eco-friendly, but students must always follow road safety (23) ____. Before leaving home, check that your bicycle tyres have enough air and both (24) ____ work properly. Always put on a well-fitting (25) ____ to protect your head in case of a fall. While riding on busy roads, stay inside the designated bicycle (26) ____ and keep both hands on the handlebars. Never (27) ____ through a red light or listen to loud music with headphones. Careful habits help every student arrive at school safely.",
+      "questions": [
+        {
+          "id": "g7-hk2-gs03-q23",
+          "number": 23,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (23): Choose a word from the box.",
+          "acceptedAnswers": ["rules"]
+        },
+        {
+          "id": "g7-hk2-gs03-q24",
+          "number": 24,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (24): Choose a word from the box.",
+          "acceptedAnswers": ["brakes"]
+        },
+        {
+          "id": "g7-hk2-gs03-q25",
+          "number": 25,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (25): Choose a word from the box.",
+          "acceptedAnswers": ["helmet"]
+        },
+        {
+          "id": "g7-hk2-gs03-q26",
+          "number": 26,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (26): Choose a word from the box.",
+          "acceptedAnswers": ["lane"]
+        },
+        {
+          "id": "g7-hk2-gs03-q27",
+          "number": 27,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (27): Choose a word from the box.",
+          "acceptedAnswers": ["cycle"]
+        }
+      ]
+    },
+    {
+      "id": "part-7-reading-comprehension",
+      "title": "Part 7: Reading Comprehension",
+      "instruction": "Read the passage carefully and answer questions 28 to 32.",
+      "layout": "question_list",
+      "passage": "Along the sunny coastal provinces of southern Viet Nam, rows of tall white wind turbines are becoming a familiar sight. These giant machines stand near the sea where strong, steady winds blow almost all year round. When the wind turns the huge blades of each turbine, a generator inside converts the movement into clean electricity. Unlike coal or oil power plants, wind farms do not burn fossil fuels and do not produce harmful smoke. Because wind is a renewable and abundant energy source, it will never run out. Local towns use this clean power to light homes, schools, and small factories. Although building a wind farm costs a lot of money at first, electricity from wind becomes cheaper over time. Many engineers believe wind and solar power together will provide a major share of Viet Nam's electricity in the coming decades.",
+      "questions": [
+        {
+          "id": "g7-hk2-gs03-q28",
+          "number": 28,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Why are wind turbines built near the sea in southern Viet Nam?",
+          "options": [
+            { "id": "A", "text": "Because strong, steady winds blow almost all year round" },
+            { "id": "B", "text": "Because coal is easy to find there" },
+            { "id": "C", "text": "Because there are no schools nearby" },
+            { "id": "D", "text": "Because building them is completely free" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs03-q29",
+          "number": 29,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What converts the movement of the turbine blades into clean electricity?",
+          "options": [
+            { "id": "A", "text": "A solar panel" },
+            { "id": "B", "text": "A generator inside the turbine" },
+            { "id": "C", "text": "A coal power plant" },
+            { "id": "D", "text": "A water pump" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs03-q30",
+          "number": 30,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What is one disadvantage of building a wind farm mentioned in the passage?",
+          "options": [
+            { "id": "A", "text": "It produces harmful smoke." },
+            { "id": "B", "text": "Wind runs out quickly." },
+            { "id": "C", "text": "It costs a lot of money at first." },
+            { "id": "D", "text": "It cannot power local schools." }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs03-q31",
+          "number": 31,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "Wind farms do not burn fossil fuels to produce electricity.",
+          "labels": ["True", "False"],
+          "answer": "true"
+        },
+        {
+          "id": "g7-hk2-gs03-q32",
+          "number": 32,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "Engineers think wind and solar power will stop working in the coming decades.",
+          "labels": ["True", "False"],
+          "answer": "false"
+        }
+      ]
+    },
+    {
+      "id": "part-8-rearrangement",
+      "title": "Part 8: Sentence Rearrangement",
+      "instruction": "Rearrange the given words or phrases to make a complete, correct sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs03-q33",
+          "number": 33,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "shouldn't / You / cross / when / the road / the light is red / .",
+          "acceptedAnswers": [
+            "You shouldn't cross the road when the light is red.",
+            "You shouldn't cross the road when the light is red",
+            "You should not cross the road when the light is red.",
+            "You should not cross the road when the light is red"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs03-q34",
+          "number": 34,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "are / Students / now / learning / about / renewable energy / .",
+          "acceptedAnswers": [
+            "Students are learning about renewable energy now.",
+            "Students are learning about renewable energy now"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs03-q35",
+          "number": 35,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Will / people / in 2040 / use / flying cars / ?",
+          "acceptedAnswers": [
+            "Will people use flying cars in 2040?",
+            "Will people use flying cars in 2040"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs03-q36",
+          "number": 36,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "is / This electric scooter / ours / and / is / that one / theirs / .",
+          "acceptedAnswers": [
+            "This electric scooter is ours and that one is theirs.",
+            "This electric scooter is ours and that one is theirs",
+            "This electric scooter is ours, and that one is theirs.",
+            "This electric scooter is ours, and that one is theirs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-9-transformation",
+      "title": "Part 9: Sentence Transformation",
+      "instruction": "Complete the second sentence so that it has the same meaning as the first one. Write only the missing part.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs03-q37",
+          "number": 37,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Although the documentary was short, it was very informative.\n-> The documentary was short; however, ____",
+          "acceptedAnswers": [
+            "it was very informative.",
+            "it was very informative"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs03-q38",
+          "number": 38,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Those solar panels belong to our school.\n-> Those solar panels are ____",
+          "acceptedAnswers": [
+            "ours.",
+            "ours"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs03-q39",
+          "number": 39,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "The distance from Ha Noi to Hai Phong is about 120 kilometres.\n-> It is ____",
+          "acceptedAnswers": [
+            "about 120 kilometres from Ha Noi to Hai Phong.",
+            "about 120 kilometres from Ha Noi to Hai Phong",
+            "about 120 kilometers from Ha Noi to Hai Phong.",
+            "about 120 kilometers from Ha Noi to Hai Phong"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs03-q40",
+          "number": 40,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "It is not safe to play football near the main street.\n-> Children shouldn't ____",
+          "acceptedAnswers": [
+            "play football near the main street.",
+            "play football near the main street"
+          ]
+        }
+      ]
+    }
+  ]
+}

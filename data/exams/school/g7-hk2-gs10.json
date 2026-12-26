@@ -1,0 +1,548 @@
+{
+  "id": "g7-hk2-gs10",
+  "level": "school",
+  "category": "school",
+  "grade": 7,
+  "semester": 2,
+  "title": "Global Success 7 - HK2 - Practice Test 10",
+  "durationMin": 60,
+  "status": "draft",
+  "parts": [
+    {
+      "id": "part-1-pronunciation",
+      "title": "Part 1: Pronunciation",
+      "instruction": "Choose the word whose bracketed part is pronounced differently from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs10-q01",
+          "number": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "r[ai]n" },
+            { "id": "B", "text": "tr[ai]n" },
+            { "id": "C", "text": "pl[a]ne" },
+            { "id": "D", "text": "sk[y]" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk2-gs10-q02",
+          "number": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "h[ere]" },
+            { "id": "B", "text": "d[eer]" },
+            { "id": "C", "text": "ch[eer]" },
+            { "id": "D", "text": "wh[ere]" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-2-word-stress",
+      "title": "Part 2: Word Stress",
+      "instruction": "Choose the word that has a different primary stress pattern from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs10-q03",
+          "number": 3,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "symbol" },
+            { "id": "B", "text": "penguin" },
+            { "id": "C", "text": "maple" },
+            { "id": "D", "text": "arrive" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk2-gs10-q04",
+          "number": 4,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "interesting" },
+            { "id": "B", "text": "dangerous" },
+            { "id": "C", "text": "natural" },
+            { "id": "D", "text": "pollution" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-3-vocab-grammar",
+      "title": "Part 3: Vocabulary and Grammar",
+      "instruction": "Choose the best option (A, B, C, or D) to complete each sentence or short exchange.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs10-q05",
+          "number": 5,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "All passengers in a car must fasten their ____ before the journey begins.",
+          "options": [
+            { "id": "A", "text": "seatbelts" },
+            { "id": "B", "text": "lanterns" },
+            { "id": "C", "text": "reviews" },
+            { "id": "D", "text": "pedals" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs10-q06",
+          "number": 6,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "A ____ uses drawings or computer graphics to bring imaginary worlds to life.",
+          "options": [
+            { "id": "A", "text": "documentary" },
+            { "id": "B", "text": "cartoon" },
+            { "id": "C", "text": "horror" },
+            { "id": "D", "text": "tragedy" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs10-q07",
+          "number": 7,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Solar and wind energy are ____, meaning nature replaces them continuously.",
+          "options": [
+            { "id": "A", "text": "renewable" },
+            { "id": "B", "text": "limited" },
+            { "id": "C", "text": "polluting" },
+            { "id": "D", "text": "violent" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs10-q08",
+          "number": 8,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "High-speed ____ tubes may let travellers cross an entire country in under two hours.",
+          "options": [
+            { "id": "A", "text": "hyperloop" },
+            { "id": "B", "text": "pavement" },
+            { "id": "C", "text": "costume" },
+            { "id": "D", "text": "castle" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs10-q09",
+          "number": 9,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "English is the official language in Australia, Canada, and ____.",
+          "options": [
+            { "id": "A", "text": "New Zealand" },
+            { "id": "B", "text": "Japan" },
+            { "id": "C", "text": "Thailand" },
+            { "id": "D", "text": "Brazil" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs10-q10",
+          "number": 10,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "____ is it from your home to the nearest train station? - About 1.5 kilometres.",
+          "options": [
+            { "id": "A", "text": "How often" },
+            { "id": "B", "text": "How far" },
+            { "id": "C", "text": "How many" },
+            { "id": "D", "text": "How much" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs10-q11",
+          "number": 11,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "The actors were very young. ____, they delivered outstanding performances.",
+          "options": [
+            { "id": "A", "text": "Although" },
+            { "id": "B", "text": "Though" },
+            { "id": "C", "text": "However" },
+            { "id": "D", "text": "Because" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs10-q12",
+          "number": 12,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "\"Do people decorate pine trees at Christmas?\" - \"Yes, they ____.\"",
+          "options": [
+            { "id": "A", "text": "are" },
+            { "id": "B", "text": "do" },
+            { "id": "C", "text": "did" },
+            { "id": "D", "text": "will" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs10-q13",
+          "number": 13,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "We forgot our raincoats, so our friends kindly lent us ____.",
+          "options": [
+            { "id": "A", "text": "their" },
+            { "id": "B", "text": "them" },
+            { "id": "C", "text": "theirs" },
+            { "id": "D", "text": "they" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs10-q14",
+          "number": 14,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "My brother wants to see ____ Statue of Liberty in New York one day.",
+          "options": [
+            { "id": "A", "text": "a" },
+            { "id": "B", "text": "an" },
+            { "id": "C", "text": "the" },
+            { "id": "D", "text": "no article" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs10-q15",
+          "number": 15,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Huy: \"What should I do before crossing a busy street?\"\nMai: \"____\"",
+          "options": [
+            { "id": "A", "text": "Use the zebra crossing and look carefully in both directions." },
+            { "id": "B", "text": "Yes, I love sci-fi movies." },
+            { "id": "C", "text": "Canberra is the capital of Australia." },
+            { "id": "D", "text": "No, that solar bike is his." }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs10-q16",
+          "number": 16,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Trang: \"How are you reducing your carbon footprint at home?\"\nNam: \"____\"",
+          "options": [
+            { "id": "A", "text": "We cycle to school and turn off unused electrical appliances." },
+            { "id": "B", "text": "The parade starts at eight o'clock." },
+            { "id": "C", "text": "It is about five kilometres away." },
+            { "id": "D", "text": "The comedy was hilarious!" }
+          ],
+          "answer": "A"
+        }
+      ]
+    },
+    {
+      "id": "part-4-verb-forms",
+      "title": "Part 4: Verb Forms",
+      "instruction": "Write the correct form of the verb in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs10-q17",
+          "number": 17,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Right now, scientists (test) ____ a new eco-friendly flying taxi in the laboratory.",
+          "acceptedAnswers": ["are testing"]
+        },
+        {
+          "id": "g7-hk2-gs10-q18",
+          "number": 18,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "I believe clean wind energy (replace) ____ coal in many countries soon.",
+          "acceptedAnswers": ["will replace", "'ll replace"]
+        },
+        {
+          "id": "g7-hk2-gs10-q19",
+          "number": 19,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Cyclists shouldn't (carry) ____ heavy bags on their handlebars.",
+          "acceptedAnswers": ["carry"]
+        }
+      ]
+    },
+    {
+      "id": "part-5-word-forms",
+      "title": "Part 5: Word Forms",
+      "instruction": "Write the correct form of the word in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs10-q20",
+          "number": 20,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "The outdoor fireworks show was a truly (wonder) ____ sight.",
+          "acceptedAnswers": ["wonderful"]
+        },
+        {
+          "id": "g7-hk2-gs10-q21",
+          "number": 21,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Many tourists visit Canada to enjoy its (nature) ____ beauty.",
+          "acceptedAnswers": ["natural"]
+        },
+        {
+          "id": "g7-hk2-gs10-q22",
+          "number": 22,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Walking to school is a (health) ____ and eco-friendly habit.",
+          "acceptedAnswers": ["healthy"]
+        }
+      ]
+    },
+    {
+      "id": "part-6-cloze-reading",
+      "title": "Part 6: Cloze Reading",
+      "instruction": "Read the passage and fill in each numbered blank with one suitable word from the word box. There are two extra words.",
+      "layout": "question_list",
+      "passage": "Word box: reviews - comedy - tickets - popcorn - actors - hydro - maple\n\nChoosing a movie for Friday night can be tricky when everyone in the family has different tastes. My brother loves fast action films, while my mother prefers a light-hearted (23) ____. Before deciding, I always read two or three online film (24) ____ to check the story and age rating. Once we agree on a title, my father books four (25) ____ early so we can sit in the middle row. At the cinema, we share a warm bucket of (26) ____ and enjoy seeing talented (27) ____ bring the story to life on the big screen.",
+      "questions": [
+        {
+          "id": "g7-hk2-gs10-q23",
+          "number": 23,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (23): Choose a word from the box.",
+          "acceptedAnswers": ["comedy"]
+        },
+        {
+          "id": "g7-hk2-gs10-q24",
+          "number": 24,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (24): Choose a word from the box.",
+          "acceptedAnswers": ["reviews"]
+        },
+        {
+          "id": "g7-hk2-gs10-q25",
+          "number": 25,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (25): Choose a word from the box.",
+          "acceptedAnswers": ["tickets"]
+        },
+        {
+          "id": "g7-hk2-gs10-q26",
+          "number": 26,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (26): Choose a word from the box.",
+          "acceptedAnswers": ["popcorn"]
+        },
+        {
+          "id": "g7-hk2-gs10-q27",
+          "number": 27,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (27): Choose a word from the box.",
+          "acceptedAnswers": ["actors"]
+        }
+      ]
+    },
+    {
+      "id": "part-7-reading-comprehension",
+      "title": "Part 7: Reading Comprehension",
+      "instruction": "Read the passage carefully and answer questions 28 to 32.",
+      "layout": "question_list",
+      "passage": "People need energy every day to light homes, cook meals, run factories, and power transport. For over a century, the world relied heavily on non-renewable fossil fuels such as coal, oil, and natural gas. Although these fuels produce a lot of electricity, they are limited and will eventually run out. Burning them also releases carbon dioxide that warms the Earth and pollutes city air. Today, many countries are investing in renewable energy sources like solar, wind, and hydro power. These natural resources are abundant, clean, and safe for the environment. At the same time, engineers are building electric buses and solar-powered trains that use this clean energy efficiently. By combining renewable power with smart everyday habits—such as turning off unused lights—everyone can help build a greener, cleaner future.",
+      "questions": [
+        {
+          "id": "g7-hk2-gs10-q28",
+          "number": 28,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Which of the following are non-renewable fossil fuels mentioned in the passage?",
+          "options": [
+            { "id": "A", "text": "Solar, wind, and hydro power" },
+            { "id": "B", "text": "Coal, oil, and natural gas" },
+            { "id": "C", "text": "Electric buses and trains" },
+            { "id": "D", "text": "Sunlight and ocean waves" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs10-q29",
+          "number": 29,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What happens when people burn fossil fuels for electricity?",
+          "options": [
+            { "id": "A", "text": "They produce fresh air for cities." },
+            { "id": "B", "text": "They release carbon dioxide that warms the Earth and pollutes air." },
+            { "id": "C", "text": "They create more renewable wind power." },
+            { "id": "D", "text": "They make electricity completely free." }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs10-q30",
+          "number": 30,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What everyday habit does the passage suggest to help build a greener future?",
+          "options": [
+            { "id": "A", "text": "Buying larger petrol cars" },
+            { "id": "B", "text": "Leaving the television on all night" },
+            { "id": "C", "text": "Turning off unused lights" },
+            { "id": "D", "text": "Building more coal power plants" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs10-q31",
+          "number": 31,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "Solar, wind, and hydro power are abundant and safe for the environment.",
+          "labels": ["True", "False"],
+          "answer": "true"
+        },
+        {
+          "id": "g7-hk2-gs10-q32",
+          "number": 32,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "Non-renewable fossil fuels will never run out.",
+          "labels": ["True", "False"],
+          "answer": "false"
+        }
+      ]
+    },
+    {
+      "id": "part-8-rearrangement",
+      "title": "Part 8: Sentence Rearrangement",
+      "instruction": "Rearrange the given words or phrases to make a complete, correct sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs10-q33",
+          "number": 33,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "should / You / on the pavement / walk / when / the road is busy / .",
+          "acceptedAnswers": [
+            "You should walk on the pavement when the road is busy.",
+            "You should walk on the pavement when the road is busy"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs10-q34",
+          "number": 34,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "is / My brother / drawing / a flying car / for / the science contest / .",
+          "acceptedAnswers": [
+            "My brother is drawing a flying car for the science contest.",
+            "My brother is drawing a flying car for the science contest"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs10-q35",
+          "number": 35,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "won't / Solar-powered buses / cause / air pollution / in the city / .",
+          "acceptedAnswers": [
+            "Solar-powered buses won't cause air pollution in the city.",
+            "Solar-powered buses won't cause air pollution in the city",
+            "Solar-powered buses will not cause air pollution in the city.",
+            "Solar-powered buses will not cause air pollution in the city"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs10-q36",
+          "number": 36,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Are / visiting / they / the Sydney Opera House / next week / ?",
+          "acceptedAnswers": [
+            "Are they visiting the Sydney Opera House next week?",
+            "Are they visiting the Sydney Opera House next week"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-9-transformation",
+      "title": "Part 9: Sentence Transformation",
+      "instruction": "Complete the second sentence so that it has the same meaning as the first one. Write only the missing part.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs10-q37",
+          "number": 37,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Although the weather was cold, we enjoyed the winter festival.\n-> The weather was cold; however, ____",
+          "acceptedAnswers": [
+            "we enjoyed the winter festival.",
+            "we enjoyed the winter festival"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs10-q38",
+          "number": 38,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "These bicycles belong to us.\n-> These bicycles are ____",
+          "acceptedAnswers": [
+            "ours.",
+            "ours"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs10-q39",
+          "number": 39,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "It is about three kilometres from the museum to the central park.\n-> How far ____",
+          "acceptedAnswers": [
+            "is it from the museum to the central park?",
+            "is it from the museum to the central park"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs10-q40",
+          "number": 40,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "It is a good idea to save water at school and at home.\n-> We should ____",
+          "acceptedAnswers": [
+            "save water at school and at home.",
+            "save water at school and at home"
+          ]
+        }
+      ]
+    }
+  ]
+}

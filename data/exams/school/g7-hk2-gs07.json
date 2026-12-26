@@ -1,0 +1,552 @@
+{
+  "id": "g7-hk2-gs07",
+  "level": "school",
+  "category": "school",
+  "grade": 7,
+  "semester": 2,
+  "title": "Global Success 7 - HK2 - Practice Test 07",
+  "durationMin": 60,
+  "status": "draft",
+  "parts": [
+    {
+      "id": "part-1-pronunciation",
+      "title": "Part 1: Pronunciation",
+      "instruction": "Choose the word whose bracketed part is pronounced differently from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs07-q01",
+          "number": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "w[a]ste" },
+            { "id": "B", "text": "p[a]ve" },
+            { "id": "C", "text": "gr[a]de" },
+            { "id": "D", "text": "m[i]le" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk2-gs07-q02",
+          "number": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "sh[are]" },
+            { "id": "B", "text": "prep[are]" },
+            { "id": "C", "text": "sc[are]" },
+            { "id": "D", "text": "cl[ear]" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-2-word-stress",
+      "title": "Part 2: Word Stress",
+      "instruction": "Choose the word that has a different primary stress pattern from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs07-q03",
+          "number": 3,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "island" },
+            { "id": "B", "text": "native" },
+            { "id": "C", "text": "castle" },
+            { "id": "D", "text": "replace" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk2-gs07-q04",
+          "number": 4,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "kangaroo" },
+            { "id": "B", "text": "engineer" },
+            { "id": "C", "text": "volunteer" },
+            { "id": "D", "text": "continent" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-3-vocab-grammar",
+      "title": "Part 3: Vocabulary and Grammar",
+      "instruction": "Choose the best option (A, B, C, or D) to complete each sentence or short exchange.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs07-q05",
+          "number": 5,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Look at that road ____! It warns drivers that there is a school ahead.",
+          "options": [
+            { "id": "A", "text": "sign" },
+            { "id": "B", "text": "feast" },
+            { "id": "C", "text": "kilt" },
+            { "id": "D", "text": "review" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs07-q06",
+          "number": 6,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "The film was so ____ that I couldn't take my eyes off the screen for a second.",
+          "options": [
+            { "id": "A", "text": "dull" },
+            { "id": "B", "text": "gripping" },
+            { "id": "C", "text": "polluting" },
+            { "id": "D", "text": "limited" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs07-q07",
+          "number": 7,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "We should unplug our home ____ when we go away on holiday.",
+          "options": [
+            { "id": "A", "text": "appliances" },
+            { "id": "B", "text": "parades" },
+            { "id": "C", "text": "landmarks" },
+            { "id": "D", "text": "tickets" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs07-q08",
+          "number": 8,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "You don't need petrol to ride a bicycle; you just push the ____ with your feet.",
+          "options": [
+            { "id": "A", "text": "turbines" },
+            { "id": "B", "text": "pedals" },
+            { "id": "C", "text": "screens" },
+            { "id": "D", "text": "lanterns" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs07-q09",
+          "number": 9,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "New Zealand is famous for its friendly ____ and stunning green hills.",
+          "options": [
+            { "id": "A", "text": "fumes" },
+            { "id": "B", "text": "locals" },
+            { "id": "C", "text": "brakes" },
+            { "id": "D", "text": "bulbs" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs07-q10",
+          "number": 10,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "____ is about 15 kilometres from our town to the nearest beach.",
+          "options": [
+            { "id": "A", "text": "It" },
+            { "id": "B", "text": "There" },
+            { "id": "C", "text": "This" },
+            { "id": "D", "text": "That" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs07-q11",
+          "number": 11,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "The electric bus is quiet and clean. ____, it is still quite expensive to buy.",
+          "options": [
+            { "id": "A", "text": "Although" },
+            { "id": "B", "text": "Though" },
+            { "id": "C", "text": "However" },
+            { "id": "D", "text": "Because" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs07-q12",
+          "number": 12,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "\"Can we see penguins in New Zealand?\" - \"Yes, you ____.\"",
+          "options": [
+            { "id": "A", "text": "do" },
+            { "id": "B", "text": "are" },
+            { "id": "C", "text": "can" },
+            { "id": "D", "text": "did" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs07-q13",
+          "number": 13,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "We brought our reusable water bottles, and our classmates brought ____.",
+          "options": [
+            { "id": "A", "text": "their" },
+            { "id": "B", "text": "theirs" },
+            { "id": "C", "text": "them" },
+            { "id": "D", "text": "they" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs07-q14",
+          "number": 14,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "____ Canada is the second largest country in the world by land area.",
+          "options": [
+            { "id": "A", "text": "A" },
+            { "id": "B", "text": "An" },
+            { "id": "C", "text": "The" },
+            { "id": "D", "text": "No article" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk2-gs07-q15",
+          "number": 15,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Hoa: \"Why should we use renewable energy sources?\"\nNam: \"____\"",
+          "options": [
+            { "id": "A", "text": "Because they are clean and will never run out." },
+            { "id": "B", "text": "It is about ten kilometres from here." },
+            { "id": "C", "text": "Yes, I watched that cartoon last night." },
+            { "id": "D", "text": "Turn right at the traffic light." }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs07-q16",
+          "number": 16,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Phuc: \"Did you enjoy the Mid-Autumn parade last night?\"\nMai: \"____\"",
+          "options": [
+            { "id": "A", "text": "Yes! The lion dance and lanterns were amazing." },
+            { "id": "B", "text": "No, that flying car is mine." },
+            { "id": "C", "text": "Ottawa is in Canada." },
+            { "id": "D", "text": "You must wear a helmet." }
+          ],
+          "answer": "A"
+        }
+      ]
+    },
+    {
+      "id": "part-4-verb-forms",
+      "title": "Part 4: Verb Forms",
+      "instruction": "Write the correct form of the verb in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs07-q17",
+          "number": 17,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Look! Those children (fly) ____ colourful kites at the spring festival.",
+          "acceptedAnswers": ["are flying"]
+        },
+        {
+          "id": "g7-hk2-gs07-q18",
+          "number": 18,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Soon, hyperloop trains (connect) ____ major cities in under an hour.",
+          "acceptedAnswers": ["will connect", "'ll connect"]
+        },
+        {
+          "id": "g7-hk2-gs07-q19",
+          "number": 19,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Everyone should (turn) ____ off the tap while brushing their teeth.",
+          "acceptedAnswers": ["turn"]
+        }
+      ]
+    },
+    {
+      "id": "part-5-word-forms",
+      "title": "Part 5: Word Forms",
+      "instruction": "Write the correct form of the word in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs07-q20",
+          "number": 20,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Nuclear energy can be (danger) ____ if power plants are not managed carefully.",
+          "acceptedAnswers": ["dangerous"]
+        },
+        {
+          "id": "g7-hk2-gs07-q21",
+          "number": 21,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "The film director thanked the whole team for their (succeed) ____ work.",
+          "acceptedAnswers": ["successful"]
+        },
+        {
+          "id": "g7-hk2-gs07-q22",
+          "number": 22,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Electric cars are much (quiet) ____ than old diesel trucks.",
+          "acceptedAnswers": ["quieter"]
+        }
+      ]
+    },
+    {
+      "id": "part-6-cloze-reading",
+      "title": "Part 6: Cloze Reading",
+      "instruction": "Read the passage and fill in each numbered blank with one suitable word from the word box. There are two extra words.",
+      "layout": "question_list",
+      "passage": "Word box: Australia - kangaroos - beaches - koalas - harbour - helmet - coal\n\n(23) ____ is both a large country and an entire continent in the Southern Hemisphere. It is famous for sunny golden (24) ____, coral reefs, and wide red deserts. Travellers from around the world love seeing unique native wildlife such as bouncing (25) ____ and sleepy (26) ____ resting in tall eucalyptus trees. In Sydney, visitors often take ferries across the sparkling blue (27) ____ to admire the white sail-shaped roof of the Sydney Opera House. With friendly people and rich culture, it is a dream destination for English learners.",
+      "questions": [
+        {
+          "id": "g7-hk2-gs07-q23",
+          "number": 23,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (23): Choose a word from the box.",
+          "acceptedAnswers": ["Australia"]
+        },
+        {
+          "id": "g7-hk2-gs07-q24",
+          "number": 24,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (24): Choose a word from the box.",
+          "acceptedAnswers": ["beaches"]
+        },
+        {
+          "id": "g7-hk2-gs07-q25",
+          "number": 25,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (25): Choose a word from the box.",
+          "acceptedAnswers": ["kangaroos"]
+        },
+        {
+          "id": "g7-hk2-gs07-q26",
+          "number": 26,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (26): Choose a word from the box.",
+          "acceptedAnswers": ["koalas"]
+        },
+        {
+          "id": "g7-hk2-gs07-q27",
+          "number": 27,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (27): Choose a word from the box.",
+          "acceptedAnswers": ["harbour", "harbor"]
+        }
+      ]
+    },
+    {
+      "id": "part-7-reading-comprehension",
+      "title": "Part 7: Reading Comprehension",
+      "instruction": "Read the passage carefully and answer questions 28 to 32.",
+      "layout": "question_list",
+      "passage": "Every weekday at seven o'clock in the morning, the street outside Hoa Sen Lower Secondary School becomes extremely crowded. Many parents drive cars or motorbikes right up to the front gate, causing noisy traffic jams and polluting the air with exhaust fumes. To solve this problem, the school and local traffic police are introducing a 'Safe School Street' programme this month. First, cars cannot park within one hundred metres of the school gate during arrival and dismissal hours. Second, students who live less than two kilometres away are encouraged to walk in groups or cycle along the newly painted bike lane. Volunteer parents wearing bright yellow vests also stand at the zebra crossing to guide younger pupils safely across the road. Already, the area outside the school feels calmer, cleaner, and much safer for everyone.",
+      "questions": [
+        {
+          "id": "g7-hk2-gs07-q28",
+          "number": 28,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What causes traffic jams outside Hoa Sen Lower Secondary School at 7:00 a.m.?",
+          "options": [
+            { "id": "A", "text": "Parents driving cars or motorbikes right up to the front gate" },
+            { "id": "B", "text": "Students walking in small groups" },
+            { "id": "C", "text": "Volunteer parents standing at the crossing" },
+            { "id": "D", "text": "Electric buses stopping at the library" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs07-q29",
+          "number": 29,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "How far from the school gate are cars forbidden to park during busy hours?",
+          "options": [
+            { "id": "A", "text": "Within twenty metres" },
+            { "id": "B", "text": "Within fifty metres" },
+            { "id": "C", "text": "Within one hundred metres" },
+            { "id": "D", "text": "Within two kilometres" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs07-q30",
+          "number": 30,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What do volunteer parents wear while guiding younger pupils across the road?",
+          "options": [
+            { "id": "A", "text": "School uniforms" },
+            { "id": "B", "text": "Bright yellow vests" },
+            { "id": "C", "text": "White helmets" },
+            { "id": "D", "text": "Blue raincoats" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs07-q31",
+          "number": 31,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "Students living less than two kilometres away are encouraged to walk or cycle.",
+          "labels": ["True", "False"],
+          "answer": "true"
+        },
+        {
+          "id": "g7-hk2-gs07-q32",
+          "number": 32,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "The programme has made the street outside the school noisier and more dangerous.",
+          "labels": ["True", "False"],
+          "answer": "false"
+        }
+      ]
+    },
+    {
+      "id": "part-8-rearrangement",
+      "title": "Part 8: Sentence Rearrangement",
+      "instruction": "Rearrange the given words or phrases to make a complete, correct sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs07-q33",
+          "number": 33,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "is / It / five hundred metres / about / from here / to the bus stop / .",
+          "acceptedAnswers": [
+            "It is about five hundred metres from here to the bus stop.",
+            "It is about five hundred metres from here to the bus stop",
+            "It is about five hundred meters from here to the bus stop.",
+            "It is about five hundred meters from here to the bus stop"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs07-q34",
+          "number": 34,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "is / Our class / preparing / a poster / about / saving energy / .",
+          "acceptedAnswers": [
+            "Our class is preparing a poster about saving energy.",
+            "Our class is preparing a poster about saving energy"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs07-q35",
+          "number": 35,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "will / Future vehicles / be / faster / and / safer / .",
+          "acceptedAnswers": [
+            "Future vehicles will be faster and safer.",
+            "Future vehicles will be faster and safer",
+            "Future vehicles will be safer and faster.",
+            "Future vehicles will be safer and faster"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs07-q36",
+          "number": 36,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Did / enjoy / you / the / cartoon / yesterday / ?",
+          "acceptedAnswers": [
+            "Did you enjoy the cartoon yesterday?",
+            "Did you enjoy the cartoon yesterday"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-9-transformation",
+      "title": "Part 9: Sentence Transformation",
+      "instruction": "Complete the second sentence so that it has the same meaning as the first one. Write only the missing part.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs07-q37",
+          "number": 37,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Although wind energy is clean, it depends on the weather.\n-> Wind energy is clean; however, ____",
+          "acceptedAnswers": [
+            "it depends on the weather.",
+            "it depends on the weather"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs07-q38",
+          "number": 38,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Is that red helmet his helmet?\n-> Is that red helmet ____",
+          "acceptedAnswers": [
+            "his?",
+            "his"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs07-q39",
+          "number": 39,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "It is about four kilometres from my house to the cinema.\n-> How far ____",
+          "acceptedAnswers": [
+            "is it from your house to the cinema?",
+            "is it from your house to the cinema",
+            "is it from my house to the cinema?",
+            "is it from my house to the cinema"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs07-q40",
+          "number": 40,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "It is not safe to run across a busy road.\n-> You shouldn't ____",
+          "acceptedAnswers": [
+            "run across a busy road.",
+            "run across a busy road"
+          ]
+        }
+      ]
+    }
+  ]
+}

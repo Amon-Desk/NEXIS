@@ -1,0 +1,550 @@
+{
+  "id": "g7-hk2-gs06",
+  "level": "school",
+  "category": "school",
+  "grade": 7,
+  "semester": 2,
+  "title": "Global Success 7 - HK2 - Practice Test 06",
+  "durationMin": 60,
+  "status": "draft",
+  "parts": [
+    {
+      "id": "part-1-pronunciation",
+      "title": "Part 1: Pronunciation",
+      "instruction": "Choose the word whose bracketed part is pronounced differently from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs06-q01",
+          "number": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "l[igh]t" },
+            { "id": "B", "text": "n[igh]t" },
+            { "id": "C", "text": "br[igh]t" },
+            { "id": "D", "text": "st[a]y" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk2-gs06-q02",
+          "number": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "volunt[eer]" },
+            { "id": "B", "text": "engin[eer]" },
+            { "id": "C", "text": "p[ear]" },
+            { "id": "D", "text": "ch[eer]" }
+          ],
+          "answer": "C"
+        }
+      ]
+    },
+    {
+      "id": "part-2-word-stress",
+      "title": "Part 2: Word Stress",
+      "instruction": "Choose the word that has a different primary stress pattern from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs06-q03",
+          "number": 3,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "gather" },
+            { "id": "B", "text": "candle" },
+            { "id": "C", "text": "turkey" },
+            { "id": "D", "text": "prepare" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk2-gs06-q04",
+          "number": 4,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "attractive" },
+            { "id": "B", "text": "enormous" },
+            { "id": "C", "text": "amazing" },
+            { "id": "D", "text": "limited" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-3-vocab-grammar",
+      "title": "Part 3: Vocabulary and Grammar",
+      "instruction": "Choose the best option (A, B, C, or D) to complete each sentence or short exchange.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs06-q05",
+          "number": 5,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Do not cross the street when the ____ light is flashing red.",
+          "options": [
+            { "id": "A", "text": "pedestrian" },
+            { "id": "B", "text": "audience" },
+            { "id": "C", "text": "festival" },
+            { "id": "D", "text": "nuclear" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs06-q06",
+          "number": 6,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "I fell asleep halfway through the film because the plot was so ____.",
+          "options": [
+            { "id": "A", "text": "gripping" },
+            { "id": "B", "text": "hilarious" },
+            { "id": "C", "text": "dull" },
+            { "id": "D", "text": "moving" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs06-q07",
+          "number": 7,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Children wear spooky ____ and knock on doors for sweets on Halloween.",
+          "options": [
+            { "id": "A", "text": "costumes" },
+            { "id": "B", "text": "seatbelts" },
+            { "id": "C", "text": "panels" },
+            { "id": "D", "text": "tracks" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs06-q08",
+          "number": 8,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "With an ____ function, future cars will steer and brake automatically.",
+          "options": [
+            { "id": "A", "text": "autopilot" },
+            { "id": "B", "text": "island" },
+            { "id": "C", "text": "lantern" },
+            { "id": "D", "text": "feast" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs06-q09",
+          "number": 9,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "People in New Zealand are proud of their ____ Maori heritage.",
+          "options": [
+            { "id": "A", "text": "solar" },
+            { "id": "B", "text": "native" },
+            { "id": "C", "text": "violent" },
+            { "id": "D", "text": "limited" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs06-q10",
+          "number": 10,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "____ is it from Da Nang to Hoi An? - About thirty kilometres.",
+          "options": [
+            { "id": "A", "text": "How long" },
+            { "id": "B", "text": "How far" },
+            { "id": "C", "text": "How many" },
+            { "id": "D", "text": "How old" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs06-q11",
+          "number": 11,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "____ the weather was chilly, hundreds of visitors watched the street parade.",
+          "options": [
+            { "id": "A", "text": "However" },
+            { "id": "B", "text": "Because" },
+            { "id": "C", "text": "So" },
+            { "id": "D", "text": "Though" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk2-gs06-q12",
+          "number": 12,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "\"Does your dad use solar energy to heat water?\" - \"Yes, he ____.\"",
+          "options": [
+            { "id": "A", "text": "is" },
+            { "id": "B", "text": "does" },
+            { "id": "C", "text": "did" },
+            { "id": "D", "text": "will" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs06-q13",
+          "number": 13,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "My brother's flying car drawing won first prize, and ____ won second prize.",
+          "options": [
+            { "id": "A", "text": "my" },
+            { "id": "B", "text": "me" },
+            { "id": "C", "text": "mine" },
+            { "id": "D", "text": "myself" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs06-q14",
+          "number": 14,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "London is ____ capital of England and the United Kingdom.",
+          "options": [
+            { "id": "A", "text": "a" },
+            { "id": "B", "text": "an" },
+            { "id": "C", "text": "the" },
+            { "id": "D", "text": "no article" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs06-q15",
+          "number": 15,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Tuan: \"Let's go to the cinema this Saturday afternoon.\"\nChi: \"____\"",
+          "options": [
+            { "id": "A", "text": "Sounds fun! Which film would you like to see?" },
+            { "id": "B", "text": "Coal is a non-renewable source of energy." },
+            { "id": "C", "text": "Always walk on the pavement." },
+            { "id": "D", "text": "No, that notebook is hers." }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs06-q16",
+          "number": 16,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Lan: \"What is a famous symbol of Canada?\"\nMinh: \"____\"",
+          "options": [
+            { "id": "A", "text": "The red maple leaf on its national flag." },
+            { "id": "B", "text": "It is about two kilometres away." },
+            { "id": "C", "text": "They are installing solar panels now." },
+            { "id": "D", "text": "You shouldn't ride too fast." }
+          ],
+          "answer": "A"
+        }
+      ]
+    },
+    {
+      "id": "part-4-verb-forms",
+      "title": "Part 4: Verb Forms",
+      "instruction": "Write the correct form of the verb in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs06-q17",
+          "number": 17,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "At present, our town (build) ____ two new pedestrian bridges over the highway.",
+          "acceptedAnswers": ["is building"]
+        },
+        {
+          "id": "g7-hk2-gs06-q18",
+          "number": 18,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "In the future, people (not / need) ____ petrol for daily commuting.",
+          "acceptedAnswers": ["will not need", "won't need"]
+        },
+        {
+          "id": "g7-hk2-gs06-q19",
+          "number": 19,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "You should (check) ____ your bicycle brakes before riding downhill.",
+          "acceptedAnswers": ["check"]
+        }
+      ]
+    },
+    {
+      "id": "part-5-word-forms",
+      "title": "Part 5: Word Forms",
+      "instruction": "Write the correct form of the word in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs06-q20",
+          "number": 20,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Hydro power is a clean and (avail) ____ energy source in mountainous regions.",
+          "acceptedAnswers": ["available"]
+        },
+        {
+          "id": "g7-hk2-gs06-q21",
+          "number": 21,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "The comedian's funny performance kept the audience (entertain) ____ for two hours.",
+          "acceptedAnswers": ["entertained"]
+        },
+        {
+          "id": "g7-hk2-gs06-q22",
+          "number": 22,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "People in Scotland are proud of their (tradition) ____ bagpipe music.",
+          "acceptedAnswers": ["traditional"]
+        }
+      ]
+    },
+    {
+      "id": "part-6-cloze-reading",
+      "title": "Part 6: Cloze Reading",
+      "instruction": "Read the passage and fill in each numbered blank with one suitable word from the word box. There are two extra words.",
+      "layout": "question_list",
+      "passage": "Word box: sunlight - panels - roof - fans - clean - costume - kangaroo\n\nThis semester, our school is taking part in a green energy project. Workers are placing forty blue solar (23) ____ on the flat (24) ____ of the main classroom block. Every sunny day, these panels collect warm (25) ____ and turn it into electricity for our school. The new power runs classroom lights, projectors, and ceiling (26) ____ without producing any smoke. Our head teacher says the project teaches students why (27) ____ renewable energy matters for the future. Everyone feels excited to study in an eco-friendly school.",
+      "questions": [
+        {
+          "id": "g7-hk2-gs06-q23",
+          "number": 23,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (23): Choose a word from the box.",
+          "acceptedAnswers": ["panels"]
+        },
+        {
+          "id": "g7-hk2-gs06-q24",
+          "number": 24,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (24): Choose a word from the box.",
+          "acceptedAnswers": ["roof"]
+        },
+        {
+          "id": "g7-hk2-gs06-q25",
+          "number": 25,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (25): Choose a word from the box.",
+          "acceptedAnswers": ["sunlight"]
+        },
+        {
+          "id": "g7-hk2-gs06-q26",
+          "number": 26,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (26): Choose a word from the box.",
+          "acceptedAnswers": ["fans"]
+        },
+        {
+          "id": "g7-hk2-gs06-q27",
+          "number": 27,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (27): Choose a word from the box.",
+          "acceptedAnswers": ["clean"]
+        }
+      ]
+    },
+    {
+      "id": "part-7-reading-comprehension",
+      "title": "Part 7: Reading Comprehension",
+      "instruction": "Read the passage carefully and answer questions 28 to 32.",
+      "layout": "question_list",
+      "passage": "'Journey to the Green Planet' is a new science fiction film directed by Clara Evans. The story takes place in the year 2120, when two teenage siblings pilot a solar-powered spaceship to search for clean water on a distant planet. Along the way, their ship breaks down near an icy moon, and they must work together with a friendly helper robot to repair it. Although the beginning of the film moves a little slowly, the second half is truly gripping and full of surprises. The visual effects of glowing stars and floating cities look amazing on the big screen. Critics also praise the two young actors for their natural, moving performances. Because there are no violent scenes, the movie is suitable for both teenagers and families. I give this inspiring film four and a half out of five stars.",
+      "questions": [
+        {
+          "id": "g7-hk2-gs06-q28",
+          "number": 28,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What genre is 'Journey to the Green Planet'?",
+          "options": [
+            { "id": "A", "text": "A horror film" },
+            { "id": "B", "text": "A science fiction film" },
+            { "id": "C", "text": "A historical documentary" },
+            { "id": "D", "text": "A musical comedy" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs06-q29",
+          "number": 29,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Who helps the two teenage siblings repair their spaceship?",
+          "options": [
+            { "id": "A", "text": "A friendly helper robot" },
+            { "id": "B", "text": "Their science teacher" },
+            { "id": "C", "text": "A famous film critic" },
+            { "id": "D", "text": "A spaceship captain" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs06-q30",
+          "number": 30,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Why is the movie suitable for both teenagers and families?",
+          "options": [
+            { "id": "A", "text": "Because the tickets are free" },
+            { "id": "B", "text": "Because it lasts only thirty minutes" },
+            { "id": "C", "text": "Because there are no violent scenes" },
+            { "id": "D", "text": "Because it has no background music" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs06-q31",
+          "number": 31,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "The reviewer thinks the second half of the film is gripping and full of surprises.",
+          "labels": ["True", "False"],
+          "answer": "true"
+        },
+        {
+          "id": "g7-hk2-gs06-q32",
+          "number": 32,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "The reviewer gives the film only two stars out of five.",
+          "labels": ["True", "False"],
+          "answer": "false"
+        }
+      ]
+    },
+    {
+      "id": "part-8-rearrangement",
+      "title": "Part 8: Sentence Rearrangement",
+      "instruction": "Rearrange the given words or phrases to make a complete, correct sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs06-q33",
+          "number": 33,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "shouldn't / Drivers / use / mobile phones / while driving / .",
+          "acceptedAnswers": [
+            "Drivers shouldn't use mobile phones while driving.",
+            "Drivers shouldn't use mobile phones while driving",
+            "Drivers should not use mobile phones while driving.",
+            "Drivers should not use mobile phones while driving"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs06-q34",
+          "number": 34,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "is / My sister / reading / a review / of the new film / now / .",
+          "acceptedAnswers": [
+            "My sister is reading a review of the new film now.",
+            "My sister is reading a review of the new film now"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs06-q35",
+          "number": 35,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "will / People / travel / in / solar-powered cars / soon / .",
+          "acceptedAnswers": [
+            "People will travel in solar-powered cars soon.",
+            "People will travel in solar-powered cars soon"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs06-q36",
+          "number": 36,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "is / Wellington / the / capital / of New Zealand / .",
+          "acceptedAnswers": [
+            "Wellington is the capital of New Zealand.",
+            "Wellington is the capital of New Zealand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-9-transformation",
+      "title": "Part 9: Sentence Transformation",
+      "instruction": "Complete the second sentence so that it has the same meaning as the first one. Write only the missing part.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs06-q37",
+          "number": 37,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "He was very tired. However, he stayed awake to watch the fireworks.\n-> Although he was very tired, ____",
+          "acceptedAnswers": [
+            "he stayed awake to watch the fireworks.",
+            "he stayed awake to watch the fireworks"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs06-q38",
+          "number": 38,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "This map of Australia belongs to her.\n-> This map of Australia is ____",
+          "acceptedAnswers": [
+            "hers.",
+            "hers"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs06-q39",
+          "number": 39,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "The distance from my school to the bookshop is about 900 metres.\n-> It is ____",
+          "acceptedAnswers": [
+            "about 900 metres from my school to the bookshop.",
+            "about 900 metres from my school to the bookshop",
+            "about 900 meters from my school to the bookshop.",
+            "about 900 meters from my school to the bookshop"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs06-q40",
+          "number": 40,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "It is a good idea to take the bus instead of a private car.\n-> We should ____",
+          "acceptedAnswers": [
+            "take the bus instead of a private car.",
+            "take the bus instead of a private car"
+          ]
+        }
+      ]
+    }
+  ]
+}

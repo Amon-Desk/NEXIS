@@ -1,0 +1,548 @@
+{
+  "id": "g7-hk2-gs09",
+  "level": "school",
+  "category": "school",
+  "grade": 7,
+  "semester": 2,
+  "title": "Global Success 7 - HK2 - Practice Test 09",
+  "durationMin": 60,
+  "status": "draft",
+  "parts": [
+    {
+      "id": "part-1-pronunciation",
+      "title": "Part 1: Pronunciation",
+      "instruction": "Choose the word whose bracketed part is pronounced differently from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs09-q01",
+          "number": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "f[i]ne" },
+            { "id": "B", "text": "s[i]de" },
+            { "id": "C", "text": "m[i]nd" },
+            { "id": "D", "text": "m[ai]n" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk2-gs09-q02",
+          "number": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "[ear]" },
+            { "id": "B", "text": "f[ear]" },
+            { "id": "C", "text": "n[ear]by" },
+            { "id": "D", "text": "ch[air]" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-2-word-stress",
+      "title": "Part 2: Word Stress",
+      "instruction": "Choose the word that has a different primary stress pattern from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs09-q03",
+          "number": 3,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "actor" },
+            { "id": "B", "text": "poster" },
+            { "id": "C", "text": "ticket" },
+            { "id": "D", "text": "cartoon" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk2-gs09-q04",
+          "number": 4,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "adventure" },
+            { "id": "B", "text": "tomorrow" },
+            { "id": "C", "text": "direction" },
+            { "id": "D", "text": "character" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-3-vocab-grammar",
+      "title": "Part 3: Vocabulary and Grammar",
+      "instruction": "Choose the best option (A, B, C, or D) to complete each sentence or short exchange.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs09-q05",
+          "number": 5,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "A ____ is a person who travels on foot along a street or pavement.",
+          "options": [
+            { "id": "A", "text": "pedestrian" },
+            { "id": "B", "text": "director" },
+            { "id": "C", "text": "pilot" },
+            { "id": "D", "text": "critic" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs09-q06",
+          "number": 6,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "I love watching ____ films because they make me laugh after a busy week.",
+          "options": [
+            { "id": "A", "text": "frightening" },
+            { "id": "B", "text": "comedy" },
+            { "id": "C", "text": "horror" },
+            { "id": "D", "text": "violent" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs09-q07",
+          "number": 7,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Dancers performed a lively ____ in traditional dress at the spring festival.",
+          "options": [
+            { "id": "A", "text": "folk dance" },
+            { "id": "B", "text": "traffic rule" },
+            { "id": "C", "text": "solar panel" },
+            { "id": "D", "text": "film review" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs09-q08",
+          "number": 8,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Natural ____ is used in many kitchens for cooking, but it is a limited resource.",
+          "options": [
+            { "id": "A", "text": "wind" },
+            { "id": "B", "text": "gas" },
+            { "id": "C", "text": "light" },
+            { "id": "D", "text": "sun" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs09-q09",
+          "number": 9,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "People in ____ wear traditional tartan kilts on special national occasions.",
+          "options": [
+            { "id": "A", "text": "Scotland" },
+            { "id": "B", "text": "Australia" },
+            { "id": "C", "text": "Canada" },
+            { "id": "D", "text": "New Zealand" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs09-q10",
+          "number": 10,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "____ is about 25 minutes by bus from my village to the city centre.",
+          "options": [
+            { "id": "A", "text": "It" },
+            { "id": "B", "text": "There" },
+            { "id": "C", "text": "That" },
+            { "id": "D", "text": "This" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs09-q11",
+          "number": 11,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "____ he studied the map carefully, he still took the wrong turn.",
+          "options": [
+            { "id": "A", "text": "However" },
+            { "id": "B", "text": "Because" },
+            { "id": "C", "text": "Though" },
+            { "id": "D", "text": "So" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs09-q12",
+          "number": 12,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "\"Will future trains be powered by solar energy?\" - \"Yes, they ____.\"",
+          "options": [
+            { "id": "A", "text": "are" },
+            { "id": "B", "text": "do" },
+            { "id": "C", "text": "will" },
+            { "id": "D", "text": "did" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs09-q13",
+          "number": 13,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Their school has forty solar panels, and ____ has sixty.",
+          "options": [
+            { "id": "A", "text": "our" },
+            { "id": "B", "text": "us" },
+            { "id": "C", "text": "ours" },
+            { "id": "D", "text": "we" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs09-q14",
+          "number": 14,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Sydney is ____ largest city in Australia.",
+          "options": [
+            { "id": "A", "text": "a" },
+            { "id": "B", "text": "an" },
+            { "id": "C", "text": "the" },
+            { "id": "D", "text": "no article" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs09-q15",
+          "number": 15,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Nga: \"What kind of film would you like to watch tonight?\"\nHung: \"____\"",
+          "options": [
+            { "id": "A", "text": "How about an adventure film? I love exciting stories." },
+            { "id": "B", "text": "It is about three kilometres from my house." },
+            { "id": "C", "text": "Yes, solar energy is abundant." },
+            { "id": "D", "text": "You must stop at the red light." }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs09-q16",
+          "number": 16,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Duc: \"Is this your new electric scooter?\"\nVy: \"____\"",
+          "options": [
+            { "id": "A", "text": "No, mine is black. That silver one is Minh's." },
+            { "id": "B", "text": "We watched fireworks on New Year's Eve." },
+            { "id": "C", "text": "Ottawa is the capital of Canada." },
+            { "id": "D", "text": "I'm turning off the lights now." }
+          ],
+          "answer": "A"
+        }
+      ]
+    },
+    {
+      "id": "part-4-verb-forms",
+      "title": "Part 4: Verb Forms",
+      "instruction": "Write the correct form of the verb in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs09-q17",
+          "number": 17,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "At the moment, our class (prepare) ____ a presentation about New Zealand's wildlife.",
+          "acceptedAnswers": ["is preparing"]
+        },
+        {
+          "id": "g7-hk2-gs09-q18",
+          "number": 18,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "I think more families (buy) ____ electric cars over the next ten years.",
+          "acceptedAnswers": ["will buy", "'ll buy"]
+        },
+        {
+          "id": "g7-hk2-gs09-q19",
+          "number": 19,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Drivers should (slow) ____ down when approaching a pedestrian crossing.",
+          "acceptedAnswers": ["slow"]
+        }
+      ]
+    },
+    {
+      "id": "part-5-word-forms",
+      "title": "Part 5: Word Forms",
+      "instruction": "Write the correct form of the word in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs09-q20",
+          "number": 20,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Turning off unused appliances reduces our monthly (electric) ____ bill.",
+          "acceptedAnswers": ["electricity"]
+        },
+        {
+          "id": "g7-hk2-gs09-q21",
+          "number": 21,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "The carnival dancers wore bright, (colour) ____ costumes in the street parade.",
+          "acceptedAnswers": ["colourful", "colorful"]
+        },
+        {
+          "id": "g7-hk2-gs09-q22",
+          "number": 22,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Driving without checking your mirrors is very (care) ____.",
+          "acceptedAnswers": ["careless"]
+        }
+      ]
+    },
+    {
+      "id": "part-6-cloze-reading",
+      "title": "Part 6: Cloze Reading",
+      "instruction": "Read the passage and fill in each numbered blank with one suitable word from the word box. There are two extra words.",
+      "layout": "question_list",
+      "passage": "Word box: harvest - turkey - November - thankful - feast - turbine - brake\n\nThanksgiving is a warm national holiday celebrated every fourth Thursday of (23) ____ in the United States. The festival began centuries ago as a special day to celebrate a good autumn (24) ____. Today, family members travel long distances to gather together and share a big traditional (25) ____. The main dish on most dinner tables is golden roast (26) ____ served with mashed potatoes, cranberry sauce, and sweet pumpkin pie. Before eating, everyone takes a moment to say what they are (27) ____ for during the year. In New York, millions also watch a famous balloon parade.",
+      "questions": [
+        {
+          "id": "g7-hk2-gs09-q23",
+          "number": 23,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (23): Choose a word from the box.",
+          "acceptedAnswers": ["November"]
+        },
+        {
+          "id": "g7-hk2-gs09-q24",
+          "number": 24,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (24): Choose a word from the box.",
+          "acceptedAnswers": ["harvest"]
+        },
+        {
+          "id": "g7-hk2-gs09-q25",
+          "number": 25,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (25): Choose a word from the box.",
+          "acceptedAnswers": ["feast"]
+        },
+        {
+          "id": "g7-hk2-gs09-q26",
+          "number": 26,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (26): Choose a word from the box.",
+          "acceptedAnswers": ["turkey"]
+        },
+        {
+          "id": "g7-hk2-gs09-q27",
+          "number": 27,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (27): Choose a word from the box.",
+          "acceptedAnswers": ["thankful"]
+        }
+      ]
+    },
+    {
+      "id": "part-7-reading-comprehension",
+      "title": "Part 7: Reading Comprehension",
+      "instruction": "Read the passage carefully and answer questions 28 to 32.",
+      "layout": "question_list",
+      "passage": "While many engineers focus on electric cars and fast trains, others are designing eco-friendly boats for future sea and river travel. Traditional tourist boats burn heavy diesel fuel, which leaves dark smoke in the air and oily waste on the water. Today, shipbuilders are testing solar-powered ferries with wide roofs covered in lightweight solar panels. During sunny hours, the panels charge powerful batteries that drive quiet electric motors. Because these ferries produce zero exhaust fumes and almost no engine noise, passengers can enjoy fresh sea air and watch marine wildlife peacefully. Some new designs also include foldable sails that use wind power on breezy days to save even more battery energy. Although solar boats currently travel shorter distances than large petrol ships, scientists expect future battery technology to make green ocean voyages common.",
+      "questions": [
+        {
+          "id": "g7-hk2-gs09-q28",
+          "number": 28,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What problem do traditional diesel tourist boats cause?",
+          "options": [
+            { "id": "A", "text": "They leave dark smoke in the air and oily waste on the water." },
+            { "id": "B", "text": "They run out of sunlight at midday." },
+            { "id": "C", "text": "They cannot carry any passengers." },
+            { "id": "D", "text": "They use too many foldable sails." }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs09-q29",
+          "number": 29,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What covers the wide roofs of the new solar-powered ferries?",
+          "options": [
+            { "id": "A", "text": "Heavy diesel engines" },
+            { "id": "B", "text": "Lightweight solar panels" },
+            { "id": "C", "text": "Wooden wind turbines" },
+            { "id": "D", "text": "Plastic traffic signs" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs09-q30",
+          "number": 30,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Why do some new solar boat designs include foldable sails?",
+          "options": [
+            { "id": "A", "text": "To make the boat heavier" },
+            { "id": "B", "text": "To block the sea view" },
+            { "id": "C", "text": "To use wind power on breezy days and save battery energy" },
+            { "id": "D", "text": "To replace the captain with autopilot" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs09-q31",
+          "number": 31,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "Solar-powered ferries produce zero exhaust fumes and almost no engine noise.",
+          "labels": ["True", "False"],
+          "answer": "true"
+        },
+        {
+          "id": "g7-hk2-gs09-q32",
+          "number": 32,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "Solar boats currently travel longer distances than large petrol ships.",
+          "labels": ["True", "False"],
+          "answer": "false"
+        }
+      ]
+    },
+    {
+      "id": "part-8-rearrangement",
+      "title": "Part 8: Sentence Rearrangement",
+      "instruction": "Rearrange the given words or phrases to make a complete, correct sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs09-q33",
+          "number": 33,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "How far / is / from / it / your house / to the library / ?",
+          "acceptedAnswers": [
+            "How far is it from your house to the library?",
+            "How far is it from your house to the library"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs09-q34",
+          "number": 34,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "are / We / saving / by / electricity / turning off / unused lights / .",
+          "acceptedAnswers": [
+            "We are saving electricity by turning off unused lights.",
+            "We are saving electricity by turning off unused lights"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs09-q35",
+          "number": 35,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Will / people / travel / in / driverless taxis / soon / ?",
+          "acceptedAnswers": [
+            "Will people travel in driverless taxis soon?",
+            "Will people travel in driverless taxis soon"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs09-q36",
+          "number": 36,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "has / Canada / many / beautiful / national parks / .",
+          "acceptedAnswers": [
+            "Canada has many beautiful national parks.",
+            "Canada has many beautiful national parks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-9-transformation",
+      "title": "Part 9: Sentence Transformation",
+      "instruction": "Complete the second sentence so that it has the same meaning as the first one. Write only the missing part.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs09-q37",
+          "number": 37,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Although the festival was crowded, everyone felt happy.\n-> The festival was crowded; however, ____",
+          "acceptedAnswers": [
+            "everyone felt happy.",
+            "everyone felt happy"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs09-q38",
+          "number": 38,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "This is my cinema ticket, and that is your cinema ticket.\n-> This cinema ticket is mine, and that one is ____",
+          "acceptedAnswers": [
+            "yours.",
+            "yours"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs09-q39",
+          "number": 39,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "The distance from my home to the sports centre is about two kilometres.\n-> It is ____",
+          "acceptedAnswers": [
+            "about two kilometres from my home to the sports centre.",
+            "about two kilometres from my home to the sports centre",
+            "about two kilometers from my home to the sports center.",
+            "about two kilometers from my home to the sports center"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs09-q40",
+          "number": 40,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "It is not safe to listen to loud music while cycling.\n-> You shouldn't ____",
+          "acceptedAnswers": [
+            "listen to loud music while cycling.",
+            "listen to loud music while cycling"
+          ]
+        }
+      ]
+    }
+  ]
+}

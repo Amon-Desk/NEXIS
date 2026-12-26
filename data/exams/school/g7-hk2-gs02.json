@@ -1,0 +1,548 @@
+{
+  "id": "g7-hk2-gs02",
+  "level": "school",
+  "category": "school",
+  "grade": 7,
+  "semester": 2,
+  "title": "Global Success 7 - HK2 - Practice Test 02",
+  "durationMin": 60,
+  "status": "draft",
+  "parts": [
+    {
+      "id": "part-1-pronunciation",
+      "title": "Part 1: Pronunciation",
+      "instruction": "Choose the word whose bracketed part is pronounced differently from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs02-q01",
+          "number": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "pl[a]ne" },
+            { "id": "B", "text": "s[a]fe" },
+            { "id": "C", "text": "w[a]y" },
+            { "id": "D", "text": "r[i]de" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk2-gs02-q02",
+          "number": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "c[are]" },
+            { "id": "B", "text": "sh[are]" },
+            { "id": "C", "text": "d[eer]" },
+            { "id": "D", "text": "ch[air]" }
+          ],
+          "answer": "C"
+        }
+      ]
+    },
+    {
+      "id": "part-2-word-stress",
+      "title": "Part 2: Word Stress",
+      "instruction": "Choose the word that has a different primary stress pattern from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs02-q03",
+          "number": 3,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "harvest" },
+            { "id": "B", "text": "turkey" },
+            { "id": "C", "text": "discuss" },
+            { "id": "D", "text": "season" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs02-q04",
+          "number": 4,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "holiday" },
+            { "id": "B", "text": "nuclear" },
+            { "id": "C", "text": "recycle" },
+            { "id": "D", "text": "festival" }
+          ],
+          "answer": "C"
+        }
+      ]
+    },
+    {
+      "id": "part-3-vocab-grammar",
+      "title": "Part 3: Vocabulary and Grammar",
+      "instruction": "Choose the best option (A, B, C, or D) to complete each sentence or short exchange.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs02-q05",
+          "number": 5,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Pedestrians must walk on the ____ instead of the middle of the road.",
+          "options": [
+            { "id": "A", "text": "pavement" },
+            { "id": "B", "text": "flyover" },
+            { "id": "C", "text": "seatbelt" },
+            { "id": "D", "text": "handlebar" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs02-q06",
+          "number": 6,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "I couldn't stop crying at the end because the story was so ____.",
+          "options": [
+            { "id": "A", "text": "dull" },
+            { "id": "B", "text": "moving" },
+            { "id": "C", "text": "violent" },
+            { "id": "D", "text": "silly" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs02-q07",
+          "number": 7,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "People decorate eggs and join egg hunts during ____ in many Western countries.",
+          "options": [
+            { "id": "A", "text": "Thanksgiving" },
+            { "id": "B", "text": "Halloween" },
+            { "id": "C", "text": "Easter" },
+            { "id": "D", "text": "Christmas" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs02-q08",
+          "number": 8,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "We should reduce our ____ by cycling more and using less electricity.",
+          "options": [
+            { "id": "A", "text": "carbon footprint" },
+            { "id": "B", "text": "traffic jam" },
+            { "id": "C", "text": "film review" },
+            { "id": "D", "text": "folk dance" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs02-q09",
+          "number": 9,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "A ____ can fly in the sky using a small personal propeller on your back.",
+          "options": [
+            { "id": "A", "text": "zebra crossing" },
+            { "id": "B", "text": "bamboo-copter" },
+            { "id": "C", "text": "wind turbine" },
+            { "id": "D", "text": "maple leaf" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs02-q10",
+          "number": 10,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "You ____ fasten your seatbelt before the car starts moving.",
+          "options": [
+            { "id": "A", "text": "should" },
+            { "id": "B", "text": "shouldn't" },
+            { "id": "C", "text": "won't" },
+            { "id": "D", "text": "aren't" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs02-q11",
+          "number": 11,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "The film received great reviews. ____, few people went to see it on Monday.",
+          "options": [
+            { "id": "A", "text": "Although" },
+            { "id": "B", "text": "Though" },
+            { "id": "C", "text": "Because" },
+            { "id": "D", "text": "However" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk2-gs02-q12",
+          "number": 12,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "\"Did they enjoy the Tulip Festival in Holland?\" - \"Yes, they ____.\"",
+          "options": [
+            { "id": "A", "text": "do" },
+            { "id": "B", "text": "did" },
+            { "id": "C", "text": "were" },
+            { "id": "D", "text": "are" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs02-q13",
+          "number": 13,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "We finished our energy project, and they finished ____ too.",
+          "options": [
+            { "id": "A", "text": "their" },
+            { "id": "B", "text": "them" },
+            { "id": "C", "text": "theirs" },
+            { "id": "D", "text": "they" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs02-q14",
+          "number": 14,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Canberra is ____ capital city of Australia, not Sydney.",
+          "options": [
+            { "id": "A", "text": "the" },
+            { "id": "B", "text": "a" },
+            { "id": "C", "text": "an" },
+            { "id": "D", "text": "no article" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs02-q15",
+          "number": 15,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Kien: \"What did you think of the new adventure movie?\"\nLinh: \"____\"",
+          "options": [
+            { "id": "A", "text": "It is about four kilometres away." },
+            { "id": "B", "text": "It was really gripping! You should watch it." },
+            { "id": "C", "text": "Yes, they are installing solar panels." },
+            { "id": "D", "text": "No, that helmet is mine." }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs02-q16",
+          "number": 16,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Mai: \"Do you think we will have flying cars in 2050?\"\nHuy: \"____\"",
+          "options": [
+            { "id": "A", "text": "Yes, I think they will help us avoid traffic jams." },
+            { "id": "B", "text": "We celebrated Thanksgiving with roast turkey." },
+            { "id": "C", "text": "The cinema is opposite the library." },
+            { "id": "D", "text": "Turn left at the next traffic light." }
+          ],
+          "answer": "A"
+        }
+      ]
+    },
+    {
+      "id": "part-4-verb-forms",
+      "title": "Part 4: Verb Forms",
+      "instruction": "Write the correct form of the verb in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs02-q17",
+          "number": 17,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Right now, our science class (discuss) ____ ways to save water at school.",
+          "acceptedAnswers": ["is discussing"]
+        },
+        {
+          "id": "g7-hk2-gs02-q18",
+          "number": 18,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "I believe electric buses (not / pollute) ____ the city air in the future.",
+          "acceptedAnswers": ["will not pollute", "won't pollute"]
+        },
+        {
+          "id": "g7-hk2-gs02-q19",
+          "number": 19,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Students shouldn't (ride) ____ their bicycles side by side on busy streets.",
+          "acceptedAnswers": ["ride"]
+        }
+      ]
+    },
+    {
+      "id": "part-5-word-forms",
+      "title": "Part 5: Word Forms",
+      "instruction": "Write the correct form of the word in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs02-q20",
+          "number": 20,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Wind energy is (plenty) ____ and never runs out.",
+          "acceptedAnswers": ["plentiful"]
+        },
+        {
+          "id": "g7-hk2-gs02-q21",
+          "number": 21,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Following road signs ensures the (safe) ____ of every road user.",
+          "acceptedAnswers": ["safety"]
+        },
+        {
+          "id": "g7-hk2-gs02-q22",
+          "number": 22,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "The street parade was lively and full of (culture) ____ performances.",
+          "acceptedAnswers": ["cultural"]
+        }
+      ]
+    },
+    {
+      "id": "part-6-cloze-reading",
+      "title": "Part 6: Cloze Reading",
+      "instruction": "Read the passage and fill in each numbered blank with one suitable word from the word box. There are two extra words.",
+      "layout": "question_list",
+      "passage": "Word box: mooncakes - lanterns - dance - autumn - bright - coal - seatbelt\n\nEvery year in the middle of (23) ____, families across Viet Nam celebrate the Mid-Autumn Festival. On this joyful evening, the full moon shines (24) ____ in the night sky. Children carry colourful star-shaped (25) ____ as they walk through their neighbourhoods singing traditional songs. On street corners, teams of young performers entertain crowds with an exciting lion (26) ____ accompanied by loud drums. Later at home, parents and grandparents gather around a tray of fruit and share sweet (27) ____ with hot green tea. It is truly a warm festival for family reunion.",
+      "questions": [
+        {
+          "id": "g7-hk2-gs02-q23",
+          "number": 23,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (23): Choose a word from the box.",
+          "acceptedAnswers": ["autumn"]
+        },
+        {
+          "id": "g7-hk2-gs02-q24",
+          "number": 24,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (24): Choose a word from the box.",
+          "acceptedAnswers": ["bright"]
+        },
+        {
+          "id": "g7-hk2-gs02-q25",
+          "number": 25,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (25): Choose a word from the box.",
+          "acceptedAnswers": ["lanterns"]
+        },
+        {
+          "id": "g7-hk2-gs02-q26",
+          "number": 26,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (26): Choose a word from the box.",
+          "acceptedAnswers": ["dance"]
+        },
+        {
+          "id": "g7-hk2-gs02-q27",
+          "number": 27,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (27): Choose a word from the box.",
+          "acceptedAnswers": ["mooncakes"]
+        }
+      ]
+    },
+    {
+      "id": "part-7-reading-comprehension",
+      "title": "Part 7: Reading Comprehension",
+      "instruction": "Read the passage carefully and answer questions 28 to 32.",
+      "layout": "question_list",
+      "passage": "New Zealand is a peaceful island country in the southwestern Pacific Ocean. It consists of two main islands, the North Island and the South Island, along with many smaller islands. Although New Zealand has a population of only about five million people, it is famous worldwide for its breathtaking natural scenery. Visitors can explore snowy mountains, deep blue lakes, golden beaches, and ancient green forests in a single trip. Wellington is the capital city, while Auckland is the largest city in the country. New Zealand is also the home of the native Maori people, whose traditional songs, wood carvings, and haka dance are an important part of national culture. Another famous symbol of the country is the kiwi, a small brown bird that cannot fly. Because of its clean air and friendly people, millions of travellers dream of visiting New Zealand.",
+      "questions": [
+        {
+          "id": "g7-hk2-gs02-q28",
+          "number": 28,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Which city is the capital of New Zealand?",
+          "options": [
+            { "id": "A", "text": "Auckland" },
+            { "id": "B", "text": "Sydney" },
+            { "id": "C", "text": "Wellington" },
+            { "id": "D", "text": "Canberra" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs02-q29",
+          "number": 29,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "About how many people live in New Zealand?",
+          "options": [
+            { "id": "A", "text": "About two million" },
+            { "id": "B", "text": "About five million" },
+            { "id": "C", "text": "About fifteen million" },
+            { "id": "D", "text": "About fifty million" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs02-q30",
+          "number": 30,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What is special about the kiwi bird mentioned in the passage?",
+          "options": [
+            { "id": "A", "text": "It is a large white sea bird." },
+            { "id": "B", "text": "It lives only in snowy mountains." },
+            { "id": "C", "text": "It can fly across the Pacific Ocean." },
+            { "id": "D", "text": "It is a small brown bird that cannot fly." }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk2-gs02-q31",
+          "number": 31,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "New Zealand consists of two main islands and many smaller islands.",
+          "labels": ["True", "False"],
+          "answer": "true"
+        },
+        {
+          "id": "g7-hk2-gs02-q32",
+          "number": 32,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "Wellington is larger than Auckland.",
+          "labels": ["True", "False"],
+          "answer": "false"
+        }
+      ]
+    },
+    {
+      "id": "part-8-rearrangement",
+      "title": "Part 8: Sentence Rearrangement",
+      "instruction": "Rearrange the given words or phrases to make a complete, correct sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs02-q33",
+          "number": 33,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "How far / is / from / it / the station / to the museum / ?",
+          "acceptedAnswers": [
+            "How far is it from the station to the museum?",
+            "How far is it from the station to the museum"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs02-q34",
+          "number": 34,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "watching / My family / is / a funny comedy / at the moment / .",
+          "acceptedAnswers": [
+            "My family is watching a funny comedy at the moment.",
+            "My family is watching a funny comedy at the moment"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs02-q35",
+          "number": 35,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "will / Solar-powered ships / sail / across / the ocean / .",
+          "acceptedAnswers": [
+            "Solar-powered ships will sail across the ocean.",
+            "Solar-powered ships will sail across the ocean"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs02-q36",
+          "number": 36,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "is / Australia / an / island country / English-speaking / .",
+          "acceptedAnswers": [
+            "Australia is an English-speaking island country.",
+            "Australia is an English-speaking island country"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-9-transformation",
+      "title": "Part 9: Sentence Transformation",
+      "instruction": "Complete the second sentence so that it has the same meaning as the first one. Write only the missing part.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs02-q37",
+          "number": 37,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "The film was very long. However, we enjoyed every minute of it.\n-> Although the film was very long, ____",
+          "acceptedAnswers": [
+            "we enjoyed every minute of it.",
+            "we enjoyed every minute of it"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs02-q38",
+          "number": 38,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Is this your electric bike?\n-> Is this electric bike ____",
+          "acceptedAnswers": [
+            "yours?",
+            "yours"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs02-q39",
+          "number": 39,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "It is about ten kilometres from our school to the airport.\n-> How far ____",
+          "acceptedAnswers": [
+            "is it from our school to the airport?",
+            "is it from our school to the airport",
+            "is it from your school to the airport?",
+            "is it from your school to the airport"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs02-q40",
+          "number": 40,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "It is a good idea to turn off the lights before leaving the classroom.\n-> You should ____",
+          "acceptedAnswers": [
+            "turn off the lights before leaving the classroom.",
+            "turn off the lights before leaving the classroom"
+          ]
+        }
+      ]
+    }
+  ]
+}

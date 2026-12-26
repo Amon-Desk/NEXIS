@@ -1,0 +1,550 @@
+{
+  "id": "g7-hk2-gs05",
+  "level": "school",
+  "category": "school",
+  "grade": 7,
+  "semester": 2,
+  "title": "Global Success 7 - HK2 - Practice Test 05",
+  "durationMin": 60,
+  "status": "draft",
+  "parts": [
+    {
+      "id": "part-1-pronunciation",
+      "title": "Part 1: Pronunciation",
+      "instruction": "Choose the word whose bracketed part is pronounced differently from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs05-q01",
+          "number": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "s[ai]l" },
+            { "id": "B", "text": "tr[ai]n" },
+            { "id": "C", "text": "s[a]fety" },
+            { "id": "D", "text": "h[igh]way" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk2-gs05-q02",
+          "number": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "st[air]s" },
+            { "id": "B", "text": "h[air]" },
+            { "id": "C", "text": "ch[eer]" },
+            { "id": "D", "text": "f[air]" }
+          ],
+          "answer": "C"
+        }
+      ]
+    },
+    {
+      "id": "part-2-word-stress",
+      "title": "Part 2: Word Stress",
+      "instruction": "Choose the word that has a different primary stress pattern from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs05-q03",
+          "number": 3,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "solar" },
+            { "id": "B", "text": "hydro" },
+            { "id": "C", "text": "power" },
+            { "id": "D", "text": "reduce" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk2-gs05-q04",
+          "number": 4,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "passenger" },
+            { "id": "B", "text": "bicycle" },
+            { "id": "C", "text": "festival" },
+            { "id": "D", "text": "electric" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-3-vocab-grammar",
+      "title": "Part 3: Vocabulary and Grammar",
+      "instruction": "Choose the best option (A, B, C, or D) to complete each sentence or short exchange.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs05-q05",
+          "number": 5,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "A ____ is a painted path across a street where pedestrians can cross safely.",
+          "options": [
+            { "id": "A", "text": "zebra crossing" },
+            { "id": "B", "text": "traffic jam" },
+            { "id": "C", "text": "speed limit" },
+            { "id": "D", "text": "cycle helmet" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs05-q06",
+          "number": 6,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Many parents do not allow young children to watch ____ action movies.",
+          "options": [
+            { "id": "A", "text": "renewable" },
+            { "id": "B", "text": "violent" },
+            { "id": "C", "text": "plentiful" },
+            { "id": "D", "text": "driverless" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs05-q07",
+          "number": 7,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "On New Year's Eve, bright ____ light up the night sky over the river.",
+          "options": [
+            { "id": "A", "text": "turbines" },
+            { "id": "B", "text": "fireworks" },
+            { "id": "C", "text": "appliances" },
+            { "id": "D", "text": "helmets" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs05-q08",
+          "number": 8,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Electric cars are much more ____ than old petrol cars because they produce no fumes.",
+          "options": [
+            { "id": "A", "text": "eco-friendly" },
+            { "id": "B", "text": "frightening" },
+            { "id": "C", "text": "ancient" },
+            { "id": "D", "text": "dull" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs05-q09",
+          "number": 9,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "The Sydney Opera House is a world-famous ____ in Australia.",
+          "options": [
+            { "id": "A", "text": "costume" },
+            { "id": "B", "text": "landmark" },
+            { "id": "C", "text": "review" },
+            { "id": "D", "text": "signal" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs05-q10",
+          "number": 10,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "It is about 300 metres ____ my classroom to the school gate.",
+          "options": [
+            { "id": "A", "text": "from" },
+            { "id": "B", "text": "at" },
+            { "id": "C", "text": "in" },
+            { "id": "D", "text": "on" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs05-q11",
+          "number": 11,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "____ solar energy is clean, installing panels can still be costly at first.",
+          "options": [
+            { "id": "A", "text": "However" },
+            { "id": "B", "text": "Although" },
+            { "id": "C", "text": "Because" },
+            { "id": "D", "text": "So" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs05-q12",
+          "number": 12,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "\"Are the students preparing posters for Earth Hour right now?\" - \"Yes, they ____.\"",
+          "options": [
+            { "id": "A", "text": "do" },
+            { "id": "B", "text": "will" },
+            { "id": "C", "text": "are" },
+            { "id": "D", "text": "did" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs05-q13",
+          "number": 13,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Our hyperloop model is white, and ____ is bright yellow.",
+          "options": [
+            { "id": "A", "text": "your" },
+            { "id": "B", "text": "you" },
+            { "id": "C", "text": "yours" },
+            { "id": "D", "text": "yourself" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs05-q14",
+          "number": 14,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "My aunt went on a boat tour around ____ USA last autumn.",
+          "options": [
+            { "id": "A", "text": "a" },
+            { "id": "B", "text": "an" },
+            { "id": "C", "text": "the" },
+            { "id": "D", "text": "no article" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs05-q15",
+          "number": 15,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Quang: \"What should we do to reduce our electricity bill at home?\"\nHanh: \"____\"",
+          "options": [
+            { "id": "A", "text": "We should turn off lights and fans when we leave a room." },
+            { "id": "B", "text": "It is an exciting cartoon about robots." },
+            { "id": "C", "text": "Edinburgh is the capital of Scotland." },
+            { "id": "D", "text": "It is about four kilometres from here." }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs05-q16",
+          "number": 16,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Linh: \"Would you like to join me at the lantern parade tonight?\"\nKhanh: \"____\"",
+          "options": [
+            { "id": "A", "text": "Yes, I'd love to! Let's meet at seven." },
+            { "id": "B", "text": "No, wind power is renewable." },
+            { "id": "C", "text": "You must stop at a red traffic light." },
+            { "id": "D", "text": "My scooter is faster than his." }
+          ],
+          "answer": "A"
+        }
+      ]
+    },
+    {
+      "id": "part-4-verb-forms",
+      "title": "Part 4: Verb Forms",
+      "instruction": "Write the correct form of the verb in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs05-q17",
+          "number": 17,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Be quiet! My grandfather (watch) ____ a documentary about New Zealand on TV.",
+          "acceptedAnswers": ["is watching"]
+        },
+        {
+          "id": "g7-hk2-gs05-q18",
+          "number": 18,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "I hope scientists (invent) ____ cheaper solar batteries in the near future.",
+          "acceptedAnswers": ["will invent", "'ll invent"]
+        },
+        {
+          "id": "g7-hk2-gs05-q19",
+          "number": 19,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Passengers should always (fasten) ____ their seatbelts during the flight.",
+          "acceptedAnswers": ["fasten"]
+        }
+      ]
+    },
+    {
+      "id": "part-5-word-forms",
+      "title": "Part 5: Word Forms",
+      "instruction": "Write the correct form of the word in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs05-q20",
+          "number": 20,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Solar power is a (renew) ____ energy source that comes directly from the sun.",
+          "acceptedAnswers": ["renewable"]
+        },
+        {
+          "id": "g7-hk2-gs05-q21",
+          "number": 21,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "The ending of the adventure movie was completely (shock) ____ to every viewer.",
+          "acceptedAnswers": ["shocking"]
+        },
+        {
+          "id": "g7-hk2-gs05-q22",
+          "number": 22,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Motorbike riders must drive (care) ____ when the roads are slippery.",
+          "acceptedAnswers": ["carefully"]
+        }
+      ]
+    },
+    {
+      "id": "part-6-cloze-reading",
+      "title": "Part 6: Cloze Reading",
+      "instruction": "Read the passage and fill in each numbered blank with one suitable word from the word box. There are two extra words.",
+      "layout": "question_list",
+      "passage": "Word box: skyTran - traffic - pods - electricity - fast - feast - penguin\n\nIn the future, commuting across big cities will look very different from today. One exciting idea is (23) ____, a smart transport system that glides along raised tracks above the streets. Small two-person (24) ____ will carry passengers directly to their chosen stations without stopping at red lights. Because the system runs completely on clean (25) ____, it will keep city air fresh and quiet. Travellers will never get stuck in a morning (26) ____ jam again. Engineers believe this smooth and (27) ____ network will make daily city travel much safer and easier.",
+      "questions": [
+        {
+          "id": "g7-hk2-gs05-q23",
+          "number": 23,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (23): Choose a word from the box.",
+          "acceptedAnswers": ["skyTran"]
+        },
+        {
+          "id": "g7-hk2-gs05-q24",
+          "number": 24,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (24): Choose a word from the box.",
+          "acceptedAnswers": ["pods"]
+        },
+        {
+          "id": "g7-hk2-gs05-q25",
+          "number": 25,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (25): Choose a word from the box.",
+          "acceptedAnswers": ["electricity"]
+        },
+        {
+          "id": "g7-hk2-gs05-q26",
+          "number": 26,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (26): Choose a word from the box.",
+          "acceptedAnswers": ["traffic"]
+        },
+        {
+          "id": "g7-hk2-gs05-q27",
+          "number": 27,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (27): Choose a word from the box.",
+          "acceptedAnswers": ["fast"]
+        }
+      ]
+    },
+    {
+      "id": "part-7-reading-comprehension",
+      "title": "Part 7: Reading Comprehension",
+      "instruction": "Read the passage carefully and answer questions 28 to 32.",
+      "layout": "question_list",
+      "passage": "Every May, Ottawa, the capital city of Canada, celebrates the Canadian Tulip Festival, the largest tulip festival in the world. Over one million bright tulips in red, yellow, purple, and pink bloom across public parks and along the historic Rideau Canal. The festival began in 1953 to honour a special friendship between Canada and the Netherlands. Every year, the Dutch royal family still sends thousands of tulip bulbs to Ottawa as a symbol of thanks. During the eleven-day celebration, visitors walk through flower gardens, take photos, watch outdoor concerts, and enjoy colourful fireworks over the lake. Local artists also paint tulip scenes in the parks while families picnic on the sunny grass. Entrance to the main flower parks is free, so more than six hundred thousand tourists visit Ottawa each spring to welcome the warm weather.",
+      "questions": [
+        {
+          "id": "g7-hk2-gs05-q28",
+          "number": 28,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "When does Ottawa celebrate the Canadian Tulip Festival?",
+          "options": [
+            { "id": "A", "text": "Every March" },
+            { "id": "B", "text": "Every May" },
+            { "id": "C", "text": "Every August" },
+            { "id": "D", "text": "Every November" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs05-q29",
+          "number": 29,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "How long does the Canadian Tulip Festival last?",
+          "options": [
+            { "id": "A", "text": "Three days" },
+            { "id": "B", "text": "Seven days" },
+            { "id": "C", "text": "Eleven days" },
+            { "id": "D", "text": "Thirty days" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs05-q30",
+          "number": 30,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Why does the Dutch royal family send tulip bulbs to Ottawa every year?",
+          "options": [
+            { "id": "A", "text": "To sell them at the market" },
+            { "id": "B", "text": "As a symbol of thanks and friendship" },
+            { "id": "C", "text": "To test new farming machines" },
+            { "id": "D", "text": "To decorate Ottawa's airports" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs05-q31",
+          "number": 31,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "Over one million tulips bloom across Ottawa's parks during the festival.",
+          "labels": ["True", "False"],
+          "answer": "true"
+        },
+        {
+          "id": "g7-hk2-gs05-q32",
+          "number": 32,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "Visitors must pay an expensive fee to enter the main flower parks.",
+          "labels": ["True", "False"],
+          "answer": "false"
+        }
+      ]
+    },
+    {
+      "id": "part-8-rearrangement",
+      "title": "Part 8: Sentence Rearrangement",
+      "instruction": "Rearrange the given words or phrases to make a complete, correct sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs05-q33",
+          "number": 33,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "should / Cyclists / wear / a helmet / on busy roads / .",
+          "acceptedAnswers": [
+            "Cyclists should wear a helmet on busy roads.",
+            "Cyclists should wear a helmet on busy roads"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs05-q34",
+          "number": 34,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "are / They / replacing / old bulbs / with / low-energy lights / .",
+          "acceptedAnswers": [
+            "They are replacing old bulbs with low-energy lights.",
+            "They are replacing old bulbs with low-energy lights"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs05-q35",
+          "number": 35,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "won't / Driverless cars / use / petrol / in the future / .",
+          "acceptedAnswers": [
+            "Driverless cars won't use petrol in the future.",
+            "Driverless cars won't use petrol in the future",
+            "Driverless cars will not use petrol in the future.",
+            "Driverless cars will not use petrol in the future"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs05-q36",
+          "number": 36,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Do / people / celebrate / in October / Halloween / ?",
+          "acceptedAnswers": [
+            "Do people celebrate Halloween in October?",
+            "Do people celebrate Halloween in October"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-9-transformation",
+      "title": "Part 9: Sentence Transformation",
+      "instruction": "Complete the second sentence so that it has the same meaning as the first one. Write only the missing part.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs05-q37",
+          "number": 37,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Although the comedy was old, it made everyone laugh.\n-> The comedy was old; however, ____",
+          "acceptedAnswers": [
+            "it made everyone laugh.",
+            "it made everyone laugh"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs05-q38",
+          "number": 38,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Those electric bikes belong to them.\n-> Those electric bikes are ____",
+          "acceptedAnswers": [
+            "theirs.",
+            "theirs"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs05-q39",
+          "number": 39,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "The distance from my house to the library is about 700 metres.\n-> It is ____",
+          "acceptedAnswers": [
+            "about 700 metres from my house to the library.",
+            "about 700 metres from my house to the library",
+            "about 700 meters from my house to the library.",
+            "about 700 meters from my house to the library"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs05-q40",
+          "number": 40,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "It is not a good idea to waste clean water.\n-> We shouldn't ____",
+          "acceptedAnswers": [
+            "waste clean water.",
+            "waste clean water"
+          ]
+        }
+      ]
+    }
+  ]
+}

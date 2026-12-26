@@ -1,0 +1,550 @@
+{
+  "id": "g7-hk2-gs08",
+  "level": "school",
+  "category": "school",
+  "grade": 7,
+  "semester": 2,
+  "title": "Global Success 7 - HK2 - Practice Test 08",
+  "durationMin": 60,
+  "status": "draft",
+  "parts": [
+    {
+      "id": "part-1-pronunciation",
+      "title": "Part 1: Pronunciation",
+      "instruction": "Choose the word whose bracketed part is pronounced differently from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs08-q01",
+          "number": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "g[a]te" },
+            { "id": "B", "text": "pl[a]ce" },
+            { "id": "C", "text": "d[a]te" },
+            { "id": "D", "text": "pr[i]ce" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk2-gs08-q02",
+          "number": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "[air]plane" },
+            { "id": "B", "text": "p[are]nt" },
+            { "id": "C", "text": "w[ear]" },
+            { "id": "D", "text": "d[ear]" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-2-word-stress",
+      "title": "Part 2: Word Stress",
+      "instruction": "Choose the word that has a different primary stress pattern from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs08-q03",
+          "number": 3,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "pilot" },
+            { "id": "B", "text": "planet" },
+            { "id": "C", "text": "engine" },
+            { "id": "D", "text": "appear" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk2-gs08-q04",
+          "number": 4,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "terrific" },
+            { "id": "B", "text": "fantastic" },
+            { "id": "C", "text": "exciting" },
+            { "id": "D", "text": "terrible" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-3-vocab-grammar",
+      "title": "Part 3: Vocabulary and Grammar",
+      "instruction": "Choose the best option (A, B, C, or D) to complete each sentence or short exchange.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs08-q05",
+          "number": 5,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Always give a hand ____ before turning left or right on your bicycle.",
+          "options": [
+            { "id": "A", "text": "signal" },
+            { "id": "B", "text": "kilt" },
+            { "id": "C", "text": "feast" },
+            { "id": "D", "text": "bulb" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs08-q06",
+          "number": 6,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "We laughed so hard at that ____ that our stomachs hurt.",
+          "options": [
+            { "id": "A", "text": "horror" },
+            { "id": "B", "text": "comedy" },
+            { "id": "C", "text": "tragedy" },
+            { "id": "D", "text": "news" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs08-q07",
+          "number": 7,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Huge wind ____ spin slowly on the hills to generate clean electricity.",
+          "options": [
+            { "id": "A", "text": "turbines" },
+            { "id": "B", "text": "helmets" },
+            { "id": "C", "text": "parades" },
+            { "id": "D", "text": "pedals" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs08-q08",
+          "number": 8,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Petrol motorbikes release harmful exhaust ____ that pollute city air.",
+          "options": [
+            { "id": "A", "text": "fumes" },
+            { "id": "B", "text": "genres" },
+            { "id": "C", "text": "symbols" },
+            { "id": "D", "text": "lanterns" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs08-q09",
+          "number": 9,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Big Ben and Buckingham Palace are iconic tourist ____ in London.",
+          "options": [
+            { "id": "A", "text": "appliances" },
+            { "id": "B", "text": "attractions" },
+            { "id": "C", "text": "vehicles" },
+            { "id": "D", "text": "seatbelts" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs08-q10",
+          "number": 10,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "You ____ overtake another car on a sharp curve because it is very dangerous.",
+          "options": [
+            { "id": "A", "text": "should" },
+            { "id": "B", "text": "shouldn't" },
+            { "id": "C", "text": "will" },
+            { "id": "D", "text": "are" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs08-q11",
+          "number": 11,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "____ the cinema was crowded, we still found four good seats in the middle.",
+          "options": [
+            { "id": "A", "text": "However" },
+            { "id": "B", "text": "Because" },
+            { "id": "C", "text": "Although" },
+            { "id": "D", "text": "So" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs08-q12",
+          "number": 12,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "\"Were you at the Mid-Autumn Festival last night?\" - \"Yes, I ____.\"",
+          "options": [
+            { "id": "A", "text": "am" },
+            { "id": "B", "text": "do" },
+            { "id": "C", "text": "was" },
+            { "id": "D", "text": "did" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs08-q13",
+          "number": 13,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "My bamboo-copter is blue, while ____ is bright orange.",
+          "options": [
+            { "id": "A", "text": "her" },
+            { "id": "B", "text": "hers" },
+            { "id": "C", "text": "she" },
+            { "id": "D", "text": "herself" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs08-q14",
+          "number": 14,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "New Zealand is ____ island nation in the Pacific Ocean.",
+          "options": [
+            { "id": "A", "text": "a" },
+            { "id": "B", "text": "an" },
+            { "id": "C", "text": "the" },
+            { "id": "D", "text": "no article" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs08-q15",
+          "number": 15,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Minh: \"How will people travel between islands in the future?\"\nAn: \"____\"",
+          "options": [
+            { "id": "A", "text": "I think they will use fast solar-powered ferries or flying cars." },
+            { "id": "B", "text": "No, this umbrella is mine." },
+            { "id": "C", "text": "The film was really moving." },
+            { "id": "D", "text": "It is about one kilometre from here." }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs08-q16",
+          "number": 16,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Lan: \"What do you think of London's red double-decker buses?\"\nTuan: \"____\"",
+          "options": [
+            { "id": "A", "text": "They look iconic and give tourists a great view of the city!" },
+            { "id": "B", "text": "You shouldn't waste electricity." },
+            { "id": "C", "text": "Yes, we celebrated Easter in April." },
+            { "id": "D", "text": "My brother is watching a cartoon." }
+          ],
+          "answer": "A"
+        }
+      ]
+    },
+    {
+      "id": "part-4-verb-forms",
+      "title": "Part 4: Verb Forms",
+      "instruction": "Write the correct form of the verb in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs08-q17",
+          "number": 17,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Right now, my father (replace) ____ our old light bulbs with low-energy LED bulbs.",
+          "acceptedAnswers": ["is replacing"]
+        },
+        {
+          "id": "g7-hk2-gs08-q18",
+          "number": 18,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Next year, our city (open) ____ a new electric metro line for daily commuters.",
+          "acceptedAnswers": ["will open", "'ll open"]
+        },
+        {
+          "id": "g7-hk2-gs08-q19",
+          "number": 19,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "We shouldn't (throw) ____ rubbish onto the street from a moving bus.",
+          "acceptedAnswers": ["throw"]
+        }
+      ]
+    },
+    {
+      "id": "part-5-word-forms",
+      "title": "Part 5: Word Forms",
+      "instruction": "Write the correct form of the word in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs08-q20",
+          "number": 20,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Tourists admire the (history) ____ castles and bridges of Scotland.",
+          "acceptedAnswers": ["historic", "historical"]
+        },
+        {
+          "id": "g7-hk2-gs08-q21",
+          "number": 21,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "The animated story about friendship was deeply (move) ____.",
+          "acceptedAnswers": ["moving"]
+        },
+        {
+          "id": "g7-hk2-gs08-q22",
+          "number": 22,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Reducing electricity waste is good for the (environ) ____.",
+          "acceptedAnswers": ["environment"]
+        }
+      ]
+    },
+    {
+      "id": "part-6-cloze-reading",
+      "title": "Part 6: Cloze Reading",
+      "instruction": "Read the passage and fill in each numbered blank with one suitable word from the word box. There are two extra words.",
+      "layout": "question_list",
+      "passage": "Word box: candles - power - hour - planet - switch - kiwi - helmet\n\nLast Saturday evening, our whole neighbourhood took part in Earth (23) ____. At exactly 8:30 p.m., families decided to (24) ____ off all unnecessary lights, televisions, and air conditioners for sixty minutes. In our living room, my parents lit two small (25) ____ on the table, and we played board games together while chatting happily. Stepping outside, the street looked peaceful and quiet under the bright stars. Saving electric (26) ____ for one evening may seem small, yet it reminds millions of people worldwide to protect our green (27) ____ every single day.",
+      "questions": [
+        {
+          "id": "g7-hk2-gs08-q23",
+          "number": 23,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (23): Choose a word from the box.",
+          "acceptedAnswers": ["Hour", "hour"]
+        },
+        {
+          "id": "g7-hk2-gs08-q24",
+          "number": 24,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (24): Choose a word from the box.",
+          "acceptedAnswers": ["switch"]
+        },
+        {
+          "id": "g7-hk2-gs08-q25",
+          "number": 25,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (25): Choose a word from the box.",
+          "acceptedAnswers": ["candles"]
+        },
+        {
+          "id": "g7-hk2-gs08-q26",
+          "number": 26,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (26): Choose a word from the box.",
+          "acceptedAnswers": ["power"]
+        },
+        {
+          "id": "g7-hk2-gs08-q27",
+          "number": 27,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (27): Choose a word from the box.",
+          "acceptedAnswers": ["planet"]
+        }
+      ]
+    },
+    {
+      "id": "part-7-reading-comprehension",
+      "title": "Part 7: Reading Comprehension",
+      "instruction": "Read the passage carefully and answer questions 28 to 32.",
+      "layout": "question_list",
+      "passage": "London, the capital city of the United Kingdom, welcomes millions of visitors each year. One of the best ways to explore the city is by riding a famous red double-decker bus or taking the London Underground, which locals call 'the Tube'. Along the banks of the River Thames, travellers can see iconic landmarks such as Tower Bridge, Big Ben, and the giant London Eye observation wheel. From the top of the London Eye, passengers enjoy a panoramic view of the city skyline. Many tourists also gather outside Buckingham Palace in the morning to watch the colourful Changing of the Guard ceremony. Although London is a busy, modern capital, it also has peaceful green spaces like Hyde Park where families walk, cycle, and relax. Visitors should remember that vehicles in the UK drive on the left side of the road.",
+      "questions": [
+        {
+          "id": "g7-hk2-gs08-q28",
+          "number": 28,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What do London locals call the London Underground?",
+          "options": [
+            { "id": "A", "text": "The SkyTran" },
+            { "id": "B", "text": "The Tube" },
+            { "id": "C", "text": "The Wheel" },
+            { "id": "D", "text": "The Bridge" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs08-q29",
+          "number": 29,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Where do tourists gather in the morning to watch the Changing of the Guard?",
+          "options": [
+            { "id": "A", "text": "Inside Hyde Park" },
+            { "id": "B", "text": "On Tower Bridge" },
+            { "id": "C", "text": "Outside Buckingham Palace" },
+            { "id": "D", "text": "At the top of the London Eye" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs08-q30",
+          "number": 30,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Which side of the road do vehicles drive on in the United Kingdom?",
+          "options": [
+            { "id": "A", "text": "The left side" },
+            { "id": "B", "text": "The right side" },
+            { "id": "C", "text": "Both sides" },
+            { "id": "D", "text": "The middle lane" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs08-q31",
+          "number": 31,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "Tower Bridge and Big Ben are located along the River Thames.",
+          "labels": ["True", "False"],
+          "answer": "true"
+        },
+        {
+          "id": "g7-hk2-gs08-q32",
+          "number": 32,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "London has no green parks for families to walk or cycle.",
+          "labels": ["True", "False"],
+          "answer": "false"
+        }
+      ]
+    },
+    {
+      "id": "part-8-rearrangement",
+      "title": "Part 8: Sentence Rearrangement",
+      "instruction": "Rearrange the given words or phrases to make a complete, correct sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs08-q33",
+          "number": 33,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "should / We / obey / traffic rules / to stay safe / .",
+          "acceptedAnswers": [
+            "We should obey traffic rules to stay safe.",
+            "We should obey traffic rules to stay safe"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs08-q34",
+          "number": 34,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "are / They / installing / wind turbines / near / the beach / .",
+          "acceptedAnswers": [
+            "They are installing wind turbines near the beach.",
+            "They are installing wind turbines near the beach"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs08-q35",
+          "number": 35,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "will / Electric planes / be / quieter / than / petrol planes / .",
+          "acceptedAnswers": [
+            "Electric planes will be quieter than petrol planes.",
+            "Electric planes will be quieter than petrol planes"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs08-q36",
+          "number": 36,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "is / This / my / jacket / and / is / that / yours / .",
+          "acceptedAnswers": [
+            "This is my jacket and that is yours.",
+            "This is my jacket and that is yours",
+            "This is my jacket, and that is yours.",
+            "This is my jacket, and that is yours"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-9-transformation",
+      "title": "Part 9: Sentence Transformation",
+      "instruction": "Complete the second sentence so that it has the same meaning as the first one. Write only the missing part.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs08-q37",
+          "number": 37,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "The street was very noisy. However, the children slept peacefully.\n-> Although the street was very noisy, ____",
+          "acceptedAnswers": [
+            "the children slept peacefully.",
+            "the children slept peacefully"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs08-q38",
+          "number": 38,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "That red scooter belongs to my brother.\n-> That red scooter is ____",
+          "acceptedAnswers": [
+            "his.",
+            "his"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs08-q39",
+          "number": 39,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "The distance from my apartment to the train station is six kilometres.\n-> It is ____",
+          "acceptedAnswers": [
+            "six kilometres from my apartment to the train station.",
+            "six kilometres from my apartment to the train station",
+            "six kilometers from my apartment to the train station.",
+            "six kilometers from my apartment to the train station"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs08-q40",
+          "number": 40,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "It is a good idea to walk or cycle for short trips.\n-> People should ____",
+          "acceptedAnswers": [
+            "walk or cycle for short trips.",
+            "walk or cycle for short trips"
+          ]
+        }
+      ]
+    }
+  ]
+}

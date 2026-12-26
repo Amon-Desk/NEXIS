@@ -1,0 +1,552 @@
+{
+  "id": "g7-hk2-gs01",
+  "level": "school",
+  "category": "school",
+  "grade": 7,
+  "semester": 2,
+  "title": "Global Success 7 - HK2 - Practice Test 01",
+  "durationMin": 60,
+  "status": "draft",
+  "parts": [
+    {
+      "id": "part-1-pronunciation",
+      "title": "Part 1: Pronunciation",
+      "instruction": "Choose the word whose bracketed part is pronounced differently from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs01-q01",
+          "number": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "b[i]ke" },
+            { "id": "B", "text": "l[i]ne" },
+            { "id": "C", "text": "tr[ai]n" },
+            { "id": "D", "text": "s[i]gn" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs01-q02",
+          "number": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "cl[ear]" },
+            { "id": "B", "text": "n[ear]" },
+            { "id": "C", "text": "h[ear]" },
+            { "id": "D", "text": "p[air]" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-2-word-stress",
+      "title": "Part 2: Word Stress",
+      "instruction": "Choose the word that has a different primary stress pattern from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs01-q03",
+          "number": 3,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "parade" },
+            { "id": "B", "text": "lantern" },
+            { "id": "C", "text": "costume" },
+            { "id": "D", "text": "symbol" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs01-q04",
+          "number": 4,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "energy" },
+            { "id": "B", "text": "abundant" },
+            { "id": "C", "text": "natural" },
+            { "id": "D", "text": "dangerous" }
+          ],
+          "answer": "B"
+        }
+      ]
+    },
+    {
+      "id": "part-3-vocab-grammar",
+      "title": "Part 3: Vocabulary and Grammar",
+      "instruction": "Choose the best option (A, B, C, or D) to complete each sentence or short exchange.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs01-q05",
+          "number": 5,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "You must wear a ____ whenever you ride a motorbike on the road.",
+          "options": [
+            { "id": "A", "text": "pavement" },
+            { "id": "B", "text": "helmet" },
+            { "id": "C", "text": "ticket" },
+            { "id": "D", "text": "pedal" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs01-q06",
+          "number": 6,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "The comedy was so ____ that the whole audience laughed from start to finish.",
+          "options": [
+            { "id": "A", "text": "hilarious" },
+            { "id": "B", "text": "dull" },
+            { "id": "C", "text": "violent" },
+            { "id": "D", "text": "confusing" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs01-q07",
+          "number": 7,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Solar power and wind power are clean, ____ sources of energy.",
+          "options": [
+            { "id": "A", "text": "polluting" },
+            { "id": "B", "text": "limited" },
+            { "id": "C", "text": "renewable" },
+            { "id": "D", "text": "expensive" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs01-q08",
+          "number": 8,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "A ____ car does not need a human driver because a smart computer controls it.",
+          "options": [
+            { "id": "A", "text": "ancient" },
+            { "id": "B", "text": "native" },
+            { "id": "C", "text": "crowded" },
+            { "id": "D", "text": "driverless" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk2-gs01-q09",
+          "number": 9,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "The ____ is a famous native animal of Australia.",
+          "options": [
+            { "id": "A", "text": "maple" },
+            { "id": "B", "text": "kangaroo" },
+            { "id": "C", "text": "kilt" },
+            { "id": "D", "text": "castle" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs01-q10",
+          "number": 10,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "____ is it from your house to the nearest bus stop? - About two kilometres.",
+          "options": [
+            { "id": "A", "text": "How far" },
+            { "id": "B", "text": "How long" },
+            { "id": "C", "text": "How often" },
+            { "id": "D", "text": "How much" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs01-q11",
+          "number": 11,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "____ the film had a very simple plot, the acting was wonderful.",
+          "options": [
+            { "id": "A", "text": "However" },
+            { "id": "B", "text": "Because" },
+            { "id": "C", "text": "Although" },
+            { "id": "D", "text": "So" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs01-q12",
+          "number": 12,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "____ your family celebrate the Mid-Autumn Festival with mooncakes every year?",
+          "options": [
+            { "id": "A", "text": "Is" },
+            { "id": "B", "text": "Are" },
+            { "id": "C", "text": "Do" },
+            { "id": "D", "text": "Does" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk2-gs01-q13",
+          "number": 13,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "This solar-powered scooter is mine, and the blue one over there is ____.",
+          "options": [
+            { "id": "A", "text": "her" },
+            { "id": "B", "text": "hers" },
+            { "id": "C", "text": "she" },
+            { "id": "D", "text": "herself" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs01-q14",
+          "number": 14,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "My cousin hopes to visit ____ United Kingdom during the summer holiday.",
+          "options": [
+            { "id": "A", "text": "the" },
+            { "id": "B", "text": "a" },
+            { "id": "C", "text": "an" },
+            { "id": "D", "text": "no article" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs01-q15",
+          "number": 15,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Lan: \"How do you usually get to school?\"\nMinh: \"____\"",
+          "options": [
+            { "id": "A", "text": "It's a gripping action film." },
+            { "id": "B", "text": "Yes, I like solar energy." },
+            { "id": "C", "text": "I usually cycle because it's only one kilometre away." },
+            { "id": "D", "text": "The festival takes place in April." }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs01-q16",
+          "number": 16,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Nam: \"How about watching a science fiction film tonight?\"\nHoa: \"____\"",
+          "options": [
+            { "id": "A", "text": "You shouldn't park near the corner." },
+            { "id": "B", "text": "Ottawa is the capital of Canada." },
+            { "id": "C", "text": "No, this helmet is hers." },
+            { "id": "D", "text": "That's a great idea! What time does it start?" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-4-verb-forms",
+      "title": "Part 4: Verb Forms",
+      "instruction": "Write the correct form of the verb in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs01-q17",
+          "number": 17,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Look! The workers (install) ____ new solar panels on our school roof right now.",
+          "acceptedAnswers": ["are installing"]
+        },
+        {
+          "id": "g7-hk2-gs01-q18",
+          "number": 18,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "In twenty years, people (travel) ____ between big cities much faster by hyperloop.",
+          "acceptedAnswers": ["will travel", "'ll travel"]
+        },
+        {
+          "id": "g7-hk2-gs01-q19",
+          "number": 19,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Pedestrians should (cross) ____ the street only at the zebra crossing.",
+          "acceptedAnswers": ["cross"]
+        }
+      ]
+    },
+    {
+      "id": "part-5-word-forms",
+      "title": "Part 5: Word Forms",
+      "instruction": "Write the correct form of the word in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs01-q20",
+          "number": 20,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "That horror film was too (frighten) ____ for young children to watch.",
+          "acceptedAnswers": ["frightening"]
+        },
+        {
+          "id": "g7-hk2-gs01-q21",
+          "number": 21,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Coal and oil are (limit) ____ resources, so we must save energy every day.",
+          "acceptedAnswers": ["limited"]
+        },
+        {
+          "id": "g7-hk2-gs01-q22",
+          "number": 22,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Canada is famous for its (amaze) ____ national parks and clear lakes.",
+          "acceptedAnswers": ["amazing"]
+        }
+      ]
+    },
+    {
+      "id": "part-6-cloze-reading",
+      "title": "Part 6: Cloze Reading",
+      "instruction": "Read the passage and fill in each numbered blank with one suitable word from the word box. There are two extra words.",
+      "layout": "question_list",
+      "passage": "Word box: lights - solar - electricity - appliances - save - helmet - parade\n\nSaving energy at home is simple when every family member builds good daily habits. First, always turn off the (23) ____ and ceiling fans whenever you leave a room. Second, unplug electrical (24) ____ such as chargers and televisions when nobody is using them. During sunny afternoons, open the curtains to use natural daylight instead of wasting (25) ____. Many families are also installing (26) ____ panels on their roofs to heat water cleanly. By making these small changes every day, we can (27) ____ money on monthly bills and protect our planet.",
+      "questions": [
+        {
+          "id": "g7-hk2-gs01-q23",
+          "number": 23,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (23): Choose a word from the box.",
+          "acceptedAnswers": ["lights"]
+        },
+        {
+          "id": "g7-hk2-gs01-q24",
+          "number": 24,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (24): Choose a word from the box.",
+          "acceptedAnswers": ["appliances"]
+        },
+        {
+          "id": "g7-hk2-gs01-q25",
+          "number": 25,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (25): Choose a word from the box.",
+          "acceptedAnswers": ["electricity"]
+        },
+        {
+          "id": "g7-hk2-gs01-q26",
+          "number": 26,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (26): Choose a word from the box.",
+          "acceptedAnswers": ["solar"]
+        },
+        {
+          "id": "g7-hk2-gs01-q27",
+          "number": 27,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (27): Choose a word from the box.",
+          "acceptedAnswers": ["save"]
+        }
+      ]
+    },
+    {
+      "id": "part-7-reading-comprehension",
+      "title": "Part 7: Reading Comprehension",
+      "instruction": "Read the passage carefully and answer questions 28 to 32.",
+      "layout": "question_list",
+      "passage": "City transport is changing rapidly, and engineers are designing cleaner vehicles for the future. In many crowded cities today, petrol cars create heavy traffic jams and harmful air pollution. In the next thirty years, more people will probably travel in solar-powered buses and driverless electric cars. These vehicles will run quietly on renewable electricity and will not release smoke into the air. For longer trips between cities, high-speed hyperloop pods will carry passengers smoothly through special tubes in less than an hour. Inside a driverless car, passengers will be able to read books, talk with friends, or relax while the autopilot system follows every traffic rule safely. Although these new technologies are still expensive right now, scientists believe they will soon become affordable for ordinary families.",
+      "questions": [
+        {
+          "id": "g7-hk2-gs01-q28",
+          "number": 28,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What problem do petrol cars create in crowded cities today?",
+          "options": [
+            { "id": "A", "text": "Heavy traffic jams and harmful air pollution" },
+            { "id": "B", "text": "Too much renewable electricity" },
+            { "id": "C", "text": "Quiet streets and empty buses" },
+            { "id": "D", "text": "Expensive cinema tickets" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk2-gs01-q29",
+          "number": 29,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "How will high-speed hyperloop pods carry passengers between cities?",
+          "options": [
+            { "id": "A", "text": "Across wide rivers on ferries" },
+            { "id": "B", "text": "Through special tubes" },
+            { "id": "C", "text": "Along narrow bicycle lanes" },
+            { "id": "D", "text": "On traditional steam trains" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk2-gs01-q30",
+          "number": 30,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What will passengers be able to do inside a driverless car?",
+          "options": [
+            { "id": "A", "text": "Fix the petrol engine" },
+            { "id": "B", "text": "Build new traffic signs" },
+            { "id": "C", "text": "Read books, talk with friends, or relax" },
+            { "id": "D", "text": "Install solar panels on the roof" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk2-gs01-q31",
+          "number": 31,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "Driverless electric cars will release a lot of smoke into the air.",
+          "labels": ["True", "False"],
+          "answer": "false"
+        },
+        {
+          "id": "g7-hk2-gs01-q32",
+          "number": 32,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "Scientists believe these new transport technologies will become affordable for ordinary families.",
+          "labels": ["True", "False"],
+          "answer": "true"
+        }
+      ]
+    },
+    {
+      "id": "part-8-rearrangement",
+      "title": "Part 8: Sentence Rearrangement",
+      "instruction": "Rearrange the given words or phrases to make a complete, correct sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs01-q33",
+          "number": 33,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "about / It / three kilometres / is / from my home / to school / .",
+          "acceptedAnswers": [
+            "It is about three kilometres from my home to school.",
+            "It is about three kilometres from my home to school",
+            "It is about three kilometers from my home to school.",
+            "It is about three kilometers from my home to school"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs01-q34",
+          "number": 34,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "using / We / are / at home / solar energy / now / .",
+          "acceptedAnswers": [
+            "We are using solar energy at home now.",
+            "We are using solar energy at home now"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs01-q35",
+          "number": 35,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "won't / Future cars / produce / smoke / harmful / .",
+          "acceptedAnswers": [
+            "Future cars won't produce harmful smoke.",
+            "Future cars won't produce harmful smoke",
+            "Future cars will not produce harmful smoke.",
+            "Future cars will not produce harmful smoke"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs01-q36",
+          "number": 36,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Did / watch / you / the fireworks display / last night / ?",
+          "acceptedAnswers": [
+            "Did you watch the fireworks display last night?",
+            "Did you watch the fireworks display last night"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-9-transformation",
+      "title": "Part 9: Sentence Transformation",
+      "instruction": "Complete the second sentence so that it has the same meaning as the first one. Write only the missing part.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk2-gs01-q37",
+          "number": 37,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Although the ticket was expensive, the film was boring.\n-> The ticket was expensive; however, ____",
+          "acceptedAnswers": [
+            "the film was boring.",
+            "the film was boring"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs01-q38",
+          "number": 38,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "This is my bamboo-copter, and that is her bamboo-copter.\n-> This bamboo-copter is mine, and that one is ____",
+          "acceptedAnswers": [
+            "hers.",
+            "hers"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs01-q39",
+          "number": 39,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "The distance from my village to the town is five kilometres.\n-> It is ____",
+          "acceptedAnswers": [
+            "five kilometres from my village to the town.",
+            "five kilometres from my village to the town",
+            "five kilometers from my village to the town.",
+            "five kilometers from my village to the town"
+          ]
+        },
+        {
+          "id": "g7-hk2-gs01-q40",
+          "number": 40,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "It is not a good idea to ride a bike without a helmet.\n-> You shouldn't ____",
+          "acceptedAnswers": [
+            "ride a bike without a helmet.",
+            "ride a bike without a helmet"
+          ]
+        }
+      ]
+    }
+  ]
+}
