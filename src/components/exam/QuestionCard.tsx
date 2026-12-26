@@ -10,6 +10,7 @@ import {
 } from "@/lib/imageScoring";
 import { studentText } from "@/lib/questionText";
 import MediaImage from "@/components/ui/MediaImage";
+import { swissMonoClass, swissTagAccentClass } from "@/components/ui/swissStyles";
 import type { Question, UserAnswer } from "@/types/exam";
 import ImageColorDropInput from "./ImageColorDropInput";
 import ImagePinMatchingInput from "./ImagePinMatchingInput";
@@ -51,34 +52,32 @@ export default function QuestionCard({
   const numberLabel = `Question ${formatLocalNumber(ordinal, questionPointCount(question))}`;
   const surfaceClass = flush
     ? "space-y-3"
-    : `space-y-3 rounded-xl border p-3.5 transition-colors sm:p-4 ${
+    : `space-y-3 rounded-none border p-3.5 transition-colors sm:p-4 ${
         answered
-          ? "border-emerald-500/40 bg-zinc-900/90 shadow-[0_0_0_1px_rgba(16,185,129,0.12)]"
-          : "border-zinc-800 bg-zinc-900/90"
+          ? "border-hub-accent/50 bg-hub-surface"
+          : "border-hub-border bg-hub-surface"
       }`;
 
   return (
     <article className={surfaceClass}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
-          <p className="text-xs font-semibold tracking-wide text-emerald-400">
+          <p
+            className={`${swissMonoClass} text-[11px] font-semibold tracking-[0.12em] text-hub-accent`}
+          >
             {numberLabel}
           </p>
-          <p className="text-zinc-100">{studentText(question.prompt)}</p>
+          <p className="text-hub-text">{studentText(question.prompt)}</p>
         </div>
 
-        {answered && (
-          <span className="shrink-0 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-300">
-            Answered
-          </span>
-        )}
+        {answered && <span className={swissTagAccentClass}>Answered</span>}
       </div>
 
       {imagePath && !isImageType && (
         <MediaImage
           path={imagePath}
           alt={`Picture for ${numberLabel}`}
-          className="max-h-64 w-auto rounded-lg border border-zinc-800"
+          className="max-h-64 w-auto rounded-none border border-hub-border"
         />
       )}
 

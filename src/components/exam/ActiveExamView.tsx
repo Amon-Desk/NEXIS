@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useState } from "react";
-import { secondaryButtonClass } from "@/components/ui/styles";
+import SlideButton from "@/components/ui/SlideButton";
 import {
   countAnswered,
   countQuestions,
@@ -65,13 +64,13 @@ export default function ActiveExamView({
   if (!part) {
     return (
       <section className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-start gap-4 px-4 py-10 sm:px-6">
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-100">
+        <h1 className="text-2xl font-bold tracking-tight text-hub-text">
           {exam.title}
         </h1>
-        <p className="text-zinc-400">This exam has no parts to work on yet.</p>
-        <Link href="/" className={secondaryButtonClass}>
-          ← Back to home
-        </Link>
+        <p className="text-hub-muted">This exam has no parts to work on yet.</p>
+        <SlideButton href="/" variant="secondary" size="md" arrow="left">
+          Back to home
+        </SlideButton>
       </section>
     );
   }

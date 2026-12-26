@@ -15,13 +15,13 @@
   --exam-panel-padding: 1rem;
 
   /* Exam design tokens: aligned with Hub & Studio (matte charcoal dot-grid,
-     crisp 1px borders, flat mint accent, sharp corners). */
+     crisp 1px borders, category-aware accent, sharp corners). */
   --exam-bg: #0B0C0D;
   --exam-surface: #121416;
   --exam-border: #24272B;
   --exam-text: #EDEFF0;
   --exam-muted: #8A9099;
-  --exam-accent: #00E599;
+  --exam-accent: var(--hub-accent);
   --exam-radius: 0px;
   --exam-control-min-h: 2.5rem;
   --exam-stem-size: 15px;

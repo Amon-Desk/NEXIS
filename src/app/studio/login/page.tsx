@@ -5,7 +5,6 @@ import { Suspense } from "react";
 import CategoryShell from "@/components/shared/CategoryShell";
 import StudioAuthForm from "@/components/studio/StudioAuthForm";
 import StudioTopBar from "@/components/studio/StudioTopBar";
-import SlideButton from "@/components/ui/SlideButton";
 import { swissPanelClass } from "@/components/ui/swissStyles";
 import { getSession } from "@/lib/server/auth";
 
@@ -39,11 +38,7 @@ function LoginLoading() {
 export default function StudioLoginPage() {
   return (
     <CategoryShell className="studio-shell flex min-h-screen flex-1 flex-col">
-      <StudioTopBar>
-        <SlideButton href="/" variant="secondary" size="sm" arrow="left">
-          Về trang chủ
-        </SlideButton>
-      </StudioTopBar>
+      <StudioTopBar />
 
       <main className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6">
         <div className="w-full max-w-md space-y-6">

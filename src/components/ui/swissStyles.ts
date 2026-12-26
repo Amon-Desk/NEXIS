@@ -72,6 +72,9 @@ export const swissTagClass =
 
 export const swissTagAccentClass = `${swissTagClass} border-hub-accent/60 bg-hub-accent/10 text-hub-accent`;
 
+/** Semantic success / correct-answer tag: stays emerald regardless of category theme. */
+export const swissTagSuccessClass = `${swissTagClass} border-emerald-500/60 bg-emerald-500/10 text-emerald-300`;
+
 export const swissTagMutedClass = `${swissTagClass} border-hub-border bg-hub-bg text-hub-muted`;
 
 export const swissTagWarnClass = `${swissTagClass} border-amber-400/60 bg-amber-400/10 text-amber-300`;

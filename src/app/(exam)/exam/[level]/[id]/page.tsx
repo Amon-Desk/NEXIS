@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import ExamShell from "@/components/exam/ExamShell";
-import { secondaryButtonClass } from "@/components/ui/styles";
+import SlideButton from "@/components/ui/SlideButton";
 import { isLevelId } from "@/lib/category";
 import { getExamById } from "@/lib/exams";
 
@@ -30,16 +29,16 @@ async function ExamRoom({
 
 function ExamNotFound() {
   return (
-    <section className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-start gap-4 px-4 py-10 sm:px-6">
-      <h1 className="text-2xl font-bold tracking-tight text-zinc-100">
+    <section className="exam-shell mx-auto flex w-full max-w-2xl flex-1 flex-col items-start gap-4 px-4 py-10 sm:px-6">
+      <h1 className="text-2xl font-bold tracking-tight text-hub-text">
         Không tìm thấy đề thi này.
       </h1>
-      <p className="text-sm text-zinc-400">
+      <p className="text-sm text-hub-muted">
         Đề thi có thể đã bị xoá hoặc đường dẫn không đúng.
       </p>
-      <Link href="/" className={secondaryButtonClass}>
-        ← Quay lại trang chủ
-      </Link>
+      <SlideButton href="/" variant="secondary" size="md" arrow="left">
+        Quay lại trang chủ
+      </SlideButton>
     </section>
   );
 }

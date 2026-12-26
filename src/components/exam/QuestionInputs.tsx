@@ -1,7 +1,8 @@
 "use client";
 
 import MediaImage from "@/components/ui/MediaImage";
-import { inputClass, optionBaseClass } from "@/components/ui/styles";
+import { focusRingClass, inputClass, optionBaseClass } from "@/components/ui/styles";
+import { swissActiveGlowClass } from "@/components/ui/swissStyles";
 import type {
   MatchingQuestion,
   McqQuestion,
@@ -32,27 +33,27 @@ export function McqInput({
               type="button"
               aria-pressed={selected}
               onClick={() => onChange(option.id)}
-              className={`${optionBaseClass} ${
+              className={`${optionBaseClass} ${focusRingClass} ${
                 selected
-                  ? "border-emerald-500 bg-emerald-500/10 text-zinc-100 shadow-[0_1px_0_0_#065f46]"
-                  : "border-zinc-800 bg-zinc-950/40 text-zinc-200 hover:border-zinc-600 hover:bg-zinc-800/60"
+                  ? `border-hub-accent bg-hub-accent/10 text-hub-text ${swissActiveGlowClass}`
+                  : "border-hub-border bg-hub-bg text-hub-text hover:border-hub-accent/60 hover:bg-hub-surface-hover"
               }`}
             >
               <span
                 aria-hidden="true"
-                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                  selected ? "border-emerald-400" : "border-zinc-600"
+                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-none border ${
+                  selected ? "border-hub-accent" : "border-hub-border"
                 }`}
               >
                 {selected && (
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                  <span className="h-2.5 w-2.5 rounded-none bg-hub-accent" />
                 )}
               </span>
               {option.imagePath && (
                 <MediaImage
                   path={option.imagePath}
                   alt={`Choice ${option.text || option.id}`}
-                  className="h-16 w-16 rounded object-cover"
+                  className="h-16 w-16 rounded-none object-cover"
                 />
               )}
               {option.text && <span>{option.text}</span>}
@@ -86,10 +87,10 @@ export function TrueFalseInput({
             type="button"
             aria-pressed={selected}
             onClick={() => onChange(choice.id)}
-            className={`min-h-[44px] w-full rounded-lg border px-4 py-2.5 text-sm font-medium transition active:translate-y-px sm:w-auto sm:min-w-36 ${
+            className={`min-h-[44px] w-full rounded-none border px-4 py-2.5 font-mono text-xs tracking-[0.08em] uppercase transition-colors duration-150 active:translate-y-px sm:w-auto sm:min-w-36 ${focusRingClass} ${
               selected
-                ? "border-emerald-500 bg-emerald-600 text-white shadow-[0_2px_0_0_#065f46]"
-                : "border-zinc-800 bg-zinc-950/40 text-zinc-200 hover:border-zinc-600 hover:bg-zinc-800/60"
+                ? `border-hub-accent bg-hub-accent font-semibold text-hub-accent-fg ${swissActiveGlowClass}`
+                : "border-hub-border bg-hub-bg text-hub-text hover:border-hub-accent hover:bg-hub-surface-hover"
             }`}
           >
             {choice.label}
@@ -141,13 +142,13 @@ export function MatchingInput({
         return (
           <li
             key={left.id}
-            className={`flex flex-col gap-2 rounded-lg border p-3 text-sm transition-colors sm:flex-row sm:items-center sm:justify-between ${
+            className={`flex flex-col gap-2 rounded-none border p-3 text-sm transition-colors sm:flex-row sm:items-center sm:justify-between ${
               selected
-                ? "border-emerald-500/40 bg-emerald-500/5"
-                : "border-zinc-800 bg-zinc-950/40"
+                ? "border-hub-accent/50 bg-hub-accent/5"
+                : "border-hub-border bg-hub-bg"
             }`}
           >
-            <span className="font-medium text-zinc-200">{left.text}</span>
+            <span className="font-medium text-hub-text">{left.text}</span>
             <select
               aria-label={`Match for ${left.text}`}
               value={value[left.id] ?? ""}

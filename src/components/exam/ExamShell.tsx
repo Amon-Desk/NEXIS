@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { resolveExamCategory } from "@/lib/category";
 import { buildSubmitPayload, createSubmissionId } from "@/lib/submit";
 import type {
   ExamData,
@@ -168,45 +169,46 @@ export default function ExamShell({ exam }: ExamShellProps) {
     setCurrentPartIndex(Math.min(Math.max(0, index), Math.max(0, partCount - 1)));
   }
 
-  if (phase === "start") {
-    return (
-      <StartScreen
-        exam={exam}
-        savedDraft={savedDraft}
-        onStart={startExam}
-        onDiscardDraft={discardDraft}
-      />
-    );
-  }
-
-  if (phase === "submitted") {
-    return (
-      <ResultScreen
-        exam={exam}
-        answers={answers}
-        studentName={studentName}
-        className={className}
-        teacherName={teacherName}
-        durationSec={durationSec}
-        mode={mode}
-        submitStatus={submitStatus}
-        submitMessage={submitMessage}
-        onRetrySubmit={retry}
-        onRestart={restartExam}
-      />
-    );
-  }
+  const examCategory = resolveExamCategory(exam);
 
   return (
-    <ActiveExamView
-      exam={exam}
-      part={currentPart}
-      currentPartIndex={currentPartIndex}
-      answers={answers}
-      remainingSec={remainingSec}
-      onSubmit={finishExam}
-      onAnswerChange={updateAnswer}
-      onGoToPart={goToPart}
-    />
+    <div
+      className="exam-shell flex min-h-screen flex-1 flex-col"
+      data-category={examCategory}
+    >
+      {phase === "start" ? (
+        <StartScreen
+          exam={exam}
+          savedDraft={savedDraft}
+          onStart={startExam}
+          onDiscardDraft={discardDraft}
+        />
+      ) : phase === "submitted" ? (
+        <ResultScreen
+          exam={exam}
+          answers={answers}
+          studentName={studentName}
+          className={className}
+          teacherName={teacherName}
+          durationSec={durationSec}
+          mode={mode}
+          submitStatus={submitStatus}
+          submitMessage={submitMessage}
+          onRetrySubmit={retry}
+          onRestart={restartExam}
+        />
+      ) : (
+        <ActiveExamView
+          exam={exam}
+          part={currentPart}
+          currentPartIndex={currentPartIndex}
+          answers={answers}
+          remainingSec={remainingSec}
+          onSubmit={finishExam}
+          onAnswerChange={updateAnswer}
+          onGoToPart={goToPart}
+        />
+      )}
+    </div>
   );
 }

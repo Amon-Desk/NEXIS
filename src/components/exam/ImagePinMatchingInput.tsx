@@ -3,6 +3,7 @@
 import { useState, type DragEvent } from "react";
 import MediaImage from "@/components/ui/MediaImage";
 import { focusRingClass } from "@/components/ui/styles";
+import { swissActiveGlowClass } from "@/components/ui/swissStyles";
 import { scorablePinLabels, targetLetter } from "@/lib/imageScoring";
 import type { ImagePinMatchingQuestion, ImagePinTarget } from "@/types/exam";
 
@@ -40,14 +41,14 @@ function pinClass(
   awaitingLabel: boolean,
 ): string {
   if (isExample) return "border-amber-300 bg-amber-400 text-amber-950";
-  if (occupied) return "border-emerald-200 bg-emerald-500 text-white";
+  if (occupied) return "border-hub-accent bg-hub-accent text-hub-accent-fg";
   if (hovered) {
     return "border-sky-200 bg-sky-500 text-white ring-4 ring-sky-400/40";
   }
   if (awaitingLabel) {
-    return "border-emerald-100 bg-emerald-500 text-emerald-950 ring-4 ring-emerald-400/50";
+    return "border-hub-accent bg-hub-accent text-hub-accent-fg ring-4 ring-hub-accent/40";
   }
-  return "border-zinc-500 bg-zinc-900 text-zinc-100 hover:border-emerald-300";
+  return "border-hub-border bg-hub-bg text-hub-text hover:border-hub-accent";
 }
 
 /** One numbered pin positioned over the picture. */
@@ -105,7 +106,7 @@ function PinTarget({
           className={`absolute top-full left-1/2 mt-1 max-w-36 -translate-x-1/2 truncate rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap shadow ${
             isExample
               ? "border-amber-300 bg-amber-950 text-amber-100"
-              : "border-emerald-300 bg-emerald-950 text-emerald-100"
+              : "border-hub-accent bg-hub-bg text-hub-accent"
           }`}
         >
           {occupiedText}
@@ -312,17 +313,23 @@ export default function ImagePinMatchingInput({
                     setSelectedLabelId(null);
                   }}
                   onDragEnd={() => setDragLabelId(null)}
-                  className={`inline-flex min-h-[44px] cursor-grab items-center rounded-lg border px-3 py-1.5 text-sm font-medium transition select-none active:translate-y-px ${focusRingClass} ${
+                  className={`inline-flex min-h-[44px] cursor-grab items-center rounded-none border px-3 py-1.5 text-sm font-medium transition-colors duration-150 select-none active:translate-y-px ${focusRingClass} ${
                     selected
-                      ? "border-emerald-400 bg-emerald-600 text-white shadow-[0_2px_0_0_#065f46]"
+                      ? `border-hub-accent bg-hub-accent font-semibold text-hub-accent-fg ${swissActiveGlowClass}`
                       : placed
-                        ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-200"
-                        : "border-zinc-700 bg-zinc-950/60 text-zinc-100 hover:border-zinc-500 hover:bg-zinc-800/70"
+                        ? "border-hub-accent/50 bg-hub-accent/10 text-hub-accent"
+                        : "border-hub-border bg-hub-bg text-hub-text hover:border-hub-accent/60 hover:bg-hub-surface-hover"
                   }`}
                 >
                   <span>{label.text}</span>
                   {placed && targetIndex >= 0 && (
-                    <span className="ml-1.5 rounded bg-emerald-500/20 px-1.5 py-0.5 text-xs text-emerald-300">
+                    <span
+                      className={`ml-1.5 rounded-none px-1.5 py-0.5 font-mono text-xs ${
+                        selected
+                          ? "bg-hub-accent-fg/15 text-hub-accent-fg"
+                          : "bg-hub-accent/15 text-hub-accent"
+                      }`}
+                    >
                       {targetLetter(targetIndex)}
                     </span>
                   )}

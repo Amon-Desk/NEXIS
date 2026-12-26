@@ -1,6 +1,8 @@
 "use client";
 
-import { focusRingClass, secondaryButtonClass } from "@/components/ui/styles";
+import SlideButton from "@/components/ui/SlideButton";
+import { focusRingClass } from "@/components/ui/styles";
+import { swissActiveGlowClass } from "@/components/ui/swissStyles";
 import type { PartProgress } from "@/lib/answers";
 import type { ExamPart } from "@/types/exam";
 import { examPartRowClass } from "./PartContent";
@@ -17,12 +19,12 @@ interface PartTabsProps extends PartNavProps {
 }
 
 const tabBaseClass =
-  "inline-flex h-8 shrink-0 items-center gap-1.5 border px-2 font-mono text-xs font-medium whitespace-nowrap transition active:translate-y-px sm:px-2.5";
+  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-none border px-2 font-mono text-xs font-medium whitespace-nowrap transition-colors duration-150 active:translate-y-px sm:px-2.5";
 
 /** Active tab wins over the "answered" tone so the current part stays obvious. */
 function tabToneClass(active: boolean, complete: boolean): string {
   if (active) {
-    return "border-hub-accent bg-hub-accent font-semibold text-hub-accent-fg";
+    return `border-hub-accent bg-hub-accent font-semibold text-hub-accent-fg ${swissActiveGlowClass}`;
   }
   if (complete) {
     return "border-hub-accent/40 bg-hub-accent/10 text-hub-accent hover:border-hub-accent/70";
@@ -64,10 +66,10 @@ export function PartTabs({
               <span
                 className={`font-mono text-[10px] tabular-nums ${
                   active
-                    ? "text-emerald-50"
+                    ? "text-hub-accent-fg/80"
                     : complete
-                      ? "text-emerald-300"
-                      : "text-zinc-500"
+                      ? "text-hub-accent/80"
+                      : "text-hub-muted"
                 }`}
               >
                 {answered}/{total}
@@ -86,22 +88,28 @@ export function PartPager({ parts, currentIndex, onSelect }: PartNavProps) {
 
   return (
     <div className="flex items-center gap-3">
-      <button
+      <SlideButton
         type="button"
-        className={`${secondaryButtonClass} flex-1`}
+        variant="secondary"
+        size="md"
+        arrow="left"
+        className="flex-1"
         disabled={currentIndex <= 0}
         onClick={() => onSelect(currentIndex - 1)}
       >
         Previous part
-      </button>
-      <button
+      </SlideButton>
+      <SlideButton
         type="button"
-        className={`${secondaryButtonClass} flex-1`}
+        variant="secondary"
+        size="md"
+        arrow="right"
+        className="flex-1"
         disabled={currentIndex >= lastIndex}
         onClick={() => onSelect(currentIndex + 1)}
       >
         Next part
-      </button>
+      </SlideButton>
     </div>
   );
 }

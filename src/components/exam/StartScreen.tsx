@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import SlideButton from "@/components/ui/SlideButton";
 import {
   cardClass,
   inputClass,
   labelClass,
-  primaryButtonClass,
-  secondaryButtonClass,
 } from "@/components/ui/styles";
+import { swissMonoClass } from "@/components/ui/swissStyles";
 import { countQuestions } from "@/lib/answers";
 import type {
   ExamData,
@@ -112,14 +112,16 @@ export default function StartScreen({
   return (
     <section className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-4 py-8 sm:px-6 sm:py-12">
       <div className={`${cardClass} space-y-6 p-5 sm:p-7`}>
-        <header className="space-y-1 text-center">
-          <p className="text-xs font-semibold tracking-[0.2em] text-emerald-400 uppercase">
+        <header className="space-y-1.5 text-center">
+          <p
+            className={`${swissMonoClass} text-[11px] font-semibold tracking-[0.2em] text-hub-accent`}
+          >
             Phòng thi
           </p>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-100">
+          <h1 className="text-2xl font-bold tracking-tight text-hub-text">
             {exam.title}
           </h1>
-          <p className="text-sm text-zinc-400">
+          <p className="text-sm text-hub-muted">
             {exam.durationMin} phút
             <span aria-hidden="true" className="mx-1.5">
               ·
@@ -129,7 +131,7 @@ export default function StartScreen({
         </header>
 
         {savedDraft && (
-          <div className="space-y-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-4">
+          <div className="space-y-3 rounded-none border border-amber-500/40 bg-amber-500/10 p-4">
             <div className="space-y-1">
               <p className="text-sm font-semibold text-amber-200">
                 Đã tìm thấy bài làm dở
@@ -140,20 +142,26 @@ export default function StartScreen({
               </p>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row">
-              <button
+              <SlideButton
                 type="button"
+                variant="primary"
+                size="md"
+                arrow="right"
                 onClick={handleResume}
-                className={`${primaryButtonClass} flex-1`}
+                className="flex-1"
               >
                 Tiếp tục làm
-              </button>
-              <button
+              </SlideButton>
+              <SlideButton
                 type="button"
+                variant="secondary"
+                size="md"
+                arrow="none"
                 onClick={onDiscardDraft}
-                className={`${secondaryButtonClass} flex-1`}
+                className="flex-1"
               >
                 Làm lại từ đầu
-              </button>
+              </SlideButton>
             </div>
           </div>
         )}
@@ -191,7 +199,7 @@ export default function StartScreen({
 
           <TeacherAccessFields access={access} />
 
-          <p className="text-xs text-zinc-400">
+          <p className="text-xs text-hub-muted">
             Chỉ bắt buộc nhập Họ và tên. Lớp, Tên giáo viên và Mã báo bài có thể
             để trống.
           </p>
@@ -202,15 +210,18 @@ export default function StartScreen({
             </p>
           )}
 
-          <button
+          <SlideButton
             type="submit"
-            className={`${primaryButtonClass} w-full`}
+            variant="primary"
+            size="md"
+            arrow={access.state === "verifying" ? "none" : "right"}
+            className="w-full"
             disabled={!access.canStart}
           >
             {access.state === "verifying"
               ? "Đang kiểm tra mã báo bài..."
               : "Bắt đầu làm bài"}
-          </button>
+          </SlideButton>
         </form>
       </div>
     </section>

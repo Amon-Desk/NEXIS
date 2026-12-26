@@ -5,8 +5,8 @@ import {
   swissFocusRing,
   swissMonoClass,
   swissPanelClass,
-  swissTagAccentClass,
   swissTagDangerClass,
+  swissTagSuccessClass,
 } from "@/components/ui/swissStyles";
 import type { QuestionReview } from "@/lib/review";
 import { BookThumb } from "./BookMedia";
@@ -49,7 +49,7 @@ export default function ReviewAnswerCard({
       <span
         aria-hidden="true"
         className={`absolute inset-y-0 left-0 w-[2px] ${
-          item.isCorrect ? "bg-hub-accent" : "bg-rose-500"
+          item.isCorrect ? "bg-emerald-400" : "bg-rose-500"
         }`}
       />
       <div className={hasThumb ? "flex items-start gap-3" : ""}>
@@ -82,7 +82,7 @@ export default function ReviewAnswerCard({
             </div>
             <span
               className={
-                item.isCorrect ? swissTagAccentClass : swissTagDangerClass
+                item.isCorrect ? swissTagSuccessClass : swissTagDangerClass
               }
             >
               {item.isCorrect ? "Đúng" : "Sai"}

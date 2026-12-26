@@ -80,8 +80,8 @@ const EMPTY_MEASUREMENT: Measurement = {
   lines: [],
 };
 
-const DEFAULT_LINE_CLASS = "stroke-emerald-400";
-const DEFAULT_DRAG_CLASS = "stroke-emerald-300";
+const DEFAULT_LINE_CLASS = "stroke-hub-accent";
+const DEFAULT_DRAG_CLASS = "stroke-hub-accent/80";
 const LINE_WIDTH = 2.5;
 
 /** First element of each anchor id, so duplicates never hide a pair. */

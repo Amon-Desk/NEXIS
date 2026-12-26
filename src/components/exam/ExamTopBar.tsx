@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { compactPrimaryButtonClass } from "@/components/ui/styles";
+import SlideButton from "@/components/ui/SlideButton";
 import { formatTime } from "@/lib/time";
 import { examTopRowClass } from "./PartContent";
 
@@ -27,7 +27,7 @@ function timerToneClass(remainingSec: number): string {
   if (remainingSec <= TIMER_WARN_SEC) {
     return "border-amber-500/40 bg-amber-500/10 text-amber-300";
   }
-  return "border-zinc-800 bg-zinc-900 text-zinc-100";
+  return "border-hub-border bg-hub-surface text-hub-text";
 }
 
 /**
@@ -51,7 +51,7 @@ export default function ExamTopBar({
         {/* Phones drop the title so the audio controls get the whole free width. */}
         <h1
           title={title}
-          className="hidden min-w-0 max-w-[32%] flex-1 truncate text-sm font-semibold text-zinc-100 sm:block lg:max-w-[240px] lg:flex-none"
+          className="hidden min-w-0 max-w-[32%] flex-1 truncate text-sm font-semibold text-hub-text sm:block lg:max-w-[240px] lg:flex-none"
         >
           {title}
         </h1>
@@ -70,10 +70,10 @@ export default function ExamTopBar({
 
         <span
           title={`Answered ${answeredCount}/${totalQuestions} questions`}
-          className="ml-auto shrink-0 rounded-md border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-zinc-300"
+          className="ml-auto shrink-0 rounded-none border border-hub-border bg-hub-surface px-2 py-1 text-[11px] font-medium whitespace-nowrap text-hub-muted"
         >
           <span className="sr-only sm:not-sr-only">Answered </span>
-          <span className="font-mono tabular-nums">
+          <span className="font-mono text-hub-text tabular-nums">
             {answeredCount}/{totalQuestions}
           </span>
           <span className="sr-only sm:not-sr-only"> questions</span>
@@ -82,19 +82,21 @@ export default function ExamTopBar({
         <span
           role="timer"
           aria-label="Time remaining"
-          className={`shrink-0 rounded-md border px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums sm:text-sm ${timerToneClass(remainingSec)}`}
+          className={`shrink-0 rounded-none border px-2 py-1 font-mono text-xs font-semibold tabular-nums sm:text-sm ${timerToneClass(remainingSec)}`}
         >
           {formatTime(remainingSec)}
         </span>
 
-        <button
+        <SlideButton
           type="button"
-          aria-haspopup="dialog"
+          variant="primary"
+          size="sm"
+          arrow="none"
           onClick={onSubmit}
-          className={`${compactPrimaryButtonClass} shrink-0`}
+          className="!min-h-0 h-8 shrink-0 px-3"
         >
           Submit
-        </button>
+        </SlideButton>
       </div>
     </header>
   );

@@ -113,7 +113,7 @@ export default function CroppedImage({
             type="button"
             aria-label={`Zoom in on the picture: ${alt}`}
             onClick={openZoom}
-            className={`group cursor-zoom-in border-0 p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400 ${triggerClass}`}
+            className={`group cursor-zoom-in border-0 p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hub-accent ${triggerClass}`}
           >
             {image}
             {badge}

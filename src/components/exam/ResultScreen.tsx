@@ -38,8 +38,8 @@ interface ResultScreenProps {
 const STATUS_STYLES: Record<SubmitStatus, string> = {
   idle: "border-hub-border bg-hub-surface text-hub-muted",
   sending: "border-sky-400/50 bg-sky-400/10 text-sky-300",
-  "saved-with-sheets": "border-hub-accent/50 bg-hub-accent/10 text-hub-accent",
-  "saved-no-sheets": "border-hub-accent/50 bg-hub-accent/10 text-hub-accent",
+  "saved-with-sheets": "border-emerald-500/50 bg-emerald-500/10 text-emerald-300",
+  "saved-no-sheets": "border-emerald-500/50 bg-emerald-500/10 text-emerald-300",
   "sheets-failed": "border-amber-400/50 bg-amber-400/10 text-amber-300",
   "teacher-mismatch": "border-rose-500/50 bg-rose-500/10 text-rose-300",
   error: "border-rose-500/50 bg-rose-500/10 text-rose-300",
@@ -105,7 +105,7 @@ export default function ResultScreen({
           <p
             className={`${swissMonoClass} text-[12px] tracking-[0.2em] text-hub-text`}
           >
-            NEXIS <span className="text-hub-accent">//</span> KẾT QUẢ
+            NEXIS <span className="text-hub-accent">{"//"}</span> KẾT QUẢ
           </p>
           <ResultReturnSlide />
         </div>

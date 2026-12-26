@@ -92,7 +92,7 @@ export default function SubmitCheckDialog({
                 <button
                   type="button"
                   onClick={() => onGoToPart(part.index)}
-                  className={`${swissFocusRing} flex w-full items-center justify-between gap-3 rounded-[2px] border border-hub-border bg-hub-bg px-3 py-2.5 text-left transition-colors duration-150 hover:border-hub-accent/60 hover:bg-hub-surface-hover`}
+                  className={`${swissFocusRing} flex w-full items-center justify-between gap-3 rounded-none border border-hub-border bg-hub-bg px-3 py-2.5 text-left transition-colors duration-150 hover:border-hub-accent/60 hover:bg-hub-surface-hover`}
                 >
                   <span
                     className={`${swissMonoClass} text-xs font-medium tracking-[0.08em] text-hub-text`}
@@ -113,7 +113,7 @@ export default function SubmitCheckDialog({
             ref={continueRef}
             type="button"
             onClick={onClose}
-            className={`${swissFocusRing} inline-flex min-h-[36px] items-center justify-center rounded-[2px] border border-hub-border bg-hub-bg px-3.5 font-mono text-[11px] font-medium tracking-[0.12em] text-hub-text uppercase transition-colors duration-150 hover:border-hub-accent hover:text-hub-accent`}
+            className={`${swissFocusRing} inline-flex min-h-[36px] items-center justify-center rounded-none border border-hub-border bg-hub-bg px-3.5 font-mono text-[11px] font-medium tracking-[0.12em] text-hub-text uppercase transition-colors duration-150 hover:border-hub-accent hover:text-hub-accent`}
           >
             Keep working
           </button>

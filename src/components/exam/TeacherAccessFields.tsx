@@ -53,7 +53,7 @@ export default function TeacherAccessFields({
       </div>
 
       {access.state === "mock" && (
-        <p className="text-xs text-zinc-400">
+        <p className="text-xs text-hub-muted">
           Đang ở chế độ luyện tập: kết quả chỉ được chấm trên máy này và không
           gửi cho giáo viên. Nhập Tên giáo viên và Mã báo bài để nộp bài chính
           thức.
@@ -67,7 +67,7 @@ export default function TeacherAccessFields({
       {access.state === "locked" && (
         <div
           role="alert"
-          className="space-y-1 rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-200"
+          className="space-y-1 rounded-none border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-200"
         >
           <p className="font-semibold">Hỏi giáo viên mã nộp bài</p>
           <p className="text-xs text-rose-200/90">

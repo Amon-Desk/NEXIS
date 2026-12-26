@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import MediaImage from "@/components/ui/MediaImage";
 import { focusRingClass, inputClass } from "@/components/ui/styles";
+import { swissActiveControlClass } from "@/components/ui/swissStyles";
 import type { ClozePlan } from "@/lib/cloze";
 import {
   cleanStem,
@@ -104,7 +105,7 @@ export function ToggleRow({
           })}
         </div>
       ) : (
-        <div className="flex shrink-0 overflow-hidden border border-hub-border">
+        <div className="flex shrink-0 border border-hub-border">
           {options.map((option, index) => {
             const selected = value === option.id;
             return (
@@ -114,12 +115,12 @@ export function ToggleRow({
                 aria-pressed={selected}
                 aria-label={option.ariaLabel}
                 onClick={() => onChange(selected ? "" : option.id)}
-                className={`min-h-[40px] min-w-[64px] px-3 font-mono text-xs font-bold uppercase transition focus-visible:ring-2 focus-visible:ring-hub-accent focus-visible:ring-inset focus-visible:outline-none active:translate-y-px ${
+                className={`relative min-h-[40px] min-w-[64px] rounded-none px-3 font-mono text-xs font-bold uppercase transition-colors duration-150 focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-hub-accent focus-visible:ring-inset focus-visible:outline-none active:translate-y-px ${
                   index > 0 ? "border-l border-hub-border" : ""
                 } ${
                   selected
-                    ? "bg-hub-accent text-hub-accent-fg"
-                    : "bg-hub-bg text-hub-muted hover:bg-hub-surface-hover hover:text-hub-text"
+                    ? `z-10 ${swissActiveControlClass}`
+                    : "z-0 bg-hub-bg text-hub-muted hover:bg-hub-surface-hover hover:text-hub-text"
                 }`}
               >
                 {option.label}
@@ -210,15 +211,15 @@ export function LetteredChoiceRow({
               type="button"
               aria-pressed={selected}
               onClick={() => onChange(selected ? "" : option.id)}
-              className={`flex min-h-[44px] w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-sm transition active:translate-y-px ${focusRingClass} ${
+              className={`flex min-h-[44px] w-full items-center gap-2.5 rounded-none border px-3 py-2 text-left text-sm transition-colors duration-150 active:translate-y-px ${focusRingClass} ${
                 selected ? optionSelectedClass : optionIdleClass
               }`}
             >
               <span
-                className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-xs font-bold ${
+                className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-none border font-mono text-xs font-bold ${
                   selected
-                    ? "border-emerald-300 text-emerald-200"
-                    : "border-zinc-600 text-zinc-300"
+                    ? "border-hub-accent bg-hub-accent/15 text-hub-accent"
+                    : "border-hub-border text-hub-muted"
                 }`}
               >
                 {LETTERS[index] ?? index + 1}

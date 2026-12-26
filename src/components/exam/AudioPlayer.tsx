@@ -134,11 +134,11 @@ export default function AudioPlayer({ src, partStartSec }: AudioPlayerProps) {
         value={Math.min(currentSec, maxSec)}
         onChange={(event) => seekTo(Number(event.target.value))}
         aria-label="Seek audio"
-        className={`h-1 min-w-4 flex-1 cursor-pointer accent-emerald-500 ${focusRingClass}`}
+        className={`h-1 min-w-4 flex-1 cursor-pointer accent-hub-accent ${focusRingClass}`}
       />
 
       {/* The clock only fits once the top bar reaches its widest layout. */}
-      <span className="hidden shrink-0 font-mono text-[11px] tabular-nums text-zinc-400 lg:inline">
+      <span className="hidden shrink-0 font-mono text-[11px] tabular-nums text-hub-muted lg:inline">
         {formatTime(currentSec)} / {formatTime(durationSec)}
       </span>
 
@@ -148,7 +148,7 @@ export default function AudioPlayer({ src, partStartSec }: AudioPlayerProps) {
           onClick={playPart}
           aria-label="Play this part"
           title="Play this part"
-          className={`inline-flex h-9 shrink-0 items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-1.5 text-[11px] font-medium whitespace-nowrap text-emerald-200 transition hover:border-emerald-400 hover:bg-emerald-500/20 active:translate-y-px sm:px-2 ${focusRingClass}`}
+          className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-none border border-hub-accent/40 bg-hub-accent/10 px-1.5 font-mono text-[11px] font-medium whitespace-nowrap text-hub-accent transition-colors duration-150 hover:border-hub-accent hover:bg-hub-accent/20 active:translate-y-px sm:px-2 ${focusRingClass}`}
         >
           <SkipBackIcon />
           <span className="hidden lg:inline">Play this part</span>
