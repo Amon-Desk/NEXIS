@@ -10,7 +10,8 @@ import type {
   MetadataAuditStatus,
 } from "@/lib/modular/types";
 import { loadQuestionBankRegistry } from "@/lib/server/modularRuntime";
-import { isNeonConfigured, neonTransaction } from "@/lib/server/neon";
+import { updateQuestionMetadataInSupabase } from "@/lib/server/modularStore";
+import { isSupabaseConfigured } from "@/lib/server/supabase";
 import {
   requireAuthenticatedTeacher,
   studioUnauthorizedResponse,
@@ -94,7 +95,7 @@ export async function GET() {
 
   return Response.json({
     canEditMetadata,
-    neonConfigured: isNeonConfigured(),
+    supabaseConfigured: isSupabaseConfigured(),
     coverage,
     taxonomy: CONTROLLED_TAXONOMY,
     questions,
@@ -117,9 +118,9 @@ export async function PATCH(request: Request) {
     );
   }
 
-  if (!isNeonConfigured()) {
+  if (!isSupabaseConfigured()) {
     return Response.json(
-      { error: "Neon PostgreSQL chưa được cấu hình (thiếu NEON_DATABASE_URL)." },
+      { error: "Supabase chưa được cấu hình." },
       { status: 503 },
     );
   }
@@ -159,42 +160,26 @@ export async function PATCH(request: Request) {
     );
   }
 
-  try {
-    await neonTransaction([
-      {
-        query: `
-          UPDATE question_bank
-          SET taxonomy_tags = $2,
-              difficulty = $3,
-              audit_status = $4,
-              stale = FALSE,
-              verified_by = CASE WHEN $4 = 'verified' THEN $5 ELSE verified_by END,
-              verified_at = CASE WHEN $4 = 'verified' THEN NOW() ELSE verified_at END,
-              updated_at = NOW()
-          WHERE bank_id = $1
-        `,
-        params: [bankId, validTags, difficulty, auditStatus, teacher.email ?? teacher.id],
-      },
-      {
-        query: `
-          INSERT INTO metadata_audit_log (entity_type, entity_id, new_status, actor, notes)
-          VALUES ('question_bank', $1, $2, $3, $4)
-        `,
-        params: [
-          bankId,
-          auditStatus,
-          teacher.email ?? teacher.id,
-          `Updated tags=[${validTags.join(",")}] difficulty=${difficulty}`,
-        ],
-      },
-    ]);
+  const outcome = await updateQuestionMetadataInSupabase({
+    bankId,
+    taxonomyTags: validTags,
+    difficulty,
+    auditStatus,
+    actor: teacher.email ?? teacher.id,
+  });
 
-    return Response.json({ ok: true, bankId, taxonomyTags: validTags, difficulty, auditStatus });
-  } catch (error) {
-    console.error("[studio/question-bank] PATCH failed:", error);
+  if (outcome.status !== "saved") {
     return Response.json(
-      { error: "Không thể lưu cập nhật metadata vào Neon." },
+      { error: outcome.detail ?? "Không thể lưu cập nhật metadata vào Supabase." },
       { status: 500 },
     );
   }
+
+  return Response.json({
+    ok: true,
+    bankId,
+    taxonomyTags: validTags,
+    difficulty,
+    auditStatus,
+  });
 }

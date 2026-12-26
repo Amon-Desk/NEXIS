@@ -13,7 +13,7 @@ import { asPlainObject, normalizeText, parseJsonBody } from "@/lib/server/valida
 
 /**
  * Dry-run blueprint preview for Teacher Studio.
- * Never persists to Neon and never modifies source JSON files.
+ * Never persists to Supabase and never modifies source JSON files.
  */
 export async function POST(request: Request) {
   const teacher = await requireAuthenticatedTeacher();

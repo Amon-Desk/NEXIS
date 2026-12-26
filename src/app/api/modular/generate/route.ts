@@ -4,7 +4,7 @@ import { asPlainObject, normalizeText, parseJsonBody } from "@/lib/server/valida
 
 /**
  * Compiles a blueprint into a resolved ExamData snapshot compatible with the
- * existing Exam Engine. Persists to Neon when `NEON_DATABASE_URL` is configured.
+ * existing Exam Engine. Persists to Supabase when configured.
  */
 export async function POST(request: Request) {
   const parsed = await parseJsonBody(request);
@@ -50,8 +50,8 @@ export async function POST(request: Request) {
         ok: false,
         errors: [
           result.persistence.status === "unconfigured"
-            ? "Không thể khởi tạo bài kiểm tra: hệ thống lưu trữ đề sinh (Neon) chưa được cấu hình."
-            : `Không thể lưu đề kiểm tra vào hệ thống: ${result.persistence.detail ?? "Lỗi lưu trữ."}`,
+            ? "Không thể khởi tạo bài kiểm tra: hệ thống lưu trữ Supabase chưa được cấu hình."
+            : `Không thể lưu đề kiểm tra vào Supabase: ${result.persistence.detail ?? "Lỗi lưu trữ."}`,
         ],
         persistence: result.persistence,
       },

@@ -1,31 +1,27 @@
 import { CONTROLLED_TAXONOMY } from "@/lib/modular/taxonomy";
 import {
   isExamDataShape,
+  type EditorialDifficulty,
   type ExamBlueprint,
   type GeneratedExamInstance,
+  type MetadataAuditStatus,
   type RegistrySnapshot,
 } from "@/lib/modular/types";
 import {
-  isNeonConfigured,
-  NeonError,
-  neonQuery,
-  neonTransaction,
-  type NeonQueryInput,
-} from "@/lib/server/neon";
+  isSupabaseConfigured,
+  SupabaseError,
+  supabaseRequest,
+} from "@/lib/server/supabase";
 import type { ExamData, LevelId } from "@/types/exam";
 
 /**
- * Server-only Neon persistence repository for the Modular Exam Architecture.
+ * Server-only Supabase persistence repository for the Modular Exam Architecture.
  *
- * Cross-database boundary policy:
- * - Neon stores Question Bank metadata, Part Modules, Taxonomy, Blueprints,
- *   and immutable Generated Exam Instances.
- * - Supabase continues to store Teacher Auth, Accounts, Google Sheets config,
- *   and Student Submissions (`results`).
- * - When a student submits a Neon-generated exam, `POST /api/student/submit`
- *   writes directly to Supabase using the self-contained `examId`, `examTitle`,
- *   score, and answers—so a temporary Neon outage cannot block or corrupt
- *   official student submissions.
+ * Uses the existing Supabase PostgREST client (`service_role`, RLS-protected).
+ * All modular tables (`taxonomy_nodes`, `exam_sources`, `part_modules`,
+ * `question_bank`, `exam_blueprints`, `generated_exam_instances`,
+ * `metadata_audit_log`) live alongside `teachers`, `results`, and
+ * `exam_overrides` in the same Supabase PostgreSQL database.
  */
 
 export type PersistenceStatus = "saved" | "unconfigured" | "failed";
@@ -35,336 +31,370 @@ export interface PersistenceOutcome {
   detail?: string;
 }
 
+const UPSERT_CHUNK_SIZE = 200;
+
 function describeError(error: unknown): string {
-  if (error instanceof NeonError) return `${error.code}: ${error.message}`;
+  if (error instanceof SupabaseError) {
+    return `HTTP ${error.status}${error.code ? ` (${error.code})` : ""}: ${error.message}`;
+  }
   if (error instanceof Error) return error.message;
-  return "Unknown Neon error.";
+  return "Unknown Supabase error.";
 }
 
-/** Upserts the controlled taxonomy into Neon inside one transaction. */
-export async function syncTaxonomyToNeon(): Promise<PersistenceOutcome> {
-  if (!isNeonConfigured()) {
-    return { status: "unconfigured", detail: "NEON_DATABASE_URL is not set." };
+async function upsertInChunks(
+  table: string,
+  rows: Record<string, unknown>[],
+  onConflict?: string,
+): Promise<void> {
+  const query = onConflict ? `?on_conflict=${encodeURIComponent(onConflict)}` : "";
+  for (let i = 0; i < rows.length; i += UPSERT_CHUNK_SIZE) {
+    const chunk = rows.slice(i, i + UPSERT_CHUNK_SIZE);
+    await supabaseRequest({
+      method: "POST",
+      path: `${table}${query}`,
+      prefer: "resolution=merge-duplicates,return=minimal",
+      body: chunk,
+    });
+  }
+}
+
+/** Upserts the controlled taxonomy into Supabase. */
+export async function syncTaxonomyToSupabase(): Promise<PersistenceOutcome> {
+  if (!isSupabaseConfigured()) {
+    return {
+      status: "unconfigured",
+      detail: "NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not configured.",
+    };
   }
 
-  const queries: NeonQueryInput[] = CONTROLLED_TAXONOMY.map((node) => ({
-    query: `
-      INSERT INTO taxonomy_nodes (id, domain, parent_id, label, description, active, updated_at)
-      VALUES ($1, $2, $3, $4, $5, TRUE, NOW())
-      ON CONFLICT (id) DO UPDATE SET
-        domain = EXCLUDED.domain,
-        parent_id = EXCLUDED.parent_id,
-        label = EXCLUDED.label,
-        description = EXCLUDED.description,
-        updated_at = NOW()
-    `,
-    params: [node.id, node.domain, node.parentId, node.label, node.description],
+  const now = new Date().toISOString();
+  const rows = CONTROLLED_TAXONOMY.map((node) => ({
+    id: node.id,
+    domain: node.domain,
+    parent_id: node.parentId,
+    label: node.label,
+    description: node.description,
+    active: true,
+    updated_at: now,
   }));
 
   try {
-    await neonTransaction(queries);
+    await upsertInChunks("taxonomy_nodes", rows, "id");
     return { status: "saved" };
   } catch (error) {
     return { status: "failed", detail: describeError(error) };
   }
 }
 
-/** Upserts blueprints into Neon inside one transaction. */
-export async function syncBlueprintsToNeon(
+/** Upserts built-in exam blueprints into Supabase. */
+export async function syncBlueprintsToSupabase(
   blueprints: readonly ExamBlueprint[],
 ): Promise<PersistenceOutcome> {
-  if (!isNeonConfigured()) {
-    return { status: "unconfigured", detail: "NEON_DATABASE_URL is not set." };
+  if (!isSupabaseConfigured()) {
+    return {
+      status: "unconfigured",
+      detail: "NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not configured.",
+    };
   }
 
-  const queries: NeonQueryInput[] = blueprints.map((bp) => ({
-    query: `
-      INSERT INTO exam_blueprints (
-        blueprint_id, version, title, description, category, level,
-        grade, semester, curriculum, duration_min, rules, enabled_for_generation, active, updated_at
-      )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, $12, TRUE, NOW())
-      ON CONFLICT (blueprint_id, version) DO UPDATE SET
-        title = EXCLUDED.title,
-        description = EXCLUDED.description,
-        duration_min = EXCLUDED.duration_min,
-        rules = EXCLUDED.rules,
-        enabled_for_generation = EXCLUDED.enabled_for_generation,
-        updated_at = NOW()
-    `,
-    params: [
-      bp.blueprintId,
-      bp.version,
-      bp.title,
-      bp.description,
-      bp.category,
-      bp.level,
-      bp.grade ?? null,
-      bp.semester ?? null,
-      bp.curriculum ?? null,
-      bp.durationMin,
-      JSON.stringify(bp.parts),
-      bp.enabledForGeneration,
-    ],
+  const now = new Date().toISOString();
+  const rows = blueprints.map((bp) => ({
+    blueprint_id: bp.blueprintId,
+    version: bp.version,
+    title: bp.title,
+    description: bp.description,
+    category: bp.category,
+    level: bp.level,
+    grade: bp.grade ?? null,
+    semester: bp.semester ?? null,
+    curriculum: bp.curriculum ?? null,
+    duration_min: bp.durationMin,
+    rules: bp.parts,
+    enabled_for_generation: bp.enabledForGeneration,
+    active: true,
+    updated_at: now,
   }));
 
   try {
-    await neonTransaction(queries);
+    await upsertInChunks("exam_blueprints", rows, "blueprint_id,version");
     return { status: "saved" };
   } catch (error) {
     return { status: "failed", detail: describeError(error) };
   }
 }
 
+interface VerifiedHashRow {
+  module_id?: string;
+  bank_id?: string;
+  source_hash: string;
+  audit_notes?: string[];
+}
+
 /**
- * Syncs source references, part modules, and question bank metadata into Neon.
- * Does NOT duplicate complete question contents, options, or answers.
+ * Idempotently syncs source references, part modules, and question bank
+ * metadata into Supabase. Preserves manually verified classifications and
+ * flags stale hashes as `needs_review` when source content changes.
  */
-export async function syncRegistryToNeon(
+export async function syncRegistryToSupabase(
   snapshot: RegistrySnapshot,
 ): Promise<PersistenceOutcome> {
-  if (!isNeonConfigured()) {
-    return { status: "unconfigured", detail: "NEON_DATABASE_URL is not set." };
+  if (!isSupabaseConfigured()) {
+    return {
+      status: "unconfigured",
+      detail: "NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not configured.",
+    };
   }
 
-  const queries: NeonQueryInput[] = [];
-
-  for (const [sourceKey, entry] of snapshot.sourceExams.entries()) {
-    queries.push({
-      query: `
-        INSERT INTO exam_sources (
-          source_key, level, exam_id, category, grade, semester,
-          origin, title, source_hash, schema_version, indexed_at
-        )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW())
-        ON CONFLICT (source_key) DO UPDATE SET
-          origin = EXCLUDED.origin,
-          title = EXCLUDED.title,
-          source_hash = EXCLUDED.source_hash,
-          schema_version = EXCLUDED.schema_version,
-          indexed_at = NOW()
-      `,
-      params: [
-        sourceKey,
-        entry.exam.level,
-        entry.exam.id,
-        entry.exam.category ?? (entry.exam.level === "school" ? "school" : "certificate"),
-        entry.exam.grade ?? null,
-        entry.exam.semester ?? null,
-        entry.origin,
-        entry.exam.title,
-        entry.sourceHash,
-        entry.exam.schemaVersion ?? null,
-      ],
-    });
-  }
-
-  for (const mod of snapshot.modules) {
-    const sourceKey = `${mod.source.level}:${mod.source.examId}`;
-    const canonicalPartType =
-      mod.profile.profile === "certificate" ? mod.profile.canonicalPartType : null;
-
-    queries.push({
-      query: `
-        INSERT INTO part_modules (
-          module_id, source_key, level, exam_id, part_id, category,
-          grade, semester, title, instruction_fingerprint, layout, option_style,
-          question_types, question_count, total_points, composition_mode,
-          compatibility_key, dependency_bundle_key, canonical_part_type,
-          media_dependencies, taxonomy_tags, metadata_profile,
-          audit_status, audit_notes, source_hash, updated_at
-        )
-        VALUES (
-          $1, $2, $3, $4, $5, $6,
-          $7, $8, $9, $10, $11, $12,
-          $13, $14, $15, $16,
-          $17, $18, $19,
-          $20::jsonb, $21, $22::jsonb,
-          $23, $24, $25, NOW()
-        )
-        ON CONFLICT (module_id) DO UPDATE SET
-          title = EXCLUDED.title,
-          composition_mode = CASE
-            WHEN part_modules.audit_status = 'verified' THEN part_modules.composition_mode
-            ELSE EXCLUDED.composition_mode
-          END,
-          compatibility_key = CASE
-            WHEN part_modules.audit_status = 'verified' THEN part_modules.compatibility_key
-            ELSE EXCLUDED.compatibility_key
-          END,
-          taxonomy_tags = CASE
-            WHEN part_modules.audit_status = 'verified' THEN part_modules.taxonomy_tags
-            ELSE EXCLUDED.taxonomy_tags
-          END,
-          metadata_profile = CASE
-            WHEN part_modules.audit_status = 'verified' THEN part_modules.metadata_profile
-            ELSE EXCLUDED.metadata_profile
-          END,
-          stale = (part_modules.source_hash IS DISTINCT FROM EXCLUDED.source_hash),
-          audit_status = CASE
-            WHEN part_modules.audit_status = 'verified' AND part_modules.source_hash IS DISTINCT FROM EXCLUDED.source_hash THEN 'needs_review'
-            WHEN part_modules.audit_status = 'verified' THEN 'verified'
-            ELSE EXCLUDED.audit_status
-          END,
-          audit_notes = CASE
-            WHEN part_modules.audit_status = 'verified' AND part_modules.source_hash IS DISTINCT FROM EXCLUDED.source_hash
-              THEN array_append(part_modules.audit_notes, 'Source content hash changed after verification; re-review required.')
-            WHEN part_modules.audit_status = 'verified' THEN part_modules.audit_notes
-            ELSE EXCLUDED.audit_notes
-          END,
-          source_hash = EXCLUDED.source_hash,
-          updated_at = NOW()
-      `,
-      params: [
-        mod.moduleId,
-        sourceKey,
-        mod.level,
-        mod.source.examId,
-        mod.source.partId,
-        mod.category,
-        mod.grade,
-        mod.semester,
-        mod.title,
-        mod.instructionFingerprint,
-        mod.layout,
-        mod.optionStyle,
-        mod.questionTypes,
-        mod.questionCount,
-        mod.totalPoints,
-        mod.compositionMode,
-        mod.compatibilityKey,
-        mod.mediaDependencies.dependencyBundleKey,
-        canonicalPartType,
-        JSON.stringify(mod.mediaDependencies),
-        mod.taxonomyTags,
-        JSON.stringify(mod.profile),
-        mod.auditStatus,
-        mod.auditNotes,
-        mod.source.sourceHash,
-      ],
-    });
-  }
-
-  for (const item of snapshot.questions) {
-    const sourceKey = `${item.source.level}:${item.source.examId}`;
-    queries.push({
-      query: `
-        INSERT INTO question_bank (
-          bank_id, module_id, source_key, level, exam_id, part_id, question_id,
-          category, grade, semester, question_type, points, composition_mode,
-          compatibility_key, skill, taxonomy_tags, difficulty,
-          media_dependencies, metadata_profile, audit_status, audit_notes,
-          source_hash, updated_at
-        )
-        VALUES (
-          $1, $2, $3, $4, $5, $6, $7,
-          $8, $9, $10, $11, $12, $13,
-          $14, $15, $16, $17,
-          $18::jsonb, $19::jsonb, $20, $21,
-          $22, NOW()
-        )
-        ON CONFLICT (bank_id) DO UPDATE SET
-          composition_mode = CASE
-            WHEN question_bank.audit_status = 'verified' THEN question_bank.composition_mode
-            ELSE EXCLUDED.composition_mode
-          END,
-          compatibility_key = CASE
-            WHEN question_bank.audit_status = 'verified' THEN question_bank.compatibility_key
-            ELSE EXCLUDED.compatibility_key
-          END,
-          skill = CASE
-            WHEN question_bank.audit_status = 'verified' THEN question_bank.skill
-            ELSE EXCLUDED.skill
-          END,
-          taxonomy_tags = CASE
-            WHEN question_bank.audit_status = 'verified' THEN question_bank.taxonomy_tags
-            ELSE EXCLUDED.taxonomy_tags
-          END,
-          difficulty = CASE
-            WHEN question_bank.audit_status = 'verified' THEN question_bank.difficulty
-            ELSE EXCLUDED.difficulty
-          END,
-          metadata_profile = CASE
-            WHEN question_bank.audit_status = 'verified' THEN question_bank.metadata_profile
-            ELSE EXCLUDED.metadata_profile
-          END,
-          stale = (question_bank.source_hash IS DISTINCT FROM EXCLUDED.source_hash),
-          audit_status = CASE
-            WHEN question_bank.audit_status = 'verified' AND question_bank.source_hash IS DISTINCT FROM EXCLUDED.source_hash THEN 'needs_review'
-            WHEN question_bank.audit_status = 'verified' THEN 'verified'
-            ELSE EXCLUDED.audit_status
-          END,
-          audit_notes = CASE
-            WHEN question_bank.audit_status = 'verified' AND question_bank.source_hash IS DISTINCT FROM EXCLUDED.source_hash
-              THEN array_append(question_bank.audit_notes, 'Source content hash changed after verification; re-review required.')
-            WHEN question_bank.audit_status = 'verified' THEN question_bank.audit_notes
-            ELSE EXCLUDED.audit_notes
-          END,
-          source_hash = EXCLUDED.source_hash,
-          updated_at = NOW()
-      `,
-      params: [
-        item.bankId,
-        item.moduleId,
-        sourceKey,
-        item.level,
-        item.source.examId,
-        item.source.partId,
-        item.source.questionId ?? "",
-        item.category,
-        item.grade,
-        item.semester,
-        item.questionType,
-        item.points,
-        item.compositionMode,
-        item.compatibilityKey,
-        item.skill,
-        item.taxonomyTags,
-        item.difficulty,
-        JSON.stringify(item.mediaDependencies),
-        JSON.stringify(item.profile),
-        item.auditStatus,
-        item.auditNotes,
-        item.source.sourceHash,
-      ],
-    });
-  }
+  const now = new Date().toISOString();
 
   try {
-    await neonTransaction(queries);
+    // 1. Read existing verified rows so manual curations are never overwritten.
+    const [verifiedModules, verifiedQuestions] = await Promise.all([
+      supabaseRequest<VerifiedHashRow[]>({
+        method: "GET",
+        path: "part_modules?select=module_id,source_hash,audit_notes&audit_status=eq.verified",
+      }),
+      supabaseRequest<VerifiedHashRow[]>({
+        method: "GET",
+        path: "question_bank?select=bank_id,source_hash,audit_notes&audit_status=eq.verified",
+      }),
+    ]);
+
+    const verifiedModMap = new Map(
+      (verifiedModules ?? [])
+        .filter((r): r is VerifiedHashRow & { module_id: string } => Boolean(r.module_id))
+        .map((r) => [r.module_id, r]),
+    );
+    const verifiedQMap = new Map(
+      (verifiedQuestions ?? [])
+        .filter((r): r is VerifiedHashRow & { bank_id: string } => Boolean(r.bank_id))
+        .map((r) => [r.bank_id, r]),
+    );
+
+    // 2. Upsert exam_sources
+    const sourceRows: Record<string, unknown>[] = [];
+    for (const [sourceKey, entry] of snapshot.sourceExams.entries()) {
+      sourceRows.push({
+        source_key: sourceKey,
+        level: entry.exam.level,
+        exam_id: entry.exam.id,
+        category:
+          entry.exam.category ??
+          (entry.exam.level === "school" ? "school" : "certificate"),
+        grade: entry.exam.grade ?? null,
+        semester: entry.exam.semester ?? null,
+        origin: entry.origin,
+        title: entry.exam.title,
+        source_hash: entry.sourceHash,
+        schema_version: entry.exam.schemaVersion ?? null,
+        indexed_at: now,
+      });
+    }
+    await upsertInChunks("exam_sources", sourceRows, "source_key");
+
+    // 3. Upsert part_modules (preserving unchanged verified rows; flagging stale ones)
+    const moduleRows: Record<string, unknown>[] = [];
+    for (const mod of snapshot.modules) {
+      const existingVerified = verifiedModMap.get(mod.moduleId);
+      if (existingVerified) {
+        if (existingVerified.source_hash === mod.source.sourceHash) {
+          continue;
+        }
+        await supabaseRequest({
+          method: "PATCH",
+          path: `part_modules?module_id=eq.${encodeURIComponent(mod.moduleId)}`,
+          prefer: "return=minimal",
+          body: {
+            stale: true,
+            audit_status: "needs_review",
+            source_hash: mod.source.sourceHash,
+            audit_notes: [
+              ...(existingVerified.audit_notes ?? []),
+              "Source content hash changed after verification; re-review required.",
+            ],
+            updated_at: now,
+          },
+        });
+        continue;
+      }
+
+      moduleRows.push({
+        module_id: mod.moduleId,
+        source_key: `${mod.source.level}:${mod.source.examId}`,
+        level: mod.level,
+        exam_id: mod.source.examId,
+        part_id: mod.source.partId,
+        category: mod.category,
+        grade: mod.grade,
+        semester: mod.semester,
+        title: mod.title,
+        instruction_fingerprint: mod.instructionFingerprint,
+        layout: mod.layout,
+        option_style: mod.optionStyle,
+        question_types: mod.questionTypes,
+        question_count: mod.questionCount,
+        total_points: mod.totalPoints,
+        composition_mode: mod.compositionMode,
+        compatibility_key: mod.compatibilityKey,
+        dependency_bundle_key: mod.mediaDependencies.dependencyBundleKey,
+        canonical_part_type:
+          mod.profile.profile === "certificate"
+            ? mod.profile.canonicalPartType
+            : null,
+        media_dependencies: mod.mediaDependencies,
+        taxonomy_tags: mod.taxonomyTags,
+        metadata_profile: mod.profile,
+        audit_status: mod.auditStatus,
+        audit_notes: mod.auditNotes,
+        stale: false,
+        source_hash: mod.source.sourceHash,
+        updated_at: now,
+      });
+    }
+    if (moduleRows.length > 0) {
+      await upsertInChunks("part_modules", moduleRows, "module_id");
+    }
+
+    // 4. Upsert question_bank (preserving unchanged verified rows; flagging stale ones)
+    const questionRows: Record<string, unknown>[] = [];
+    for (const item of snapshot.questions) {
+      const existingVerified = verifiedQMap.get(item.bankId);
+      if (existingVerified) {
+        if (existingVerified.source_hash === item.source.sourceHash) {
+          continue;
+        }
+        await supabaseRequest({
+          method: "PATCH",
+          path: `question_bank?bank_id=eq.${encodeURIComponent(item.bankId)}`,
+          prefer: "return=minimal",
+          body: {
+            stale: true,
+            audit_status: "needs_review",
+            source_hash: item.source.sourceHash,
+            audit_notes: [
+              ...(existingVerified.audit_notes ?? []),
+              "Source content hash changed after verification; re-review required.",
+            ],
+            updated_at: now,
+          },
+        });
+        continue;
+      }
+
+      questionRows.push({
+        bank_id: item.bankId,
+        module_id: item.moduleId,
+        source_key: `${item.source.level}:${item.source.examId}`,
+        level: item.level,
+        exam_id: item.source.examId,
+        part_id: item.source.partId,
+        question_id: item.source.questionId ?? "",
+        category: item.category,
+        grade: item.grade,
+        semester: item.semester,
+        question_type: item.questionType,
+        points: item.points,
+        composition_mode: item.compositionMode,
+        compatibility_key: item.compatibilityKey,
+        skill: item.skill,
+        taxonomy_tags: item.taxonomyTags,
+        difficulty: item.difficulty,
+        media_dependencies: item.mediaDependencies,
+        metadata_profile: item.profile,
+        audit_status: item.auditStatus,
+        audit_notes: item.auditNotes,
+        stale: false,
+        source_hash: item.source.sourceHash,
+        updated_at: now,
+      });
+    }
+    if (questionRows.length > 0) {
+      await upsertInChunks("question_bank", questionRows, "bank_id");
+    }
+
     return { status: "saved" };
   } catch (error) {
     return { status: "failed", detail: describeError(error) };
   }
 }
 
-/** Persists an immutable generated ExamData snapshot to Neon. */
-export async function saveGeneratedExamToNeon(
+/** Updates metadata for one question_bank record and records an audit log row. */
+export async function updateQuestionMetadataInSupabase(input: {
+  bankId: string;
+  taxonomyTags: string[];
+  difficulty: EditorialDifficulty;
+  auditStatus: MetadataAuditStatus;
+  actor: string;
+}): Promise<PersistenceOutcome> {
+  if (!isSupabaseConfigured()) {
+    return {
+      status: "unconfigured",
+      detail: "Supabase is not configured.",
+    };
+  }
+
+  const now = new Date().toISOString();
+  try {
+    await supabaseRequest({
+      method: "PATCH",
+      path: `question_bank?bank_id=eq.${encodeURIComponent(input.bankId)}`,
+      prefer: "return=minimal",
+      body: {
+        taxonomy_tags: input.taxonomyTags,
+        difficulty: input.difficulty,
+        audit_status: input.auditStatus,
+        stale: false,
+        ...(input.auditStatus === "verified"
+          ? { verified_by: input.actor, verified_at: now }
+          : {}),
+        updated_at: now,
+      },
+    });
+
+    await supabaseRequest({
+      method: "POST",
+      path: "metadata_audit_log",
+      prefer: "return=minimal",
+      body: {
+        entity_type: "question_bank",
+        entity_id: input.bankId,
+        new_status: input.auditStatus,
+        actor: input.actor,
+        notes: `Updated tags=[${input.taxonomyTags.join(",")}] difficulty=${input.difficulty}`,
+      },
+    });
+
+    return { status: "saved" };
+  } catch (error) {
+    return { status: "failed", detail: describeError(error) };
+  }
+}
+
+/** Persists an immutable generated ExamData snapshot to Supabase. */
+export async function saveGeneratedExamToSupabase(
   instance: GeneratedExamInstance,
 ): Promise<PersistenceOutcome> {
-  if (!isNeonConfigured()) {
-    return { status: "unconfigured", detail: "NEON_DATABASE_URL is not set." };
+  if (!isSupabaseConfigured()) {
+    return {
+      status: "unconfigured",
+      detail: "Supabase is not configured.",
+    };
   }
 
   try {
-    await neonQuery({
-      query: `
-        INSERT INTO generated_exam_instances (
-          generated_id, level, category, blueprint_id, blueprint_version,
-          provenance, resolved_exam, created_at
-        )
-        VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7::jsonb, NOW())
-        ON CONFLICT (generated_id) DO NOTHING
-      `,
-      params: [
-        instance.generatedId,
-        instance.level,
-        instance.category,
-        instance.blueprintId,
-        instance.blueprintVersion,
-        JSON.stringify(instance.provenance),
-        JSON.stringify(instance.resolvedExam),
-      ],
+    await supabaseRequest({
+      method: "POST",
+      path: "generated_exam_instances?on_conflict=generated_id",
+      prefer: "resolution=ignore-duplicates,return=minimal",
+      body: {
+        generated_id: instance.generatedId,
+        level: instance.level,
+        category: instance.category,
+        blueprint_id: instance.blueprintId,
+        blueprint_version: instance.blueprintVersion,
+        provenance: instance.provenance,
+        resolved_exam: instance.resolvedExam,
+      },
     });
     return { status: "saved" };
   } catch (error) {
@@ -373,31 +403,25 @@ export async function saveGeneratedExamToNeon(
 }
 
 /**
- * Loads an immutable generated ExamData snapshot from Neon so the existing
- * Exam Engine can execute it seamlessly. Returns null when Neon is unconfigured
- * or the generated exam does not exist.
+ * Loads an immutable generated ExamData snapshot from Supabase so the existing
+ * Exam Engine can execute it seamlessly.
  */
-export async function readGeneratedExamFromNeon(
+export async function readGeneratedExamFromSupabase(
   level: LevelId,
   generatedId: string,
 ): Promise<ExamData | null> {
-  if (!isNeonConfigured()) return null;
+  if (!isSupabaseConfigured()) return null;
 
   try {
-    const result = await neonQuery<{ resolved_exam: unknown }>({
-      query: `
-        SELECT resolved_exam
-        FROM generated_exam_instances
-        WHERE level = $1 AND generated_id = $2
-        LIMIT 1
-      `,
-      params: [level, generatedId],
+    const rows = await supabaseRequest<Array<{ resolved_exam: unknown }>>({
+      method: "GET",
+      path: `generated_exam_instances?select=resolved_exam&level=eq.${encodeURIComponent(level)}&generated_id=eq.${encodeURIComponent(generatedId)}&limit=1`,
     });
-    const raw = result.rows[0]?.resolved_exam;
+    const raw = rows[0]?.resolved_exam;
     return isExamDataShape(raw) ? raw : null;
   } catch (error) {
     console.error(
-      `[neon] Failed to load generated exam "${level}/${generatedId}": ${describeError(error)}`,
+      `[supabase] Failed to load generated exam "${level}/${generatedId}": ${describeError(error)}`,
     );
     return null;
   }

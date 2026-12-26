@@ -3,7 +3,7 @@ import path from "node:path";
 import { cacheLife, cacheTag } from "next/cache";
 import { validateExamQuestions } from "@/lib/examValidate";
 import { readExamOverrideData } from "@/lib/server/examOverrides";
-import { readGeneratedExamFromNeon } from "@/lib/server/modularStore";
+import { readGeneratedExamFromSupabase } from "@/lib/server/modularStore";
 import type { ExamData, LevelId } from "@/types/exam";
 
 /** Exam ids are file names, so only accept a conservative character set. */
@@ -86,8 +86,8 @@ export async function getExamById(
     const generated = toValidExam(
       level,
       id,
-      await readGeneratedExamFromNeon(level, id),
-      "neon_generated",
+      await readGeneratedExamFromSupabase(level, id),
+      "supabase_generated",
     );
     if (generated) return generated;
   }

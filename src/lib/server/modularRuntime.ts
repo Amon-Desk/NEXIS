@@ -15,10 +15,10 @@ import {
 import { isExamDataShape, type RegistrySnapshot } from "@/lib/modular/types";
 import { listExamOverrideRows } from "@/lib/server/examOverrides";
 import {
-  saveGeneratedExamToNeon,
-  syncBlueprintsToNeon,
-  syncRegistryToNeon,
-  syncTaxonomyToNeon,
+  saveGeneratedExamToSupabase,
+  syncBlueprintsToSupabase,
+  syncRegistryToSupabase,
+  syncTaxonomyToSupabase,
   type PersistenceOutcome,
 } from "@/lib/server/modularStore";
 import type { ExamData, LevelId } from "@/types/exam";
@@ -90,17 +90,17 @@ export async function loadQuestionBankRegistry(): Promise<RegistrySnapshot> {
   return buildRegistryFromExams(sources);
 }
 
-/** Syncs controlled taxonomy, blueprints, and source metadata into Neon. */
-export async function syncModularCatalogToNeon(): Promise<{
+/** Syncs controlled taxonomy, blueprints, and source metadata into Supabase. */
+export async function syncModularCatalogToSupabase(): Promise<{
   taxonomy: PersistenceOutcome;
   blueprints: PersistenceOutcome;
   registry: PersistenceOutcome;
   summary: { sources: number; modules: number; questions: number };
 }> {
   const snapshot = await loadQuestionBankRegistry();
-  const taxonomy = await syncTaxonomyToNeon();
-  const blueprints = await syncBlueprintsToNeon(BUILTIN_BLUEPRINTS);
-  const registry = await syncRegistryToNeon(snapshot);
+  const taxonomy = await syncTaxonomyToSupabase();
+  const blueprints = await syncBlueprintsToSupabase(BUILTIN_BLUEPRINTS);
+  const registry = await syncRegistryToSupabase(snapshot);
 
   return {
     taxonomy,
@@ -114,7 +114,7 @@ export async function syncModularCatalogToNeon(): Promise<{
   };
 }
 
-/** Compiles a built-in blueprint and optionally persists the snapshot to Neon. */
+/** Compiles a built-in blueprint and optionally persists the snapshot to Supabase. */
 export async function compileAndPersistBlueprint(
   blueprintId: string,
   options: CompileOptions & { persist?: boolean } = {},
@@ -143,7 +143,7 @@ export async function compileAndPersistBlueprint(
   const persistence: PersistenceOutcome =
     options.persist === false
       ? { status: "unconfigured", detail: "Persistence skipped by request." }
-      : await saveGeneratedExamToNeon(compiled.instance);
+      : await saveGeneratedExamToSupabase(compiled.instance);
 
   return {
     ok: true,

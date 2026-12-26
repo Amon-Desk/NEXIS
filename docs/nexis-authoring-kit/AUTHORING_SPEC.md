@@ -101,6 +101,6 @@ npm run validate:exams
 # 3. Audit retroactive tagging & blueprint feasibility
 npm run audit:question-bank
 
-# 4. Sync approved registry to Neon (when NEON_DATABASE_URL is configured)
-npm run sync:neon
+# 4. Sync approved registry to Supabase (after applying supabase/migrations/20261226_modular_question_bank.sql)
+npm run sync:question-bank
 ```

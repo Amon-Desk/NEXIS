@@ -51,7 +51,7 @@ interface BlueprintEntry {
 
 interface QuestionBankPayload {
   canEditMetadata: boolean;
-  neonConfigured: boolean;
+  supabaseConfigured: boolean;
   coverage: ClassificationCoverageReport;
   taxonomy: TaxonomyNode[];
   questions: QuestionRow[];
@@ -235,7 +235,7 @@ export default function StudioQuestionBankPanel() {
       if (!res.ok || !json.ok) {
         setMetaFeedback(json.error ?? "Lưu metadata thất bại.");
       } else {
-        setMetaFeedback("Đã lưu metadata vào Neon.");
+        setMetaFeedback("Đã lưu metadata vào Supabase.");
       }
     } catch {
       setMetaFeedback("Lỗi kết nối khi lưu metadata.");
@@ -350,10 +350,10 @@ export default function StudioQuestionBankPanel() {
           </span>
           <span
             className={
-              data.neonConfigured ? swissTagSuccessClass : swissTagWarnClass
+              data.supabaseConfigured ? swissTagSuccessClass : swissTagWarnClass
             }
           >
-            {data.neonConfigured ? "Neon: Connected" : "Neon: Chưa cấu hình"}
+            {data.supabaseConfigured ? "Supabase: Connected" : "Supabase: Chưa cấu hình"}
           </span>
           <span
             className={
@@ -543,11 +543,11 @@ export default function StudioQuestionBankPanel() {
                   {data.canEditMetadata ? (
                     <button
                       type="button"
-                      disabled={savingMeta || !data.neonConfigured}
+                      disabled={savingMeta || !data.supabaseConfigured}
                       onClick={() => void handleSaveMetadata()}
                       className={`h-8 w-full border border-hub-accent bg-hub-accent px-3 font-mono text-xs font-semibold text-hub-accent-fg disabled:opacity-50 ${swissFocusRing}`}
                     >
-                      {savingMeta ? "Đang lưu..." : "Lưu metadata vào Neon"}
+                      {savingMeta ? "Đang lưu..." : "Lưu metadata vào Supabase"}
                     </button>
                   ) : (
                     <p className="border border-hub-border bg-hub-bg px-2.5 py-2 text-[11px] text-hub-muted">

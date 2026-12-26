@@ -10,9 +10,9 @@
     "test": "node --import ./tests/register-paths.mjs --test tests/*.test.ts",
     "validate:exams": "node scripts/validate-exams.mjs",
     "build:catalog": "node scripts/build-catalog.mjs",
-    "audit:question-bank": "node --import ./tests/register-paths.mjs scripts/audit-question-bank.ts",
-    "sync:neon": "node --import ./tests/register-paths.mjs scripts/sync-neon-registry.ts",
-    "import:exams": "node --import ./tests/register-paths.mjs scripts/import-exams.ts"
+    "audit:question-bank": "node --env-file-if-exists=.env.local --import ./tests/register-paths.mjs scripts/audit-question-bank.ts",
+    "sync:question-bank": "node --env-file-if-exists=.env.local --import ./tests/register-paths.mjs scripts/sync-question-bank.ts",
+    "import:exams": "node --env-file-if-exists=.env.local --import ./tests/register-paths.mjs scripts/import-exams.ts"
   },
   "dependencies": {
     "next": "16.5.3",

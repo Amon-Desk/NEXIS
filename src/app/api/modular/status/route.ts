@@ -3,23 +3,26 @@ import { BUILTIN_BLUEPRINTS } from "@/lib/modular/blueprints";
 import { summarizeRegistry } from "@/lib/modular/registry";
 import { CONTROLLED_TAXONOMY } from "@/lib/modular/taxonomy";
 import { loadQuestionBankRegistry } from "@/lib/server/modularRuntime";
-import { isNeonConfigured } from "@/lib/server/neon";
+import { isSupabaseConfigured } from "@/lib/server/supabase";
 
 /**
  * Returns the operational status of the Modular Exam Architecture,
- * Controlled Taxonomy, Question Bank registry, and Neon persistence.
+ * Controlled Taxonomy, Question Bank registry, and Supabase persistence.
  * Never exposes database URLs or credentials.
  */
 export async function GET() {
   const registry = await loadQuestionBankRegistry();
   const audit = summarizeRegistry(registry);
-  const neonConfigured = isNeonConfigured();
+  const supabaseConfigured = isSupabaseConfigured();
 
   return NextResponse.json({
-    neon: {
-      configured: neonConfigured,
-      requiredEnv: neonConfigured ? [] : ["NEON_DATABASE_URL"],
-      migrationFile: "neon/migrations/001_modular_question_bank.sql",
+    database: {
+      provider: "supabase",
+      configured: supabaseConfigured,
+      requiredEnv: supabaseConfigured
+        ? []
+        : ["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"],
+      migrationFile: "supabase/migrations/20261226_modular_question_bank.sql",
     },
     taxonomy: {
       nodeCount: CONTROLLED_TAXONOMY.length,

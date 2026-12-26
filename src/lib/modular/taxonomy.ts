@@ -6,7 +6,7 @@
  * Uncontrolled or ad-hoc tags are rejected by validation.
  *
  * To expand the taxonomy without rewriting application logic, register new
- * nodes here (and insert them into Neon's `taxonomy_nodes` table).
+ * nodes here (and sync them into Supabase's `taxonomy_nodes` table).
  */
 
 export type TaxonomyDomain =

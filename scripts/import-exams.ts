@@ -12,7 +12,7 @@ import { tagExam } from "@/lib/modular/tagger";
 import { validateControlledTags } from "@/lib/modular/taxonomy";
 import { isExamDataShape } from "@/lib/modular/types";
 import { buildExamHealthReport } from "@/lib/pipeline/healthReport";
-import { syncModularCatalogToNeon } from "@/lib/server/modularRuntime";
+import { syncModularCatalogToSupabase } from "@/lib/server/modularRuntime";
 import type { ExamData } from "@/types/exam";
 
 const SAFE_EXAM_ID = /^[a-z0-9][a-z0-9_-]*$/i;
@@ -145,12 +145,12 @@ async function main() {
   const args = process.argv.slice(2);
   const overwrite = args.includes("--overwrite");
   const dryRun = args.includes("--dry-run");
-  const syncNeon = args.includes("--sync-neon");
+  const syncDb = args.includes("--sync-db");
   const target = args.find((a) => !a.startsWith("--"));
 
   if (!target) {
     console.error(
-      "Usage: npm run import:exams -- <file-or-dir> [--dry-run] [--overwrite] [--sync-neon]",
+      "Usage: npm run import:exams -- <file-or-dir> [--dry-run] [--overwrite] [--sync-db]",
     );
     process.exitCode = 1;
     return;
@@ -283,12 +283,12 @@ async function main() {
     });
   }
 
-  // 7. Optional Neon sync
-  if (!dryRun && syncNeon && importedCount > 0) {
-    console.log("\nSynchronizing registry to Neon...");
-    const syncRes = await syncModularCatalogToNeon();
+  // 7. Optional Supabase sync
+  if (!dryRun && syncDb && importedCount > 0) {
+    console.log("\nSynchronizing registry to Supabase...");
+    const syncRes = await syncModularCatalogToSupabase();
     console.log(
-      `Neon sync: taxonomy=${syncRes.taxonomy.status}, blueprints=${syncRes.blueprints.status}, registry=${syncRes.registry.status}`,
+      `Supabase sync: taxonomy=${syncRes.taxonomy.status}, blueprints=${syncRes.blueprints.status}, registry=${syncRes.registry.status}`,
     );
   }
 

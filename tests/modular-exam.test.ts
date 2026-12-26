@@ -21,7 +21,7 @@ import {
 import type { ExamBlueprint } from "@/lib/modular/types";
 import { numberQuestions } from "@/lib/partLayout";
 import { loadQuestionBankRegistry } from "@/lib/server/modularRuntime";
-import { NeonError, resolveNeonHttpEndpoint } from "@/lib/server/neon";
+import { isSupabaseConfigured } from "@/lib/server/supabase";
 
 test("Controlled taxonomy rejects uncontrolled tags and expands nested grammar hierarchy", () => {
   const result = validateControlledTags([
@@ -42,23 +42,8 @@ test("Controlled taxonomy rejects uncontrolled tags and expands nested grammar h
   ]);
 });
 
-test("Neon HTTP endpoint resolver validates connection URLs and guards missing config", () => {
-  const resolved = resolveNeonHttpEndpoint(
-    "postgresql://user:secret@ep-cool-river-123456.us-east-2.aws.neon.tech/neondb?sslmode=require",
-  );
-  assert.equal(
-    resolved.endpointUrl,
-    "https://ep-cool-river-123456.us-east-2.aws.neon.tech/sql",
-  );
-
-  assert.throws(
-    () => resolveNeonHttpEndpoint(""),
-    (err: unknown) => err instanceof NeonError && err.code === "NEON_UNCONFIGURED",
-  );
-  assert.throws(
-    () => resolveNeonHttpEndpoint("http://not-postgres.example.com/db"),
-    (err: unknown) => err instanceof NeonError && err.code === "NEON_INVALID_URL",
-  );
+test("Supabase modular persistence reuses existing server-side Supabase configuration check", () => {
+  assert.equal(typeof isSupabaseConfigured(), "boolean");
 });
 
 test("Retroactive tagging indexes all bundled exams with controlled taxonomy and accurate composition modes", async () => {

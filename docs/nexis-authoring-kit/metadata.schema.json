@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://nexis.local/schemas/metadata.schema.json",
   "title": "NEXIS Companion Metadata & Registry Classification Schema",
-  "description": "Distinguishes optional author-provided classification suggestions (*.meta.json) from curator-verified Neon registry metadata. Author suggestions are never auto-verified during import.",
+  "description": "Distinguishes optional author-provided classification suggestions (*.meta.json) from curator-verified Supabase registry metadata. Author suggestions are never auto-verified during import.",
   "type": "object",
   "required": ["examId", "level", "metadataKind"],
   "additionalProperties": false,
@@ -10,7 +10,7 @@
     "metadataKind": {
       "type": "string",
       "enum": ["author_suggestion", "verified_registry_export"],
-      "description": "External AI models MUST always emit 'author_suggestion'. Only NEXIS curators/Neon produce 'verified_registry_export'."
+      "description": "External AI models MUST always emit 'author_suggestion'. Only NEXIS curators/Supabase produce 'verified_registry_export'."
     },
     "examId": {
       "type": "string",
@@ -84,7 +84,7 @@
         "notes": { "type": "string" },
         "registryStatus": {
           "$ref": "#/$defs/MetadataAuditStatus",
-          "description": "Read-only when exported from Neon; ignored on import of author_suggestion."
+          "description": "Read-only when exported from Supabase; ignored on import of author_suggestion."
         },
         "verifiedBy": { "type": ["string", "null"] },
         "verifiedAt": { "type": ["string", "null"], "format": "date-time" }
