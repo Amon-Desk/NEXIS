@@ -254,11 +254,17 @@ export function SelectChoiceRow({
         className={`${inputClass} shrink-0 sm:w-56`}
       >
         <option value="">— Choose —</option>
-        {question.options.map((option, index) => (
-          <option key={option.id} value={option.id}>
-            {LETTERS[index] ?? index + 1}. {option.text || option.id}
-          </option>
-        ))}
+        {question.options.map((option, index) => {
+          const letter = LETTERS[index] ?? String(index + 1);
+          const rawText = (option.text || option.id).trim();
+          const showText =
+            rawText.length > 0 && rawText.toUpperCase() !== letter.toUpperCase();
+          return (
+            <option key={option.id} value={option.id}>
+              {showText ? `${letter}. ${rawText}` : letter}
+            </option>
+          );
+        })}
       </select>
     </li>
   );
@@ -509,11 +515,14 @@ export function PictureMcqRow({
                 <span>{letter}</span>
                 {selected && <CheckIcon />}
               </span>
-              {!hasPicture && !optionImage && option.text && (
-                <span className="font-sans text-sm font-medium text-hub-text">
-                  {option.text}
-                </span>
-              )}
+              {!hasPicture &&
+                !optionImage &&
+                option.text &&
+                option.text.trim().toUpperCase() !== letter.toUpperCase() && (
+                  <span className="font-sans text-sm font-medium text-hub-text">
+                    {option.text}
+                  </span>
+                )}
             </button>
           );
         })}
