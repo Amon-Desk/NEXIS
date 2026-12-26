@@ -1,6 +1,11 @@
 "use client";
 
-import { swissFocusRing, swissTdClass } from "@/components/ui/swissStyles";
+import {
+  swissFocusRing,
+  swissTagClass,
+  swissTagSuccessClass,
+  swissTdClass,
+} from "@/components/ui/swissStyles";
 import {
   formatDuration,
   formatPercentage,
@@ -16,6 +21,9 @@ interface StudioResultRowProps {
   onToggleDetails: (id: string) => void;
 }
 
+/** Semantic Pending Yellow tag, clearly distinguishable in both Certificate and School themes. */
+const PENDING_TAG_CLASS = `${swissTagClass} border-yellow-400/75 bg-yellow-400/15 text-yellow-200`;
+
 /** One submission row of the Teacher Studio results table. */
 export default function StudioResultRow({
   row,
@@ -24,6 +32,13 @@ export default function StudioResultRow({
   expanded,
   onToggleDetails,
 }: StudioResultRowProps) {
+  const pendingCount = Number(row.pending_manual_count) || 0;
+  const isPending = row.grading_status === "pending_manual" || pendingCount > 0;
+  const hasManualGrades =
+    !isPending &&
+    row.manual_score !== null &&
+    row.manual_score !== undefined;
+
   return (
     <tr
       className={`transition-colors duration-150 ${
@@ -46,18 +61,35 @@ export default function StudioResultRow({
         )}
       </td>
       <td className={`${swissTdClass} text-hub-muted`}>
-        {row.exam_title ?? row.exam_id}
+        <div className="flex flex-wrap items-center gap-2">
+          <span>{row.exam_title ?? row.exam_id}</span>
+          {isPending && (
+            <span className={PENDING_TAG_CLASS}>
+              Chờ chấm{pendingCount > 0 ? ` (${pendingCount})` : ""}
+            </span>
+          )}
+          {hasManualGrades && (
+            <span className={swissTagSuccessClass}>Đã chấm</span>
+          )}
+        </div>
       </td>
       <td className={`${swissTdClass} whitespace-nowrap`}>
-        <span className="font-mono font-semibold tabular-nums text-hub-text">
-          {row.score}
-        </span>
-        <span className="font-mono text-hub-muted tabular-nums">
-          /{row.total_questions}
-        </span>
-        <span className="ml-2 font-mono text-xs text-hub-accent tabular-nums">
-          {formatPercentage(row)}
-        </span>
+        <div>
+          <span className="font-mono font-semibold tabular-nums text-hub-text">
+            {row.score}
+          </span>
+          <span className="font-mono text-hub-muted tabular-nums">
+            /{row.total_questions}
+          </span>
+          <span className="ml-2 font-mono text-xs text-hub-accent tabular-nums">
+            {formatPercentage(row)}
+          </span>
+        </div>
+        {hasManualGrades && row.manual_total === null && (
+          <p className="mt-0.5 font-mono text-[11px] text-emerald-300 tabular-nums">
+            Tự luận: {row.manual_score}
+          </p>
+        )}
       </td>
       <td
         className={`${swissTdClass} font-mono text-xs whitespace-nowrap text-hub-muted tabular-nums`}
@@ -74,9 +106,17 @@ export default function StudioResultRow({
           type="button"
           onClick={() => onToggleDetails(row.id)}
           aria-expanded={expanded}
-          className={`min-h-[32px] rounded-[2px] border border-hub-border bg-hub-surface px-3 font-mono text-[10px] tracking-[0.1em] text-hub-text uppercase transition-colors duration-150 hover:border-hub-accent hover:text-hub-accent ${swissFocusRing}`}
+          className={`min-h-[32px] rounded-[2px] border px-3 font-mono text-[10px] tracking-[0.1em] uppercase transition-colors duration-150 ${swissFocusRing} ${
+            isPending
+              ? "border-yellow-400/70 bg-yellow-400/10 text-yellow-200 hover:bg-yellow-400/20"
+              : "border-hub-border bg-hub-surface text-hub-text hover:border-hub-accent hover:text-hub-accent"
+          }`}
         >
-          {expanded ? "Ẩn đáp án" : "Xem đáp án"}
+          {expanded
+            ? "Ẩn chi tiết"
+            : isPending
+              ? "Chấm bài"
+              : "Xem đáp án"}
         </button>
       </td>
     </tr>

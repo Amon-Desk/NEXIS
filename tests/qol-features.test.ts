@@ -213,6 +213,7 @@ test("buildRankedAnswerReview returns student responses and status only, strippi
     partId: "p1",
     partTitle: "Part 1",
     isCorrect: true,
+    status: "correct",
     userAnswer: "4",
   });
   assert.deepEqual(rankedReview[1], {
@@ -221,6 +222,7 @@ test("buildRankedAnswerReview returns student responses and status only, strippi
     partId: "p1",
     partTitle: "Part 1",
     isCorrect: false,
+    status: "incorrect",
     userAnswer: "Lyon",
   });
 

@@ -431,7 +431,10 @@ test("Regression fixture: KET 1 (2020) Test 1 (ket1-01) health report, progress 
   const perfect = buildPerfectAnswers(exam);
   assert.equal(countAnswered(exam, perfect), 57);
   const graded = gradeExam(exam, perfect);
-  assert.equal(graded.score, 57);
-  assert.equal(graded.total, 57);
+  // 55 objective questions auto-graded + 2 writing tasks (rw-p6-q1, rw-p7-q1) pending manual grading
+  assert.equal(graded.objectiveScore, 55);
+  assert.equal(graded.objectiveTotal, 55);
+  assert.equal(graded.pendingManualCount, 2);
+  assert.equal(graded.hasPendingManual, true);
   assert.equal(graded.wrongQuestions, "");
 });

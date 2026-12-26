@@ -5,6 +5,7 @@ import {
   verifyRankedSessionToken,
   verifySubmissionToken,
 } from "@/lib/server/auth";
+import { loadAllAuthoritativeExams } from "@/lib/server/modularRuntime";
 import {
   markGeneratedExamSubmitted,
   readGeneratedExamRecordFromSupabase,
@@ -35,7 +36,7 @@ import type { SubmitPayload, UserAnswersMap } from "@/types/exam";
 const TEACHER_MISMATCH_ERROR =
   "Không tìm thấy giáo viên hoặc tài khoản giáo viên không còn hoạt động. Hỏi giáo viên mã nộp bài mới.";
 const RANKED_SESSION_ERROR =
-  "Phiên thi xếp hạng không hợp lệ hoặc đã hết hạn. Vui lòng bắt đầu phiên thi mới từ trang chủ.";
+  "Phiên thi mô phỏng không hợp lệ hoặc đã hết hạn. Vui lòng bắt đầu phiên thi mới từ trang chủ.";
 
 /** Validated `result` object posted by the exam room. */
 interface SubmissionFields {
@@ -121,6 +122,7 @@ function buildClientSubmissionId(
 function buildSheetPayload(
   teacher: TeacherTarget,
   fields: SubmissionFields,
+  clientSubmissionId?: string,
 ): SubmitPayload {
   return {
     timestamp: fields.timestamp,
@@ -133,6 +135,9 @@ function buildSheetPayload(
     total: fields.total,
     durationSec: fields.durationSec,
     wrongQuestions: fields.wrongQuestions,
+    ...(clientSubmissionId ? { clientSubmissionId } : {}),
+    gradingStatus: "finalized",
+    action: "upsert_result",
     ...(teacher.sheets_worksheet_name
       ? { sheetName: teacher.sheets_worksheet_name }
       : {}),
@@ -178,6 +183,10 @@ interface ExistingRankedRow {
   blueprint_id: string | null;
   blueprint_version: number | null;
   answers_json: unknown;
+  grading_status?: "finalized" | "pending_manual" | null;
+  objective_score?: number | null;
+  objective_total?: number | null;
+  pending_manual_count?: number | null;
 }
 
 async function handleRankedSubmission(
@@ -231,7 +240,7 @@ async function handleRankedSubmission(
   // existing authoritative result and can never alter the official score.
   const existingRows = await supabaseRequest<ExistingRankedRow[]>({
     method: "GET",
-    path: `exam_results?select=id,score,total_questions,percentage,duration_seconds,submitted_at,blueprint_id,blueprint_version,answers_json&generated_exam_id=eq.${encodeURIComponent(token.generatedId)}&is_ranked=eq.true&limit=1`,
+    path: `exam_results?select=id,score,total_questions,percentage,duration_seconds,submitted_at,blueprint_id,blueprint_version,answers_json,grading_status,objective_score,objective_total,pending_manual_count&generated_exam_id=eq.${encodeURIComponent(token.generatedId)}&is_ranked=eq.true&limit=1`,
   });
   const existing = existingRows?.[0];
   if (existing) {
@@ -245,16 +254,31 @@ async function handleRankedSubmission(
           : 0;
     const storedAnswers = (asPlainObject(existing.answers_json) ??
       {}) as UserAnswersMap;
+    const existingPendingCount = Number(existing.pending_manual_count) || 0;
+    const existingStatus =
+      existing.grading_status === "pending_manual" || existingPendingCount > 0
+        ? "pending_manual"
+        : "finalized";
     const verifiedResult: VerifiedRankedResult = {
       generatedId: token.generatedId,
       blueprintId: existing.blueprint_id ?? record.blueprint_id,
       blueprintVersion: existing.blueprint_version ?? record.blueprint_version,
       score,
       total,
+      objectiveScore:
+        existing.objective_score !== null && existing.objective_score !== undefined
+          ? Number(existing.objective_score)
+          : score,
+      objectiveTotal:
+        existing.objective_total !== null && existing.objective_total !== undefined
+          ? Number(existing.objective_total)
+          : total,
+      pendingManualCount: existingPendingCount,
+      gradingStatus: existingStatus,
       percentage,
       durationSec: Number(existing.duration_seconds) || 0,
       submittedAt: existing.submitted_at,
-      rankedEligible: true,
+      rankedEligible: existingStatus === "finalized",
       review: buildRankedAnswerReview(record.resolved_exam, storedAnswers),
     };
     const webhookUrl = teacher.sheets_webhook_url?.trim() ?? "";
@@ -262,7 +286,7 @@ async function handleRankedSubmission(
       ok: true,
       savedToStudio: true,
       sheetsConfigured: Boolean(webhookUrl),
-      sentToSheets: Boolean(webhookUrl),
+      sentToSheets: Boolean(webhookUrl) && existingStatus === "finalized",
       verifiedResult,
     };
     return Response.json(resp);
@@ -297,6 +321,7 @@ async function handleRankedSubmission(
     studentClass: token.studentClass,
   });
 
+  const gradingStatus = grade.hasPendingManual ? "pending_manual" : "finalized";
   const clientSubmissionId = `ranked-${token.generatedId}`;
   const inserted = await supabaseRequest<ExistingRankedRow[]>({
     method: "POST",
@@ -324,6 +349,12 @@ async function handleRankedSubmission(
       blueprint_version: record.blueprint_version,
       provenance: record.provenance ?? null,
       ranked_student_key: rankedStudentKey,
+      grading_status: gradingStatus,
+      objective_score: grade.objectiveScore,
+      objective_total: grade.objectiveTotal,
+      pending_manual_count: grade.pendingManualCount,
+      manual_grades_json: {},
+      grading_history_json: [],
     },
   });
 
@@ -340,10 +371,14 @@ async function handleRankedSubmission(
     blueprintVersion: record.blueprint_version,
     score: grade.score,
     total: Math.round(grade.total),
+    objectiveScore: grade.objectiveScore,
+    objectiveTotal: grade.objectiveTotal,
+    pendingManualCount: grade.pendingManualCount,
+    gradingStatus,
     percentage,
     durationSec: elapsedSec,
     submittedAt,
-    rankedEligible: true,
+    rankedEligible: gradingStatus === "finalized",
     review: buildRankedAnswerReview(record.resolved_exam, answers),
   };
 
@@ -362,11 +397,13 @@ async function handleRankedSubmission(
   };
 
   const webhookUrl = teacher.sheets_webhook_url?.trim() ?? "";
-  if (!webhookUrl) {
+  // Defer Sheets sync while subjective tasks are pending manual grading so
+  // Sheets receives only the finalized result without duplicate rows.
+  if (!webhookUrl || gradingStatus === "pending_manual") {
     const saved: SubmitResponse = {
       ok: true,
       savedToStudio: true,
-      sheetsConfigured: false,
+      sheetsConfigured: Boolean(webhookUrl),
       sentToSheets: false,
       verifiedResult,
     };
@@ -375,8 +412,19 @@ async function handleRankedSubmission(
 
   const sheets = await forwardToSheets(
     webhookUrl,
-    buildSheetPayload(teacher, sheetFields),
+    buildSheetPayload(teacher, sheetFields, clientSubmissionId),
   );
+  if (sheets.sent && persistedRow?.id) {
+    await supabaseRequest({
+      method: "PATCH",
+      path: `exam_results?id=eq.${encodeURIComponent(persistedRow.id)}`,
+      prefer: "return=minimal",
+      body: {
+        sheets_synced_at: new Date().toISOString(),
+        sheets_sync_count: 1,
+      },
+    }).catch(() => {});
+  }
   const response: SubmitResponse = {
     ok: true,
     savedToStudio: true,
@@ -415,42 +463,85 @@ export async function POST(request: Request) {
       return Response.json(mismatch, { status: 404 });
     }
 
+    // Check authoritative fixed exam for subjective tasks when available so
+    // pending manual grading states are recorded accurately on fixed submissions too.
+    let fixedGradingStatus: "finalized" | "pending_manual" = "finalized";
+    let fixedObjectiveScore = fields.score;
+    let fixedObjectiveTotal = Math.round(fields.total);
+    let fixedPendingCount = 0;
+    let fixedWrongQuestions = fields.wrongQuestions;
+
+    if (fields.answers) {
+      try {
+        const allExams = await loadAllAuthoritativeExams();
+        const matched = allExams.find(
+          (entry) =>
+            entry.exam.id === fields.examId ||
+            `${entry.exam.level}/${entry.exam.id}` === fields.examId,
+        );
+        if (matched) {
+          const computed = gradeExam(
+            matched.exam,
+            fields.answers as UserAnswersMap,
+          );
+          fixedObjectiveScore = computed.objectiveScore;
+          fixedObjectiveTotal = Math.round(computed.objectiveTotal);
+          fixedPendingCount = computed.pendingManualCount;
+          fixedGradingStatus = computed.hasPendingManual
+            ? "pending_manual"
+            : "finalized";
+          fixedWrongQuestions = computed.wrongQuestions;
+        }
+      } catch {
+        // Non-fatal: fall back to posted objective counts.
+      }
+    }
+
+    const effectiveScore = fixedObjectiveScore;
+    const effectiveTotal = fixedObjectiveTotal;
     const percentage =
-      fields.total > 0
-        ? Math.round((fields.score / fields.total) * 10000) / 100
+      effectiveTotal > 0
+        ? Math.round((effectiveScore / effectiveTotal) * 10000) / 100
         : null;
     const overrideId = normalizeText(body.clientSubmissionId, 128);
+    const clientSubmissionId = buildClientSubmissionId(
+      teacher.id,
+      fields,
+      overrideId,
+    );
 
-    await supabaseRequest<unknown>({
+    const insertedFixed = await supabaseRequest<Array<{ id: string }>>({
       method: "POST",
       path: "exam_results?on_conflict=client_submission_id",
       prefer: "return=representation,resolution=ignore-duplicates",
       body: {
         teacher_id: teacher.id,
-        client_submission_id: buildClientSubmissionId(
-          teacher.id,
-          fields,
-          overrideId,
-        ),
+        client_submission_id: clientSubmissionId,
         exam_id: fields.examId,
         exam_title: fields.examTitle || null,
         student_name: fields.studentName,
         student_class: fields.className || null,
-        score: fields.score,
-        total_questions: Math.round(fields.total),
+        score: effectiveScore,
+        total_questions: effectiveTotal,
         percentage,
         duration_seconds: fields.durationSec,
         answers_json: fields.answers,
         submitted_at: fields.timestamp,
+        grading_status: fixedGradingStatus,
+        objective_score: fixedObjectiveScore,
+        objective_total: fixedObjectiveTotal,
+        pending_manual_count: fixedPendingCount,
+        manual_grades_json: {},
+        grading_history_json: [],
       },
     });
 
     const webhookUrl = teacher.sheets_webhook_url?.trim() ?? "";
-    if (!webhookUrl) {
+    if (!webhookUrl || fixedGradingStatus === "pending_manual") {
       const saved: SubmitResponse = {
         ok: true,
         savedToStudio: true,
-        sheetsConfigured: false,
+        sheetsConfigured: Boolean(webhookUrl),
         sentToSheets: false,
       };
       return Response.json(saved);
@@ -459,8 +550,28 @@ export async function POST(request: Request) {
     // A Sheets failure must never discard a submission saved to Studio.
     const sheets = await forwardToSheets(
       webhookUrl,
-      buildSheetPayload(teacher, fields),
+      buildSheetPayload(
+        teacher,
+        {
+          ...fields,
+          score: effectiveScore,
+          total: effectiveTotal,
+          wrongQuestions: fixedWrongQuestions,
+        },
+        clientSubmissionId,
+      ),
     );
+    if (sheets.sent && insertedFixed?.[0]?.id) {
+      await supabaseRequest({
+        method: "PATCH",
+        path: `exam_results?id=eq.${encodeURIComponent(insertedFixed[0].id)}`,
+        prefer: "return=minimal",
+        body: {
+          sheets_synced_at: new Date().toISOString(),
+          sheets_sync_count: 1,
+        },
+      }).catch(() => {});
+    }
     const response: SubmitResponse = {
       ok: true,
       savedToStudio: true,

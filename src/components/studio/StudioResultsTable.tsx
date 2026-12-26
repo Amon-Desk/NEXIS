@@ -26,6 +26,8 @@ interface StudioResultsTableProps {
   error: string;
   /** Called with the ids that were deleted on the server. */
   onDeleted: (ids: string[]) => void;
+  /** Called when a result row is updated (e.g. after manual grading). */
+  onUpdated?: (updated: ExamResultRow) => void;
 }
 
 /** Submitted results table with search, selection and bulk deletion. */
@@ -33,6 +35,7 @@ export default function StudioResultsTable({
   results,
   error,
   onDeleted,
+  onUpdated,
 }: StudioResultsTableProps) {
   const [query, setQuery] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -202,7 +205,10 @@ export default function StudioResultsTable({
                     {expanded && (
                       <tr>
                         <td colSpan={7} className={`${swissTdClass} p-0`}>
-                          <StudioSubmissionDetail row={row} />
+                          <StudioSubmissionDetail
+                            row={row}
+                            onRowUpdated={onUpdated}
+                          />
                         </td>
                       </tr>
                     )}

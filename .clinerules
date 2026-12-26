@@ -35,16 +35,36 @@
 - Always guard `localStorage` and `window` access for SSR safety.
 
 ## Validation & Terminal Rules
-- Always verify changes with `npx tsc --noEmit` before finishing.
-- Do NOT run `npm run build` or `npm run lint` unless explicitly asked; run `npx tsc --noEmit` only.
+- Always verify TypeScript/code changes with `npx tsc --noEmit` before finishing.
+- Do NOT run `npm run build` or `npm run lint` unless explicitly asked; run `npx tsc --noEmit` only (plus exam pipeline scripts below when uploading exams).
 - Do NOT start background dev servers unless explicitly asked.
 - NEVER use `Start-Sleep` polling loops or redirect build logs into `.next/`.
 - On Windows PowerShell, keep commands simple and single-purpose.
 
 ## Project Speed Rules
 - File size limit: keep files under **700 lines** (do NOT over-split UI components, helpers, or styles into extra files).
-- Do NOT scan `node_modules`, `.next`, `.agents`, `work`, or `docs`.
+- Do NOT blindly scan `node_modules`, `.next`, `.agents`, `work`, or `docs`. Exception: open targeted files in `docs/nexis-authoring-kit/` and `work/<level>/manifests/` when authoring, importing, or compiling exams.
 - On Windows, if `replace_in_file` fails due to CRLF, use `write_to_file` directly. Never run PowerShell line-ending checks.
+
+## Exam Ingestion & Upload Workflow (Automate End-to-End)
+Minimize manual steps whenever uploading or converting exams. Never hand-write large exam JSONs or manually crop/upload assets when a script exists. Run the full pipeline automatically and only ask the user if source files are missing, answer keys are ambiguous, or YLE interactive coordinates (`image_pin_matching` / `image_color_drop`) need visual placement in Studio.
+
+### Flow A — Certificate Books (PDF + Audio + Answer Key in `raw images/`)
+1. **PDF-First Export + Manifest:** Adapt `scripts/export-ket-pages.py` or `scripts/export-ielts19-pages.py` to export clean per-part page JPGs (`public/<level>/<examId>/pages/`), copy audio (`public/<level>/<examId>/audio/`), and emit `work/<level>/manifests/<examId>.manifest.json`. Use `part.imagePaths` for multi-page spreads (`DualPaneLayout` activates automatically) and `optionStyle: "long_form_writing"` (or manual-grading `acceptedAnswers`) for long-form writing tasks.
+2. **Upload & Verify R2:** Run `node scripts/upload-r2.mjs --bucket nexis-media --manifest-dir work/<level>/manifests --verify` so all assets are uploaded and marked `verified: true` in the manifest.
+3. **Deterministic Compile:** Adapt `scripts/compile-ket.mjs` (using `compileExam` + Golden Templates in `src/lib/pipeline/templates.ts`) or `scripts/compile-ielts19.mjs` to compile the answer key + verified manifest directly into `data/exams/<level>/<id>.json`.
+4. **Auto-Finalize (run in order):**
+   - `npm run build:catalog`
+   - `npm run validate:exams`
+   - `npm run audit:question-bank`
+   - `npm run sync:question-bank` (skip only if `.env.local` has no Supabase keys)
+
+### Flow B — School Exams & Pre-Authored JSONs (`ExamData` + optional `.meta.json`)
+1. **Single Source of Truth:** `ExamData` JSON is canonical; do not create standalone module metadata beforehand. Follow `docs/nexis-authoring-kit/AUTHORING_SPEC.md`, `exam.schema.json`, `metadata.schema.json`, and `taxonomy.json` (strictly use existing taxonomy IDs; never fabricate media or coordinates).
+2. **One-Command Batch Import (auto-validates, auto-tags modules, rebuilds catalog, syncs DB):**
+   - Dry run: `npm run import:exams -- <file-or-dir> --dry-run`
+   - Commit import: `npm run import:exams -- <file-or-dir> --sync-db` (add `--overwrite` only if replacing existing exams)
+3. **Final Checks:** Run `npm run validate:exams` and `npm run audit:question-bank`.
 
 ## File Map (open ONLY what you need)
 - Layout tokens: `src/app/globals.css`

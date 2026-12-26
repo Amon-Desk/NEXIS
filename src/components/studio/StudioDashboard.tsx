@@ -320,6 +320,12 @@ export default function StudioDashboard() {
     );
   }
 
+  function handleResultUpdated(updated: ExamResultRow) {
+    setResults((previous) =>
+      previous.map((row) => (row.id === updated.id ? updated : row)),
+    );
+  }
+
   if (loadState.phase === "loading") {
     return (
       <div
@@ -499,6 +505,7 @@ export default function StudioDashboard() {
               results={scopedResults}
               error={resultsError}
               onDeleted={handleResultsDeleted}
+              onUpdated={handleResultUpdated}
             />
           </div>
         ) : activeTab === "exams" ? (

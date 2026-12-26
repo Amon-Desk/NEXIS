@@ -44,10 +44,12 @@ export function buildPinReview(
   return scorablePinLabels(question).map((label, index) => {
     const expectedTarget = question.answers[label.id];
     const givenTarget = given[label.id];
+    const correct = Boolean(expectedTarget) && givenTarget === expectedTarget;
     return {
       id: `${question.id}:${label.id}`,
       number: question.number + index,
-      isCorrect: Boolean(expectedTarget) && givenTarget === expectedTarget,
+      isCorrect: correct,
+      status: !givenTarget ? "unanswered" : correct ? "correct" : "incorrect",
       userAnswer: `${label.text} → ${targetDescription(question, givenTarget)}`,
       correctAnswer: `${label.text} → ${targetDescription(question, expectedTarget)}`,
     };
@@ -111,11 +113,20 @@ export function buildColorReview(
   return scorableColorZones(question).map((zone, index) => {
     const note = options.showZoneNotes ? zone.note?.trim() : "";
     const zoneName = note || `Vùng ${index + 1}`;
+    const zoneGiven = given[zone.id];
+    const givenText = describeGiven(question, zoneGiven);
+    const correct = isZoneCorrect(zone, zoneGiven);
     return {
       id: `${question.id}:${zone.id}`,
       number: question.number + index,
-      isCorrect: isZoneCorrect(zone, given[zone.id]),
-      userAnswer: `${zoneName}: ${describeGiven(question, given[zone.id])}`,
+      isCorrect: correct,
+      status:
+        givenText === NOT_ANSWERED
+          ? "unanswered"
+          : correct
+            ? "correct"
+            : "incorrect",
+      userAnswer: `${zoneName}: ${givenText}`,
       correctAnswer: `${zoneName}: ${describeAccepted(question, zone)}`,
     };
   });
