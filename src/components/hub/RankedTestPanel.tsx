@@ -1,7 +1,16 @@
 "use client";
 
-import type { SimulacrumAvailabilityState } from "@/lib/modular/types";
+import { useState } from "react";
+import type {
+  SimulacrumAvailabilityState,
+  SkillScope,
+} from "@/lib/modular/types";
 import SlideButton from "@/components/ui/SlideButton";
+import {
+  swissActiveControlClass,
+  swissInsetFocusRing,
+  swissSegmentedTrackClass,
+} from "@/components/ui/swissStyles";
 import { pad2 } from "@/lib/hubFormat";
 import { hubMonoClass, hubPanelClass } from "./hubStyles";
 import type { LeaderboardTarget } from "./useLeaderboard";
@@ -58,16 +67,41 @@ function ShuffleIcon() {
 
 /**
  * Primary SIMULACRUM ("Thi mô phỏng") call-to-action panel on the Hub.
- * Automatically inherits the active Hub selection (Certificate level or School
- * grade & semester), displays active Blueprint specs, and maps the 4-state
- * readiness machine cleanly with retry handling on network errors.
+ * - Inherits the active Hub selection (Certificate level or School grade & semester).
+ * - In Certificate mode only, exposes a compact skill scope selector derived
+ *   from the active blueprint (defaulting to Full Test).
+ * - Hidden in School mode (Full Test only).
  */
 export default function RankedTestPanel({
   target,
   scopeLabel,
 }: RankedTestPanelProps) {
-  const { status, data, retry } = useRankedAvailability(target);
+  const targetKey =
+    target.category === "school"
+      ? `school:${target.grade}:${target.semester}`
+      : `certificate:${target.level}`;
+  const [skillChoice, setSkillChoice] = useState<{
+    targetKey: string;
+    scope: SkillScope;
+  }>({ targetKey, scope: "full" });
+
+  const selectedSkillScope: SkillScope =
+    target.category === "certificate" && skillChoice.targetKey === targetKey
+      ? skillChoice.scope
+      : "full";
+
+  const { status, data, retry } = useRankedAvailability(
+    target,
+    selectedSkillScope,
+  );
   const blueprint = data?.blueprint ?? null;
+  const supportedSkillScopes =
+    target.category === "certificate"
+      ? (data?.supportedSkillScopes ?? [])
+      : [];
+  const showSkillSelector =
+    target.category === "certificate" && supportedSkillScopes.length > 1;
+
   const readinessState: SimulacrumAvailabilityState =
     data?.state ?? (data?.available ? "READY" : "DISABLED");
   const isAvailable = status === "ready" && readinessState === "READY";
@@ -82,7 +116,7 @@ export default function RankedTestPanel({
       ? `${blueprint.curriculum} · ${scopeLabel}`
       : scopeLabel;
 
-  const rankedHref = `/ranked?${buildRankedParams(target).toString()}`;
+  const rankedHref = `/ranked?${buildRankedParams(target, selectedSkillScope).toString()}`;
 
   return (
     <section
@@ -132,6 +166,37 @@ export default function RankedTestPanel({
             </p>
           )}
         </div>
+
+        {showSkillSelector && (
+          <div
+            role="group"
+            aria-label="Chọn phạm vi kỹ năng"
+            className={`${swissSegmentedTrackClass} flex w-full flex-wrap`}
+          >
+            {supportedSkillScopes.map((option, idx) => {
+              const active = selectedSkillScope === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() =>
+                    setSkillChoice({ targetKey, scope: option.id })
+                  }
+                  className={`min-h-[28px] flex-1 px-2 font-mono text-[10px] tracking-[0.06em] whitespace-nowrap uppercase transition-colors ${swissInsetFocusRing} ${
+                    idx > 0 ? "border-l border-hub-border" : ""
+                  } ${
+                    active
+                      ? swissActiveControlClass
+                      : "text-hub-muted hover:text-hub-text"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         <p className="text-xs leading-relaxed text-hub-muted">
           {isError

@@ -17,6 +17,8 @@ import {
   type QuestionGradingStatus,
 } from "@/lib/grading";
 import { examCode } from "@/lib/hubFormat";
+import { SKILL_SCOPE_LABELS } from "@/lib/modular/skillScopes";
+import type { SkillScope } from "@/lib/modular/types";
 import type { QuestionReview } from "@/lib/review";
 import type { SubmitStatus } from "@/lib/submit";
 import { formatTime } from "@/lib/time";
@@ -40,6 +42,7 @@ export interface AnonymousSimulationResult {
 
 interface RankedResultScreenProps {
   simulationMode: "anonymous" | "teacher";
+  skillScope?: SkillScope;
   exam: ExamData;
   studentName: string;
   className: string;
@@ -100,6 +103,7 @@ function statusBorderClass(status: QuestionGradingStatus): string {
  */
 export default function RankedResultScreen({
   simulationMode,
+  skillScope = "full",
   exam,
   studentName,
   className,
@@ -132,9 +136,13 @@ export default function RankedResultScreen({
   const pendingManualCount = verifiedResult?.pendingManualCount ?? 0;
   const hasPendingManual = !isAnonymous && pendingManualCount > 0;
 
+  const skillLabel = SKILL_SCOPE_LABELS[skillScope];
   const infoItems = isAnonymous
     ? [
         { label: "Chế độ", value: "SIMULACRUM · Tự luyện", mono: false },
+        ...(skillScope !== "full"
+          ? [{ label: "Phạm vi kỹ năng", value: skillLabel, mono: false }]
+          : []),
         { label: "Báo cáo giáo viên", value: "Không gửi", mono: false },
         {
           label: "Thời gian làm bài",
@@ -151,6 +159,9 @@ export default function RankedResultScreen({
       ]
     : [
         { label: "Chế độ", value: "SIMULACRUM · Giáo viên", mono: false },
+        ...(skillScope !== "full"
+          ? [{ label: "Phạm vi kỹ năng", value: skillLabel, mono: false }]
+          : []),
         { label: "Học sinh", value: studentName, mono: false },
         { label: "Lớp", value: className, mono: false },
         { label: "Giáo viên", value: teacherName, mono: false },

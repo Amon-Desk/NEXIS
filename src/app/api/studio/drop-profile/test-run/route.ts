@@ -10,7 +10,12 @@ import {
   resolveBlueprintReadinessState,
 } from "@/lib/modular/compiler";
 import {
+  deriveScopedBlueprint,
+  parseSkillScope,
+} from "@/lib/modular/skillScopes";
+import {
   buildDropProfileScopeKey,
+  type SkillScope,
   type SourceWeight,
   type TeacherDropProfileConfig,
 } from "@/lib/modular/types";
@@ -145,13 +150,27 @@ export async function POST(request: Request) {
     };
   }
 
+  const skillScope: SkillScope =
+    category === "school" ? "full" : parseSkillScope(body.skillScope);
+  const scopedBlueprint = deriveScopedBlueprint(blueprint, skillScope);
+  if (!scopedBlueprint) {
+    return Response.json(
+      {
+        ok: false,
+        teacherReadinessState: "INVALID_CONFIGURATION",
+        error: "Phạm vi kỹ năng này không được hỗ trợ cho khung đề đã chọn.",
+      },
+      { status: 400 },
+    );
+  }
+
   const feasibility = evaluateBlueprintFeasibility(
-    blueprint,
+    scopedBlueprint,
     registry,
     effectiveProfile,
   );
   const teacherReadinessState = resolveBlueprintReadinessState(
-    blueprint,
+    scopedBlueprint,
     feasibility,
     { persistenceAvailable, requireVerified: true },
   );
@@ -160,6 +179,7 @@ export async function POST(request: Request) {
   const requireVerifiedOnly = body.requireVerifiedOnly !== false;
   const compiled = compileExamFromBlueprint(blueprint, registry, {
     seed,
+    skillScope,
     requireVerifiedOnly,
     dropProfile: effectiveProfile,
   });
@@ -168,6 +188,7 @@ export async function POST(request: Request) {
     return Response.json(
       {
         ok: false,
+        skillScope,
         teacherReadinessState,
         feasibility,
         errors: compiled.errors,
@@ -179,6 +200,7 @@ export async function POST(request: Request) {
   return Response.json({
     ok: true,
     disposable: true,
+    skillScope,
     teacherReadinessState,
     feasibility,
     provenance: compiled.instance.provenance,

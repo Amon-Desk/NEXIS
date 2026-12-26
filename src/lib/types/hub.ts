@@ -1,4 +1,7 @@
-import type { SimulacrumAvailabilityState } from "@/lib/modular/types";
+import type {
+  SimulacrumAvailabilityState,
+  SkillScope,
+} from "@/lib/modular/types";
 
 /**
  * Shared types for the Hub exam catalog and its leaderboard panel.
@@ -31,6 +34,10 @@ export interface RankedAvailabilityResponse {
   available: boolean;
   /** Explicit 4-state readiness machine: DISABLED | INVALID_CONFIGURATION | INSUFFICIENT_CONTENT | READY. */
   state?: SimulacrumAvailabilityState;
+  /** Active skill scope evaluated by this response (always "full" for School). */
+  skillScope?: SkillScope;
+  /** Supported skill scopes derived from the active blueprint (Certificate only). */
+  supportedSkillScopes?: Array<{ id: SkillScope; label: string }>;
   reason?: string;
   missingRequirements?: string[];
   scopeLabel: string;

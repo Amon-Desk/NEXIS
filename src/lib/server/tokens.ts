@@ -1,4 +1,6 @@
 import crypto from "node:crypto";
+import { isSkillScope } from "@/lib/modular/skillScopes";
+import type { SkillScope } from "@/lib/modular/types";
 import { isUuid } from "@/lib/server/validation";
 
 export const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;
@@ -25,6 +27,7 @@ export interface RankedSessionTokenPayload {
   generatedId: string;
   blueprintId: string;
   blueprintVersion: number;
+  skillScope?: SkillScope;
   teacherId: string;
   studentName: string;
   studentClass: string;
@@ -39,6 +42,7 @@ export interface AnonymousSimulationTokenPayload {
   generatedId: string;
   blueprintId: string;
   blueprintVersion: number;
+  skillScope?: SkillScope;
   sessionMode: "practice";
   compositionMode: "generated";
   startedAt: string;
@@ -271,6 +275,7 @@ export function verifyRankedSessionToken(
       generatedId: p.generatedId,
       blueprintId: p.blueprintId,
       blueprintVersion: p.blueprintVersion,
+      ...(isSkillScope(p.skillScope) ? { skillScope: p.skillScope } : {}),
       teacherId: p.teacherId,
       studentName: p.studentName,
       studentClass: p.studentClass,
@@ -351,6 +356,7 @@ export function verifyAnonymousSimulationToken(
       generatedId: p.generatedId,
       blueprintId: p.blueprintId,
       blueprintVersion: p.blueprintVersion,
+      ...(isSkillScope(p.skillScope) ? { skillScope: p.skillScope } : {}),
       sessionMode: "practice",
       compositionMode: "generated",
       startedAt: p.startedAt,

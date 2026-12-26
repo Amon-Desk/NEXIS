@@ -6,6 +6,7 @@ import { cardClass, inputClass, labelClass } from "@/components/ui/styles";
 import { swissMonoClass } from "@/components/ui/swissStyles";
 import { LOBBY_FEEDBACK } from "@/lib/examLobby";
 import { pad2 } from "@/lib/hubFormat";
+import type { SkillScope } from "@/lib/modular/types";
 import type { RankedAvailabilityResponse } from "@/lib/types/hub";
 import type { PublicTeacher } from "@/lib/types/studio";
 import type { ExamData, ExamDraft, ExamTarget } from "@/types/exam";
@@ -30,22 +31,16 @@ interface RankedStartScreenProps {
   scope:
     | { category: "certificate"; level: string }
     | { category: "school"; grade: number; semester: number };
+  skillScope?: SkillScope;
   availability: RankedAvailabilityResponse;
   savedDraft: ExamDraft | null;
   onStart: (payload: RankedStartPayload) => void;
   onDiscardDraft: () => void;
 }
 
-/**
- * Dedicated Exam Simulation ("Thi mô phỏng") Lobby:
- * - All 3 fields blank -> Anonymous Exam Simulation (default verified pool, no teacher reporting).
- * - All 3 fields filled + valid submission code -> Teacher-Associated Exam Simulation
- *   (applies teacher's Drop Profile and submits to teacher reporting pipeline).
- * - Partial input (1–2 fields filled) -> blocked from starting.
- * - Supports resuming an active simulation draft without regenerating questions.
- */
 export default function RankedStartScreen({
   scope,
+  skillScope = "full",
   availability,
   savedDraft,
   onStart,
@@ -92,7 +87,7 @@ export default function RankedStartScreen({
                 grade: scope.grade,
                 semester: scope.semester,
               }
-            : { category: "certificate", level: scope.level }),
+            : { category: "certificate", level: scope.level, skillScope }),
           studentName: evaluation.trimmedName,
           className: evaluation.trimmedClass,
           reportCode: evaluation.trimmedCode,

@@ -11,6 +11,10 @@ import {
   resolveBlueprintReadinessState,
 } from "@/lib/modular/compiler";
 import {
+  getSupportedSkillScopesForBlueprint,
+  SKILL_SCOPE_LABELS,
+} from "@/lib/modular/skillScopes";
+import {
   buildDropProfileScopeKey,
   normalizeSourceWeight,
   type SimulacrumAvailabilityState,
@@ -175,6 +179,13 @@ async function buildDropProfilePayload(
         })
       : "DISABLED";
 
+  const supportedSkillScopes = blueprint
+    ? getSupportedSkillScopesForBlueprint(blueprint).map((id) => ({
+        id,
+        label: SKILL_SCOPE_LABELS[id],
+      }))
+    : [{ id: "full" as const, label: SKILL_SCOPE_LABELS.full }];
+
   return {
     scopeKey,
     scopeLabel: formatScopeLabel(scope),
@@ -190,6 +201,7 @@ async function buildDropProfilePayload(
           enabledForGeneration: blueprint.enabledForGeneration,
         }
       : null,
+    supportedSkillScopes,
     feasibility,
     teacherReadinessState,
   };

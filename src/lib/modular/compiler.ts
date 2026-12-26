@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { validateExamQuestions } from "@/lib/examValidate";
 import { questionPointCount } from "@/lib/imageScoring";
 import type { ExamData, ExamPart, Question } from "@/types/exam";
+import { deriveScopedBlueprint } from "./skillScopes";
 import { isListeningOrAudioPart } from "./tagger";
 import { isValidTaxonomyId } from "./taxonomy";
 import {
@@ -18,6 +19,7 @@ import {
   type QuestionBankRecord,
   type RegistrySnapshot,
   type SimulacrumAvailabilityState,
+  type SkillScope,
   type SourceWeight,
   type TeacherDropProfileConfig,
 } from "./types";
@@ -58,6 +60,11 @@ export interface CompileOptions {
    * applied only when sufficient alternative sources exist).
    */
   recentSourceExamIds?: readonly string[];
+  /**
+   * Optional Certificate-exclusive skill scope (e.g. `"listening"`, `"reading_writing"`).
+   * Defaults to `"full"`. Rejected if unsupported for the blueprint (including all School exams).
+   */
+  skillScope?: SkillScope;
 }
 
 export type CompileOutcome =
@@ -1080,6 +1087,17 @@ export function compileExamFromBlueprint(
   registry: RegistrySnapshot,
   options: CompileOptions = {},
 ): CompileOutcome {
+  const skillScope: SkillScope = options.skillScope ?? "full";
+  const effectiveBlueprint = deriveScopedBlueprint(blueprint, skillScope);
+  if (!effectiveBlueprint) {
+    return {
+      ok: false,
+      errors: [
+        `Skill scope "${skillScope}" is not supported for blueprint "${blueprint.blueprintId}".`,
+      ],
+    };
+  }
+
   const seed = options.seed ?? crypto.randomBytes(6).toString("hex");
   const requireVerifiedOnly = options.requireVerifiedOnly ?? false;
   const dropProfile = options.dropProfile ?? null;
@@ -1087,10 +1105,13 @@ export function compileExamFromBlueprint(
     options.recentSourceExamIds && options.recentSourceExamIds.length > 0
       ? new Set(options.recentSourceExamIds)
       : undefined;
-  const rng = createSeededRng(`${blueprint.blueprintId}:${blueprint.version}:${seed}`);
+  const rng = createSeededRng(
+    `${effectiveBlueprint.blueprintId}:${effectiveBlueprint.version}:${skillScope}:${seed}`,
+  );
+  const scopeSlug = skillScope === "full" ? "" : `-${skillScope.replace(/_/g, "-")}`;
   const generatedId =
     options.generatedId ??
-    `gen-${blueprint.blueprintId}-${seed.slice(0, 8).toLowerCase()}`;
+    `gen-${effectiveBlueprint.blueprintId}${scopeSlug}-${seed.slice(0, 8).toLowerCase()}`;
 
   const usedPaperModuleIds = new Set<string>();
   const usedModuleIds = new Set<string>();
@@ -1103,12 +1124,12 @@ export function compileExamFromBlueprint(
   let resolvedExamAudioPath: string | undefined;
   const errors: string[] = [];
 
-  for (const rule of blueprint.parts) {
+  for (const rule of effectiveBlueprint.parts) {
     const scope = resolveRuleScope(rule);
 
     if (scope === "paper") {
       const res = resolvePaperRule(
-        blueprint,
+        effectiveBlueprint,
         rule,
         registry,
         usedPaperModuleIds,
@@ -1135,7 +1156,7 @@ export function compileExamFromBlueprint(
       compiledParts.push(...res.parts);
     } else if (rule.compositionMode === "atomic") {
       const res = resolveAtomicRule(
-        blueprint,
+        effectiveBlueprint,
         rule,
         registry,
         usedModuleIds,
@@ -1155,7 +1176,7 @@ export function compileExamFromBlueprint(
       compiledParts.push(res.part);
     } else {
       const res = resolveComposableRule(
-        blueprint,
+        effectiveBlueprint,
         rule,
         registry,
         usedQuestionIds,
@@ -1190,18 +1211,19 @@ export function compileExamFromBlueprint(
 
   const resolvedExam: ExamData = {
     id: generatedId,
-    level: blueprint.level,
-    category: blueprint.category,
-    ...(blueprint.category === "school" && blueprint.grade
-      ? { grade: blueprint.grade }
+    level: effectiveBlueprint.level,
+    category: effectiveBlueprint.category,
+    ...(effectiveBlueprint.category === "school" && effectiveBlueprint.grade
+      ? { grade: effectiveBlueprint.grade }
       : {}),
-    ...(blueprint.category === "school" && blueprint.semester
-      ? { semester: blueprint.semester }
+    ...(effectiveBlueprint.category === "school" && effectiveBlueprint.semester
+      ? { semester: effectiveBlueprint.semester }
       : {}),
-    title: options.title ?? blueprint.title,
-    durationMin: blueprint.durationMin,
+    title: options.title ?? effectiveBlueprint.title,
+    durationMin: effectiveBlueprint.durationMin,
     ...(resolvedExamAudioPath ? { audioPath: resolvedExamAudioPath } : {}),
     status: "published",
+    ui: { skillScope },
     parts: compiledParts,
   };
 
@@ -1230,13 +1252,14 @@ export function compileExamFromBlueprint(
     ok: true,
     instance: {
       generatedId,
-      level: blueprint.level,
-      category: blueprint.category,
-      blueprintId: blueprint.blueprintId,
-      blueprintVersion: blueprint.version,
+      level: effectiveBlueprint.level,
+      category: effectiveBlueprint.category,
+      blueprintId: effectiveBlueprint.blueprintId,
+      blueprintVersion: effectiveBlueprint.version,
       provenance: {
-        blueprintId: blueprint.blueprintId,
-        blueprintVersion: blueprint.version,
+        blueprintId: effectiveBlueprint.blueprintId,
+        blueprintVersion: effectiveBlueprint.version,
+        skillScope,
         seed,
         generatedAt: new Date().toISOString(),
         sourceExamIds: [...sourceExamIds],

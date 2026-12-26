@@ -22,12 +22,18 @@ import {
   type SourceExamInput,
 } from "@/lib/modular/registry";
 import {
+  deriveScopedBlueprint,
+  getSupportedSkillScopesForBlueprint,
+  SKILL_SCOPE_LABELS,
+} from "@/lib/modular/skillScopes";
+import {
   buildDropProfileScopeKey,
   isExamDataShape,
   type BlueprintFeasibilityReport,
   type ExamBlueprint,
   type RegistrySnapshot,
   type SimulacrumAvailabilityState,
+  type SkillScope,
   type TeacherDropProfileConfig,
 } from "@/lib/modular/types";
 import { listExamOverrideRows } from "@/lib/server/examOverrides";
@@ -226,8 +232,11 @@ function scopeDisplayLabel(scope: RankedScopeInput): string {
  */
 export async function evaluateRankedAvailability(
   scope: RankedScopeInput,
+  requestedSkillScope: SkillScope = "full",
 ): Promise<RankedAvailabilityResponse> {
   const scopeLabel = scopeDisplayLabel(scope);
+  const effectiveSkillScope: SkillScope =
+    scope.category === "school" ? "full" : requestedSkillScope;
   const blueprint = await resolveBlueprintForScope(
     scope.category === "school"
       ? {
@@ -243,7 +252,27 @@ export async function evaluateRankedAvailability(
     return {
       available: false,
       state: "DISABLED",
+      skillScope: effectiveSkillScope,
+      supportedSkillScopes: [{ id: "full", label: SKILL_SCOPE_LABELS.full }],
       reason: "Chưa có khung đề thi mô phỏng cho phạm vi này.",
+      scopeLabel,
+      blueprint: null,
+    };
+  }
+
+  const supportedIds = getSupportedSkillScopesForBlueprint(blueprint);
+  const supportedSkillScopes = supportedIds.map((id) => ({
+    id,
+    label: SKILL_SCOPE_LABELS[id],
+  }));
+  const scopedBlueprint = deriveScopedBlueprint(blueprint, effectiveSkillScope);
+  if (!scopedBlueprint) {
+    return {
+      available: false,
+      state: "INVALID_CONFIGURATION",
+      skillScope: effectiveSkillScope,
+      supportedSkillScopes,
+      reason: `Phạm vi kỹ năng "${SKILL_SCOPE_LABELS[effectiveSkillScope]}" chưa được hỗ trợ cho khung đề này.`,
       scopeLabel,
       blueprint: null,
     };
@@ -255,26 +284,26 @@ export async function evaluateRankedAvailability(
   ]);
 
   const questionCount = estimateBlueprintQuestionCount(
-    blueprint,
+    scopedBlueprint,
     registry.modules,
     registry.paperModules,
   );
   const blueprintSummary = {
-    blueprintId: blueprint.blueprintId,
-    version: blueprint.version,
-    title: blueprint.title,
-    category: blueprint.category,
-    level: blueprint.level,
-    grade: blueprint.grade ?? null,
-    semester: blueprint.semester ?? null,
-    curriculum: blueprint.curriculum ?? null,
-    durationMin: blueprint.durationMin,
+    blueprintId: scopedBlueprint.blueprintId,
+    version: scopedBlueprint.version,
+    title: scopedBlueprint.title,
+    category: scopedBlueprint.category,
+    level: scopedBlueprint.level,
+    grade: scopedBlueprint.grade ?? null,
+    semester: scopedBlueprint.semester ?? null,
+    curriculum: scopedBlueprint.curriculum ?? null,
+    durationMin: scopedBlueprint.durationMin,
     questionCount,
-    enabledForGeneration: blueprint.enabledForGeneration,
+    enabledForGeneration: scopedBlueprint.enabledForGeneration,
   };
 
-  const feasibility = evaluateBlueprintFeasibility(blueprint, registry);
-  const state = resolveBlueprintReadinessState(blueprint, feasibility, {
+  const feasibility = evaluateBlueprintFeasibility(scopedBlueprint, registry);
+  const state = resolveBlueprintReadinessState(scopedBlueprint, feasibility, {
     persistenceAvailable,
     requireVerified: true,
   });
@@ -283,6 +312,8 @@ export async function evaluateRankedAvailability(
     return {
       available: false,
       state,
+      skillScope: effectiveSkillScope,
+      supportedSkillScopes,
       reason: "Khung đề thi mô phỏng cho phạm vi này chưa được mở.",
       scopeLabel,
       blueprint: blueprintSummary,
@@ -293,6 +324,8 @@ export async function evaluateRankedAvailability(
     return {
       available: false,
       state,
+      skillScope: effectiveSkillScope,
+      supportedSkillScopes,
       reason: "Cấu hình khung đề thi mô phỏng không hợp lệ.",
       missingRequirements: feasibility.configurationErrors,
       scopeLabel,
@@ -304,6 +337,8 @@ export async function evaluateRankedAvailability(
     return {
       available: false,
       state,
+      skillScope: effectiveSkillScope,
+      supportedSkillScopes,
       reason: !persistenceAvailable
         ? "Hệ thống lưu trữ đề thi mô phỏng chưa sẵn sàng."
         : "Ngân hàng câu hỏi đã xác minh chưa đủ để tổ hợp đề thi.",
@@ -316,6 +351,8 @@ export async function evaluateRankedAvailability(
   return {
     available: true,
     state: "READY",
+    skillScope: effectiveSkillScope,
+    supportedSkillScopes,
     scopeLabel,
     blueprint: blueprintSummary,
   };
@@ -340,9 +377,11 @@ export interface TeacherReadinessResult {
 export async function evaluateTeacherReadiness(
   scope: RankedScopeInput,
   teacherProfile: TeacherDropProfileConfig | null,
-  options: { requireVerified?: boolean } = {},
+  options: { requireVerified?: boolean; skillScope?: SkillScope } = {},
 ): Promise<TeacherReadinessResult> {
   const scopeLabel = scopeDisplayLabel(scope);
+  const effectiveSkillScope: SkillScope =
+    scope.category === "school" ? "full" : (options.skillScope ?? "full");
   const scopeKey = buildDropProfileScopeKey(
     scope.category === "school"
       ? {
@@ -394,17 +433,31 @@ export async function evaluateTeacherReadiness(
     };
   }
 
+  const scopedBlueprint = deriveScopedBlueprint(blueprint, effectiveSkillScope);
+  if (!scopedBlueprint) {
+    return {
+      scopeLabel,
+      state: "INVALID_CONFIGURATION",
+      available: false,
+      enabledCount,
+      priorityCount,
+      reason: `Phạm vi kỹ năng "${SKILL_SCOPE_LABELS[effectiveSkillScope]}" chưa được hỗ trợ cho khung đề này.`,
+      missingRequirements: [],
+      feasibility: null,
+    };
+  }
+
   const [registry, persistenceAvailable] = await Promise.all([
     loadQuestionBankRegistry({ publishedOnly: true }),
     isGeneratedExamPersistenceAvailable(),
   ]);
 
   const feasibility = evaluateBlueprintFeasibility(
-    blueprint,
+    scopedBlueprint,
     registry,
     effectiveProfile,
   );
-  const state = resolveBlueprintReadinessState(blueprint, feasibility, {
+  const state = resolveBlueprintReadinessState(scopedBlueprint, feasibility, {
     persistenceAvailable,
     requireVerified: options.requireVerified ?? true,
   });

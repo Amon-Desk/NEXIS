@@ -9,6 +9,10 @@ import {
   swissTdClass,
 } from "@/components/ui/swissStyles";
 import {
+  resolveSkillScopeFromProvenance,
+  SKILL_SCOPE_LABELS,
+} from "@/lib/modular/skillScopes";
+import {
   ASSESSMENT_ORIGIN_LABELS,
   resolveAssessmentOrigin,
 } from "@/lib/modular/types";
@@ -46,6 +50,9 @@ export default function StudioResultRow({
     row.manual_score !== undefined;
   const origin = resolveAssessmentOrigin(row);
   const isSimulacrum = origin !== "standard";
+  const skillScope = isSimulacrum
+    ? resolveSkillScopeFromProvenance(row.provenance)
+    : "full";
 
   return (
     <tr
@@ -76,6 +83,11 @@ export default function StudioResultRow({
           >
             {ASSESSMENT_ORIGIN_LABELS[origin]}
           </span>
+          {isSimulacrum && skillScope !== "full" && (
+            <span className={swissTagMutedClass}>
+              {SKILL_SCOPE_LABELS[skillScope]}
+            </span>
+          )}
           {isPending && (
             <span className={PENDING_TAG_CLASS}>
               Chờ chấm{pendingCount > 0 ? ` (${pendingCount})` : ""}

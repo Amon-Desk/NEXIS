@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { SkillScope } from "@/lib/modular/types";
 import type { QuestionReview } from "@/lib/review";
 import type { RankedAvailabilityResponse } from "@/lib/types/hub";
 import type {
@@ -26,28 +27,25 @@ interface RankedExamShellProps {
   scope:
     | { category: "certificate"; level: LevelId }
     | { category: "school"; grade: number; semester: number };
+  skillScope?: SkillScope;
   availability: RankedAvailabilityResponse;
 }
 
-/**
- * Dedicated Exam Simulation ("Thi mô phỏng") room shell:
- * - Supports independent Anonymous Simulation (`practice` + `generated`) and
- *   Teacher-Associated Simulation (`test` + `generated`) without silently
- *   switching between them.
- * - Persists the generated Exam Instance + session token in local draft so
- *   refresh/resume never regenerates questions.
- * - Never reveals answers or explanations during an active examination.
- */
 export default function RankedExamShell({
   scope,
+  skillScope = "full",
   availability,
 }: RankedExamShellProps) {
+  const effectiveSkillScope: SkillScope =
+    scope.category === "school" ? "full" : skillScope;
   const draftLevel: LevelId =
     scope.category === "school" ? "school" : scope.level;
   const draftKey =
     scope.category === "school"
       ? `ranked-school-g${scope.grade}-s${scope.semester}`
-      : `ranked-cert-${scope.level}`;
+      : effectiveSkillScope === "full"
+        ? `ranked-cert-${scope.level}`
+        : `ranked-cert-${scope.level}-${effectiveSkillScope}`;
 
   const [phase, setPhase] = useState<Phase>("start");
   const [simulationMode, setSimulationMode] = useState<"anonymous" | "teacher">(
@@ -315,6 +313,7 @@ export default function RankedExamShell({
       {phase === "start" || !activeExam ? (
         <RankedStartScreen
           scope={scope}
+          skillScope={effectiveSkillScope}
           availability={availability}
           savedDraft={savedDraft}
           onStart={handleStart}
@@ -323,6 +322,7 @@ export default function RankedExamShell({
       ) : phase === "submitted" ? (
         <RankedResultScreen
           simulationMode={simulationMode}
+          skillScope={effectiveSkillScope}
           exam={activeExam}
           studentName={studentName}
           className={className}

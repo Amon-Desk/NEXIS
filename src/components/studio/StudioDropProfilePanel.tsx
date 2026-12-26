@@ -21,6 +21,7 @@ import type {
   BlueprintFeasibilityReport,
   GeneratedExamProvenance,
   SimulacrumAvailabilityState,
+  SkillScope,
   SourceWeight,
 } from "@/lib/modular/types";
 import type {
@@ -56,6 +57,7 @@ interface DropProfilePayload {
     title: string;
     enabledForGeneration: boolean;
   } | null;
+  supportedSkillScopes?: Array<{ id: SkillScope; label: string }>;
   feasibility: BlueprintFeasibilityReport | null;
   teacherReadinessState?: SimulacrumAvailabilityState;
 }
@@ -117,6 +119,10 @@ export default function StudioDropProfilePanel({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
+  const [testRunScope, setTestRunScope] = useState<{
+    query: string;
+    scope: SkillScope;
+  }>({ query: "", scope: "full" });
   const [testRun, setTestRun] = useState<TestRunState>({
     loading: false,
     error: "",
@@ -289,6 +295,11 @@ export default function StudioDropProfilePanel({
     }
   }
 
+  const effectiveTestRunScope: SkillScope =
+    category === "certificate" && testRunScope.query === queryString
+      ? testRunScope.scope
+      : "full";
+
   async function handleTestRun() {
     if (!data || testRun.loading) return;
     setTestRun({
@@ -306,7 +317,7 @@ export default function StudioDropProfilePanel({
           category,
           ...(category === "school"
             ? { grade, semester }
-            : { level: certificateLevel }),
+            : { level: certificateLevel, skillScope: effectiveTestRunScope }),
           sourceWeights: weights,
         }),
       });
@@ -442,6 +453,26 @@ export default function StudioDropProfilePanel({
             >
               Turn All OFF
             </SlideButton>
+            {category === "certificate" &&
+              (data.supportedSkillScopes?.length ?? 0) > 1 && (
+                <select
+                  aria-label="Phạm vi kỹ năng Test Run"
+                  value={effectiveTestRunScope}
+                  onChange={(e) =>
+                    setTestRunScope({
+                      query: queryString,
+                      scope: e.target.value as SkillScope,
+                    })
+                  }
+                  className="h-8 border border-hub-border bg-hub-bg px-2 font-mono text-[11px] text-hub-text"
+                >
+                  {data.supportedSkillScopes!.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              )}
             <SlideButton
               type="button"
               variant="secondary"

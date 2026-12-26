@@ -8,6 +8,7 @@ import {
   parseSchoolGrade,
   parseSchoolSemester,
 } from "@/lib/category";
+import { parseSkillScope } from "@/lib/modular/skillScopes";
 import {
   evaluateRankedAvailability,
   type RankedScopeInput,
@@ -62,7 +63,11 @@ async function RankedRoom({
     );
   }
 
-  const availability = await evaluateRankedAvailability(scope);
+  const skillScope =
+    scope.category === "school"
+      ? "full"
+      : parseSkillScope(readParam(resolved, "skillScope"));
+  const availability = await evaluateRankedAvailability(scope, skillScope);
   if (!availability.available) {
     return (
       <RankedUnavailable
@@ -77,7 +82,13 @@ async function RankedRoom({
     );
   }
 
-  return <RankedExamShell scope={scope} availability={availability} />;
+  return (
+    <RankedExamShell
+      scope={scope}
+      skillScope={skillScope}
+      availability={availability}
+    />
+  );
 }
 
 function RankedUnavailable({

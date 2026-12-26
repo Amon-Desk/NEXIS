@@ -373,9 +373,22 @@ export function buildDropProfileScopeKey(scope: {
   return `certificate:${scope.level}`;
 }
 
+/**
+ * Certificate-exclusive examination skill scope.
+ * School examinations are strictly `"full"` only.
+ */
+export type SkillScope =
+  | "full"
+  | "listening"
+  | "reading_writing"
+  | "reading"
+  | "writing";
+
 export interface GeneratedExamProvenance {
   blueprintId: string;
   blueprintVersion: number;
+  /** Selected skill scope; defaults to `"full"` (always `"full"` for School). */
+  skillScope?: SkillScope;
   seed: string;
   generatedAt: string;
   sourceExamIds: string[];

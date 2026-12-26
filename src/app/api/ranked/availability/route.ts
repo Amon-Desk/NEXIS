@@ -3,6 +3,7 @@ import {
   parseSchoolGrade,
   parseSchoolSemester,
 } from "@/lib/category";
+import { parseSkillScope } from "@/lib/modular/skillScopes";
 import { buildDropProfileScopeKey } from "@/lib/modular/types";
 import {
   evaluateRankedAvailability,
@@ -49,7 +50,11 @@ export async function GET(request: Request) {
   }
 
   try {
-    const globalResult = await evaluateRankedAvailability(scope);
+    const skillScope =
+      scope.category === "school"
+        ? "full"
+        : parseSkillScope(params.get("skillScope"));
+    const globalResult = await evaluateRankedAvailability(scope, skillScope);
     const rawCode = params.get("reportCode")?.trim() ?? "";
     if (!rawCode) {
       return Response.json(globalResult);
@@ -112,7 +117,11 @@ export async function GET(request: Request) {
       teacher.id,
       scopeKey,
     );
-    const teacherReadiness = await evaluateTeacherReadiness(scope, savedProfile);
+    const teacherReadiness = await evaluateTeacherReadiness(
+      scope,
+      savedProfile,
+      { skillScope },
+    );
 
     return Response.json({
       ...globalResult,

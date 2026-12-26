@@ -6,7 +6,12 @@ import {
 import { normalizeLobbyField, parseTestModeStudentFields } from "@/lib/examLobby";
 import { stripAnswerKeysForClient } from "@/lib/modular/sanitize";
 import {
+  deriveScopedBlueprint,
+  parseSkillScope,
+} from "@/lib/modular/skillScopes";
+import {
   buildDropProfileScopeKey,
+  type SkillScope,
   type TeacherDropProfileConfig,
 } from "@/lib/modular/types";
 import {
@@ -144,6 +149,19 @@ export async function POST(request: Request) {
       );
     }
 
+    const skillScope: SkillScope =
+      category === "school" ? "full" : parseSkillScope(body.skillScope);
+    const scopedBlueprint = deriveScopedBlueprint(blueprint, skillScope);
+    if (!scopedBlueprint) {
+      return Response.json(
+        {
+          ok: false,
+          error: "Phạm vi kỹ năng này không được hỗ trợ cho khung đề đã chọn.",
+        },
+        { status: 400 },
+      );
+    }
+
     const persistenceReady = await isGeneratedExamPersistenceAvailable();
     if (!persistenceReady) {
       return Response.json(
@@ -157,7 +175,10 @@ export async function POST(request: Request) {
     }
 
     const startedAt = new Date().toISOString();
-    const expiresAt = computeAttemptExpiresAt(startedAt, blueprint.durationMin);
+    const expiresAt = computeAttemptExpiresAt(
+      startedAt,
+      scopedBlueprint.durationMin,
+    );
 
     // Branch A: Anonymous Exam Simulation (all 3 fields empty)
     if (isAnonymous) {
@@ -169,6 +190,7 @@ export async function POST(request: Request) {
       const compiled = await compileAndPersistBlueprint(blueprint.blueprintId, {
         persist: true,
         requireVerifiedOnly: true,
+        skillScope,
         recentSourceExamIds,
         sessionLock: {
           sessionMode: "practice",
@@ -209,6 +231,7 @@ export async function POST(request: Request) {
         generatedId: instance.generatedId,
         blueprintId: instance.blueprintId,
         blueprintVersion: instance.blueprintVersion,
+        skillScope,
         sessionMode: "practice",
         compositionMode: "generated",
         startedAt,
@@ -217,6 +240,7 @@ export async function POST(request: Request) {
       return Response.json({
         ok: true,
         simulationMode: "anonymous",
+        skillScope,
         generatedId: instance.generatedId,
         blueprintId: instance.blueprintId,
         blueprintVersion: instance.blueprintVersion,
@@ -285,6 +309,7 @@ export async function POST(request: Request) {
     const compiled = await compileAndPersistBlueprint(blueprint.blueprintId, {
       persist: true,
       requireVerifiedOnly: true,
+      skillScope,
       dropProfile,
       recentSourceExamIds,
       sessionLock: {
@@ -333,6 +358,7 @@ export async function POST(request: Request) {
       generatedId: instance.generatedId,
       blueprintId: instance.blueprintId,
       blueprintVersion: instance.blueprintVersion,
+      skillScope,
       teacherId: teacher.id,
       studentName: studentFields.studentName,
       studentClass: studentFields.className,
@@ -344,6 +370,7 @@ export async function POST(request: Request) {
     return Response.json({
       ok: true,
       simulationMode: "teacher",
+      skillScope,
       generatedId: instance.generatedId,
       blueprintId: instance.blueprintId,
       blueprintVersion: instance.blueprintVersion,

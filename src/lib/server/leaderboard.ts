@@ -1,4 +1,5 @@
 import { resolveExamCategory } from "@/lib/category";
+import { resolveSkillScopeFromProvenance } from "@/lib/modular/skillScopes";
 import {
   loadQuestionBankRegistry,
   resolveBlueprintForScope,
@@ -201,6 +202,11 @@ export function isLeaderboardCompatibleConfig(
   provenance: unknown,
   eligibleSourceKeys: ReadonlySet<string>,
 ): boolean {
+  // Never mix skill-specific Runs (e.g. Listening-only) into the Full Test leaderboard.
+  if (resolveSkillScopeFromProvenance(provenance) !== "full") {
+    return false;
+  }
+
   if (!provenance || typeof provenance !== "object") return true;
   const dropProfile = (provenance as { dropProfile?: unknown }).dropProfile;
   if (!dropProfile || typeof dropProfile !== "object") return true;
