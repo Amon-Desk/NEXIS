@@ -15,6 +15,23 @@ export class SupabaseError extends Error {
   }
 }
 
+const SCHEMA_MISMATCH_CODES = new Set([
+  "42703", // undefined_column
+  "42P01", // undefined_table
+  "PGRST202", // function not found in schema cache
+  "PGRST204", // column not found in schema cache
+  "PGRST205", // table not found in schema cache
+]);
+
+/** True when PostgREST/Postgres rejected the query due to a missing migration. */
+export function isSchemaMismatchError(error: unknown): error is SupabaseError {
+  return (
+    error instanceof SupabaseError &&
+    error.code !== null &&
+    SCHEMA_MISMATCH_CODES.has(error.code)
+  );
+}
+
 interface SupabaseConfig {
   url: string;
   key: string;

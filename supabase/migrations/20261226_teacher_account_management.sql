@@ -26,6 +26,7 @@ create index if not exists idx_teacher_code_history_teacher
   on public.teacher_code_history (teacher_id);
 
 alter table public.teacher_code_history enable row level security;
+revoke all on public.teacher_code_history from anon, authenticated;
 grant select, insert, update, delete on public.teacher_code_history to service_role;
 
 -- 2. Add Google Sheets metadata, teacher preferences, pending email
@@ -143,7 +144,7 @@ create or replace function public.delete_teacher_account(p_teacher_id uuid)
 returns boolean
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_code text;
@@ -195,3 +196,6 @@ revoke all on function public.delete_teacher_account(uuid) from public;
 grant execute on function public.delete_teacher_account(uuid) to service_role;
 
 commit;
+
+-- Force PostgREST to reload its schema cache immediately after DDL changes.
+notify pgrst, 'reload schema';

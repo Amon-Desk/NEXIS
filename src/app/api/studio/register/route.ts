@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { hashPin, setSessionCookie } from "@/lib/server/auth";
-import { SupabaseError } from "@/lib/server/supabase";
+import { isSchemaMismatchError, SupabaseError } from "@/lib/server/supabase";
 import {
   generateUniqueReportCode,
   insertTeacher,
@@ -90,6 +90,22 @@ export async function POST(request: Request) {
             : EMAIL_TAKEN,
         },
         { status: 409 },
+      );
+    }
+
+    if (isSchemaMismatchError(error)) {
+      console.error(
+        "[studio/register] Database schema mismatch (apply supabase/migrations/20261226_teacher_account_management.sql):",
+        error.code,
+        error.message,
+      );
+      return Response.json(
+        {
+          code: "SCHEMA_MIGRATION_REQUIRED",
+          error:
+            "Cơ sở dữ liệu chưa áp dụng migration quản lý tài khoản (20261226_teacher_account_management.sql). Vui lòng liên hệ quản trị viên.",
+        },
+        { status: 503 },
       );
     }
 

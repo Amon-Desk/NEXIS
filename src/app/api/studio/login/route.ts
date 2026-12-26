@@ -4,6 +4,7 @@ import {
   getLoginLockRemainingMs,
   registerFailedLogin,
 } from "@/lib/server/rateLimit";
+import { isSchemaMismatchError } from "@/lib/server/supabase";
 import { findTeacherByEmail, toTeacherProfile } from "@/lib/server/teachers";
 import {
   isValidPin,
@@ -56,6 +57,22 @@ export async function POST(request: Request) {
     const payload: TeacherResponse = { teacher: toTeacherProfile(teacher) };
     return Response.json(payload);
   } catch (error) {
+    if (isSchemaMismatchError(error)) {
+      console.error(
+        "[studio/login] Database schema mismatch (apply supabase/migrations/20261226_teacher_account_management.sql):",
+        error.code,
+        error.message,
+      );
+      return Response.json(
+        {
+          code: "SCHEMA_MIGRATION_REQUIRED",
+          error:
+            "Cơ sở dữ liệu chưa áp dụng migration quản lý tài khoản (20261226_teacher_account_management.sql). Vui lòng liên hệ quản trị viên.",
+        },
+        { status: 503 },
+      );
+    }
+
     console.error("[studio/login] Failed:", error);
     return Response.json(
       { error: "Không đăng nhập được. Vui lòng thử lại." },
