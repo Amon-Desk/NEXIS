@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { resolveExamCategory } from "@/lib/category";
+import { isAnonymousPracticeSession } from "@/lib/lobbyMode";
 import { buildSubmitPayload, createSubmissionId } from "@/lib/submit";
 import type {
   ExamData,
@@ -34,6 +35,7 @@ export default function ExamShell({ exam }: ExamShellProps) {
   const [remainingSec, setRemainingSec] = useState(exam.durationMin * 60);
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [currentPartIndex, setCurrentPartIndex] = useState(0);
+  const [flaggedQuestionIds, setFlaggedQuestionIds] = useState<string[]>([]);
   const [durationSec, setDurationSec] = useState(0);
 
   const deadlineRef = useRef<number | null>(null);
@@ -124,8 +126,9 @@ export default function ExamShell({ exam }: ExamShellProps) {
       answers,
       remainingSec,
       currentPartIndex,
+      flaggedQuestionIds,
     });
-  }, [phase, saveCurrentDraft, studentName, className, teacherName, mode, target, answers, remainingSec, currentPartIndex]);
+  }, [phase, saveCurrentDraft, studentName, className, teacherName, mode, target, answers, remainingSec, currentPartIndex, flaggedQuestionIds]);
 
   function startExam(payload: StartPayload) {
     const now = Date.now();
@@ -140,6 +143,7 @@ export default function ExamShell({ exam }: ExamShellProps) {
     setAnswers(payload.answers);
     setRemainingSec(safeRemainingSec);
     setCurrentPartIndex(safePartIndex);
+    setFlaggedQuestionIds(payload.flaggedQuestionIds);
     setStartedAt(now);
     submissionIdRef.current =
       payload.mode === "official" ? createSubmissionId() : null;
@@ -159,6 +163,7 @@ export default function ExamShell({ exam }: ExamShellProps) {
     setRemainingSec(maxDurationSec);
     setStartedAt(null);
     setCurrentPartIndex(0);
+    setFlaggedQuestionIds([]);
     setDurationSec(0);
   }
 
@@ -169,6 +174,22 @@ export default function ExamShell({ exam }: ExamShellProps) {
   function goToPart(index: number) {
     setCurrentPartIndex(Math.min(Math.max(0, index), Math.max(0, partCount - 1)));
   }
+
+  function toggleFlag(questionId: string) {
+    setFlaggedQuestionIds((prev) =>
+      prev.includes(questionId)
+        ? prev.filter((id) => id !== questionId)
+        : [...prev, questionId],
+    );
+  }
+
+  const isPracticeMode = isAnonymousPracticeSession({
+    mode,
+    target,
+    studentName,
+    className,
+    teacherName,
+  });
 
   const examCategory = resolveExamCategory(exam);
 
@@ -205,9 +226,12 @@ export default function ExamShell({ exam }: ExamShellProps) {
           currentPartIndex={currentPartIndex}
           answers={answers}
           remainingSec={remainingSec}
+          flaggedQuestionIds={flaggedQuestionIds}
+          isPracticeMode={isPracticeMode}
           onSubmit={finishExam}
           onAnswerChange={updateAnswer}
           onGoToPart={goToPart}
+          onToggleFlag={toggleFlag}
         />
       )}
     </div>

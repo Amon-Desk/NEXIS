@@ -11,9 +11,13 @@ import {
 import { studentText } from "@/lib/questionText";
 import MediaImage from "@/components/ui/MediaImage";
 import { swissMonoClass, swissTagAccentClass } from "@/components/ui/swissStyles";
+import { recordWrongQuestion } from "@/lib/wrongAnswers";
 import type { Question, UserAnswer } from "@/types/exam";
+import { useOptionalExamSession } from "./ExamSessionContext";
 import ImageColorDropInput from "./ImageColorDropInput";
 import ImagePinMatchingInput from "./ImagePinMatchingInput";
+import QuestionFlagButton from "./QuestionFlagButton";
+import QuestionInstantCheck from "./QuestionInstantCheck";
 import {
   FillBlankInput,
   MatchingInput,
@@ -34,6 +38,10 @@ interface QuestionCardProps {
    * padding so the widget's own split grid lines up with the shared exam columns.
    */
   flush?: boolean;
+  /** Optional overrides when rendered outside ExamSessionProvider (e.g. Wrong Answer Review). */
+  allowInstantCheck?: boolean;
+  hideFlag?: boolean;
+  onInstantResult?: (correct: boolean) => void;
 }
 
 /** Renders one question with the input widget matching its type. */
@@ -44,11 +52,20 @@ export default function QuestionCard({
   onChange,
   fallbackImagePath,
   flush = false,
+  allowInstantCheck,
+  hideFlag = false,
+  onInstantResult,
 }: QuestionCardProps) {
+  const session = useOptionalExamSession();
   const isImageType = isImageQuestion(question);
   const imagePath = question.imagePath ?? (isImageType ? fallbackImagePath : undefined);
   const stringValue = typeof value === "string" ? value : "";
   const answered = isAnswerFilled(value);
+  const flagged = session ? session.flaggedQuestionIds.includes(question.id) : false;
+  const instantCheckEnabled =
+    allowInstantCheck !== undefined
+      ? allowInstantCheck
+      : Boolean(session?.isPracticeMode);
   const numberLabel = `Question ${formatLocalNumber(ordinal, questionPointCount(question))}`;
   const surfaceClass = flush
     ? "space-y-3"
@@ -59,14 +76,23 @@ export default function QuestionCard({
       }`;
 
   return (
-    <article className={surfaceClass}>
+    <article data-question-id={question.id} className={surfaceClass}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
-          <p
-            className={`${swissMonoClass} text-[11px] font-semibold tracking-[0.12em] text-hub-accent`}
-          >
-            {numberLabel}
-          </p>
+          <div className="flex items-center gap-2">
+            <p
+              className={`${swissMonoClass} text-[11px] font-semibold tracking-[0.12em] text-hub-accent`}
+            >
+              {numberLabel}
+            </p>
+            {session && !hideFlag && (
+              <QuestionFlagButton
+                flagged={flagged}
+                questionLabel={numberLabel}
+                onToggle={() => session.onToggleFlag(question.id)}
+              />
+            )}
+          </div>
           <p className="text-hub-text">{studentText(question.prompt)}</p>
         </div>
 
@@ -117,6 +143,18 @@ export default function QuestionCard({
           onChange={onChange}
         />
       )}
+
+      <QuestionInstantCheck
+        question={question}
+        value={value}
+        enabled={instantCheckEnabled}
+        onResult={(correct) => {
+          if (!correct && session) {
+            recordWrongQuestion(session.exam, question);
+          }
+          onInstantResult?.(correct);
+        }}
+      />
     </article>
   );
 }

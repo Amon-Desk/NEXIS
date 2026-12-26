@@ -30,6 +30,7 @@ export interface StartPayload {
   answers: UserAnswersMap;
   remainingSec: number;
   currentPartIndex: number;
+  flaggedQuestionIds: string[];
 }
 
 interface StartScreenProps {
@@ -61,6 +62,7 @@ export default function StartScreen({
       answers: {},
       remainingSec: exam.durationMin * 60,
       currentPartIndex: 0,
+      flaggedQuestionIds: [] as string[],
     };
 
     if (evaluation.mode === "practice") {
@@ -108,6 +110,7 @@ export default function StartScreen({
       answers: savedDraft.answers,
       remainingSec: savedDraft.remainingSec,
       currentPartIndex: savedDraft.currentPartIndex,
+      flaggedQuestionIds: savedDraft.flaggedQuestionIds ?? [],
     });
   }
 

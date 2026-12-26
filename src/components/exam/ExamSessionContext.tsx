@@ -31,6 +31,10 @@ export interface ExamSessionValue {
   answeredCount: number;
   partProgress: PartProgress[];
   missingParts: MissingPart[];
+  flaggedQuestionIds: string[];
+  activeQuestionId: string | null;
+  /** Strictly true only for anonymous Practice Mode sessions. */
+  isPracticeMode: boolean;
   /** Audio of the active part, falling back to the exam-level track. */
   audioSrc: string | undefined;
   examHasAudio: boolean;
@@ -38,6 +42,8 @@ export interface ExamSessionValue {
   bookFirst: boolean;
   onAnswerChange: (questionId: string, value: UserAnswer) => void;
   onGoToPart: (index: number) => void;
+  onToggleFlag: (questionId: string) => void;
+  onJumpToQuestion: (partIndex: number, questionId: string) => void;
   /** Opens the submit check dialog, which owns the final confirmation. */
   onRequestSubmit: () => void;
 }
@@ -68,4 +74,9 @@ export function useExamSession(): ExamSessionValue {
     throw new Error("useExamSession must be used inside ExamSessionProvider.");
   }
   return session;
+}
+
+/** Optional exam session for shared components reused outside the active exam room. */
+export function useOptionalExamSession(): ExamSessionValue | null {
+  return useContext(ExamSessionContext);
 }

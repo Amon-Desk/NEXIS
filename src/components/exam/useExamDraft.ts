@@ -74,6 +74,12 @@ function parseDraft(raw: string | null): ExamDraft | null {
         ? "official"
         : "mock";
 
+    const flaggedQuestionIds = Array.isArray(candidate.flaggedQuestionIds)
+      ? candidate.flaggedQuestionIds.filter(
+          (entry): entry is string => typeof entry === "string" && entry.length > 0,
+        )
+      : [];
+
     return {
       studentName: candidate.studentName as string,
       className: candidate.className as string,
@@ -83,6 +89,7 @@ function parseDraft(raw: string | null): ExamDraft | null {
       answers: candidate.answers as ExamDraft["answers"],
       remainingSec: candidate.remainingSec as number,
       currentPartIndex: candidate.currentPartIndex as number,
+      flaggedQuestionIds,
     };
   } catch {
     return null;

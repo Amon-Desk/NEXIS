@@ -91,6 +91,8 @@ interface QuestionBase {
   zoomable?: boolean;
   /** Defaults to 1 when omitted. */
   points?: number;
+  /** Optional validated explanation shown only after checking in Practice Mode or post-submit. */
+  explanation?: string;
   /** Optional custom config read by row widgets; wins over `part.ui` keys. */
   ui?: Record<string, unknown>;
 }
@@ -292,6 +294,8 @@ export interface ExamDraft {
   answers: UserAnswersMap;
   remainingSec: number;
   currentPartIndex: number;
+  /** Question ids flagged by the student during the attempt; never affects grading. */
+  flaggedQuestionIds?: string[];
 }
 
 export interface SubmitPayload {

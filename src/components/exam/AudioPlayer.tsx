@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   compactIconButtonClass,
   focusRingClass,
 } from "@/components/ui/styles";
+import { swissActiveGlowClass } from "@/components/ui/swissStyles";
 import { getMediaFallbackUrl, getMediaUrl } from "@/lib/media";
 import { formatTime } from "@/lib/time";
 
@@ -16,6 +17,14 @@ interface AudioPlayerProps {
 
 /** Seconds skipped by the rewind button. */
 const REWIND_SEC = 5;
+
+const SPEED_OPTIONS = [
+  { rate: 0.75, label: "0.75×" },
+  { rate: 1, label: "1.00×" },
+  { rate: 1.25, label: "1.25×" },
+] as const;
+
+type PlaybackRate = (typeof SPEED_OPTIONS)[number]["rate"];
 
 /**
  * Inline mini audio player rendered inside the exam top bar. The shell mounts it
@@ -32,6 +41,13 @@ export default function AudioPlayer({ src, partStartSec }: AudioPlayerProps) {
   const [playing, setPlaying] = useState(false);
   const [currentSec, setCurrentSec] = useState(0);
   const [durationSec, setDurationSec] = useState(0);
+  const [playbackRate, setPlaybackRate] = useState<PlaybackRate>(1);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.playbackRate = playbackRate;
+  }, [playbackRate, activeSrc]);
 
   // A key the bucket does not carry yet retries the bundled `public/` copy
   // once, so one half-uploaded bucket cannot silence a whole listening test.
@@ -96,13 +112,20 @@ export default function AudioPlayer({ src, partStartSec }: AudioPlayerProps) {
             setFailedSrc(resolvedSrc);
           }
         }}
-        onDurationChange={(event) =>
-          setDurationSec(event.currentTarget.duration || 0)
-        }
+        onDurationChange={(event) => {
+          event.currentTarget.playbackRate = playbackRate;
+          setDurationSec(event.currentTarget.duration || 0);
+        }}
+        onLoadedMetadata={(event) => {
+          event.currentTarget.playbackRate = playbackRate;
+        }}
         onTimeUpdate={(event) =>
           setCurrentSec(Math.floor(event.currentTarget.currentTime))
         }
-        onPlay={() => setPlaying(true)}
+        onPlay={(event) => {
+          event.currentTarget.playbackRate = playbackRate;
+          setPlaying(true);
+        }}
         onPause={() => setPlaying(false)}
       />
 
@@ -141,6 +164,32 @@ export default function AudioPlayer({ src, partStartSec }: AudioPlayerProps) {
       <span className="hidden shrink-0 font-mono text-[11px] tabular-nums text-hub-muted lg:inline">
         {formatTime(currentSec)} / {formatTime(durationSec)}
       </span>
+
+      <div
+        role="group"
+        aria-label="Audio playback speed"
+        className="flex shrink-0 items-center border border-hub-border bg-hub-surface"
+      >
+        {SPEED_OPTIONS.map((option) => {
+          const active = playbackRate === option.rate;
+          return (
+            <button
+              key={option.rate}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setPlaybackRate(option.rate)}
+              title={`Playback speed ${option.label}`}
+              className={`inline-flex h-8 items-center justify-center rounded-none px-1.5 font-mono text-[10px] font-medium tabular-nums transition-colors duration-150 sm:px-2 ${focusRingClass} ${
+                active
+                  ? `bg-hub-accent font-semibold text-hub-accent-fg ${swissActiveGlowClass}`
+                  : "text-hub-muted hover:bg-hub-surface-hover hover:text-hub-text"
+              }`}
+            >
+              {option.label}
+            </button>
+          );
+        })}
+      </div>
 
       {partStartSec !== undefined && (
         <button

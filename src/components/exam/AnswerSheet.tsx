@@ -11,6 +11,7 @@ import {
   type RowMedia,
 } from "@/lib/partLayout";
 import { studentText } from "@/lib/questionText";
+import { recordWrongQuestion } from "@/lib/wrongAnswers";
 import type {
   ExamPart,
   McqQuestion,
@@ -20,6 +21,9 @@ import type {
 } from "@/types/exam";
 import { InlineCloze } from "./AnswerRows";
 import { BookSplitGroup, groupPageRows } from "./BookMedia";
+import { useOptionalExamSession } from "./ExamSessionContext";
+import QuestionFlagButton from "./QuestionFlagButton";
+import QuestionInstantCheck from "./QuestionInstantCheck";
 import { resolveRowWidget } from "./widgets/registry";
 
 /* -------------------------------------------------------------------------
@@ -202,6 +206,7 @@ export default function AnswerSheet({
   pinnedPaths,
   className,
 }: AnswerSheetProps) {
+  const session = useOptionalExamSession();
   const cloze = planCloze(part, items);
   const clozeIds = new Set(
     cloze ? [...cloze.gaps.values()].map((gap) => gap.item.question.id) : [],
@@ -226,17 +231,59 @@ export default function AnswerSheet({
     const media = rowMediaFor(question, pagePath, pinned);
     // Part-level widget config is the default; question-level keys win.
     const ui = part.ui || question.ui ? { ...part.ui, ...question.ui } : undefined;
+    const flagged = session ? session.flaggedQuestionIds.includes(question.id) : false;
+    const canInstantCheck = Boolean(session?.isPracticeMode);
 
     return (
-      <Widget
+      <div
         key={question.id}
-        question={question}
-        ordinal={ordinal}
-        value={answers[question.id]}
-        onChange={(next) => onAnswerChange(question.id, next)}
-        media={media}
-        ui={ui}
-      />
+        role="listitem"
+        data-question-id={question.id}
+        className="bg-hub-surface"
+      >
+        <ul className="list-none">
+          <Widget
+            question={question}
+            ordinal={ordinal}
+            value={answers[question.id]}
+            onChange={(next) => onAnswerChange(question.id, next)}
+            media={media}
+            ui={ui}
+          />
+        </ul>
+        {(session || canInstantCheck) && (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-2.5 sm:px-4">
+            {session ? (
+              <div className="flex items-center gap-1.5">
+                <QuestionFlagButton
+                  flagged={flagged}
+                  questionLabel={`Câu ${ordinal}`}
+                  onToggle={() => session.onToggleFlag(question.id)}
+                />
+                {flagged && (
+                  <span className="font-mono text-[10px] tracking-wider text-amber-300 uppercase">
+                    Đã đánh dấu
+                  </span>
+                )}
+              </div>
+            ) : (
+              <span />
+            )}
+
+            <QuestionInstantCheck
+              question={question}
+              value={answers[question.id]}
+              enabled={canInstantCheck}
+              compact
+              onResult={(correct) => {
+                if (!correct && session) {
+                  recordWrongQuestion(session.exam, question);
+                }
+              }}
+            />
+          </div>
+        )}
+      </div>
     );
   }
 
@@ -246,7 +293,8 @@ export default function AnswerSheet({
       (part.optionStyle === "tick_cross_right" ||
         part.optionStyle === "unscramble_side");
     return (
-      <ol
+      <div
+        role="list"
         className={
           isWideGrid
             ? "divide-y divide-hub-border lg:grid lg:grid-cols-2 lg:gap-px lg:divide-y-0 lg:bg-hub-border"
@@ -254,7 +302,7 @@ export default function AnswerSheet({
         }
       >
         {list.map((item) => renderRow(item, pagePath))}
-      </ol>
+      </div>
     );
   }
 

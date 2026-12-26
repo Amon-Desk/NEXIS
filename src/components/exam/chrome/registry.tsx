@@ -1,11 +1,12 @@
 "use client";
 
-import type { ComponentType, ReactNode } from "react";
+import { useState, type ComponentType, type ReactNode } from "react";
 import AudioPlayer from "@/components/exam/AudioPlayer";
 import ExamTopBar from "@/components/exam/ExamTopBar";
 import { useExamSession } from "@/components/exam/ExamSessionContext";
 import { examBodyClass } from "@/components/exam/PartContent";
 import { PartTabs } from "@/components/exam/PartNav";
+import QuestionNavigator from "@/components/exam/QuestionNavigator";
 
 /**
  * Exam Chrome Registry
@@ -75,16 +76,21 @@ function DefaultExamChrome({ children, footer }: ExamChromeProps) {
     exam,
     part,
     currentPartIndex,
+    answers,
     remainingSec,
     answeredCount,
     totalQuestions,
     partProgress,
+    flaggedQuestionIds,
+    activeQuestionId,
     audioSrc,
     examHasAudio,
     bookFirst,
     onGoToPart,
+    onJumpToQuestion,
     onRequestSubmit,
   } = useExamSession();
+  const [navOpen, setNavOpen] = useState(false);
 
   return (
     <>
@@ -107,7 +113,24 @@ function DefaultExamChrome({ children, footer }: ExamChromeProps) {
         progress={partProgress}
         currentIndex={currentPartIndex}
         onSelect={onGoToPart}
+        navOpen={navOpen}
+        flaggedCount={flaggedQuestionIds.length}
+        onToggleNav={() => setNavOpen((prev) => !prev)}
       />
+
+      {navOpen && (
+        <QuestionNavigator
+          exam={exam}
+          currentPartIndex={currentPartIndex}
+          answers={answers}
+          flaggedQuestionIds={flaggedQuestionIds}
+          activeQuestionId={activeQuestionId}
+          onJumpToQuestion={(partIndex, questionId) => {
+            onJumpToQuestion(partIndex, questionId);
+            setNavOpen(false);
+          }}
+        />
+      )}
 
       {/* Single scroll container: the chrome stays put while the part scrolls. */}
       <div className={examBodyClass}>

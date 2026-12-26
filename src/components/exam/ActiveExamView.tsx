@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import SlideButton from "@/components/ui/SlideButton";
 import {
   countAnswered,
@@ -31,10 +31,14 @@ interface ActiveExamViewProps {
   currentPartIndex: number;
   answers: UserAnswersMap;
   remainingSec: number;
+  flaggedQuestionIds: string[];
+  /** Strictly true only for anonymous Practice Mode sessions. */
+  isPracticeMode: boolean;
   /** Final submission; the submit check dialog already asked the student. */
   onSubmit: () => void;
   onAnswerChange: (questionId: string, value: UserAnswer) => void;
   onGoToPart: (index: number) => void;
+  onToggleFlag: (questionId: string) => void;
 }
 
 /**
@@ -49,17 +53,63 @@ export default function ActiveExamView({
   currentPartIndex,
   answers,
   remainingSec,
+  flaggedQuestionIds,
+  isPracticeMode,
   onSubmit,
   onAnswerChange,
   onGoToPart,
+  onToggleFlag,
 }: ActiveExamViewProps) {
   const [submitOpen, setSubmitOpen] = useState(false);
+  const [activeQuestionId, setActiveQuestionId] = useState<string | null>(null);
+  const pendingScrollIdRef = useRef<string | null>(null);
   const closeSubmit = useCallback(() => setSubmitOpen(false), []);
   const requestSubmit = useCallback(() => setSubmitOpen(true), []);
   const confirmSubmit = useCallback(() => {
     setSubmitOpen(false);
     onSubmit();
   }, [onSubmit]);
+
+  const scrollToQuestionElement = useCallback((questionId: string) => {
+    const escaped =
+      typeof CSS !== "undefined" && typeof CSS.escape === "function"
+        ? CSS.escape(questionId)
+        : questionId.replace(/"/g, '\\"');
+    const target = document.querySelector<HTMLElement>(
+      `[data-question-id="${escaped}"]`,
+    );
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      return true;
+    }
+    return false;
+  }, []);
+
+  useEffect(() => {
+    const pendingId = pendingScrollIdRef.current;
+    if (!pendingId) return;
+    const frame = window.requestAnimationFrame(() => {
+      if (scrollToQuestionElement(pendingId)) {
+        pendingScrollIdRef.current = null;
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [currentPartIndex, part?.id, scrollToQuestionElement]);
+
+  const handleJumpToQuestion = useCallback(
+    (partIndex: number, questionId: string) => {
+      setActiveQuestionId(questionId);
+      if (partIndex === currentPartIndex) {
+        if (!scrollToQuestionElement(questionId)) {
+          pendingScrollIdRef.current = questionId;
+        }
+        return;
+      }
+      pendingScrollIdRef.current = questionId;
+      onGoToPart(partIndex);
+    },
+    [currentPartIndex, onGoToPart, scrollToQuestionElement],
+  );
 
   if (!part) {
     return (
@@ -108,11 +158,16 @@ export default function ActiveExamView({
     answeredCount,
     partProgress,
     missingParts,
+    flaggedQuestionIds,
+    activeQuestionId,
+    isPracticeMode,
     audioSrc,
     examHasAudio,
     bookFirst,
     onAnswerChange,
     onGoToPart,
+    onToggleFlag,
+    onJumpToQuestion: handleJumpToQuestion,
     onRequestSubmit: requestSubmit,
   };
 

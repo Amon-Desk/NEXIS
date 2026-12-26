@@ -13,6 +13,7 @@ import { formatScore, gradeExam, SHOW_CORRECT_ANSWERS } from "@/lib/grading";
 import { examCode } from "@/lib/hubFormat";
 import { saveLocalBest } from "@/lib/hubLocal";
 import { buildAnswerReview } from "@/lib/review";
+import { recordWrongAnswersFromExam } from "@/lib/wrongAnswers";
 import type { SubmitStatus } from "@/lib/submit";
 import { formatTime } from "@/lib/time";
 import type { ExamData, ExamMode, UserAnswersMap } from "@/types/exam";
@@ -80,8 +81,8 @@ export default function ResultScreen({
   const grade = gradeExam(exam, answers);
   const review = SHOW_CORRECT_ANSWERS ? buildAnswerReview(exam, answers) : [];
 
-  // Mirrors the graded score into this device's Hub best-score record; it has
-  // no effect on the result screen itself.
+  // Mirrors the graded score into this device's Hub best-score record and
+  // records any incorrect questions into the local Wrong Answer Review queue.
   useEffect(() => {
     if (grade.total <= 0) return;
     saveLocalBest(exam.level, exam.id, {
@@ -89,7 +90,8 @@ export default function ResultScreen({
       total: grade.total,
       at: Date.now(),
     });
-  }, [exam.id, exam.level, grade.score, grade.total]);
+    recordWrongAnswersFromExam(exam, answers);
+  }, [exam, answers, grade.score, grade.total]);
 
   const infoItems = [
     {

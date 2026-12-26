@@ -96,7 +96,7 @@ function describeUserAnswer(
   }
 }
 
-function describeCorrectAnswer(question: Question): string {
+export function describeCorrectAnswer(question: Question): string {
   switch (question.type) {
     case "mcq":
       return describeOption(question, question.answer);

@@ -114,3 +114,23 @@ export function evaluateLobbyEntry(
     validationHint,
   };
 }
+
+/**
+ * Practice Mode is strictly an anonymous session with no verified teacher target
+ * and no student/class/teacher identity. Never infer Practice Mode from `mode === "mock"` alone.
+ */
+export function isAnonymousPracticeSession(session: {
+  mode: string;
+  target: unknown;
+  studentName: string;
+  className: string;
+  teacherName: string;
+}): boolean {
+  return (
+    session.mode === "mock" &&
+    session.target === null &&
+    !session.studentName.trim() &&
+    !session.className.trim() &&
+    !session.teacherName.trim()
+  );
+}
