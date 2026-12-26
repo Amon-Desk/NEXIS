@@ -75,9 +75,9 @@ export default function CroppedImage({
 }: CroppedImageProps) {
   const [open, setOpen] = useState(false);
 
-  const frameClass = `relative mx-auto overflow-hidden rounded-lg border border-zinc-800 select-none ${
+  const frameClass = `relative mx-auto overflow-hidden rounded-[2px] border border-hub-border select-none ${
     fit === "height" ? "h-full w-auto max-w-full" : "w-full"
-  } ${softMatte ? MATTE_CLASS : "bg-zinc-950"} ${className ?? ""}`.trim();
+  } ${softMatte ? MATTE_CLASS : "bg-hub-bg"} ${className ?? ""}`.trim();
   const imageClass = `${
     fit === "height"
       ? "block h-full w-auto max-w-none select-none"
@@ -93,11 +93,11 @@ export default function CroppedImage({
   );
 
   const badge = compact ? (
-    <span className="pointer-events-none absolute right-1.5 bottom-1.5 inline-flex h-6 w-6 items-center justify-center rounded-md border border-zinc-700 bg-zinc-950/85 text-zinc-100 transition group-hover:border-emerald-500 group-hover:text-emerald-300">
+    <span className="pointer-events-none absolute right-1.5 bottom-1.5 inline-flex h-6 w-6 items-center justify-center rounded-[2px] border border-hub-border bg-hub-bg/90 text-hub-text transition group-hover:border-hub-accent group-hover:text-hub-accent">
       <ZoomIcon />
     </span>
   ) : (
-    <span className="pointer-events-none absolute right-2 bottom-2 inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-950/75 px-2.5 py-1.5 text-xs font-semibold text-zinc-100 opacity-90 backdrop-blur-sm transition group-hover:border-emerald-500 group-hover:text-emerald-300">
+    <span className="pointer-events-none absolute right-2 bottom-2 inline-flex items-center gap-1.5 rounded-[2px] border border-hub-border bg-hub-bg/85 px-2.5 py-1.5 font-mono text-[11px] font-medium tracking-[0.08em] text-hub-text uppercase opacity-95 backdrop-blur-sm transition group-hover:border-hub-accent group-hover:text-hub-accent">
       <ZoomIcon />
       Zoom in
     </span>
@@ -129,7 +129,7 @@ export default function CroppedImage({
             type="button"
             aria-label={`Zoom in on the picture: ${alt}`}
             onClick={openZoom}
-            className={`absolute top-2 right-2 z-10 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-950/80 px-3 text-xs font-semibold text-zinc-100 backdrop-blur-sm transition hover:border-emerald-500 hover:text-emerald-300 active:translate-y-px ${focusRingClass}`}
+            className={`absolute top-2 right-2 z-10 inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-[2px] border border-hub-border bg-hub-bg/85 px-3 font-mono text-[11px] font-medium tracking-[0.08em] text-hub-text uppercase backdrop-blur-sm transition hover:border-hub-accent hover:text-hub-accent active:translate-y-px ${focusRingClass}`}
           >
             <ZoomIcon />
             Zoom in

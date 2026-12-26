@@ -22,8 +22,9 @@ export default function ResultReturnSlide() {
       groupLabel="Quay lại trang chủ"
       thumbLabel="Kéo sang trái hoặc nhấn Enter để quay lại trang chủ"
       thumbTitle="Kéo sang trái để quay lại trang chủ"
-      widthClass="w-44"
+      widthClass="w-48"
       direction="rtl"
+      tone="swiss"
       onComplete={goHome}
     />
   );

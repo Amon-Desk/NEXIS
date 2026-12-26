@@ -1,6 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import {
+  swissFocusRing,
+  swissMonoClass,
+  swissPanelClass,
+  swissTagAccentClass,
+  swissTagDangerClass,
+} from "@/components/ui/swissStyles";
 import type { QuestionReview } from "@/lib/review";
 
 /** Clicks needed before the answer key of a wrong item is revealed. */
@@ -28,45 +35,49 @@ export default function ReviewAnswerCard({ item }: ReviewAnswerCardProps) {
   return (
     <li
       onClick={revealed ? undefined : handleReveal}
-      className={`relative overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/90 p-4 pl-5 text-sm ${
-        revealed ? "" : "cursor-pointer select-none"
+      className={`${swissPanelClass} relative overflow-hidden p-4 pl-5 text-sm transition-colors duration-150 ${
+        revealed ? "" : "cursor-pointer select-none hover:bg-hub-surface-hover"
       }`}
     >
       <span
         aria-hidden="true"
-        className={`absolute inset-y-0 left-0 w-1 ${
-          item.isCorrect ? "bg-emerald-500" : "bg-rose-500"
+        className={`absolute inset-y-0 left-0 w-[2px] ${
+          item.isCorrect ? "bg-hub-accent" : "bg-rose-500"
         }`}
       />
-      <div className="flex items-center justify-between gap-2">
-        <div className="min-w-0">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 space-y-1">
           {item.partTitle && (
-            <p className="truncate font-mono text-[10px] font-medium tracking-wider text-zinc-400 uppercase">
+            <p
+              className={`${swissMonoClass} truncate text-[10px] tracking-[0.12em] text-hub-muted`}
+            >
               {item.partTitle}
             </p>
           )}
-          <span className="font-semibold text-zinc-100">Câu {item.number}</span>
+          <span className="block font-mono text-sm font-semibold text-hub-text">
+            Câu {item.number}
+          </span>
         </div>
         <span
-          className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${
-            item.isCorrect
-              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-              : "border-rose-500/40 bg-rose-500/10 text-rose-300"
-          }`}
+          className={
+            item.isCorrect ? swissTagAccentClass : swissTagDangerClass
+          }
         >
           {item.isCorrect ? "Đúng" : "Sai"}
         </span>
       </div>
 
-      <p className="mt-2 text-zinc-400">
+      <p className="mt-3 text-xs text-hub-muted">
         Trả lời của bạn:{" "}
-        <span className="text-zinc-100">{item.userAnswer}</span>
+        <span className="text-sm font-medium text-hub-text">
+          {item.userAnswer}
+        </span>
       </p>
 
       {revealed ? (
-        <p className="text-zinc-400">
+        <p className="mt-1 text-xs text-hub-muted">
           Đáp án đúng:{" "}
-          <span className="font-medium text-emerald-300">
+          <span className="text-sm font-medium text-hub-accent">
             {item.correctAnswer}
           </span>
         </p>
@@ -74,14 +85,14 @@ export default function ReviewAnswerCard({ item }: ReviewAnswerCardProps) {
         <button
           type="button"
           aria-live="polite"
-          className="mt-1 flex w-full items-center justify-between gap-2 rounded-lg border border-dashed border-zinc-700 px-2.5 py-1.5 text-left text-xs text-zinc-500 transition hover:border-zinc-600 hover:text-zinc-400 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
+          className={`${swissFocusRing} mt-2.5 flex w-full items-center justify-between gap-2 rounded-[2px] border border-dashed border-hub-border bg-hub-bg px-2.5 py-1.5 text-left font-mono text-[11px] text-hub-muted transition-colors duration-150 hover:border-hub-accent/60 hover:text-hub-text`}
         >
           <span>
             {clicksLeft === REVEAL_CLICKS
               ? "Nhấn 3 lần để xem đáp án"
               : `Nhấn thêm ${clicksLeft} lần để xem đáp án`}
           </span>
-          <span aria-hidden="true" className="font-mono text-[11px]">
+          <span aria-hidden="true" className="tabular-nums">
             {clicksLeft}/3
           </span>
         </button>

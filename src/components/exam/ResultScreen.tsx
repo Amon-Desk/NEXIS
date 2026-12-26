@@ -1,13 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect } from "react";
+import SlideButton from "@/components/ui/SlideButton";
 import {
-  cardClass,
-  primaryButtonClass,
-  secondaryButtonClass,
-} from "@/components/ui/styles";
+  swissLabelClass,
+  swissMonoClass,
+  swissPanelClass,
+  swissTagAccentClass,
+  swissTagMutedClass,
+} from "@/components/ui/swissStyles";
 import { formatScore, gradeExam, SHOW_CORRECT_ANSWERS } from "@/lib/grading";
+import { examCode } from "@/lib/hubFormat";
 import { saveLocalBest } from "@/lib/hubLocal";
 import { buildAnswerReview } from "@/lib/review";
 import type { SubmitStatus } from "@/lib/submit";
@@ -33,13 +36,13 @@ interface ResultScreenProps {
 }
 
 const STATUS_STYLES: Record<SubmitStatus, string> = {
-  idle: "border-zinc-800 bg-zinc-900/90 text-zinc-300",
-  sending: "border-sky-500/40 bg-sky-500/10 text-sky-200",
-  "saved-with-sheets": "border-emerald-500/40 bg-emerald-500/10 text-emerald-200",
-  "saved-no-sheets": "border-emerald-500/40 bg-emerald-500/10 text-emerald-200",
-  "sheets-failed": "border-amber-500/40 bg-amber-500/10 text-amber-200",
-  "teacher-mismatch": "border-rose-500/40 bg-rose-500/10 text-rose-200",
-  error: "border-rose-500/40 bg-rose-500/10 text-rose-200",
+  idle: "border-hub-border bg-hub-surface text-hub-muted",
+  sending: "border-sky-400/50 bg-sky-400/10 text-sky-300",
+  "saved-with-sheets": "border-hub-accent/50 bg-hub-accent/10 text-hub-accent",
+  "saved-no-sheets": "border-hub-accent/50 bg-hub-accent/10 text-hub-accent",
+  "sheets-failed": "border-amber-400/50 bg-amber-400/10 text-amber-300",
+  "teacher-mismatch": "border-rose-500/50 bg-rose-500/10 text-rose-300",
+  error: "border-rose-500/50 bg-rose-500/10 text-rose-300",
 };
 
 const STATUS_LABELS: Record<SubmitStatus, string> = {
@@ -52,6 +55,13 @@ const STATUS_LABELS: Record<SubmitStatus, string> = {
   "teacher-mismatch": "Không thể nộp bài cho giáo viên này.",
   error: "Gửi kết quả thất bại. Vui lòng kiểm tra kết nối và thử lại.",
 };
+
+const CORNER_MARKS = [
+  "-top-[6px] -left-[5px]",
+  "-top-[6px] -right-[5px]",
+  "-bottom-[6px] -left-[5px]",
+  "-bottom-[6px] -right-[5px]",
+];
 
 /** Result screen: score, submission status, answer review and next actions. */
 export default function ResultScreen({
@@ -82,175 +92,235 @@ export default function ResultScreen({
   }, [exam.id, exam.level, grade.score, grade.total]);
 
   const infoItems = [
-    { label: "Học sinh", value: studentName },
-    { label: "Lớp", value: className || "—" },
-    { label: "Giáo viên", value: teacherName || "—" },
-    { label: "Thời gian làm bài", value: formatTime(durationSec) },
+    { label: "Học sinh", value: studentName, mono: false },
+    { label: "Lớp", value: className || "—", mono: false },
+    { label: "Giáo viên", value: teacherName || "—", mono: false },
+    { label: "Thời gian làm bài", value: formatTime(durationSec), mono: true },
   ];
 
   return (
-    <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 space-y-1">
-          <p className="text-xs font-semibold tracking-[0.2em] text-emerald-400 uppercase">
-            Hoàn thành
+    <div className="exam-shell flex flex-1 flex-col">
+      <header className="sticky top-0 z-20 border-b border-hub-border bg-hub-bg">
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          <p
+            className={`${swissMonoClass} text-[12px] tracking-[0.2em] text-hub-text`}
+          >
+            NEXIS <span className="text-hub-accent">//</span> KẾT QUẢ
           </p>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-100">
-            Kết quả bài làm
-          </h1>
-          <p className="text-sm text-zinc-400">{exam.title}</p>
+          <ResultReturnSlide />
         </div>
-        <ResultReturnSlide />
       </header>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div
-          className={`${cardClass} flex flex-col items-center justify-center p-6 text-center`}
-        >
-          <p className="text-xs font-semibold tracking-[0.2em] text-zinc-400 uppercase">
-            Điểm số
-          </p>
-          <p className="mt-2 text-5xl font-bold tracking-tight text-emerald-400">
-            {formatScore(grade.score)}
-            <span className="text-2xl font-semibold text-zinc-500">
-              {" / "}
-              {formatScore(grade.total)}
-            </span>
-          </p>
-          <p
-            className={`mt-3 text-sm ${
-              grade.wrongQuestions
-                ? "text-zinc-400"
-                : "font-medium text-emerald-300"
-            }`}
+      <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 sm:py-10">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-hub-border pb-5">
+          <div className="min-w-0 space-y-1.5">
+            <p
+              className={`${swissMonoClass} text-[11px] tracking-[0.18em] text-hub-accent`}
+            >
+              Hoàn thành · {examCode(exam.id)}
+            </p>
+            <h1 className="text-2xl font-semibold tracking-tight text-hub-text sm:text-3xl">
+              Kết quả bài làm
+            </h1>
+            <p className="text-sm text-hub-muted">{exam.title}</p>
+          </div>
+          <span
+            className={
+              mode === "official" ? swissTagAccentClass : swissTagMutedClass
+            }
           >
-            {grade.wrongQuestions
-              ? `Các câu làm sai: ${grade.wrongQuestions}`
-              : "Xuất sắc! Bạn làm đúng tất cả các câu."}
-          </p>
+            {mode === "official" ? "Nộp giáo viên" : "Luyện tập"}
+          </span>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-4">
-          <dl
-            className={`${cardClass} grid flex-1 grid-cols-2 gap-x-4 gap-y-3 p-4 text-sm`}
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div
+            className={`${swissPanelClass} relative flex flex-col items-center justify-center p-6 text-center`}
           >
-            {infoItems.map((item) => (
-              <div key={item.label} className="min-w-0">
-                <dt className="text-xs text-zinc-400">{item.label}</dt>
-                <dd
-                  title={item.value}
-                  className="truncate font-medium text-zinc-100"
-                >
-                  {item.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-
-          {mode === "mock" ? (
-            <div
-              role="status"
-              className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm font-medium text-amber-200"
-            >
-              Chế độ luyện tập: kết quả chỉ được chấm trên máy này và không gửi
-              cho giáo viên.
-            </div>
-          ) : (
-            <div
-              role="status"
-              className={`flex flex-col gap-3 rounded-xl border px-4 py-3 text-sm font-medium sm:flex-row sm:items-center sm:justify-between ${STATUS_STYLES[submitStatus]}`}
-            >
-              <span>
-                {submitStatus === "teacher-mismatch" && submitMessage
-                  ? submitMessage
-                  : STATUS_LABELS[submitStatus]}
+            {CORNER_MARKS.map((position) => (
+              <span
+                key={position}
+                aria-hidden="true"
+                className={`pointer-events-none absolute ${position} font-mono text-[10px] leading-none text-hub-muted/50 select-none`}
+              >
+                +
               </span>
-              {submitStatus === "error" && (
-                <button
-                  type="button"
-                  onClick={onRetrySubmit}
-                  className={`${secondaryButtonClass} w-full sm:w-auto`}
-                >
-                  Thử gửi lại
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
+            ))}
+            <p
+              className={`${swissMonoClass} text-[10px] tracking-[0.18em] text-hub-muted`}
+            >
+              Điểm số
+            </p>
+            <p className="mt-2.5 font-mono text-5xl font-bold tracking-tight text-hub-accent tabular-nums">
+              {formatScore(grade.score)}
+              <span className="text-2xl font-medium text-hub-muted">
+                {" / "}
+                {formatScore(grade.total)}
+              </span>
+            </p>
+            <p
+              className={`mt-3 text-xs leading-relaxed ${
+                grade.wrongQuestions
+                  ? "font-mono text-hub-muted"
+                  : "font-medium text-hub-accent"
+              }`}
+            >
+              {grade.wrongQuestions
+                ? `Các câu làm sai: ${grade.wrongQuestions}`
+                : "Xuất sắc! Bạn làm đúng tất cả các câu."}
+            </p>
+          </div>
 
-      {SHOW_CORRECT_ANSWERS && (
-        <section className="space-y-6">
-          <h2 className="text-lg font-semibold text-zinc-100">
-            Xem lại đáp án
-          </h2>
-          {exam.parts.map((part) => {
-            const partItems = review.filter((item) => item.partId === part.id);
-            if (partItems.length === 0) return null;
-            const partImages = part.imagePath
-              ? [part.imagePath]
-              : Array.from(
-                  new Set(
-                    part.questions
-                      .map((q) => q.imagePath)
-                      .filter((p): p is string => Boolean(p)),
-                  ),
-                );
-            return (
-              <div key={part.id} className="space-y-3">
-                <div className="flex items-center gap-3 border-b border-hub-border pb-2">
-                  <h3 className="font-mono text-xs font-semibold tracking-wider text-hub-accent uppercase">
-                    {part.title}
-                  </h3>
-                  <span className="font-mono text-xs text-zinc-500">
-                    {partItems.filter((item) => item.isCorrect).length}/
-                    {partItems.length} đúng
-                  </span>
+          <div className="flex min-w-0 flex-col gap-4">
+            <dl
+              className={`${swissPanelClass} grid flex-1 grid-cols-2 gap-x-4 gap-y-4 p-5`}
+            >
+              {infoItems.map((item) => (
+                <div key={item.label} className="min-w-0 space-y-1">
+                  <dt className={swissLabelClass}>{item.label}</dt>
+                  <dd
+                    title={item.value}
+                    className={`truncate text-sm font-medium text-hub-text ${
+                      item.mono ? "font-mono tabular-nums" : ""
+                    }`}
+                  >
+                    {item.value}
+                  </dd>
                 </div>
-                {partImages.length > 0 ? (
-                  <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-start">
-                    <div className="space-y-3 lg:sticky lg:top-4">
-                      {partImages.map((path, imgIndex) => (
-                        <BookPagePane
-                          key={path}
-                          path={path}
-                          alt={`Trang đề ${part.title}${partImages.length > 1 ? ` (${imgIndex + 1})` : ""}`}
-                          size={part.imageSize}
-                          zoomable={part.zoomable ?? true}
-                        />
-                      ))}
+              ))}
+            </dl>
+
+            {mode === "mock" ? (
+              <div
+                role="status"
+                className="rounded-[2px] border border-amber-400/50 bg-amber-400/10 px-4 py-3 text-xs leading-relaxed font-medium text-amber-300 sm:text-sm"
+              >
+                Chế độ luyện tập: kết quả chỉ được chấm trên máy này và không
+                gửi cho giáo viên.
+              </div>
+            ) : (
+              <div
+                role="status"
+                className={`flex flex-col gap-3 rounded-[2px] border px-4 py-3 text-xs leading-relaxed font-medium sm:flex-row sm:items-center sm:justify-between sm:text-sm ${STATUS_STYLES[submitStatus]}`}
+              >
+                <span>
+                  {submitStatus === "teacher-mismatch" && submitMessage
+                    ? submitMessage
+                    : STATUS_LABELS[submitStatus]}
+                </span>
+                {submitStatus === "error" && (
+                  <SlideButton
+                    variant="secondary"
+                    size="sm"
+                    arrow="none"
+                    onClick={onRetrySubmit}
+                    className="w-full sm:w-auto"
+                  >
+                    Thử gửi lại
+                  </SlideButton>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {SHOW_CORRECT_ANSWERS && (
+          <section className="space-y-6 pt-2">
+            <div className="flex items-center justify-between gap-3 border-b border-hub-border pb-3">
+              <h2 className="text-lg font-semibold tracking-tight text-hub-text">
+                Xem lại đáp án
+              </h2>
+              <span className={swissTagMutedClass}>
+                {review.filter((item) => item.isCorrect).length}/{review.length}{" "}
+                câu đúng
+              </span>
+            </div>
+
+            {exam.parts.map((part) => {
+              const partItems = review.filter(
+                (item) => item.partId === part.id,
+              );
+              if (partItems.length === 0) return null;
+              const partCorrect = partItems.filter(
+                (item) => item.isCorrect,
+              ).length;
+              const partImages = part.imagePath
+                ? [part.imagePath]
+                : Array.from(
+                    new Set(
+                      part.questions
+                        .map((q) => q.imagePath)
+                        .filter((p): p is string => Boolean(p)),
+                    ),
+                  );
+              return (
+                <div key={part.id} className="space-y-3">
+                  <div className="flex items-center justify-between gap-3 border-b border-hub-border pb-2">
+                    <h3
+                      className={`${swissMonoClass} text-xs font-semibold tracking-[0.14em] text-hub-accent`}
+                    >
+                      {part.title}
+                    </h3>
+                    <span
+                      className={
+                        partCorrect === partItems.length
+                          ? swissTagAccentClass
+                          : swissTagMutedClass
+                      }
+                    >
+                      {partCorrect}/{partItems.length} đúng
+                    </span>
+                  </div>
+                  {partImages.length > 0 ? (
+                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-start">
+                      <div className="space-y-3 lg:sticky lg:top-20">
+                        {partImages.map((path, imgIndex) => (
+                          <BookPagePane
+                            key={path}
+                            path={path}
+                            alt={`Trang đề ${part.title}${partImages.length > 1 ? ` (${imgIndex + 1})` : ""}`}
+                            size={part.imageSize}
+                            zoomable={part.zoomable ?? true}
+                          />
+                        ))}
+                      </div>
+                      <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                        {partItems.map((item) => (
+                          <ReviewAnswerCard key={item.id} item={item} />
+                        ))}
+                      </ul>
                     </div>
-                    <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  ) : (
+                    <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                       {partItems.map((item) => (
                         <ReviewAnswerCard key={item.id} item={item} />
                       ))}
                     </ul>
-                  </div>
-                ) : (
-                  <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    {partItems.map((item) => (
-                      <ReviewAnswerCard key={item.id} item={item} />
-                    ))}
-                  </ul>
-                )}
-              </div>
-            );
-          })}
-        </section>
-      )}
+                  )}
+                </div>
+              );
+            })}
+          </section>
+        )}
 
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <button
-          type="button"
-          onClick={onRestart}
-          className={`${primaryButtonClass} w-full sm:w-auto`}
-        >
-          Làm lại đề này
-        </button>
-        <Link href="/" className={`${secondaryButtonClass} w-full sm:w-auto`}>
-          Về trang chủ
-        </Link>
-      </div>
-    </section>
+        <div className="flex flex-col gap-3 border-t border-hub-border pt-6 sm:flex-row">
+          <SlideButton
+            variant="primary"
+            onClick={onRestart}
+            className="w-full sm:w-auto"
+          >
+            Làm lại đề này
+          </SlideButton>
+          <SlideButton
+            variant="secondary"
+            href="/"
+            arrow="left"
+            className="w-full sm:w-auto"
+          >
+            Về trang chủ
+          </SlideButton>
+        </div>
+      </section>
+    </div>
   );
 }
