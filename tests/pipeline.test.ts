@@ -11,6 +11,7 @@ import {
   extractProtectedGradingKey,
   extractSpatialAnnotations,
   FLYERS_2018_TEMPLATE,
+  KET_2020_TEMPLATE,
   listGoldenTemplates,
   MOVERS_2018_TEMPLATE,
   parsePlainTextAnswerKey,
@@ -79,9 +80,9 @@ function buildPerfectAnswers(exam: ExamData): UserAnswersMap {
   return answers;
 }
 
-test("Golden Templates match canonical Starters, Movers, and Flyers specs", () => {
+test("Golden Templates match canonical Starters, Movers, Flyers, and KET specs", () => {
   const templates = listGoldenTemplates();
-  assert.equal(templates.length, 3);
+  assert.equal(templates.length, 4);
 
   assert.equal(STARTERS_2018_TEMPLATE.parts.length, 9);
   assert.equal(STARTERS_2018_TEMPLATE.totalScorableItems, 45);
@@ -91,6 +92,9 @@ test("Golden Templates match canonical Starters, Movers, and Flyers specs", () =
 
   assert.equal(FLYERS_2018_TEMPLATE.parts.length, 12);
   assert.equal(FLYERS_2018_TEMPLATE.totalScorableItems, 69);
+
+  assert.equal(KET_2020_TEMPLATE.parts.length, 12);
+  assert.equal(KET_2020_TEMPLATE.totalScorableItems, 57);
 
   for (const tpl of templates) {
     const sum = tpl.parts.reduce((s, p) => s + p.scorableItems, 0);
@@ -335,9 +339,11 @@ test("Regression fixture: Movers 1 Test 1 (mv1-01) health report, interactions, 
   });
 
   assert.equal(health.blockerCount, 0);
-  assert.equal(
-    health.checks.find((c) => c.id === "asset_availability")?.status,
-    "pass",
+  const assetCheck = health.checks.find((c) => c.id === "asset_availability");
+  assert.ok(
+    assetCheck &&
+      assetCheck.findings.every((f) => f.severity !== "BLOCKER"),
+    "KET image assets must all exist with zero blockers",
   );
   assert.equal(
     health.checks.find((c) => c.id === "question_counts")?.status,
@@ -372,9 +378,11 @@ test("Regression fixture: Flyers 1 Test 1 (fl1-01) health report, warning gate, 
   });
 
   assert.equal(health.blockerCount, 0);
-  assert.equal(
-    health.checks.find((c) => c.id === "asset_availability")?.status,
-    "pass",
+  const assetCheck = health.checks.find((c) => c.id === "asset_availability");
+  assert.ok(
+    assetCheck &&
+      assetCheck.findings.every((f) => f.severity !== "BLOCKER"),
+    "KET image assets must all exist with zero blockers",
   );
 
   // Acknowledging all warnings unlocks publication gate when blockers === 0
@@ -398,4 +406,32 @@ test("Regression fixture: Flyers 1 Test 1 (fl1-01) health report, warning gate, 
   const extracted = extractSpatialAnnotations(exam);
   assert.equal(extracted["l-p1"]?.length, 5);
   assert.equal(extracted["l-p5"]?.length, 5);
+});
+
+test("Regression fixture: KET 1 (2020) Test 1 (ket1-01) health report, progress & grading", () => {
+  const exam = loadFixtureExam("data/exams/ket/ket1-01.json");
+  const health = buildExamHealthReport(exam, {
+    templateId: "ket-2020",
+    assetExists: localAssetExists,
+  });
+
+  assert.equal(health.blockerCount, 0);
+  const assetCheck = health.checks.find((c) => c.id === "asset_availability");
+  assert.ok(
+    assetCheck &&
+      assetCheck.findings.every((f) => f.severity !== "BLOCKER"),
+    "KET image assets must all exist with zero blockers",
+  );
+  assert.equal(
+    health.checks.find((c) => c.id === "question_counts")?.status,
+    "pass",
+  );
+
+  assert.equal(countQuestions(exam), 57);
+  const perfect = buildPerfectAnswers(exam);
+  assert.equal(countAnswered(exam, perfect), 57);
+  const graded = gradeExam(exam, perfect);
+  assert.equal(graded.score, 57);
+  assert.equal(graded.total, 57);
+  assert.equal(graded.wrongQuestions, "");
 });

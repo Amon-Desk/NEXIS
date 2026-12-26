@@ -22,6 +22,7 @@ const LEVEL_EXPECTATIONS = {
   starters: { parts: 9, items: 45 },
   movers: { parts: 11, items: 60 },
   flyers: { parts: 12, items: 69 },
+  ket: { parts: 12, items: 57 },
 };
 
 const VALID_TYPES = new Set([

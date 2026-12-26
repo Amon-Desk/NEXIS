@@ -1,0 +1,34 @@
+[
+  {
+    "id": "ket1-01",
+    "level": "ket",
+    "title": "KET 1 (2020) - Test 1",
+    "durationMin": 90,
+    "questionCount": 57,
+    "hasAudio": true
+  },
+  {
+    "id": "ket1-02",
+    "level": "ket",
+    "title": "KET 1 (2020) - Test 2",
+    "durationMin": 90,
+    "questionCount": 57,
+    "hasAudio": true
+  },
+  {
+    "id": "ket1-03",
+    "level": "ket",
+    "title": "KET 1 (2020) - Test 3",
+    "durationMin": 90,
+    "questionCount": 57,
+    "hasAudio": true
+  },
+  {
+    "id": "ket1-04",
+    "level": "ket",
+    "title": "KET 1 (2020) - Test 4",
+    "durationMin": 90,
+    "questionCount": 57,
+    "hasAudio": true
+  }
+]
