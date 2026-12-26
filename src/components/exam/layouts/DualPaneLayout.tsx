@@ -57,6 +57,12 @@ export interface DualPaneLayoutProps {
   secondaryLabel?: string;
   /** Optional data attribute forwarded for two-page spread styling. */
   isSpread?: boolean;
+  /**
+   * Overflow policy of the primary pane. Defaults to `"auto"` (scrollable
+   * reading passages / book pages); set `"hidden"` for viewport-fitted
+   * interactive visual stages so the stage owns 100% of the resized pane.
+   */
+  primaryOverflow?: "auto" | "hidden";
 }
 
 /**
@@ -76,6 +82,7 @@ export default function DualPaneLayout({
   primaryLabel = "Nội dung đề thi",
   secondaryLabel = "Câu hỏi và phiếu trả lời",
   isSpread = false,
+  primaryOverflow = "auto",
 }: DualPaneLayoutProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const draggingPointerRef = useRef<number | null>(null);
@@ -275,14 +282,16 @@ export default function DualPaneLayout({
         isHorizontal ? "flex-row" : "flex-col"
       } ${dragging ? "select-none" : ""}`}
     >
-      {/* Primary pane: reading passage / reference pages */}
+      {/* Primary pane: reading passage / reference pages / fitted visual stage */}
       <div
         role="region"
         aria-label={primaryLabel}
         style={primaryStyle}
-        className={`min-h-0 min-w-0 shrink-0 overflow-y-auto overscroll-contain touch-pan-y ${
-          isHorizontal ? "pr-1.5" : "pb-1"
-        }`}
+        className={`min-h-0 min-w-0 shrink-0 ${
+          primaryOverflow === "hidden"
+            ? "flex flex-col overflow-hidden"
+            : "overflow-y-auto overscroll-contain touch-pan-y"
+        } ${isHorizontal ? "pr-1.5" : "pb-1"}`}
       >
         {primary}
       </div>

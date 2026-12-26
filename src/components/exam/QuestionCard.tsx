@@ -72,7 +72,7 @@ export default function QuestionCard({
   const instantCheckEnabled = !session && Boolean(allowInstantCheck);
   const numberLabel = `Question ${formatLocalNumber(ordinal, questionPointCount(question))}`;
   const surfaceClass = flush
-    ? "flex flex-col gap-2 lg:min-h-0 lg:flex-1"
+    ? "flex min-h-0 flex-1 flex-col gap-2"
     : `space-y-3 rounded-none border p-3.5 transition-colors sm:p-4 ${
         answered
           ? "border-hub-accent/50 bg-hub-surface"

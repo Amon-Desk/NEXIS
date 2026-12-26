@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import {
   FillBlankRow,
   LetteredChoiceRow,
@@ -35,6 +35,8 @@ export interface RowWidgetProps {
   onChange: (value: UserAnswer) => void;
   media: RowMedia;
   ui?: Record<string, unknown>;
+  /** Optional inline flag control for compact single-row short-answer widgets. */
+  flagControl?: ReactNode;
 }
 
 export type RowWidgetComponent = ComponentType<RowWidgetProps>;
@@ -185,6 +187,7 @@ function FillBlankWidget({
   value,
   onChange,
   media,
+  flagControl,
 }: RowWidgetProps) {
   return (
     <FillBlankRow
@@ -193,6 +196,7 @@ function FillBlankWidget({
       value={textValue(value)}
       onChange={onChange}
       media={media}
+      flagControl={flagControl}
     />
   );
 }

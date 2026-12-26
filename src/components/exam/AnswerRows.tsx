@@ -8,6 +8,7 @@ import type { ClozePlan } from "@/lib/cloze";
 import {
   cleanStem,
   escapeRegExp,
+  isRedundantPrompt,
   scrambleStem,
   scrambleTiles,
 } from "@/lib/questionText";
@@ -275,30 +276,61 @@ export function SelectChoiceRow({
  * Written rows
  * ---------------------------------------------------------------------- */
 
-/** One written gap: number, stem and a clean text box. */
+/**
+ * Compact short-answer row:
+ * - Redundant placeholder prompts ("Question 1") are omitted so number + input +
+ *   flag sit cleanly on a single horizontal row.
+ * - Meaningful prompts stay visible and wrap adaptively when the pane narrows,
+ *   while keeping the number badge and flag non-wrapping.
+ */
 export function FillBlankRow({
   question,
   ordinal,
   value,
   onChange,
   media,
+  flagControl,
 }: WrittenRowProps) {
   const inputId = `answer-${question.id}`;
+  const stem = cleanStem(question.prompt);
+  const redundant = isRedundantPrompt(question.prompt);
+
+  if (redundant) {
+    return (
+      <li className="flex items-center gap-2 bg-hub-surface px-3 py-2 sm:gap-2.5 sm:px-3.5">
+        {thumbFor(media, ordinal)}
+        <span className={numberClass}>{ordinal}</span>
+        <ExamTextInput
+          id={inputId}
+          value={value}
+          onValueChange={onChange}
+          aria-label={`Answer ${ordinal}`}
+          placeholder="Answer"
+          boxClassName={`${inputClass} !min-h-[38px] min-w-0 flex-1 max-w-xs py-1.5 text-sm`}
+        />
+        {flagControl && <div className="ml-auto shrink-0">{flagControl}</div>}
+      </li>
+    );
+  }
+
   return (
-    <li className={rowClass}>
+    <li className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 bg-hub-surface px-3 py-2 sm:flex-nowrap sm:px-3.5">
       {thumbFor(media, ordinal)}
       <span className={numberClass}>{ordinal}</span>
       <label htmlFor={inputId} className={`${stemClass} cursor-text`}>
-        {cleanStem(question.prompt)}
+        {stem}
       </label>
-      <ExamTextInput
-        id={inputId}
-        value={value}
-        onValueChange={onChange}
-        aria-label={`Answer ${ordinal}`}
-        placeholder="Type your answer"
-        boxClassName={`${inputClass} sm:w-56 sm:shrink-0`}
-      />
+      <div className="flex w-full items-center gap-2 sm:w-auto sm:shrink-0">
+        <ExamTextInput
+          id={inputId}
+          value={value}
+          onValueChange={onChange}
+          aria-label={`Answer ${ordinal}`}
+          placeholder="Answer"
+          boxClassName={`${inputClass} !min-h-[38px] min-w-0 flex-1 py-1.5 text-sm sm:w-44 sm:flex-none`}
+        />
+        {flagControl && <div className="shrink-0">{flagControl}</div>}
+      </div>
     </li>
   );
 }

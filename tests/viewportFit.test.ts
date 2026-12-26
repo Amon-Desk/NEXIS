@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { isRedundantPrompt } from "@/lib/questionText";
 import { computeContainSize } from "@/lib/viewportFit";
 
 test("computeContainSize fits tall portrait YLE image within desktop viewport height without overflow", () => {
@@ -31,4 +32,16 @@ test("computeContainSize returns null for zero or invalid dimensions", () => {
   assert.equal(computeContainSize(500, 500, 0, 1000), null);
   assert.equal(computeContainSize(500, 500, -10, 1000), null);
   assert.equal(computeContainSize(Number.NaN, 500, 1000, 1000), null);
+});
+
+test("isRedundantPrompt detects placeholder labels while preserving meaningful prompts", () => {
+  assert.equal(isRedundantPrompt("Question 1"), true);
+  assert.equal(isRedundantPrompt("Question 12."), true);
+  assert.equal(isRedundantPrompt("Q3"), true);
+  assert.equal(isRedundantPrompt("1."), true);
+  assert.equal(isRedundantPrompt(""), true);
+
+  assert.equal(isRedundantPrompt("The boy is holding a ____."), false);
+  assert.equal(isRedundantPrompt("1. Favourite sport: ____"), false);
+  assert.equal(isRedundantPrompt("Name of the park"), false);
 });

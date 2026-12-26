@@ -142,27 +142,23 @@ function DefaultExamChrome({ children, footer }: ExamChromeProps) {
         />
       )}
 
-      {/* Dual-pane sections own independent pane scrolling; interactive visual
-          tasks lock to the remaining viewport height on desktop so the entire
-          picture fits without vertical scrolling while mobile flows cleanly. */}
+      {/* Dual-pane and viewport-fitted visual sections both lock the outer body
+          to the remaining viewport height so DualPaneLayout owns all resizing
+          and independent scrolling on both desktop and mobile portrait. */}
       <div
         className={
-          dualPane
+          dualPane || fittedVisual
             ? "min-h-0 flex-1 overflow-hidden pb-[env(safe-area-inset-bottom)]"
-            : fittedVisual
-              ? "min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)] lg:overflow-hidden"
-              : examBodyClass
+            : examBodyClass
         }
       >
         <div
           className={
-            dualPane
+            dualPane || fittedVisual
               ? "exam-container flex h-full min-h-0 flex-col px-2.5 py-2 sm:px-6 sm:py-3"
-              : fittedVisual
-                ? "exam-container flex flex-col px-2.5 py-2 sm:px-6 sm:py-3 lg:h-full lg:min-h-0"
-                : bookFirst
-                  ? "exam-container flex flex-col px-3 py-3 sm:px-6 sm:py-4 lg:h-full lg:min-h-0"
-                  : "exam-container px-3 py-3 sm:px-6 sm:py-4"
+              : bookFirst
+                ? "exam-container flex flex-col px-3 py-3 sm:px-6 sm:py-4 lg:h-full lg:min-h-0"
+                : "exam-container px-3 py-3 sm:px-6 sm:py-4"
           }
         >
           {children}

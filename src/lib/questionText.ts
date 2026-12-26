@@ -5,6 +5,7 @@ const WORD_BANK_LINE = /^\s*(?:word\s*(?:box|bank)|khung\s*từ)[^:\n]*:\s*(.+)$
 const GAP_PREFIX_RE = /^\s*gap\s*\((\d+)\)\s*:\s*/i;
 const NUMBER_PREFIX_RE = /^\s*\d+\s*[.)]\s*/;
 const TRAILING_GAP_RE = /\s*_{2,}\s*$/;
+const REDUNDANT_PROMPT_RE = /^(?:(?:question|câu|q)\s*)?\d+\s*[.:)]?$/i;
 
 /** Escapes a literal string so it can be embedded in `new RegExp`. */
 export function escapeRegExp(value: string): string {
@@ -20,6 +21,17 @@ export function cleanStem(prompt: string): string {
       .replace(TRAILING_GAP_RE, "")
       .trim(),
   );
+}
+
+/**
+ * True when a prompt carries no assessment content beyond a redundant number
+ * label (e.g. "Question 1", "Q2", "Câu 3", or blank), so compact short-answer
+ * rows can omit the duplicate label while keeping the question number badge.
+ */
+export function isRedundantPrompt(prompt: string): boolean {
+  const cleaned = cleanStem(prompt).trim();
+  if (!cleaned) return true;
+  return REDUNDANT_PROMPT_RE.test(cleaned);
 }
 
 /** Diacritics that only Vietnamese support copy uses. */

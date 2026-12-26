@@ -276,7 +276,7 @@ function InteractiveCanvasLayout({
       data-answer-sheet=""
       className={
         singleInteractive
-          ? "flex flex-col gap-2 lg:min-h-0 lg:flex-1"
+          ? "flex min-h-0 flex-1 flex-col gap-2"
           : "space-y-3"
       }
     >
@@ -291,14 +291,14 @@ function InteractiveCanvasLayout({
       <ul
         className={
           singleInteractive
-            ? "flex flex-col lg:min-h-0 lg:flex-1"
+            ? "flex min-h-0 flex-1 flex-col"
             : "space-y-3"
         }
       >
         {items.map(({ question, ordinal }) => (
           <li
             key={question.id}
-            className={singleInteractive ? "flex flex-col lg:min-h-0 lg:flex-1" : undefined}
+            className={singleInteractive ? "flex min-h-0 flex-1 flex-col" : undefined}
           >
             <QuestionCard
               question={question}

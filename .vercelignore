@@ -1,0 +1,6 @@
+# Exclude internal desktop tooling and local media workspaces from Vercel deployments
+tools/
+work/
+raw images/
+__pycache__/
+*.pyc

@@ -47,7 +47,7 @@ export const stemClass =
 
 /** Sharp square question number badge. */
 export const numberClass =
-  "inline-flex h-7 w-7 shrink-0 items-center justify-center border border-hub-border bg-hub-bg font-mono text-xs font-bold text-hub-accent tabular-nums";
+  "inline-flex h-7 w-7 shrink-0 items-center justify-center whitespace-nowrap border border-hub-border bg-hub-bg font-mono text-xs font-bold text-hub-accent tabular-nums";
 
 /** Idle choice button. */
 export const optionIdleClass =
@@ -83,6 +83,8 @@ export interface WrittenRowProps {
   value: string;
   onChange: (value: string) => void;
   media: RowMedia;
+  /** Inline flag control rendered inside compact single-row short-answer inputs. */
+  flagControl?: ReactNode;
 }
 
 /* -------------------------------------------------------------------------
@@ -220,16 +222,25 @@ export default function AnswerSheet({
   ) {
     // Row widgets are resolved through the registry so custom buttons, drag
     // and drop tasks or new styles can be added without touching this sheet.
-    const Widget = resolveRowWidget(
-      question,
-      resolveOptionStyle(question, part),
-    );
+    const resolvedStyle = resolveOptionStyle(question, part);
+    const Widget = resolveRowWidget(question, resolvedStyle);
     if (!Widget) return null;
 
     const media = rowMediaFor(question, pagePath, pinned);
     // Part-level widget config is the default; question-level keys win.
     const ui = part.ui || question.ui ? { ...part.ui, ...question.ui } : undefined;
     const flagged = session ? session.flaggedQuestionIds.includes(question.id) : false;
+    // Compact single-row short-answer inputs embed their flag inline; essays
+    // (`long_form_writing`) and multi-row widgets keep the standard footer bar.
+    const inlineFlag =
+      question.type === "fill_blank" && resolvedStyle === undefined;
+    const flagButton = session ? (
+      <QuestionFlagButton
+        flagged={flagged}
+        questionLabel={`Câu ${ordinal}`}
+        onToggle={() => session.onToggleFlag(question.id)}
+      />
+    ) : undefined;
 
     return (
       <div
@@ -246,16 +257,13 @@ export default function AnswerSheet({
             onChange={(next) => onAnswerChange(question.id, next)}
             media={media}
             ui={ui}
+            flagControl={inlineFlag ? flagButton : undefined}
           />
         </ul>
-        {session && (
+        {session && !inlineFlag && (
           <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-2.5 sm:px-4">
             <div className="flex items-center gap-1.5">
-              <QuestionFlagButton
-                flagged={flagged}
-                questionLabel={`Câu ${ordinal}`}
-                onToggle={() => session.onToggleFlag(question.id)}
-              />
+              {flagButton}
               {flagged && (
                 <span className="font-mono text-[10px] tracking-wider text-amber-300 uppercase">
                   Đã đánh dấu

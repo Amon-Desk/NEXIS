@@ -47,3 +47,8 @@ next-env.d.ts
 # python tooling cache
 __pycache__/
 *.pyc
+
+# NEXIS Workshop desktop app build outputs & dependencies
+/tools/workshop/node_modules/
+/tools/workshop/dist/
+/tools/workshop/release/
