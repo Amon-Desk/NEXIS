@@ -2,12 +2,17 @@ import crypto from "node:crypto";
 import { gradeExam } from "@/lib/grading";
 import { buildRankedAnswerReview } from "@/lib/review";
 import {
+  buildRankedReviewFromSnapshot,
+  buildResultReviewSnapshot,
+  isResultReviewSnapshot,
+} from "@/lib/reviewSnapshot";
+import {
   verifyRankedSessionToken,
   verifySubmissionToken,
 } from "@/lib/server/auth";
 import { loadAllAuthoritativeExams } from "@/lib/server/modularRuntime";
 import {
-  markGeneratedExamSubmitted,
+  disposeGeneratedExamFromSupabase,
   readGeneratedExamRecordFromSupabase,
 } from "@/lib/server/modularStore";
 import { buildRankedStudentKey } from "@/lib/server/rankedIdentity";
@@ -183,6 +188,7 @@ interface ExistingRankedRow {
   blueprint_id: string | null;
   blueprint_version: number | null;
   answers_json: unknown;
+  review_snapshot_json?: unknown;
   grading_status?: "finalized" | "pending_manual" | null;
   objective_score?: number | null;
   objective_total?: number | null;
@@ -207,6 +213,84 @@ async function handleRankedSubmission(
     return Response.json(resp, { status: 403 });
   }
 
+  const teacher = await findTeacherTargetById(token.teacherId);
+  if (!teacher) {
+    const mismatch: SubmitResponse = {
+      ok: false,
+      code: "TEACHER_MISMATCH",
+      error: TEACHER_MISMATCH_ERROR,
+    };
+    return Response.json(mismatch, { status: 404 });
+  }
+
+  // Idempotency & immutability: check `exam_results` BEFORE reading temporary
+  // `generated_exam_instances`, because completed attempts are disposed immediately.
+  const clientSubmissionId = `ranked-${token.generatedId}`;
+  const existingRows = await supabaseRequest<ExistingRankedRow[]>({
+    method: "GET",
+    path: `exam_results?select=id,score,total_questions,percentage,duration_seconds,submitted_at,blueprint_id,blueprint_version,answers_json,review_snapshot_json,grading_status,objective_score,objective_total,pending_manual_count&client_submission_id=eq.${encodeURIComponent(clientSubmissionId)}&limit=1`,
+  });
+  const existing = existingRows?.[0];
+  if (existing) {
+    const total = Number(existing.total_questions) || 0;
+    const score = Number(existing.score) || 0;
+    const percentage =
+      existing.percentage !== null && existing.percentage !== undefined
+        ? Number(existing.percentage)
+        : total > 0
+          ? Math.round((score / total) * 10000) / 100
+          : 0;
+    const existingPendingCount = Number(existing.pending_manual_count) || 0;
+    const existingStatus =
+      existing.grading_status === "pending_manual" || existingPendingCount > 0
+        ? "pending_manual"
+        : "finalized";
+
+    let review;
+    if (isResultReviewSnapshot(existing.review_snapshot_json)) {
+      review = buildRankedReviewFromSnapshot(existing.review_snapshot_json);
+    } else {
+      const legacyRecord = await readGeneratedExamRecordFromSupabase(token.generatedId);
+      if (legacyRecord) {
+        const storedAnswers = (asPlainObject(existing.answers_json) ??
+          {}) as UserAnswersMap;
+        review = buildRankedAnswerReview(legacyRecord.resolved_exam, storedAnswers);
+      }
+    }
+
+    const verifiedResult: VerifiedRankedResult = {
+      generatedId: token.generatedId,
+      blueprintId: existing.blueprint_id ?? token.blueprintId,
+      blueprintVersion: existing.blueprint_version ?? token.blueprintVersion,
+      score,
+      total,
+      objectiveScore:
+        existing.objective_score !== null && existing.objective_score !== undefined
+          ? Number(existing.objective_score)
+          : score,
+      objectiveTotal:
+        existing.objective_total !== null && existing.objective_total !== undefined
+          ? Number(existing.objective_total)
+          : total,
+      pendingManualCount: existingPendingCount,
+      gradingStatus: existingStatus,
+      percentage,
+      durationSec: Number(existing.duration_seconds) || 0,
+      submittedAt: existing.submitted_at,
+      rankedEligible: existingStatus === "finalized",
+      ...(review ? { review } : {}),
+    };
+    const webhookUrl = teacher.sheets_webhook_url?.trim() ?? "";
+    const resp: SubmitResponse = {
+      ok: true,
+      savedToStudio: true,
+      sheetsConfigured: Boolean(webhookUrl),
+      sentToSheets: Boolean(webhookUrl) && existingStatus === "finalized",
+      verifiedResult,
+    };
+    return Response.json(resp);
+  }
+
   const record = await readGeneratedExamRecordFromSupabase(token.generatedId);
   if (!record) {
     const resp: SubmitResponse = {
@@ -226,78 +310,27 @@ async function handleRankedSubmission(
     return Response.json(resp, { status: 403 });
   }
 
-  const teacher = await findTeacherTargetById(token.teacherId);
-  if (!teacher) {
-    const mismatch: SubmitResponse = {
-      ok: false,
-      code: "TEACHER_MISMATCH",
-      error: TEACHER_MISMATCH_ERROR,
-    };
-    return Response.json(mismatch, { status: 404 });
-  }
-
-  // Idempotency & immutability: once officially submitted, retries return the
-  // existing authoritative result and can never alter the official score.
-  const existingRows = await supabaseRequest<ExistingRankedRow[]>({
-    method: "GET",
-    path: `exam_results?select=id,score,total_questions,percentage,duration_seconds,submitted_at,blueprint_id,blueprint_version,answers_json,grading_status,objective_score,objective_total,pending_manual_count&generated_exam_id=eq.${encodeURIComponent(token.generatedId)}&is_ranked=eq.true&limit=1`,
-  });
-  const existing = existingRows?.[0];
-  if (existing) {
-    const total = Number(existing.total_questions) || 0;
-    const score = Number(existing.score) || 0;
-    const percentage =
-      existing.percentage !== null && existing.percentage !== undefined
-        ? Number(existing.percentage)
-        : total > 0
-          ? Math.round((score / total) * 10000) / 100
-          : 0;
-    const storedAnswers = (asPlainObject(existing.answers_json) ??
-      {}) as UserAnswersMap;
-    const existingPendingCount = Number(existing.pending_manual_count) || 0;
-    const existingStatus =
-      existing.grading_status === "pending_manual" || existingPendingCount > 0
-        ? "pending_manual"
-        : "finalized";
-    const verifiedResult: VerifiedRankedResult = {
-      generatedId: token.generatedId,
-      blueprintId: existing.blueprint_id ?? record.blueprint_id,
-      blueprintVersion: existing.blueprint_version ?? record.blueprint_version,
-      score,
-      total,
-      objectiveScore:
-        existing.objective_score !== null && existing.objective_score !== undefined
-          ? Number(existing.objective_score)
-          : score,
-      objectiveTotal:
-        existing.objective_total !== null && existing.objective_total !== undefined
-          ? Number(existing.objective_total)
-          : total,
-      pendingManualCount: existingPendingCount,
-      gradingStatus: existingStatus,
-      percentage,
-      durationSec: Number(existing.duration_seconds) || 0,
-      submittedAt: existing.submitted_at,
-      rankedEligible: existingStatus === "finalized",
-      review: buildRankedAnswerReview(record.resolved_exam, storedAnswers),
-    };
-    const webhookUrl = teacher.sheets_webhook_url?.trim() ?? "";
+  const expiresAtMs = record.expires_at ? Date.parse(record.expires_at) : Number.NaN;
+  if (
+    (record.attempt_status && record.attempt_status !== "active") ||
+    (Number.isFinite(expiresAtMs) && Date.now() > expiresAtMs)
+  ) {
+    await disposeGeneratedExamFromSupabase(record.generated_id);
     const resp: SubmitResponse = {
-      ok: true,
-      savedToStudio: true,
-      sheetsConfigured: Boolean(webhookUrl),
-      sentToSheets: Boolean(webhookUrl) && existingStatus === "finalized",
-      verifiedResult,
+      ok: false,
+      code: "RANKED_SESSION_INVALID",
+      error: RANKED_SESSION_ERROR,
     };
-    return Response.json(resp);
+    return Response.json(resp, { status: 410 });
   }
 
-  // Server-side grading against the persisted authoritative ExamData.
+  // Server-side grading against the temporary authoritative ExamData.
   // Never trust client-provided score, total, percentage, or duration.
   const rawResult = asPlainObject(body.result);
   const rawAnswers = asPlainObject(rawResult?.answers) ?? {};
   const answers = rawAnswers as UserAnswersMap;
   const grade = gradeExam(record.resolved_exam, answers);
+  const reviewSnapshot = buildResultReviewSnapshot(record.resolved_exam, answers);
 
   const submittedAtMs = Date.now();
   const submittedAt = new Date(submittedAtMs).toISOString();
@@ -322,7 +355,6 @@ async function handleRankedSubmission(
   });
 
   const gradingStatus = grade.hasPendingManual ? "pending_manual" : "finalized";
-  const clientSubmissionId = `ranked-${token.generatedId}`;
   const inserted = await supabaseRequest<ExistingRankedRow[]>({
     method: "POST",
     path: "exam_results?on_conflict=client_submission_id",
@@ -339,6 +371,7 @@ async function handleRankedSubmission(
       percentage,
       duration_seconds: elapsedSec,
       answers_json: answers,
+      review_snapshot_json: reviewSnapshot,
       submitted_at: submittedAt,
       session_mode: "test",
       composition_mode: "generated",
@@ -359,11 +392,11 @@ async function handleRankedSubmission(
   });
 
   const persistedRow = inserted?.[0] ?? null;
-  await markGeneratedExamSubmitted(
-    record.generated_id,
-    submittedAt,
-    persistedRow?.id ?? null,
-  );
+
+  // Disposable lifecycle: once `exam_results` (with minimal `review_snapshot_json`)
+  // is persisted, immediately dispose of the temporary `generated_exam_instances` row.
+  // (`exam_results.generated_exam_id` uses ON DELETE SET NULL; `exam_id` keeps the attempt ID.)
+  await disposeGeneratedExamFromSupabase(record.generated_id);
 
   const verifiedResult: VerifiedRankedResult = {
     generatedId: record.generated_id,

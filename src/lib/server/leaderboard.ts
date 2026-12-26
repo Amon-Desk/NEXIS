@@ -1,4 +1,4 @@
-import { findBlueprintForScope } from "@/lib/modular/blueprints";
+import { resolveBlueprintForScope } from "@/lib/server/modularRuntime";
 import { supabaseRequest } from "@/lib/server/supabase";
 import type { LeaderboardEntry, LeaderboardRange } from "@/lib/types/hub";
 import type {
@@ -192,7 +192,7 @@ export async function fetchLeaderboard(
   range: LeaderboardRange,
   now: number = Date.now(),
 ): Promise<LeaderboardEntry[]> {
-  const blueprint = findBlueprintForScope(
+  const blueprint = await resolveBlueprintForScope(
     filter.category === "school"
       ? {
           category: "school",

@@ -96,6 +96,12 @@ function parseDraft(raw: string | null): ExamDraft | null {
         ? candidate.rankedSessionToken.trim()
         : undefined;
 
+    const anonymousSimulationToken =
+      typeof candidate.anonymousSimulationToken === "string" &&
+      candidate.anonymousSimulationToken.trim().length > 0
+        ? candidate.anonymousSimulationToken.trim()
+        : undefined;
+
     return {
       studentName: candidate.studentName as string,
       className: candidate.className as string,
@@ -109,6 +115,7 @@ function parseDraft(raw: string | null): ExamDraft | null {
       compositionMode,
       ...(generatedExam ? { generatedExam } : {}),
       ...(rankedSessionToken ? { rankedSessionToken } : {}),
+      ...(anonymousSimulationToken ? { anonymousSimulationToken } : {}),
     };
   } catch {
     return null;

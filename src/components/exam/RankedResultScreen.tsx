@@ -134,7 +134,7 @@ export default function RankedResultScreen({
 
   const infoItems = isAnonymous
     ? [
-        { label: "Chế độ", value: "Tự luyện ẩn danh", mono: false },
+        { label: "Chế độ", value: "SIMULACRUM · Tự luyện", mono: false },
         { label: "Báo cáo giáo viên", value: "Không gửi", mono: false },
         {
           label: "Thời gian làm bài",
@@ -144,12 +144,13 @@ export default function RankedResultScreen({
           mono: true,
         },
         {
-          label: "Mã đề mô phỏng",
+          label: "Mã lượt thi",
           value: anonymousResult?.generatedId ?? exam.id,
           mono: true,
         },
       ]
     : [
+        { label: "Chế độ", value: "SIMULACRUM · Giáo viên", mono: false },
         { label: "Học sinh", value: studentName, mono: false },
         { label: "Lớp", value: className, mono: false },
         { label: "Giáo viên", value: teacherName, mono: false },

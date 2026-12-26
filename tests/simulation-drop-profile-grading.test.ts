@@ -81,7 +81,17 @@ test("Teacher Drop Profile strictly excludes weight-0 sources and never silently
   assert.ok(g7Bp);
 
   const excludedExamId = "g7-hk1-gs01";
-  const excludedKey = `school:${excludedExamId}`;
+  const enabledWeights: Record<string, 0 | 1 | 3> = {};
+  for (const [key, entry] of registry.sourceExams.entries()) {
+    if (
+      entry.exam.level === "school" &&
+      entry.exam.grade === 7 &&
+      entry.exam.semester === 1 &&
+      entry.exam.id !== excludedExamId
+    ) {
+      enabledWeights[key] = entry.exam.id === "g7-hk1-gs02" ? 3 : 1;
+    }
+  }
   const dropProfile: TeacherDropProfileConfig = {
     scopeKey: buildDropProfileScopeKey({
       category: "school",
@@ -90,10 +100,7 @@ test("Teacher Drop Profile strictly excludes weight-0 sources and never silently
       semester: 1,
     }),
     version: 2,
-    sourceWeights: {
-      [excludedKey]: 0,
-      "school:g7-hk1-gs02": 2,
-    },
+    sourceWeights: enabledWeights,
   };
 
   for (let i = 0; i < 15; i += 1) {
@@ -113,17 +120,11 @@ test("Teacher Drop Profile strictly excludes weight-0 sources and never silently
     assert.equal(compiled.instance.provenance.dropProfile?.version, 2);
   }
 
-  // Excluding ALL G7 HK1 sources MUST fail feasibility & compilation cleanly (never bypass exclusions).
-  const excludeAllWeights: Record<string, 0 | 1 | 2> = {};
-  for (const [key, entry] of registry.sourceExams.entries()) {
-    if (entry.exam.level === "school" && entry.exam.grade === 7 && entry.exam.semester === 1) {
-      excludeAllWeights[key] = 0;
-    }
-  }
+  // Empty sparse allowlist (all sources OFF by default) MUST fail feasibility & compilation cleanly.
   const impossibleProfile: TeacherDropProfileConfig = {
     scopeKey: "school:g7:s1",
     version: 3,
-    sourceWeights: excludeAllWeights,
+    sourceWeights: {},
   };
 
   const feasibility = evaluateBlueprintFeasibility(g7Bp, registry, impossibleProfile);
@@ -151,8 +152,7 @@ test("Preferred sources (weight 2) receive higher selection probability than Nor
     version: 1,
     sourceWeights: {
       "movers:mv1-01": 1,
-      "movers:mv1-02": 2,
-      "movers:mv1-03": 0, // Excluded
+      "movers:mv1-02": 3,
     },
   };
 

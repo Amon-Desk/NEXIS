@@ -272,10 +272,20 @@ export interface BlueprintPartFeasibility {
   missingReason: string | null;
 }
 
+export type SimulacrumAvailabilityState =
+  | "DISABLED"
+  | "INVALID_CONFIGURATION"
+  | "INSUFFICIENT_CONTENT"
+  | "READY";
+
 export interface BlueprintFeasibilityReport {
   blueprintId: string;
   feasible: boolean;
   verifiedPoolFeasible: boolean;
+  /** Technical readiness state independent of administrative enablement (`READY`, `INSUFFICIENT_CONTENT`, or `INVALID_CONFIGURATION`). */
+  technicalState?: Exclude<SimulacrumAvailabilityState, "DISABLED">;
+  /** Configuration errors detected when validating the blueprint rules themselves. */
+  configurationErrors?: string[];
   parts: BlueprintPartFeasibility[];
   missingRequirements: string[];
 }
@@ -294,15 +304,60 @@ export interface ClassificationCoverageReport {
   staleQuestions: number;
 }
 
-/** Teacher Drop Profile weight per source examination: 0=Excluded, 1=Normal, 2=Preferred. */
-export type SourceWeight = 0 | 1 | 2;
+/**
+ * Per-Teacher SIMULACRUM Controller weight per source examination:
+ * - 0 = OFF (default, excluded; omitted in sparse storage)
+ * - 1 = ON (explicitly enabled, normal weight)
+ * - 3 = PRIORITY (explicitly enabled, 3x selection weight)
+ */
+export type SourceWeight = 0 | 1 | 3;
 
-/** Resolved teacher-scoped source weight configuration for a single examination scope. */
+/** Normalizes a raw weight (including legacy `2` -> `3` migration) into 0 | 1 | 3. */
+export function normalizeSourceWeight(value: unknown): SourceWeight {
+  if (value === 1) return 1;
+  if (value === 3 || value === 2) return 3;
+  return 0;
+}
+
+/**
+ * Resolved teacher-scoped SIMULACRUM Controller configuration for one scope.
+ * Uses sparse allowlist semantics: any source key not present in `sourceWeights`
+ * defaults to 0 (OFF / excluded).
+ */
 export interface TeacherDropProfileConfig {
   scopeKey: string;
   version: number;
-  /** Map of `${level}:${examId}` -> 0 | 1 | 2. Unlisted sources default to 1 (Normal). */
+  /** Sparse map of `${level}:${examId}` -> 1 (ON) | 3 (PRIORITY). Missing keys = 0 (OFF). */
   sourceWeights: Record<string, SourceWeight>;
+}
+
+/** Trusted server-side assessment provenance distinguishing Standard vs SIMULACRUM Runs. */
+export type AssessmentOrigin =
+  | "standard"
+  | "simulacrum_anonymous"
+  | "simulacrum_teacher";
+
+export const ASSESSMENT_ORIGIN_LABELS: Record<AssessmentOrigin, string> = {
+  standard: "Đề cố định",
+  simulacrum_anonymous: "SIMULACRUM · Tự luyện",
+  simulacrum_teacher: "SIMULACRUM · Giáo viên",
+};
+
+/** Derives trusted assessment identity from server-persisted result metadata. */
+export function resolveAssessmentOrigin(input: {
+  composition_mode?: "fixed" | "generated" | null;
+  session_mode?: "practice" | "test" | null;
+  is_ranked?: boolean | null;
+  exam_id?: string | null;
+}): AssessmentOrigin {
+  const isGenerated =
+    input.composition_mode === "generated" ||
+    Boolean(input.is_ranked) ||
+    Boolean(input.exam_id?.startsWith("gen-"));
+  if (!isGenerated) return "standard";
+  return input.session_mode === "practice"
+    ? "simulacrum_anonymous"
+    : "simulacrum_teacher";
 }
 
 /** Builds the canonical scope key for Teacher Drop Profile storage and lookup. */

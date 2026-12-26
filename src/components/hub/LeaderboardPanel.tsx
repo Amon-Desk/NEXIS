@@ -132,7 +132,7 @@ export default function LeaderboardPanel({
       </div>
 
       <p className="border-b border-hub-border px-4 py-2 font-mono text-[11px] leading-none text-hub-muted">
-        Thi mô phỏng · Top 10 · {scopeLabel}
+        SIMULACRUM · Giáo viên · Top 10 · {scopeLabel}
       </p>
 
       {status === "loading" && <SkeletonRows />}

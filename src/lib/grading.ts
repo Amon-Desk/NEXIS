@@ -1,5 +1,5 @@
 import { isAnswerFilled } from "@/lib/answers";
-import { scoreImageQuestion } from "@/lib/imageScoring";
+import { normalizeShortText, scoreImageQuestion } from "@/lib/imageScoring";
 import type {
   ExamData,
   ExamPart,
@@ -105,7 +105,7 @@ export interface GradeResult {
 }
 
 function normalizeText(value: string): string {
-  return value.trim().toLowerCase();
+  return normalizeShortText(value);
 }
 
 function isStringRecord(

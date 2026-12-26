@@ -1,4 +1,3 @@
-import { BUILTIN_BLUEPRINTS } from "@/lib/modular/blueprints";
 import { evaluateBlueprintFeasibility } from "@/lib/modular/compiler";
 import { buildClassificationCoverageReport } from "@/lib/modular/registry";
 import {
@@ -9,7 +8,10 @@ import type {
   EditorialDifficulty,
   MetadataAuditStatus,
 } from "@/lib/modular/types";
-import { loadQuestionBankRegistry } from "@/lib/server/modularRuntime";
+import {
+  loadActiveBlueprints,
+  loadQuestionBankRegistry,
+} from "@/lib/server/modularRuntime";
 import { updateQuestionMetadataInSupabase } from "@/lib/server/modularStore";
 import { isSupabaseConfigured } from "@/lib/server/supabase";
 import {
@@ -51,7 +53,10 @@ export async function GET() {
   const teacher = await requireAuthenticatedTeacher();
   if (!teacher) return studioUnauthorizedResponse();
 
-  const registry = await loadQuestionBankRegistry();
+  const [registry, activeBlueprints] = await Promise.all([
+    loadQuestionBankRegistry(),
+    loadActiveBlueprints(),
+  ]);
   const coverage = buildClassificationCoverageReport(registry);
   const canEditMetadata = isQuestionBankCurator(teacher.email);
 
@@ -88,7 +93,7 @@ export async function GET() {
     };
   });
 
-  const blueprints = BUILTIN_BLUEPRINTS.map((bp) => ({
+  const blueprints = activeBlueprints.map((bp) => ({
     blueprint: bp,
     feasibility: evaluateBlueprintFeasibility(bp, registry),
   }));

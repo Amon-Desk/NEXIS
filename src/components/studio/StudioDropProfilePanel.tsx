@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import SlideButton from "@/components/ui/SlideButton";
 import {
   swissActiveControlClass,
@@ -9,6 +9,7 @@ import {
   swissPanelClass,
   swissSegmentedTrackClass,
   swissSubPanelClass,
+  swissTagAccentClass,
   swissTagDangerClass,
   swissTagMutedClass,
   swissTagSuccessClass,
@@ -18,11 +19,14 @@ import {
 } from "@/components/ui/swissStyles";
 import type {
   BlueprintFeasibilityReport,
+  GeneratedExamProvenance,
+  SimulacrumAvailabilityState,
   SourceWeight,
 } from "@/lib/modular/types";
 import type {
   CertificateLevelId,
   ExamCategory,
+  ExamData,
   SchoolGrade,
   SchoolSemester,
 } from "@/types/exam";
@@ -53,6 +57,15 @@ interface DropProfilePayload {
     enabledForGeneration: boolean;
   } | null;
   feasibility: BlueprintFeasibilityReport | null;
+  teacherReadinessState?: SimulacrumAvailabilityState;
+}
+
+interface TestRunState {
+  loading: boolean;
+  error: string;
+  resolvedExam: ExamData | null;
+  provenance: GeneratedExamProvenance | null;
+  teacherReadinessState: SimulacrumAvailabilityState | null;
 }
 
 interface StudioDropProfilePanelProps {
@@ -66,16 +79,31 @@ const WEIGHT_OPTIONS: ReadonlyArray<{
   value: SourceWeight;
   label: string;
 }> = [
-  { value: 0, label: "Loại bỏ" },
-  { value: 1, label: "Bình thường" },
-  { value: 2, label: "Ưu tiên" },
+  { value: 0, label: "OFF" },
+  { value: 1, label: "ON" },
+  { value: 3, label: "PRIORITY" },
 ];
 
+function readinessTagClass(state: SimulacrumAvailabilityState): string {
+  switch (state) {
+    case "READY":
+      return swissTagSuccessClass;
+    case "INSUFFICIENT_CONTENT":
+      return swissTagWarnClass;
+    case "INVALID_CONFIGURATION":
+      return swissTagDangerClass;
+    case "DISABLED":
+    default:
+      return swissTagMutedClass;
+  }
+}
+
 /**
- * Studio "Phạm vi sinh đề" (Teacher Drop Profile) panel:
- * Lets the signed-in teacher configure per-source selection weights
- * (Excluded=0, Normal=1, Preferred=2) for the currently selected Hub/Studio
- * scope without altering global Question Bank metadata.
+ * Per-Teacher SIMULACRUM Controller ("Phạm vi sinh đề"):
+ * - Sparse allowlist semantics: default OFF (0), ON (1), PRIORITY (3).
+ * - Category-scoped Turn All ON / Turn All OFF controls.
+ * - Teacher-specific 4-state readiness indicator & actionable diagnostics.
+ * - Disposable Test Run previewing the exact Teacher-Directed compilation rules.
  */
 export default function StudioDropProfilePanel({
   category,
@@ -83,13 +111,19 @@ export default function StudioDropProfilePanel({
   grade,
   semester,
 }: StudioDropProfilePanelProps) {
+  const [loadedQuery, setLoadedQuery] = useState<string | null>(null);
   const [data, setData] = useState<DropProfilePayload | null>(null);
   const [weights, setWeights] = useState<Record<string, SourceWeight>>({});
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [resetting, setResetting] = useState(false);
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
+  const [testRun, setTestRun] = useState<TestRunState>({
+    loading: false,
+    error: "",
+    resolvedExam: null,
+    provenance: null,
+    teacherReadinessState: null,
+  });
 
   const queryString = useMemo(() => {
     const params = new URLSearchParams();
@@ -103,64 +137,103 @@ export default function StudioDropProfilePanel({
     return params.toString();
   }, [category, certificateLevel, grade, semester]);
 
-  const loadProfile = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    setFeedback("");
-    try {
-      const res = await fetch(`/api/studio/drop-profile?${queryString}`, {
-        cache: "no-store",
-      });
-      const json = (await res.json().catch(() => null)) as
-        | (DropProfilePayload & { error?: string })
-        | null;
-      if (!res.ok || !json || !Array.isArray(json.sources)) {
-        setError(json?.error ?? "Không tải được Phạm vi sinh đề.");
-        return;
-      }
-      setData(json);
-      const nextWeights: Record<string, SourceWeight> = {};
-      for (const src of json.sources) {
-        nextWeights[src.sourceKey] = src.weight;
-      }
-      setWeights(nextWeights);
-    } catch {
-      setError("Lỗi kết nối khi tải Phạm vi sinh đề.");
-    } finally {
-      setLoading(false);
-    }
-  }, [queryString]);
+  const loading = loadedQuery !== queryString;
 
   useEffect(() => {
-    void loadProfile();
-  }, [loadProfile]);
+    let cancelled = false;
+
+    async function load() {
+      try {
+        const res = await fetch(`/api/studio/drop-profile?${queryString}`, {
+          cache: "no-store",
+        });
+        const json = (await res.json().catch(() => null)) as
+          | (DropProfilePayload & { error?: string })
+          | null;
+        if (cancelled) return;
+        if (!res.ok || !json || !Array.isArray(json.sources)) {
+          setData(null);
+          setError(json?.error ?? "Không tải được Bộ điều khiển SIMULACRUM.");
+          return;
+        }
+        setError("");
+        setFeedback("");
+        setTestRun({
+          loading: false,
+          error: "",
+          resolvedExam: null,
+          provenance: null,
+          teacherReadinessState: null,
+        });
+        setData(json);
+        const nextWeights: Record<string, SourceWeight> = {};
+        for (const src of json.sources) {
+          nextWeights[src.sourceKey] = src.weight;
+        }
+        setWeights(nextWeights);
+      } catch {
+        if (!cancelled) {
+          setData(null);
+          setError("Lỗi kết nối khi tải Bộ điều khiển SIMULACRUM.");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoadedQuery(queryString);
+        }
+      }
+    }
+
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [queryString]);
 
   const dirty = useMemo(() => {
     if (!data) return false;
     return data.sources.some(
-      (src) => (weights[src.sourceKey] ?? 1) !== src.weight,
+      (src) => (weights[src.sourceKey] ?? 0) !== src.weight,
     );
   }, [data, weights]);
 
   const activeCounts = useMemo(() => {
-    if (!data) return { excluded: 0, normal: 0, preferred: 0, remainingQuestions: 0 };
-    let excluded = 0;
-    let normal = 0;
-    let preferred = 0;
-    let remainingQuestions = 0;
+    if (!data) {
+      return { off: 0, on: 0, priority: 0, enabled: 0, enabledQuestions: 0 };
+    }
+    let off = 0;
+    let on = 0;
+    let priority = 0;
+    let enabledQuestions = 0;
     for (const src of data.sources) {
-      const w = weights[src.sourceKey] ?? 1;
-      if (w === 0) excluded += 1;
-      else if (w === 2) {
-        preferred += 1;
-        remainingQuestions += src.questionCount;
+      const w = weights[src.sourceKey] ?? 0;
+      if (w === 3) {
+        priority += 1;
+        enabledQuestions += src.questionCount;
+      } else if (w === 1) {
+        on += 1;
+        enabledQuestions += src.questionCount;
       } else {
-        normal += 1;
-        remainingQuestions += src.questionCount;
+        off += 1;
       }
     }
-    return { excluded, normal, preferred, remainingQuestions };
+    return {
+      off,
+      on,
+      priority,
+      enabled: on + priority,
+      enabledQuestions,
+    };
   }, [data, weights]);
+
+  function handleTurnAll(targetWeight: 0 | 1) {
+    if (!data) return;
+    const next: Record<string, SourceWeight> = {};
+    for (const src of data.sources) {
+      next[src.sourceKey] = targetWeight;
+    }
+    setWeights(next);
+    setFeedback("");
+  }
 
   async function handleSave() {
     if (!data || saving) return;
@@ -184,10 +257,11 @@ export default function StudioDropProfilePanel({
         error?: string;
         profile?: { version: number };
         feasibility?: BlueprintFeasibilityReport | null;
+        teacherReadinessState?: SimulacrumAvailabilityState;
       } | null;
 
       if (!res.ok || !json?.ok) {
-        setError(json?.error ?? "Không thể lưu Phạm vi sinh đề.");
+        setError(json?.error ?? "Không thể lưu Bộ điều khiển SIMULACRUM.");
         return;
       }
 
@@ -198,48 +272,96 @@ export default function StudioDropProfilePanel({
               version: json.profile?.version ?? prev.version + 1,
               hasCustomProfile: true,
               feasibility: json.feasibility ?? prev.feasibility,
+              teacherReadinessState:
+                json.teacherReadinessState ?? prev.teacherReadinessState,
               sources: prev.sources.map((src) => ({
                 ...src,
-                weight: weights[src.sourceKey] ?? 1,
+                weight: weights[src.sourceKey] ?? 0,
               })),
             }
           : prev,
       );
-      setFeedback("Đã lưu Phạm vi sinh đề cho tài khoản của bạn.");
+      setFeedback("Đã lưu Bộ điều khiển SIMULACRUM cho tài khoản của bạn.");
     } catch {
-      setError("Lỗi kết nối khi lưu Phạm vi sinh đề.");
+      setError("Lỗi kết nối khi lưu Bộ điều khiển SIMULACRUM.");
     } finally {
       setSaving(false);
     }
   }
 
-  async function handleReset() {
-    if (!data || resetting) return;
-    setResetting(true);
-    setError("");
-    setFeedback("");
+  async function handleTestRun() {
+    if (!data || testRun.loading) return;
+    setTestRun({
+      loading: true,
+      error: "",
+      resolvedExam: null,
+      provenance: null,
+      teacherReadinessState: null,
+    });
     try {
-      const res = await fetch(`/api/studio/drop-profile?${queryString}`, {
-        method: "DELETE",
+      const res = await fetch("/api/studio/drop-profile/test-run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          category,
+          ...(category === "school"
+            ? { grade, semester }
+            : { level: certificateLevel }),
+          sourceWeights: weights,
+        }),
       });
-      const json = (await res.json().catch(() => null)) as
-        | (DropProfilePayload & { ok?: boolean; error?: string })
-        | null;
-      if (!res.ok || !json?.ok) {
-        setError(json?.error ?? "Không thể đặt lại cấu hình mặc định.");
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+        errors?: string[];
+        teacherReadinessState?: SimulacrumAvailabilityState;
+        feasibility?: BlueprintFeasibilityReport | null;
+        provenance?: GeneratedExamProvenance;
+        resolvedExam?: ExamData;
+      } | null;
+
+      if (json?.feasibility) {
+        setData((prev) =>
+          prev
+            ? {
+                ...prev,
+                feasibility: json.feasibility ?? prev.feasibility,
+                teacherReadinessState:
+                  json.teacherReadinessState ?? prev.teacherReadinessState,
+              }
+            : prev,
+        );
+      }
+
+      if (!res.ok || !json?.ok || !json.resolvedExam) {
+        setTestRun({
+          loading: false,
+          error:
+            json?.errors?.join(" ") ??
+            json?.error ??
+            "Không thể chạy thử với danh sách nguồn đề hiện tại.",
+          resolvedExam: null,
+          provenance: null,
+          teacherReadinessState: json?.teacherReadinessState ?? null,
+        });
         return;
       }
-      setData(json);
-      const resetWeights: Record<string, SourceWeight> = {};
-      for (const src of json.sources) {
-        resetWeights[src.sourceKey] = 1;
-      }
-      setWeights(resetWeights);
-      setFeedback("Đã đặt lại tất cả nguồn đề về mức Bình thường (mặc định).");
+
+      setTestRun({
+        loading: false,
+        error: "",
+        resolvedExam: json.resolvedExam,
+        provenance: json.provenance ?? null,
+        teacherReadinessState: json.teacherReadinessState ?? null,
+      });
     } catch {
-      setError("Lỗi kết nối khi đặt lại mặc định.");
-    } finally {
-      setResetting(false);
+      setTestRun({
+        loading: false,
+        error: "Lỗi kết nối khi chạy Test Run.",
+        resolvedExam: null,
+        provenance: null,
+        teacherReadinessState: null,
+      });
     }
   }
 
@@ -247,7 +369,7 @@ export default function StudioDropProfilePanel({
     return (
       <div className={`${swissPanelClass} p-5`}>
         <p className={`${swissMonoClass} text-xs text-hub-muted`}>
-          Đang tải Phạm vi sinh đề…
+          Đang tải Bộ điều khiển SIMULACRUM…
         </p>
       </div>
     );
@@ -266,6 +388,9 @@ export default function StudioDropProfilePanel({
   if (!data) return null;
 
   const feasibility = data.feasibility;
+  const teacherState: SimulacrumAvailabilityState =
+    data.teacherReadinessState ??
+    (feasibility?.verifiedPoolFeasible ? "READY" : "INSUFFICIENT_CONTENT");
 
   return (
     <div className="space-y-4">
@@ -274,21 +399,25 @@ export default function StudioDropProfilePanel({
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-base font-semibold tracking-tight text-hub-text">
-                Phạm vi sinh đề · {data.scopeLabel}
+                SIMULACRUM Controller · {data.scopeLabel}
               </h3>
+              <span className={readinessTagClass(teacherState)}>
+                {teacherState}
+              </span>
               <span
                 className={
                   data.hasCustomProfile
-                    ? swissTagSuccessClass
+                    ? swissTagAccentClass
                     : swissTagMutedClass
                 }
               >
-                {data.hasCustomProfile ? `v${data.version}` : "Mặc định"}
+                {data.hasCustomProfile ? `v${data.version}` : "Mặc định (OFF)"}
               </span>
             </div>
             <p className="text-xs text-hub-muted">
-              Cấu hình riêng cho tài khoản của bạn khi học sinh nhập mã nộp bài
-              ở chế độ Thi mô phỏng. Không làm thay đổi Ngân hàng câu hỏi chung.
+              Chọn đề nguồn được phép sinh đề khi học sinh nhập mã nộp bài của
+              bạn. Đề mới xuất bản mặc định ở trạng thái OFF (0) cho đến khi bạn
+              bật ON (1) hoặc PRIORITY (3x).
             </p>
           </div>
 
@@ -298,10 +427,30 @@ export default function StudioDropProfilePanel({
               variant="secondary"
               size="sm"
               arrow="none"
-              onClick={() => void handleReset()}
-              disabled={resetting || saving}
+              onClick={() => handleTurnAll(1)}
+              disabled={saving || data.sources.length === 0}
             >
-              {resetting ? "Đang đặt lại…" : "Đặt lại mặc định"}
+              Turn All ON
+            </SlideButton>
+            <SlideButton
+              type="button"
+              variant="secondary"
+              size="sm"
+              arrow="none"
+              onClick={() => handleTurnAll(0)}
+              disabled={saving || data.sources.length === 0}
+            >
+              Turn All OFF
+            </SlideButton>
+            <SlideButton
+              type="button"
+              variant="secondary"
+              size="sm"
+              arrow="none"
+              onClick={() => void handleTestRun()}
+              disabled={testRun.loading || !data.blueprint}
+            >
+              {testRun.loading ? "Đang chạy thử…" : "Test Run"}
             </SlideButton>
             <SlideButton
               type="button"
@@ -309,46 +458,40 @@ export default function StudioDropProfilePanel({
               size="sm"
               arrow="none"
               onClick={() => void handleSave()}
-              disabled={saving || resetting || !dirty || !data.supabaseConfigured}
+              disabled={saving || !dirty || !data.supabaseConfigured}
             >
               {saving ? "Đang lưu…" : "Lưu cấu hình"}
             </SlideButton>
           </div>
         </div>
 
-        {/* Pool feasibility summary */}
+        {/* Teacher-level readiness & pool counts */}
         <div className={`${swissSubPanelClass} space-y-2`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p
               className={`${swissMonoClass} text-[10px] tracking-[0.14em] text-hub-muted`}
             >
-              Khả năng tổ hợp đề ·{" "}
+              Teacher Readiness ·{" "}
               {data.blueprint ? data.blueprint.title : "Chưa có Blueprint"}
             </p>
             <div className="flex flex-wrap items-center gap-2">
-              <span className={swissTagMutedClass}>
-                Ưu tiên: {activeCounts.preferred} · Bình thường:{" "}
-                {activeCounts.normal} · Loại bỏ: {activeCounts.excluded}
+              <span className={swissTagAccentClass}>
+                Đã bật: {activeCounts.enabled}/{data.sources.length}
               </span>
-              {feasibility && (
-                <span
-                  className={
-                    feasibility.verifiedPoolFeasible
-                      ? swissTagSuccessClass
-                      : feasibility.feasible
-                        ? swissTagWarnClass
-                        : swissTagDangerClass
-                  }
-                >
-                  {feasibility.verifiedPoolFeasible
-                    ? "Đủ nguồn xác minh"
-                    : feasibility.feasible
-                      ? "Thiếu nguồn đã xác minh"
-                      : "Không đủ nguồn"}
-                </span>
-              )}
+              <span className={swissTagMutedClass}>
+                PRIORITY (3x): {activeCounts.priority} · ON (1x):{" "}
+                {activeCounts.on} · OFF: {activeCounts.off}
+              </span>
             </div>
           </div>
+
+          {activeCounts.enabled === 0 && (
+            <p className="text-xs text-amber-300">
+              Bạn chưa bật đề nguồn nào trong phạm vi này. Học sinh nhập mã nộp
+              bài của bạn sẽ nhận trạng thái INSUFFICIENT_CONTENT cho đến khi
+              bạn bật đủ nguồn đề và lưu cấu hình.
+            </p>
+          )}
 
           {feasibility && feasibility.missingRequirements.length > 0 && (
             <ul className="space-y-1 text-xs text-rose-300">
@@ -360,7 +503,7 @@ export default function StudioDropProfilePanel({
 
           {!data.supabaseConfigured && (
             <p className="text-xs text-amber-300">
-              Supabase chưa được cấu hình — chưa thể lưu Phạm vi sinh đề.
+              Supabase chưa được cấu hình — chưa thể lưu cấu hình giáo viên.
             </p>
           )}
         </div>
@@ -383,9 +526,50 @@ export default function StudioDropProfilePanel({
           </p>
         )}
 
+        {testRun.error && (
+          <div
+            role="alert"
+            className="border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-300"
+          >
+            <p className="font-mono text-[10px] uppercase">Test Run thất bại</p>
+            <p className="mt-1">{testRun.error}</p>
+          </div>
+        )}
+
+        {testRun.resolvedExam && testRun.provenance && (
+          <div className={`${swissSubPanelClass} space-y-2 border-hub-accent/40`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-mono text-xs font-semibold text-hub-accent">
+                Disposable Test Run · {testRun.resolvedExam.id}
+              </p>
+              <span className="font-mono text-[10px] text-hub-muted">
+                Seed: {testRun.provenance.seed} ·{" "}
+                {testRun.provenance.sourceExamIds.length} đề nguồn (không lưu DB)
+              </span>
+            </div>
+            <p className="font-mono text-[11px] text-hub-muted">
+              Nguồn đã chọn: {testRun.provenance.sourceExamIds.join(", ")}
+            </p>
+            <ul className="space-y-1 text-xs text-hub-text">
+              {testRun.resolvedExam.parts.map((part) => (
+                <li
+                  key={part.id}
+                  className="flex items-center justify-between border-b border-hub-border/60 py-1 last:border-b-0"
+                >
+                  <span>{part.title}</span>
+                  <span className="font-mono text-[11px] text-hub-muted">
+                    {part.questions.length} câu (#{part.questions[0]?.number}–#
+                    {part.questions[part.questions.length - 1]?.number})
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {data.sources.length === 0 ? (
           <p className="py-4 text-sm text-hub-muted">
-            Chưa có đề nguồn tương thích trong phạm vi {data.scopeLabel}.
+            Chưa có đề nguồn đã xuất bản trong phạm vi {data.scopeLabel}.
           </p>
         ) : (
           <div className="overflow-x-auto">
@@ -393,7 +577,7 @@ export default function StudioDropProfilePanel({
               <thead>
                 <tr>
                   <th scope="col" className={swissThClass}>
-                    Đề nguồn
+                    Đề nguồn (Đã xuất bản)
                   </th>
                   <th scope="col" className={swissThClass}>
                     Module
@@ -402,13 +586,13 @@ export default function StudioDropProfilePanel({
                     Câu hỏi
                   </th>
                   <th scope="col" className={`${swissThClass} text-right`}>
-                    Trọng số sinh đề
+                    Trạng thái (OFF / ON / PRIORITY)
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {data.sources.map((src) => {
-                  const currentWeight = weights[src.sourceKey] ?? 1;
+                  const currentWeight = weights[src.sourceKey] ?? 0;
                   return (
                     <tr
                       key={src.sourceKey}
@@ -438,7 +622,7 @@ export default function StudioDropProfilePanel({
                       <td className={`${swissTdClass} text-right`}>
                         <div
                           role="group"
-                          aria-label={`Trọng số cho ${src.title}`}
+                          aria-label={`Trạng thái SIMULACRUM cho ${src.title}`}
                           className={`${swissSegmentedTrackClass} inline-flex`}
                         >
                           {WEIGHT_OPTIONS.map((opt, idx) => {
@@ -460,10 +644,10 @@ export default function StudioDropProfilePanel({
                                 } ${
                                   active
                                     ? opt.value === 0
-                                      ? "bg-rose-500/20 font-semibold text-rose-200"
-                                      : opt.value === 2
+                                      ? "bg-hub-bg font-semibold text-hub-muted"
+                                      : opt.value === 3
                                         ? swissActiveControlClass
-                                        : "bg-hub-bg font-semibold text-hub-text"
+                                        : "bg-emerald-500/20 font-semibold text-emerald-200"
                                     : "text-hub-muted hover:text-hub-text"
                                 }`}
                               >

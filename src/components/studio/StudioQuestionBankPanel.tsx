@@ -125,10 +125,13 @@ export default function StudioQuestionBankPanel({
   const [qStatus, setQStatus] = useState<"all" | MetadataAuditStatus>("all");
   const [selectedBankId, setSelectedBankId] = useState<string | null>(null);
 
-  // Curator metadata editor state
-  const [editTags, setEditTags] = useState("");
-  const [editDifficulty, setEditDifficulty] = useState<EditorialDifficulty>("medium");
-  const [editStatus, setEditStatus] = useState<MetadataAuditStatus>("classified");
+  // Curator metadata editor draft keyed by bankId (avoids syncing via useEffect)
+  const [metaDraft, setMetaDraft] = useState<{
+    bankId: string;
+    tags: string;
+    difficulty: EditorialDifficulty;
+    status: MetadataAuditStatus;
+  } | null>(null);
   const [savingMeta, setSavingMeta] = useState(false);
   const [metaFeedback, setMetaFeedback] = useState("");
 
@@ -140,6 +143,8 @@ export default function StudioQuestionBankPanel({
   // Blueprints state
   const [selectedBpId, setSelectedBpId] = useState<string>("");
   const [partCountOverrides, setPartCountOverrides] = useState<Record<string, number>>({});
+  const [togglingBp, setTogglingBp] = useState(false);
+  const [bpToggleFeedback, setBpToggleFeedback] = useState("");
   const [preview, setPreview] = useState<PreviewState>({
     loading: false,
     error: "",
@@ -198,13 +203,33 @@ export default function StudioQuestionBankPanel({
     [data, selectedBankId, filteredQuestions],
   );
 
-  useEffect(() => {
+  const editTags =
+    selectedQuestion && metaDraft?.bankId === selectedQuestion.bankId
+      ? metaDraft.tags
+      : (selectedQuestion?.taxonomyTags.join(", ") ?? "");
+  const editDifficulty: EditorialDifficulty =
+    selectedQuestion && metaDraft?.bankId === selectedQuestion.bankId
+      ? metaDraft.difficulty
+      : (selectedQuestion?.difficulty ?? "medium");
+  const editStatus: MetadataAuditStatus =
+    selectedQuestion && metaDraft?.bankId === selectedQuestion.bankId
+      ? metaDraft.status
+      : (selectedQuestion?.auditStatus ?? "classified");
+
+  function updateMetaDraft(patch: {
+    tags?: string;
+    difficulty?: EditorialDifficulty;
+    status?: MetadataAuditStatus;
+  }) {
     if (!selectedQuestion) return;
-    setEditTags(selectedQuestion.taxonomyTags.join(", "));
-    setEditDifficulty(selectedQuestion.difficulty);
-    setEditStatus(selectedQuestion.auditStatus);
+    setMetaDraft({
+      bankId: selectedQuestion.bankId,
+      tags: patch.tags ?? editTags,
+      difficulty: patch.difficulty ?? editDifficulty,
+      status: patch.status ?? editStatus,
+    });
     setMetaFeedback("");
-  }, [selectedQuestion]);
+  }
 
   const filteredModules = useMemo(() => {
     if (!data) return [];
@@ -260,6 +285,52 @@ export default function StudioQuestionBankPanel({
       setMetaFeedback("Lỗi kết nối khi lưu metadata.");
     } finally {
       setSavingMeta(false);
+    }
+  }
+
+  async function handleToggleBlueprintEnabled(blueprintId: string, nextEnabled: boolean) {
+    setTogglingBp(true);
+    setBpToggleFeedback("");
+    try {
+      const res = await fetch("/api/studio/question-bank/blueprints", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ blueprintId, enabled: nextEnabled }),
+      });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        enabledForGeneration?: boolean;
+        error?: string;
+      } | null;
+      if (!res.ok || !json?.ok) {
+        setBpToggleFeedback(json?.error ?? "Không thể cập nhật trạng thái khung đề.");
+        return;
+      }
+      setData((prev) =>
+        prev
+          ? {
+              ...prev,
+              blueprints: prev.blueprints.map((entry) =>
+                entry.blueprint.blueprintId === blueprintId
+                  ? {
+                      ...entry,
+                      blueprint: {
+                        ...entry.blueprint,
+                        enabledForGeneration: Boolean(json.enabledForGeneration),
+                      },
+                    }
+                  : entry,
+              ),
+            }
+          : prev,
+      );
+      setBpToggleFeedback(
+        nextEnabled ? "Đã mở khung đề cho SIMULACRUM." : "Đã tắt khung đề cho SIMULACRUM.",
+      );
+    } catch {
+      setBpToggleFeedback("Lỗi kết nối khi cập nhật trạng thái khung đề.");
+    } finally {
+      setTogglingBp(false);
     }
   }
 
@@ -452,7 +523,10 @@ export default function StudioQuestionBankPanel({
                     return (
                       <tr
                         key={item.bankId}
-                        onClick={() => setSelectedBankId(item.bankId)}
+                        onClick={() => {
+                          setSelectedBankId(item.bankId);
+                          setMetaFeedback("");
+                        }}
                         className={`cursor-pointer transition-colors ${
                           selected
                             ? "bg-hub-accent/10"
@@ -521,7 +595,7 @@ export default function StudioQuestionBankPanel({
                     type="text"
                     value={editTags}
                     disabled={!data.canEditMetadata}
-                    onChange={(e) => setEditTags(e.target.value)}
+                    onChange={(e) => updateMetaDraft({ tags: e.target.value })}
                     className={`${swissInputClass} !min-h-[32px] !py-1 font-mono text-xs`}
                   />
 
@@ -533,7 +607,11 @@ export default function StudioQuestionBankPanel({
                       <select
                         value={editDifficulty}
                         disabled={!data.canEditMetadata}
-                        onChange={(e) => setEditDifficulty(e.target.value as EditorialDifficulty)}
+                        onChange={(e) =>
+                          updateMetaDraft({
+                            difficulty: e.target.value as EditorialDifficulty,
+                          })
+                        }
                         className="h-8 w-full border border-hub-border bg-hub-bg px-2 font-mono text-xs text-hub-text disabled:opacity-50"
                       >
                         <option value="easy">Easy</option>
@@ -549,7 +627,11 @@ export default function StudioQuestionBankPanel({
                       <select
                         value={editStatus}
                         disabled={!data.canEditMetadata}
-                        onChange={(e) => setEditStatus(e.target.value as MetadataAuditStatus)}
+                        onChange={(e) =>
+                          updateMetaDraft({
+                            status: e.target.value as MetadataAuditStatus,
+                          })
+                        }
                         className="h-8 w-full border border-hub-border bg-hub-bg px-2 font-mono text-xs text-hub-text disabled:opacity-50"
                       >
                         <option value="unclassified">Unclassified</option>
@@ -784,14 +866,67 @@ export default function StudioQuestionBankPanel({
                   {activeBlueprintEntry.blueprint.description}
                 </p>
               </div>
-              <button
-                type="button"
-                disabled={preview.loading}
-                onClick={() => void handlePreviewBlueprint()}
-                className={`h-8 border border-hub-accent bg-hub-accent px-3 font-mono text-xs font-semibold text-hub-accent-fg disabled:opacity-50 ${swissFocusRing}`}
+              <div className="flex flex-wrap items-center gap-2">
+                {data.canEditMetadata && (
+                  <button
+                    type="button"
+                    disabled={togglingBp || !data.supabaseConfigured}
+                    onClick={() =>
+                      void handleToggleBlueprintEnabled(
+                        activeBlueprintEntry.blueprint.blueprintId,
+                        !activeBlueprintEntry.blueprint.enabledForGeneration,
+                      )
+                    }
+                    className={`h-8 border px-3 font-mono text-xs font-semibold disabled:opacity-50 ${swissFocusRing} ${
+                      activeBlueprintEntry.blueprint.enabledForGeneration
+                        ? "border-amber-400/60 bg-amber-400/10 text-amber-200 hover:bg-amber-400/20"
+                        : "border-emerald-400/60 bg-emerald-400/10 text-emerald-200 hover:bg-emerald-400/20"
+                    }`}
+                  >
+                    {togglingBp
+                      ? "Đang cập nhật..."
+                      : activeBlueprintEntry.blueprint.enabledForGeneration
+                        ? "Tắt mở thi"
+                        : "Mở thi (Admin)"}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={preview.loading}
+                  onClick={() => void handlePreviewBlueprint()}
+                  className={`h-8 border border-hub-accent bg-hub-accent px-3 font-mono text-xs font-semibold text-hub-accent-fg disabled:opacity-50 ${swissFocusRing}`}
+                >
+                  {preview.loading ? "Đang biên dịch..." : "Xem trước đề sinh"}
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 text-[11px]">
+              <span className={swissTagMutedClass}>
+                Admin:{" "}
+                {activeBlueprintEntry.blueprint.enabledForGeneration
+                  ? "ENABLED"
+                  : "DISABLED"}
+              </span>
+              <span
+                className={
+                  activeBlueprintEntry.feasibility.technicalState === "READY"
+                    ? swissTagSuccessClass
+                    : activeBlueprintEntry.feasibility.technicalState ===
+                        "INVALID_CONFIGURATION"
+                      ? swissTagDangerClass
+                      : swissTagWarnClass
+                }
               >
-                {preview.loading ? "Đang biên dịch..." : "Xem trước đề sinh"}
-              </button>
+                Kỹ thuật:{" "}
+                {activeBlueprintEntry.feasibility.technicalState ??
+                  (activeBlueprintEntry.feasibility.verifiedPoolFeasible
+                    ? "READY"
+                    : "INSUFFICIENT_CONTENT")}
+              </span>
+              {bpToggleFeedback && (
+                <span className="font-mono text-hub-accent">{bpToggleFeedback}</span>
+              )}
             </div>
 
             <div className="overflow-x-auto">

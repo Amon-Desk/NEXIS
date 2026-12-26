@@ -1,3 +1,5 @@
+import type { SimulacrumAvailabilityState } from "@/lib/modular/types";
+
 /**
  * Shared types for the Hub exam catalog and its leaderboard panel.
  * Safe to import from both server and client code.
@@ -27,7 +29,10 @@ export interface LeaderboardEntry {
 /** Availability and metadata of the Ranked Test for the active Hub scope. */
 export interface RankedAvailabilityResponse {
   available: boolean;
+  /** Explicit 4-state readiness machine: DISABLED | INVALID_CONFIGURATION | INSUFFICIENT_CONTENT | READY. */
+  state?: SimulacrumAvailabilityState;
   reason?: string;
+  missingRequirements?: string[];
   scopeLabel: string;
   blueprint: {
     blueprintId: string;

@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
-import { BUILTIN_BLUEPRINTS } from "@/lib/modular/blueprints";
 import { summarizeRegistry } from "@/lib/modular/registry";
 import { CONTROLLED_TAXONOMY } from "@/lib/modular/taxonomy";
-import { loadQuestionBankRegistry } from "@/lib/server/modularRuntime";
+import {
+  loadActiveBlueprints,
+  loadQuestionBankRegistry,
+} from "@/lib/server/modularRuntime";
 import { isSupabaseConfigured } from "@/lib/server/supabase";
 
 /**
@@ -11,7 +13,10 @@ import { isSupabaseConfigured } from "@/lib/server/supabase";
  * Never exposes database URLs or credentials.
  */
 export async function GET() {
-  const registry = await loadQuestionBankRegistry();
+  const [registry, blueprints] = await Promise.all([
+    loadQuestionBankRegistry(),
+    loadActiveBlueprints(),
+  ]);
   const audit = summarizeRegistry(registry);
   const supabaseConfigured = isSupabaseConfigured();
 
@@ -28,7 +33,7 @@ export async function GET() {
       nodeCount: CONTROLLED_TAXONOMY.length,
     },
     registry: audit,
-    blueprints: BUILTIN_BLUEPRINTS.map((bp) => ({
+    blueprints: blueprints.map((bp) => ({
       blueprintId: bp.blueprintId,
       version: bp.version,
       title: bp.title,

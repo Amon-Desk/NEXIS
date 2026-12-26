@@ -4,7 +4,12 @@ import {
   isSubjectiveQuestion,
   type ManualGradeHistoryEntry,
   type ManualGradesMap,
+  type SubjectiveScoringConfig,
 } from "@/lib/grading";
+import {
+  isResultReviewSnapshot,
+  recalculateGradesFromSnapshot,
+} from "@/lib/reviewSnapshot";
 import { loadAllAuthoritativeExams } from "@/lib/server/modularRuntime";
 import { readGeneratedExamRecordFromSupabase } from "@/lib/server/modularStore";
 import { forwardToSheets } from "@/lib/server/sheets";
@@ -23,7 +28,7 @@ import type { ExamResultRow } from "@/lib/types/studio";
 import type { ExamData, SubmitPayload, UserAnswersMap } from "@/types/exam";
 
 const RESULT_COLUMNS =
-  "id,teacher_id,client_submission_id,exam_id,exam_title,student_name,student_class,score,total_questions,percentage,duration_seconds,answers_json,submitted_at,session_mode,composition_mode,is_ranked,server_graded,generated_exam_id,blueprint_id,blueprint_version,grading_status,objective_score,objective_total,manual_score,manual_total,pending_manual_count,manual_grades_json,grading_history_json,graded_at,graded_by,sheets_synced_at,sheets_sync_count";
+  "id,teacher_id,client_submission_id,exam_id,exam_title,student_name,student_class,score,total_questions,percentage,duration_seconds,answers_json,review_snapshot_json,submitted_at,session_mode,composition_mode,is_ranked,server_graded,generated_exam_id,blueprint_id,blueprint_version,grading_status,objective_score,objective_total,manual_score,manual_total,pending_manual_count,manual_grades_json,grading_history_json,graded_at,graded_by,sheets_synced_at,sheets_sync_count";
 
 async function resolveExamForResult(row: ExamResultRow): Promise<ExamData | null> {
   const generatedId =
@@ -101,33 +106,60 @@ export async function POST(
       );
     }
 
-    const exam = await resolveExamForResult(row);
-    if (!exam) {
-      return Response.json(
-        { error: "Không thể tải đề thi gốc để xác thực điểm chấm." },
-        { status: 404 },
-      );
-    }
+    const reviewSnapshot = isResultReviewSnapshot(row.review_snapshot_json)
+      ? row.review_snapshot_json
+      : null;
 
-    let targetQuestion = null;
-    let targetPart = null;
-    for (const part of exam.parts) {
-      const found = part.questions.find((q) => q.id === questionId);
-      if (found) {
-        targetQuestion = found;
-        targetPart = part;
-        break;
+    let config: SubjectiveScoringConfig;
+    let questionNumber: number;
+    let exam: ExamData | null = null;
+
+    if (reviewSnapshot) {
+      const snapItem = reviewSnapshot.items.find((item) => item.id === questionId);
+      if (!snapItem || !snapItem.isSubjective) {
+        return Response.json(
+          { error: "Câu hỏi này không thuộc loại cần chấm thủ công." },
+          { status: 400 },
+        );
       }
+      questionNumber = snapItem.number;
+      config = snapItem.scoringConfig ?? {
+        scoringFormat: reviewSnapshot.isIelts ? "ielts_band" : "points",
+        min: 0,
+        max: reviewSnapshot.isIelts ? 9 : 10,
+        step: 0.5,
+        label: reviewSnapshot.isIelts ? "Band (0–9)" : "Điểm (0–10)",
+      };
+    } else {
+      exam = await resolveExamForResult(row);
+      if (!exam) {
+        return Response.json(
+          { error: "Không thể tải đề thi gốc để xác thực điểm chấm." },
+          { status: 404 },
+        );
+      }
+
+      let targetQuestion = null;
+      let targetPart = null;
+      for (const part of exam.parts) {
+        const found = part.questions.find((q) => q.id === questionId);
+        if (found) {
+          targetQuestion = found;
+          targetPart = part;
+          break;
+        }
+      }
+
+      if (!targetQuestion || !targetPart || !isSubjectiveQuestion(targetQuestion, targetPart)) {
+        return Response.json(
+          { error: "Câu hỏi này không thuộc loại cần chấm thủ công." },
+          { status: 400 },
+        );
+      }
+      questionNumber = targetQuestion.number;
+      config = getSubjectiveScoringConfig(exam, targetQuestion);
     }
 
-    if (!targetQuestion || !targetPart || !isSubjectiveQuestion(targetQuestion, targetPart)) {
-      return Response.json(
-        { error: "Câu hỏi này không thuộc loại cần chấm thủ công." },
-        { status: 400 },
-      );
-    }
-
-    const config = getSubjectiveScoringConfig(exam, targetQuestion);
     const roundedScore = Math.round(rawScore * 2) / 2;
     if (
       roundedScore < config.min ||
@@ -166,7 +198,7 @@ export async function POST(
       : [];
     existingHistory.push({
       questionId,
-      questionNumber: targetQuestion.number,
+      questionNumber,
       score: roundedScore,
       maxScore: config.max,
       scoringFormat: config.scoringFormat,
@@ -175,8 +207,13 @@ export async function POST(
       gradedBy: teacher.id,
     });
 
-    const answers = (asPlainObject(row.answers_json) ?? {}) as UserAnswersMap;
-    const recalculated = gradeExam(exam, answers, existingGrades);
+    const recalculated = reviewSnapshot
+      ? recalculateGradesFromSnapshot(reviewSnapshot, existingGrades)
+      : gradeExam(
+          exam!,
+          (asPlainObject(row.answers_json) ?? {}) as UserAnswersMap,
+          existingGrades,
+        );
     const finalized = !recalculated.hasPendingManual;
     const percentage =
       recalculated.total > 0
@@ -222,7 +259,7 @@ export async function POST(
         studentName: row.student_name,
         className: row.student_class ?? "",
         examId: row.exam_id,
-        examTitle: row.exam_title ?? exam.title,
+        examTitle: row.exam_title ?? exam?.title ?? row.exam_id,
         score: recalculated.score,
         total: Math.round(recalculated.total),
         durationSec: row.duration_seconds ?? 0,

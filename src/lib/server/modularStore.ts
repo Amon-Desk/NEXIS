@@ -1,6 +1,7 @@
 import { CONTROLLED_TAXONOMY } from "@/lib/modular/taxonomy";
 import {
   isExamDataShape,
+  normalizeSourceWeight,
   type EditorialDifficulty,
   type ExamBlueprint,
   type GeneratedExamInstance,
@@ -119,6 +120,127 @@ export async function syncBlueprintsToSupabase(
 
   try {
     await upsertInChunks("exam_blueprints", rows, "blueprint_id,version");
+    return { status: "saved" };
+  } catch (error) {
+    return { status: "failed", detail: describeError(error) };
+  }
+}
+
+/**
+ * Loads active exam blueprints from Supabase `exam_blueprints` (latest active
+ * version per `blueprint_id`). Returns `null` when Supabase is unconfigured,
+ * returns no active rows, or fails so callers can fall back to built-in code.
+ */
+export async function fetchBlueprintsFromSupabase(): Promise<ExamBlueprint[] | null> {
+  if (!isSupabaseConfigured()) return null;
+
+  try {
+    const rows = await supabaseRequest<Array<Record<string, unknown>>>({
+      method: "GET",
+      path: "exam_blueprints?select=blueprint_id,version,title,description,category,level,grade,semester,curriculum,duration_min,rules,enabled_for_generation,active&active=eq.true&order=blueprint_id.asc,version.desc",
+    });
+
+    if (!rows || rows.length === 0) return null;
+
+    const latestById = new Map<string, ExamBlueprint>();
+    for (const row of rows) {
+      const blueprintId =
+        typeof row.blueprint_id === "string" ? row.blueprint_id.trim() : "";
+      if (!blueprintId || latestById.has(blueprintId)) continue;
+
+      const version = Number(row.version);
+      const durationMin = Number(row.duration_min);
+      const category = row.category === "school" ? "school" : row.category === "certificate" ? "certificate" : null;
+      const level = typeof row.level === "string" ? row.level.trim() : "";
+      const rules = Array.isArray(row.rules) ? row.rules : null;
+
+      if (!category || !level || !rules || !Number.isInteger(version) || version < 1 || !Number.isFinite(durationMin) || durationMin <= 0) {
+        continue;
+      }
+
+      const bp: ExamBlueprint = {
+        blueprintId,
+        version,
+        title: typeof row.title === "string" ? row.title : blueprintId,
+        description: typeof row.description === "string" ? row.description : "",
+        category,
+        level: level as LevelId,
+        ...(typeof row.grade === "number" ? { grade: row.grade as ExamBlueprint["grade"] } : {}),
+        ...(typeof row.semester === "number" ? { semester: row.semester as ExamBlueprint["semester"] } : {}),
+        ...(typeof row.curriculum === "string" && row.curriculum ? { curriculum: row.curriculum } : {}),
+        durationMin,
+        enabledForGeneration: row.enabled_for_generation === true,
+        parts: rules as ExamBlueprint["parts"],
+      };
+      latestById.set(blueprintId, bp);
+    }
+
+    return latestById.size > 0 ? [...latestById.values()] : null;
+  } catch (error) {
+    console.warn(
+      `[supabase] Could not load exam_blueprints (falling back to BUILTIN_BLUEPRINTS): ${describeError(error)}`,
+    );
+    return null;
+  }
+}
+
+/**
+ * Updates `enabled_for_generation` for a blueprint in Supabase `exam_blueprints`
+ * (upserting the full blueprint row if not yet seeded) and logs the change to
+ * `metadata_audit_log`.
+ */
+export async function updateBlueprintEnabledInSupabase(input: {
+  blueprint: ExamBlueprint;
+  enabled: boolean;
+  actor: string;
+}): Promise<PersistenceOutcome> {
+  if (!isSupabaseConfigured()) {
+    return {
+      status: "unconfigured",
+      detail: "Supabase is not configured.",
+    };
+  }
+
+  const now = new Date().toISOString();
+  const bp = input.blueprint;
+
+  try {
+    await supabaseRequest({
+      method: "POST",
+      path: "exam_blueprints?on_conflict=blueprint_id,version",
+      prefer: "resolution=merge-duplicates,return=minimal",
+      body: {
+        blueprint_id: bp.blueprintId,
+        version: bp.version,
+        title: bp.title,
+        description: bp.description,
+        category: bp.category,
+        level: bp.level,
+        grade: bp.grade ?? null,
+        semester: bp.semester ?? null,
+        curriculum: bp.curriculum ?? null,
+        duration_min: bp.durationMin,
+        rules: bp.parts,
+        enabled_for_generation: input.enabled,
+        active: true,
+        updated_at: now,
+      },
+    });
+
+    await supabaseRequest({
+      method: "POST",
+      path: "metadata_audit_log",
+      prefer: "return=minimal",
+      body: {
+        entity_type: "blueprint",
+        entity_id: `${bp.blueprintId}:v${bp.version}`,
+        previous_status: bp.enabledForGeneration ? "enabled" : "disabled",
+        new_status: input.enabled ? "enabled" : "disabled",
+        actor: input.actor,
+        notes: `Admin toggled enabled_for_generation=${String(input.enabled)}`,
+      },
+    });
+
     return { status: "saved" };
   } catch (error) {
     return { status: "failed", detail: describeError(error) };
@@ -379,8 +501,16 @@ export interface GeneratedExamSessionLock {
   studentName: string | null;
   studentClass: string | null;
   startedAt: string;
+  /** Expiry timestamp after which an unsubmitted temporary attempt is eligible for cleanup. */
+  expiresAt?: string;
   dropProfile?: TeacherDropProfileConfig | null;
 }
+
+export type GeneratedAttemptStatus =
+  | "active"
+  | "submitted"
+  | "expired"
+  | "abandoned";
 
 export interface PersistedGeneratedExamRecord {
   generated_id: string;
@@ -392,6 +522,8 @@ export interface PersistedGeneratedExamRecord {
   resolved_exam: ExamData;
   session_mode?: "practice" | "test" | null;
   composition_mode?: "generated" | null;
+  attempt_status?: GeneratedAttemptStatus | null;
+  expires_at?: string | null;
   teacher_id?: string | null;
   student_name?: string | null;
   student_class?: string | null;
@@ -464,7 +596,24 @@ export async function isGeneratedExamPersistenceAvailable(): Promise<boolean> {
   }
 }
 
-/** Persists an immutable generated ExamData snapshot to Supabase. */
+/** Default TTL cap for temporary staged attempts (12 hours, matching session token TTL). */
+const MAX_ATTEMPT_TTL_MS = 12 * 60 * 60 * 1000;
+const ATTEMPT_GRACE_MS = 2 * 60 * 60 * 1000;
+
+/** Computes the disposal expiry timestamp for a temporary generated attempt. */
+export function computeAttemptExpiresAt(
+  startedAtIso: string,
+  durationMin: number,
+): string {
+  const startMs = Number.isFinite(Date.parse(startedAtIso))
+    ? Date.parse(startedAtIso)
+    : Date.now();
+  const durationMs = Math.max(1, durationMin) * 60 * 1000;
+  const ttlMs = Math.min(MAX_ATTEMPT_TTL_MS, durationMs + ATTEMPT_GRACE_MS);
+  return new Date(startMs + ttlMs).toISOString();
+}
+
+/** Stages a temporary, single-use generated ExamData snapshot in Supabase. */
 export async function saveGeneratedExamToSupabase(
   instance: GeneratedExamInstance,
   sessionLock?: GeneratedExamSessionLock,
@@ -475,6 +624,11 @@ export async function saveGeneratedExamToSupabase(
       detail: "Supabase is not configured.",
     };
   }
+
+  const startedAt = sessionLock?.startedAt ?? new Date().toISOString();
+  const expiresAt =
+    sessionLock?.expiresAt ??
+    computeAttemptExpiresAt(startedAt, instance.resolvedExam.durationMin);
 
   try {
     await supabaseRequest({
@@ -489,6 +643,8 @@ export async function saveGeneratedExamToSupabase(
         blueprint_version: instance.blueprintVersion,
         provenance: instance.provenance,
         resolved_exam: instance.resolvedExam,
+        attempt_status: "active",
+        expires_at: expiresAt,
         ...(sessionLock
           ? {
               session_mode: sessionLock.sessionMode,
@@ -496,7 +652,7 @@ export async function saveGeneratedExamToSupabase(
               teacher_id: sessionLock.teacherId,
               student_name: sessionLock.studentName,
               student_class: sessionLock.studentClass,
-              started_at: sessionLock.startedAt,
+              started_at: startedAt,
               ...(sessionLock.dropProfile
                 ? {
                     drop_profile_version: sessionLock.dropProfile.version,
@@ -514,7 +670,7 @@ export async function saveGeneratedExamToSupabase(
 }
 
 /**
- * Reads the full persisted generated exam instance record from Supabase
+ * Reads the temporary staged generated exam record from Supabase
  * (server-only, includes authoritative answer keys for server-side grading).
  */
 export async function readGeneratedExamRecordFromSupabase(
@@ -525,7 +681,7 @@ export async function readGeneratedExamRecordFromSupabase(
   try {
     const rows = await supabaseRequest<Array<Record<string, unknown>>>({
       method: "GET",
-      path: `generated_exam_instances?select=generated_id,level,category,blueprint_id,blueprint_version,provenance,resolved_exam,session_mode,composition_mode,teacher_id,student_name,student_class,started_at,submitted_at,submission_result_id,created_at&generated_id=eq.${encodeURIComponent(generatedId)}&limit=1`,
+      path: `generated_exam_instances?select=generated_id,level,category,blueprint_id,blueprint_version,provenance,resolved_exam,session_mode,composition_mode,attempt_status,expires_at,teacher_id,student_name,student_class,started_at,submitted_at,submission_result_id,created_at&generated_id=eq.${encodeURIComponent(generatedId)}&limit=1`,
     });
     const row = rows?.[0];
     if (!row || !isExamDataShape(row.resolved_exam)) return null;
@@ -540,6 +696,9 @@ export async function readGeneratedExamRecordFromSupabase(
       resolved_exam: row.resolved_exam,
       session_mode: (row.session_mode as "practice" | "test" | null) ?? null,
       composition_mode: (row.composition_mode as "generated" | null) ?? null,
+      attempt_status:
+        (row.attempt_status as GeneratedAttemptStatus | null) ?? "active",
+      expires_at: typeof row.expires_at === "string" ? row.expires_at : null,
       teacher_id: typeof row.teacher_id === "string" ? row.teacher_id : null,
       student_name:
         typeof row.student_name === "string" ? row.student_name : null,
@@ -559,6 +718,62 @@ export async function readGeneratedExamRecordFromSupabase(
       `[supabase] Failed to load generated exam record "${generatedId}": ${describeError(error)}`,
     );
     return null;
+  }
+}
+
+/**
+ * Disposes of a single temporary generated exam payload immediately after
+ * submission/grading completes. Never touches `exam_results`, source exams,
+ * question bank tables, or media assets.
+ */
+export async function disposeGeneratedExamFromSupabase(
+  generatedId: string,
+): Promise<void> {
+  if (!isSupabaseConfigured() || !generatedId) return;
+  try {
+    await supabaseRequest({
+      method: "DELETE",
+      path: `generated_exam_instances?generated_id=eq.${encodeURIComponent(generatedId)}`,
+      prefer: "return=minimal",
+    });
+  } catch (error) {
+    console.warn(
+      `[supabase] Could not dispose temporary attempt "${generatedId}": ${describeError(error)}`,
+    );
+  }
+}
+
+/**
+ * Purges expired or already-completed temporary attempts from
+ * `generated_exam_instances` ONLY. Never deletes source exams, question bank
+ * metadata, `exam_results`, or R2 media.
+ */
+export async function cleanupExpiredGeneratedAttemptsFromSupabase(
+  nowIso: string = new Date().toISOString(),
+): Promise<{ ok: boolean; deleted?: number; detail?: string }> {
+  if (!isSupabaseConfigured()) {
+    return { ok: false, detail: "Supabase is not configured." };
+  }
+
+  try {
+    const deleted = await supabaseRequest<number>({
+      method: "POST",
+      path: "rpc/cleanup_expired_generated_attempts",
+      body: { p_now: nowIso },
+    });
+    return { ok: true, deleted: typeof deleted === "number" ? deleted : 0 };
+  } catch {
+    // Fallback if the SQL RPC has not been applied yet: delete expired rows directly.
+    try {
+      await supabaseRequest({
+        method: "DELETE",
+        path: `generated_exam_instances?expires_at=lt.${encodeURIComponent(nowIso)}`,
+        prefer: "return=minimal",
+      });
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, detail: describeError(error) };
+    }
   }
 }
 
@@ -624,6 +839,12 @@ export interface PersistedTeacherDropProfileRow {
   updated_at: string;
 }
 
+/**
+ * Sanitizes teacher source weights into sparse allowlist form:
+ * - Only stores explicitly enabled sources: `1` (ON) or `3` (PRIORITY).
+ * - Legacy `2` values are normalized to `3`.
+ * - `0` (OFF) entries are omitted so missing keys always mean OFF.
+ */
 function sanitizeSourceWeights(
   raw: unknown,
 ): Record<string, SourceWeight> {
@@ -632,8 +853,9 @@ function sanitizeSourceWeights(
   }
   const out: Record<string, SourceWeight> = {};
   for (const [key, val] of Object.entries(raw as Record<string, unknown>)) {
-    if (val === 0 || val === 1 || val === 2) {
-      out[key] = val;
+    const normalized = normalizeSourceWeight(val);
+    if (normalized === 1 || normalized === 3) {
+      out[key] = normalized;
     }
   }
   return out;
@@ -745,9 +967,9 @@ export async function resetTeacherDropProfileInSupabase(
 }
 
 /**
- * Fetches source exam IDs from the most recent generated exam instances for a
+ * Fetches source exam IDs from recent submitted `exam_results` provenance for a
  * blueprint (and optional teacher) so the compiler can softly avoid repeating
- * the exact same composition when sufficient pool diversity exists.
+ * the exact same composition without relying on permanent `generated_exam_instances`.
  */
 export async function fetchRecentGeneratedSourceExamIds(
   blueprintId: string,
@@ -758,14 +980,15 @@ export async function fetchRecentGeneratedSourceExamIds(
   try {
     const filters = [
       "select=provenance",
+      "composition_mode=eq.generated",
       `blueprint_id=eq.${encodeURIComponent(blueprintId)}`,
       ...(teacherId ? [`teacher_id=eq.${encodeURIComponent(teacherId)}`] : []),
-      "order=created_at.desc",
+      "order=submitted_at.desc",
       `limit=${limit}`,
     ];
     const rows = await supabaseRequest<Array<{ provenance?: unknown }>>({
       method: "GET",
-      path: `generated_exam_instances?${filters.join("&")}`,
+      path: `exam_results?${filters.join("&")}`,
     });
     const ids = new Set<string>();
     for (const row of rows ?? []) {

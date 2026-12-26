@@ -6,15 +6,23 @@ import {
   parseSchoolSemester,
   resolveExamCategory,
 } from "@/lib/category";
-import { findBlueprintForScope } from "@/lib/modular/blueprints";
-import { evaluateBlueprintFeasibility } from "@/lib/modular/compiler";
+import {
+  evaluateBlueprintFeasibility,
+  resolveBlueprintReadinessState,
+} from "@/lib/modular/compiler";
 import {
   buildDropProfileScopeKey,
+  normalizeSourceWeight,
+  type SimulacrumAvailabilityState,
   type SourceWeight,
   type TeacherDropProfileConfig,
 } from "@/lib/modular/types";
-import { loadQuestionBankRegistry } from "@/lib/server/modularRuntime";
 import {
+  loadQuestionBankRegistry,
+  resolveBlueprintForScope,
+} from "@/lib/server/modularRuntime";
+import {
+  isGeneratedExamPersistenceAvailable,
   readTeacherDropProfileFromSupabase,
   resetTeacherDropProfileInSupabase,
   saveTeacherDropProfileToSupabase,
@@ -80,10 +88,18 @@ async function buildDropProfilePayload(
   scope: DropScope,
 ) {
   const scopeKey = buildDropProfileScopeKey(scope);
-  const [registry, savedProfile] = await Promise.all([
-    loadQuestionBankRegistry(),
+  const [registry, savedProfile, persistenceAvailable] = await Promise.all([
+    loadQuestionBankRegistry({ publishedOnly: true }),
     readTeacherDropProfileFromSupabase(teacherId, scopeKey),
+    isGeneratedExamPersistenceAvailable(),
   ]);
+
+  // Strict default-OFF sparse allowlist: missing profile means 0 enabled sources.
+  const effectiveProfile: TeacherDropProfileConfig = savedProfile ?? {
+    scopeKey,
+    version: 0,
+    sourceWeights: {},
+  };
 
   const compatibleSources: Array<{
     sourceKey: string;
@@ -118,9 +134,9 @@ async function buildDropProfilePayload(
       (q) => q.source.level === entry.exam.level && q.source.examId === entry.exam.id,
     );
 
-    const rawWeight = savedProfile?.sourceWeights[sourceKey];
-    const weight: SourceWeight =
-      rawWeight === 0 || rawWeight === 1 || rawWeight === 2 ? rawWeight : 1;
+    const weight: SourceWeight = normalizeSourceWeight(
+      effectiveProfile.sourceWeights[sourceKey],
+    );
 
     compatibleSources.push({
       sourceKey,
@@ -137,7 +153,7 @@ async function buildDropProfilePayload(
 
   compatibleSources.sort((a, b) => a.examId.localeCompare(b.examId));
 
-  const blueprint = findBlueprintForScope(
+  const blueprint = await resolveBlueprintForScope(
     scope.category === "school"
       ? {
           category: "school",
@@ -149,8 +165,15 @@ async function buildDropProfilePayload(
   );
 
   const feasibility = blueprint
-    ? evaluateBlueprintFeasibility(blueprint, registry, savedProfile)
+    ? evaluateBlueprintFeasibility(blueprint, registry, effectiveProfile)
     : null;
+  const teacherReadinessState: SimulacrumAvailabilityState =
+    blueprint && feasibility
+      ? resolveBlueprintReadinessState(blueprint, feasibility, {
+          persistenceAvailable,
+          requireVerified: true,
+        })
+      : "DISABLED";
 
   return {
     scopeKey,
@@ -168,6 +191,7 @@ async function buildDropProfilePayload(
         }
       : null,
     feasibility,
+    teacherReadinessState,
   };
 }
 
@@ -221,7 +245,10 @@ export async function PUT(request: Request) {
     );
   }
 
-  const registry = await loadQuestionBankRegistry();
+  const [registry, persistenceAvailable] = await Promise.all([
+    loadQuestionBankRegistry({ publishedOnly: true }),
+    isGeneratedExamPersistenceAvailable(),
+  ]);
   const validSourceKeys = new Set<string>();
   for (const [sourceKey, entry] of registry.sourceExams.entries()) {
     const examCategory = resolveExamCategory(entry.exam);
@@ -238,20 +265,24 @@ export async function PUT(request: Request) {
     }
   }
 
+  // Sparse allowlist persistence: accept only 0 (OFF), 1 (ON), 3 (PRIORITY).
+  // Omit 0 entries so missing keys always mean OFF.
   const sourceWeights: Record<string, SourceWeight> = {};
   for (const [key, value] of Object.entries(rawWeights)) {
     if (!validSourceKeys.has(key)) continue;
-    if (value !== 0 && value !== 1 && value !== 2) {
+    if (value !== 0 && value !== 1 && value !== 3) {
       return Response.json(
-        { error: `Trọng số không hợp lệ cho nguồn "${key}".` },
+        { error: `Trọng số không hợp lệ cho nguồn "${key}" (chỉ chấp nhận 0, 1 hoặc 3).` },
         { status: 400 },
       );
     }
-    sourceWeights[key] = value;
+    if (value === 1 || value === 3) {
+      sourceWeights[key] = value;
+    }
   }
 
   const scopeKey = buildDropProfileScopeKey(scope);
-  const blueprint = findBlueprintForScope(
+  const blueprint = await resolveBlueprintForScope(
     scope.category === "school"
       ? {
           category: "school",
@@ -270,6 +301,13 @@ export async function PUT(request: Request) {
   const feasibility = blueprint
     ? evaluateBlueprintFeasibility(blueprint, registry, previewConfig)
     : null;
+  const teacherReadinessState: SimulacrumAvailabilityState =
+    blueprint && feasibility
+      ? resolveBlueprintReadinessState(blueprint, feasibility, {
+          persistenceAvailable,
+          requireVerified: true,
+        })
+      : "DISABLED";
 
   const saved = await saveTeacherDropProfileToSupabase({
     teacherId: teacher.id,
@@ -292,6 +330,7 @@ export async function PUT(request: Request) {
     ok: true,
     profile: saved.profile,
     feasibility,
+    teacherReadinessState,
   });
 }
 

@@ -1,3 +1,4 @@
+import { isResultReviewSnapshot } from "@/lib/reviewSnapshot";
 import { loadAllAuthoritativeExams } from "@/lib/server/modularRuntime";
 import { readGeneratedExamRecordFromSupabase } from "@/lib/server/modularStore";
 import {
@@ -10,7 +11,7 @@ import type { ExamResultRow } from "@/lib/types/studio";
 import type { ExamData } from "@/types/exam";
 
 const RESULT_COLUMNS =
-  "id,teacher_id,client_submission_id,exam_id,exam_title,student_name,student_class,score,total_questions,percentage,duration_seconds,answers_json,submitted_at,session_mode,composition_mode,is_ranked,server_graded,generated_exam_id,blueprint_id,blueprint_version,provenance,grading_status,objective_score,objective_total,manual_score,manual_total,pending_manual_count,manual_grades_json,grading_history_json,graded_at,graded_by,sheets_synced_at,sheets_sync_count";
+  "id,teacher_id,client_submission_id,exam_id,exam_title,student_name,student_class,score,total_questions,percentage,duration_seconds,answers_json,review_snapshot_json,submitted_at,session_mode,composition_mode,is_ranked,server_graded,generated_exam_id,blueprint_id,blueprint_version,provenance,grading_status,objective_score,objective_total,manual_score,manual_total,pending_manual_count,manual_grades_json,grading_history_json,graded_at,graded_by,sheets_synced_at,sheets_sync_count";
 
 async function resolveExamForResult(row: ExamResultRow): Promise<ExamData | null> {
   const generatedId =
@@ -61,8 +62,11 @@ export async function GET(
       );
     }
 
-    const exam = await resolveExamForResult(row);
-    return Response.json({ row, exam });
+    const reviewSnapshot = isResultReviewSnapshot(row.review_snapshot_json)
+      ? row.review_snapshot_json
+      : null;
+    const exam = reviewSnapshot ? null : await resolveExamForResult(row);
+    return Response.json({ row, exam, reviewSnapshot });
   } catch (error) {
     console.error("[studio/results/[id]] GET failed:", error);
     return Response.json(

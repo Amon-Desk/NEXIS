@@ -1,0 +1,876 @@
+{
+  "id": "g8-hk1-gs08",
+  "level": "school",
+  "category": "school",
+  "grade": 8,
+  "semester": 1,
+  "title": "Global Success 8 - HK1 - Practice Test 08",
+  "durationMin": 60,
+  "status": "draft",
+  "parts": [
+    {
+      "id": "part-1-pronunciation",
+      "title": "Part 1: Pronunciation",
+      "instruction": "Choose the word whose bracketed part is pronounced differently from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs08-q01",
+          "number": 1,
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently from the others.",
+          "explanation": "The first vowel of around is /ə/; the others have /ɪ/.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "m[i]lk"
+            },
+            {
+              "id": "B",
+              "text": "s[i]ng"
+            },
+            {
+              "id": "C",
+              "text": "[a]round"
+            },
+            {
+              "id": "D",
+              "text": "f[i]sh"
+            }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g8-hk1-gs08-q02",
+          "number": 2,
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently from the others.",
+          "explanation": "Pretty begins with /pr/; the others begin with /br/.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "[pr]etty"
+            },
+            {
+              "id": "B",
+              "text": "[br]idge"
+            },
+            {
+              "id": "C",
+              "text": "[br]ave"
+            },
+            {
+              "id": "D",
+              "text": "[br]ight"
+            }
+          ],
+          "answer": "A"
+        }
+      ]
+    },
+    {
+      "id": "part-2-word-stress",
+      "title": "Part 2: Word Stress",
+      "instruction": "Choose the word whose main stress falls on a different syllable from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs08-q03",
+          "number": 3,
+          "points": 1,
+          "prompt": "Choose the word whose main stress falls on a different syllable from the others.",
+          "explanation": "Forget has second-syllable stress; the others have first-syllable stress.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "forget"
+            },
+            {
+              "id": "B",
+              "text": "table"
+            },
+            {
+              "id": "C",
+              "text": "evening"
+            },
+            {
+              "id": "D",
+              "text": "chicken"
+            }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g8-hk1-gs08-q04",
+          "number": 4,
+          "points": 1,
+          "prompt": "Choose the word whose main stress falls on a different syllable from the others.",
+          "explanation": "Exercise has first-syllable stress; the others have second-syllable stress.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "banana"
+            },
+            {
+              "id": "B",
+              "text": "exercise"
+            },
+            {
+              "id": "C",
+              "text": "direction"
+            },
+            {
+              "id": "D",
+              "text": "October"
+            }
+          ],
+          "answer": "B"
+        }
+      ]
+    },
+    {
+      "id": "part-3-vocab-grammar",
+      "title": "Part 3: Vocabulary and Grammar",
+      "instruction": "Choose the best option (A, B, C, or D).",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs08-q05",
+          "number": 5,
+          "points": 1,
+          "prompt": "You need a fishing rod and a quiet spot to go ____.",
+          "explanation": "Fishing is catching fish, often with a rod.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "skating"
+            },
+            {
+              "id": "B",
+              "text": "camping"
+            },
+            {
+              "id": "C",
+              "text": "fishing"
+            },
+            {
+              "id": "D",
+              "text": "jogging"
+            }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g8-hk1-gs08-q06",
+          "number": 6,
+          "points": 1,
+          "prompt": "From the hilltop, we could see the beautiful green ____ below.",
+          "explanation": "A valley is low land between hills.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "ceiling"
+            },
+            {
+              "id": "B",
+              "text": "kitchen"
+            },
+            {
+              "id": "C",
+              "text": "valley"
+            },
+            {
+              "id": "D",
+              "text": "corridor"
+            }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g8-hk1-gs08-q07",
+          "number": 7,
+          "points": 1,
+          "prompt": "The school counsellor gives students ____ when they have personal problems.",
+          "explanation": "Advice is guidance about what to do.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "tickets"
+            },
+            {
+              "id": "B",
+              "text": "advice"
+            },
+            {
+              "id": "C",
+              "text": "tools"
+            },
+            {
+              "id": "D",
+              "text": "recipes"
+            }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g8-hk1-gs08-q08",
+          "number": 8,
+          "points": 1,
+          "prompt": "The instructor showed us how to play a traditional musical ____.",
+          "explanation": "An instrument is an object used to make music.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "instrument"
+            },
+            {
+              "id": "B",
+              "text": "building"
+            },
+            {
+              "id": "C",
+              "text": "uniform"
+            },
+            {
+              "id": "D",
+              "text": "painting"
+            }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g8-hk1-gs08-q09",
+          "number": 9,
+          "points": 1,
+          "prompt": "People often ____ their homes with flowers for special occasions.",
+          "explanation": "Decorate means make something look attractive.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "repair"
+            },
+            {
+              "id": "B",
+              "text": "borrow"
+            },
+            {
+              "id": "C",
+              "text": "invent"
+            },
+            {
+              "id": "D",
+              "text": "decorate"
+            }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g8-hk1-gs08-q10",
+          "number": 10,
+          "points": 1,
+          "prompt": "He failed ____ the bus on time.",
+          "explanation": "Fail takes a to-infinitive.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "catching"
+            },
+            {
+              "id": "B",
+              "text": "to catch"
+            },
+            {
+              "id": "C",
+              "text": "catch"
+            },
+            {
+              "id": "D",
+              "text": "caught"
+            }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g8-hk1-gs08-q11",
+          "number": 11,
+          "points": 1,
+          "prompt": "You need to explain the instructions ____ than you did yesterday.",
+          "explanation": "Patiently is a multi-syllable adverb; use more patiently.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "more patient"
+            },
+            {
+              "id": "B",
+              "text": "most patient"
+            },
+            {
+              "id": "C",
+              "text": "patientlier"
+            },
+            {
+              "id": "D",
+              "text": "more patiently"
+            }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g8-hk1-gs08-q12",
+          "number": 12,
+          "points": 1,
+          "prompt": "The club was popular, ____ there were no places left.",
+          "explanation": "So shows the consequence of popularity.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "but"
+            },
+            {
+              "id": "B",
+              "text": "so"
+            },
+            {
+              "id": "C",
+              "text": "yet"
+            },
+            {
+              "id": "D",
+              "text": "nor"
+            }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g8-hk1-gs08-q13",
+          "number": 13,
+          "points": 1,
+          "prompt": "Do you think the library ____ open on the holiday next year?",
+          "explanation": "Future simple uses will + base form of be.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "are"
+            },
+            {
+              "id": "B",
+              "text": "was"
+            },
+            {
+              "id": "C",
+              "text": "will is"
+            },
+            {
+              "id": "D",
+              "text": "will be"
+            }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g8-hk1-gs08-q14",
+          "number": 14,
+          "points": 1,
+          "prompt": "____ do you visit your grandparents? Twice a month.",
+          "explanation": "How often asks about frequency.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "How often"
+            },
+            {
+              "id": "B",
+              "text": "How much"
+            },
+            {
+              "id": "C",
+              "text": "How many"
+            },
+            {
+              "id": "D",
+              "text": "How far"
+            }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g8-hk1-gs08-q15",
+          "number": 15,
+          "points": 1,
+          "prompt": "Hoa: Do you fancy going for a walk? Linh: ____",
+          "explanation": "Sure, let's go accepts a suggestion.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "It's five kilograms."
+            },
+            {
+              "id": "B",
+              "text": "That's my jacket."
+            },
+            {
+              "id": "C",
+              "text": "I'm sorry about your loss."
+            },
+            {
+              "id": "D",
+              "text": "Sure, let's go."
+            }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g8-hk1-gs08-q16",
+          "number": 16,
+          "points": 1,
+          "prompt": "Guide: Please don't touch the old paintings. Visitor: ____",
+          "explanation": "The response acknowledges the request.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "OK, I understand."
+            },
+            {
+              "id": "B",
+              "text": "No, it's not raining."
+            },
+            {
+              "id": "C",
+              "text": "Yes, I painted them."
+            },
+            {
+              "id": "D",
+              "text": "Happy birthday!"
+            }
+          ],
+          "answer": "A"
+        }
+      ]
+    },
+    {
+      "id": "part-4-verb-forms",
+      "title": "Part 4: Verb Forms",
+      "instruction": "Complete each sentence with the correct form of the verb in brackets.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs08-q17",
+          "number": 17,
+          "points": 1,
+          "prompt": "We expect ____ (see) our cousins this weekend.",
+          "explanation": "Expect takes a to-infinitive.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "to see"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs08-q18",
+          "number": 18,
+          "points": 1,
+          "prompt": "The children stopped ____ (talk) when the film began.",
+          "explanation": "Stop + gerund means cease doing an activity.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "talking"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs08-q19",
+          "number": 19,
+          "points": 1,
+          "prompt": "If you ____ (miss) this turn, you will need to go back.",
+          "explanation": "Use the present simple in the if-clause.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "miss"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-5-word-forms",
+      "title": "Part 5: Word Forms",
+      "instruction": "Complete each sentence with the correct form of the word in brackets.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs08-q20",
+          "number": 20,
+          "points": 1,
+          "prompt": "The village houses are ____ (TRADITION) in style.",
+          "explanation": "Traditional is an adjective.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "traditional"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs08-q21",
+          "number": 21,
+          "points": 1,
+          "prompt": "She listened ____ (ATTENTION) to her friend's problem.",
+          "explanation": "Attentively means with close attention.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "attentively"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs08-q22",
+          "number": 22,
+          "points": 1,
+          "prompt": "The children joined the ____ (PREPARE) for the family meal.",
+          "explanation": "Both preparation and preparations can refer to getting ready.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "preparation",
+            "preparations"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-6-cloze-reading",
+      "title": "Part 6: Reading Cloze",
+      "instruction": "Read the passage and fill each gap (23) to (27) with one word from the box.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs08-q23",
+          "number": 23,
+          "points": 1,
+          "prompt": "Gap (23): Choose a word from the box.",
+          "explanation": "A team is a group working together.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "team"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs08-q24",
+          "number": 24,
+          "points": 1,
+          "prompt": "Gap (24): Choose a word from the box.",
+          "explanation": "Roles are the different responsibilities of team members.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "roles"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs08-q25",
+          "number": 25,
+          "points": 1,
+          "prompt": "Gap (25): Choose a word from the box.",
+          "explanation": "Ideas are suggestions for the topic.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "ideas"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs08-q26",
+          "number": 26,
+          "points": 1,
+          "prompt": "Gap (26): Choose a word from the box.",
+          "explanation": "A deadline is the latest time a task must be completed.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "deadline"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs08-q27",
+          "number": 27,
+          "points": 1,
+          "prompt": "Gap (27): Choose a word from the box.",
+          "explanation": "Practise means repeat an activity to improve.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "practise"
+          ]
+        }
+      ],
+      "passage": "Word box: sugar | holiday | roles | ideas | team | deadline | practise\n\nOur English teacher asked us to prepare a group presentation. First, we formed a (23) ____ of four students. Then we decided on our (24) ____: two speakers, a designer and a timekeeper. Everyone shared their (25) ____ for the topic. We finished the slides before the (26) ____. Finally, we met after school to (27) ____ speaking in front of one another."
+    },
+    {
+      "id": "part-7-reading-comprehension",
+      "title": "Part 7: Reading Comprehension",
+      "instruction": "Read the passage and choose the best answer (A, B, C, or D).",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs08-q28",
+          "number": 28,
+          "points": 1,
+          "prompt": "How were the wooden toys originally shaped?",
+          "explanation": "The centre manager said they were shaped by hand.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "By the students using a computer."
+            },
+            {
+              "id": "B",
+              "text": "By buying ready-made plastic toys."
+            },
+            {
+              "id": "C",
+              "text": "By hand."
+            },
+            {
+              "id": "D",
+              "text": "By printing them on paper."
+            }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g8-hk1-gs08-q29",
+          "number": 29,
+          "points": 1,
+          "prompt": "Which toy did Bao choose?",
+          "explanation": "Bao selected a small wooden bird.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "A wooden bird."
+            },
+            {
+              "id": "B",
+              "text": "A toy horse."
+            },
+            {
+              "id": "C",
+              "text": "A toy car."
+            },
+            {
+              "id": "D",
+              "text": "A wooden boat."
+            }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g8-hk1-gs08-q30",
+          "number": 30,
+          "points": 1,
+          "prompt": "Which colours did Bao use?",
+          "explanation": "He used blue and yellow.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "Red and green."
+            },
+            {
+              "id": "B",
+              "text": "Blue and yellow."
+            },
+            {
+              "id": "C",
+              "text": "Five different colours."
+            },
+            {
+              "id": "D",
+              "text": "Black and white."
+            }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g8-hk1-gs08-q31",
+          "number": 31,
+          "points": 1,
+          "prompt": "Why did the artist suggest fewer colours?",
+          "explanation": "The artist advised him to keep the design clear.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "To hide the shape of the bird."
+            },
+            {
+              "id": "B",
+              "text": "To make the toy larger."
+            },
+            {
+              "id": "C",
+              "text": "To make the design clearer."
+            },
+            {
+              "id": "D",
+              "text": "To finish before the shop opened."
+            }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g8-hk1-gs08-q32",
+          "number": 32,
+          "points": 1,
+          "prompt": "What did Bao learn from the visit?",
+          "explanation": "The last sentence describes what Bao appreciated.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "The same design is best for everyone."
+            },
+            {
+              "id": "B",
+              "text": "Painting is only for adults."
+            },
+            {
+              "id": "C",
+              "text": "Wooden toys are always made quickly."
+            },
+            {
+              "id": "D",
+              "text": "Handmade objects require time and care."
+            }
+          ],
+          "answer": "D"
+        }
+      ],
+      "passage": "During a school trip, Bao's class visited a craft centre where families made wooden toys. The centre manager explained that the toys were shaped by hand and then painted. Students were allowed to choose a toy that had already been shaped. Bao picked a small wooden bird. He wanted to paint it in five colours, but the artist advised him to use fewer colours so the design would be clear. Bao followed the advice and used blue and yellow. At the end of the visit, students displayed their toys on a table and explained their choices. Bao gave his bird to his younger sister when he returned home. The visit helped him appreciate how much time and care handmade objects require."
+    },
+    {
+      "id": "part-8-sentence-rearrangement",
+      "title": "Part 8: Sentence Rearrangement",
+      "instruction": "Rearrange all the given words or phrases to make a complete sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs08-q33",
+          "number": 33,
+          "points": 1,
+          "prompt": "does / your sister / like / making jewellery",
+          "explanation": "Does + subject + like + gerund.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "Does your sister like making jewellery?",
+            "Does your sister like making jewellery"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs08-q34",
+          "number": 34,
+          "points": 1,
+          "prompt": "more politely / the second time / he spoke",
+          "explanation": "The time phrase can come first or last.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "He spoke more politely the second time.",
+            "He spoke more politely the second time",
+            "The second time, he spoke more politely.",
+            "The second time, he spoke more politely",
+            "The second time he spoke more politely.",
+            "The second time he spoke more politely"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs08-q35",
+          "number": 35,
+          "points": 1,
+          "prompt": "there / is / some milk / in the fridge",
+          "explanation": "There is + uncountable noun.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "There is some milk in the fridge.",
+            "There is some milk in the fridge"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs08-q36",
+          "number": 36,
+          "points": 1,
+          "prompt": "will help you / if / I / you ask me",
+          "explanation": "Both conditional clause orders are possible.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "I will help you if you ask me.",
+            "I will help you if you ask me",
+            "If you ask me, I will help you.",
+            "If you ask me, I will help you",
+            "If you ask me I will help you.",
+            "If you ask me I will help you"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-9-sentence-transformation",
+      "title": "Part 9: Sentence Transformation",
+      "instruction": "Complete the second sentence so that it has the same meaning as the first. Follow the given cue.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs08-q37",
+          "number": 37,
+          "points": 1,
+          "prompt": "He likes playing board games. → He is fond of ____ .",
+          "explanation": "Fond of takes a gerund.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "playing board games"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs08-q38",
+          "number": 38,
+          "points": 1,
+          "prompt": "The first group arrived earlier than the second group. → The second group arrived ____ the first group. (Use later.)",
+          "explanation": "Later reverses the comparative.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "later than"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs08-q39",
+          "number": 39,
+          "points": 1,
+          "prompt": "Check the address, or you will go to the wrong place. → If you ____ the address, you will go to the wrong place.",
+          "explanation": "The negative condition preserves the warning.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "do not check",
+            "don't check"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs08-q40",
+          "number": 40,
+          "points": 1,
+          "prompt": "I wanted to rest because I was tired. → I was tired, ____ wanted to rest. (Use so I.)",
+          "explanation": "So introduces the result.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "so I"
+          ]
+        }
+      ]
+    }
+  ]
+}

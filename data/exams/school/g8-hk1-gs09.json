@@ -1,0 +1,878 @@
+{
+  "id": "g8-hk1-gs09",
+  "level": "school",
+  "category": "school",
+  "grade": 8,
+  "semester": 1,
+  "title": "Global Success 8 - HK1 - Practice Test 09",
+  "durationMin": 60,
+  "status": "draft",
+  "parts": [
+    {
+      "id": "part-1-pronunciation",
+      "title": "Part 1: Pronunciation",
+      "instruction": "Choose the word whose bracketed part is pronounced differently from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs09-q01",
+          "number": 1,
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently from the others.",
+          "explanation": "Seed has /iː/; the other words have /ɔɪ/.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "s[ee]d"
+            },
+            {
+              "id": "B",
+              "text": "ch[oi]ce"
+            },
+            {
+              "id": "C",
+              "text": "v[oi]ce"
+            },
+            {
+              "id": "D",
+              "text": "n[oi]se"
+            }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g8-hk1-gs09-q02",
+          "number": 2,
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently from the others.",
+          "explanation": "King starts with /k/; the others start with /g/.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "[g]old"
+            },
+            {
+              "id": "B",
+              "text": "[k]ing"
+            },
+            {
+              "id": "C",
+              "text": "[g]irl"
+            },
+            {
+              "id": "D",
+              "text": "[g]ift"
+            }
+          ],
+          "answer": "B"
+        }
+      ]
+    },
+    {
+      "id": "part-2-word-stress",
+      "title": "Part 2: Word Stress",
+      "instruction": "Choose the word whose main stress falls on a different syllable from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs09-q03",
+          "number": 3,
+          "points": 1,
+          "prompt": "Choose the word whose main stress falls on a different syllable from the others.",
+          "explanation": "Prepare is stressed on the second syllable.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "prepare"
+            },
+            {
+              "id": "B",
+              "text": "teacher"
+            },
+            {
+              "id": "C",
+              "text": "student"
+            },
+            {
+              "id": "D",
+              "text": "breakfast"
+            }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g8-hk1-gs09-q04",
+          "number": 4,
+          "points": 1,
+          "prompt": "Choose the word whose main stress falls on a different syllable from the others.",
+          "explanation": "National has first-syllable stress; the others have second-syllable stress.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "activity"
+            },
+            {
+              "id": "B",
+              "text": "national"
+            },
+            {
+              "id": "C",
+              "text": "traditional"
+            },
+            {
+              "id": "D",
+              "text": "impossible"
+            }
+          ],
+          "answer": "B"
+        }
+      ]
+    },
+    {
+      "id": "part-3-vocab-grammar",
+      "title": "Part 3: Vocabulary and Grammar",
+      "instruction": "Choose the best option (A, B, C, or D).",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs09-q05",
+          "number": 5,
+          "points": 1,
+          "prompt": "My father often solves ____ such as crosswords in his free time.",
+          "explanation": "Crosswords are a type of puzzle.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "dishes"
+            },
+            {
+              "id": "B",
+              "text": "puzzles"
+            },
+            {
+              "id": "C",
+              "text": "tickets"
+            },
+            {
+              "id": "D",
+              "text": "instruments"
+            }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g8-hk1-gs09-q06",
+          "number": 6,
+          "points": 1,
+          "prompt": "The farmers prepared the soil before they planted the ____.",
+          "explanation": "Seeds are planted to grow new plants.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "stones"
+            },
+            {
+              "id": "B",
+              "text": "tools"
+            },
+            {
+              "id": "C",
+              "text": "bottles"
+            },
+            {
+              "id": "D",
+              "text": "seeds"
+            }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g8-hk1-gs09-q07",
+          "number": 7,
+          "points": 1,
+          "prompt": "A ____ can help you understand your feelings and discuss solutions to problems.",
+          "explanation": "A counsellor provides guidance on personal problems.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "plumber"
+            },
+            {
+              "id": "B",
+              "text": "driver"
+            },
+            {
+              "id": "C",
+              "text": "baker"
+            },
+            {
+              "id": "D",
+              "text": "counsellor"
+            }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g8-hk1-gs09-q08",
+          "number": 8,
+          "points": 1,
+          "prompt": "The village festival attracts many ____ who come to watch the performances.",
+          "explanation": "Visitors are people who come to a place.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "crops"
+            },
+            {
+              "id": "B",
+              "text": "machines"
+            },
+            {
+              "id": "C",
+              "text": "furniture"
+            },
+            {
+              "id": "D",
+              "text": "visitors"
+            }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g8-hk1-gs09-q09",
+          "number": 9,
+          "points": 1,
+          "prompt": "When we meet our relatives after a long time, we ____ them a warm welcome.",
+          "explanation": "Give someone a warm welcome is a fixed expression.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "give"
+            },
+            {
+              "id": "B",
+              "text": "keep"
+            },
+            {
+              "id": "C",
+              "text": "do"
+            },
+            {
+              "id": "D",
+              "text": "take"
+            }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g8-hk1-gs09-q10",
+          "number": 10,
+          "points": 1,
+          "prompt": "My brother refused ____ his phone during the meal.",
+          "explanation": "Refuse takes a to-infinitive.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "using"
+            },
+            {
+              "id": "B",
+              "text": "use"
+            },
+            {
+              "id": "C",
+              "text": "to use"
+            },
+            {
+              "id": "D",
+              "text": "used"
+            }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g8-hk1-gs09-q11",
+          "number": 11,
+          "points": 1,
+          "prompt": "The older student solved the problem ____ than the younger one.",
+          "explanation": "More easily is the comparative adverb.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "most easy"
+            },
+            {
+              "id": "B",
+              "text": "more easy"
+            },
+            {
+              "id": "C",
+              "text": "more easily"
+            },
+            {
+              "id": "D",
+              "text": "easilier"
+            }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g8-hk1-gs09-q12",
+          "number": 12,
+          "points": 1,
+          "prompt": "You should leave now, ____ you may miss the last train.",
+          "explanation": "Or introduces the unwanted alternative.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "so"
+            },
+            {
+              "id": "B",
+              "text": "nor"
+            },
+            {
+              "id": "C",
+              "text": "or"
+            },
+            {
+              "id": "D",
+              "text": "but"
+            }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g8-hk1-gs09-q13",
+          "number": 13,
+          "points": 1,
+          "prompt": "We had ____ picnic near the waterfall.",
+          "explanation": "Picnic is a singular countable noun with a consonant sound.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "a"
+            },
+            {
+              "id": "B",
+              "text": "an"
+            },
+            {
+              "id": "C",
+              "text": "much"
+            },
+            {
+              "id": "D",
+              "text": "several"
+            }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g8-hk1-gs09-q14",
+          "number": 14,
+          "points": 1,
+          "prompt": "There are only a ____ apples left in the basket.",
+          "explanation": "A few is used with plural countable nouns.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "little"
+            },
+            {
+              "id": "B",
+              "text": "few"
+            },
+            {
+              "id": "C",
+              "text": "much"
+            },
+            {
+              "id": "D",
+              "text": "lot"
+            }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g8-hk1-gs09-q15",
+          "number": 15,
+          "points": 1,
+          "prompt": "Friend: I'm going to walk to school from now on. You: ____",
+          "explanation": "The reply responds positively to the plan.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "Here is your change."
+            },
+            {
+              "id": "B",
+              "text": "That sounds like a good plan."
+            },
+            {
+              "id": "C",
+              "text": "It's on the top shelf."
+            },
+            {
+              "id": "D",
+              "text": "I have no brother."
+            }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g8-hk1-gs09-q16",
+          "number": 16,
+          "points": 1,
+          "prompt": "Mai: Sorry I interrupted you. Hoa: ____",
+          "explanation": "That's all right accepts an apology.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "That's all right."
+            },
+            {
+              "id": "B",
+              "text": "You're very lucky."
+            },
+            {
+              "id": "C",
+              "text": "It's a blue bag."
+            },
+            {
+              "id": "D",
+              "text": "Congratulations!"
+            }
+          ],
+          "answer": "A"
+        }
+      ]
+    },
+    {
+      "id": "part-4-verb-forms",
+      "title": "Part 4: Verb Forms",
+      "instruction": "Complete each sentence with the correct form of the verb in brackets.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs09-q17",
+          "number": 17,
+          "points": 1,
+          "prompt": "My cousins admitted ____ (break) the window.",
+          "explanation": "Admit takes a gerund.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "breaking"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs09-q18",
+          "number": 18,
+          "points": 1,
+          "prompt": "I promise I ____ (return) your book tomorrow. Use the future simple.",
+          "explanation": "Will + base verb expresses a promise.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "will return"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs09-q19",
+          "number": 19,
+          "points": 1,
+          "prompt": "If she ____ (not bring) her ticket, she will not be able to enter.",
+          "explanation": "Use present simple with a negative third-person singular verb.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "does not bring",
+            "doesn't bring"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-5-word-forms",
+      "title": "Part 5: Word Forms",
+      "instruction": "Complete each sentence with the correct form of the word in brackets.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs09-q20",
+          "number": 20,
+          "points": 1,
+          "prompt": "The village is trying to reduce water ____ (POLLUTE).",
+          "explanation": "Pollution is the noun form of pollute.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "pollution"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs09-q21",
+          "number": 21,
+          "points": 1,
+          "prompt": "Please speak ____ (HONEST) about what happened.",
+          "explanation": "Honestly modifies speak.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "honestly"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs09-q22",
+          "number": 22,
+          "points": 1,
+          "prompt": "The workshop is a popular tourist ____ (ATTRACT).",
+          "explanation": "Attraction is the noun for a place or activity that attracts visitors.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "attraction"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-6-cloze-reading",
+      "title": "Part 6: Reading Cloze",
+      "instruction": "Read the passage and fill each gap (23) to (27) with one word from the box.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs09-q23",
+          "number": 23,
+          "points": 1,
+          "prompt": "Gap (23): Choose a word from the box.",
+          "explanation": "A schedule organises activities by time.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "schedule"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs09-q24",
+          "number": 24,
+          "points": 1,
+          "prompt": "Gap (24): Choose a word from the box.",
+          "explanation": "Cycling is an outdoor activity.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "activities"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs09-q25",
+          "number": 25,
+          "points": 1,
+          "prompt": "Gap (25): Choose a word from the box.",
+          "explanation": "Videos and digital devices are viewed on screens.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "screen"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs09-q26",
+          "number": 26,
+          "points": 1,
+          "prompt": "Gap (26): Choose a word from the box.",
+          "explanation": "Instead of introduces a replacement.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "instead"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs09-q27",
+          "number": 27,
+          "points": 1,
+          "prompt": "Gap (27): Choose a word from the box.",
+          "explanation": "A balance means a reasonable distribution of time.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "balance"
+          ]
+        }
+      ],
+      "passage": "Word box: schedule | instead | activities | storm | medicine | balance | screen\n\nIn our family, we try to have a healthy daily routine. My sister made a weekly (23) ____ showing our school and leisure times. After homework, we choose outdoor (24) ____ such as cycling. We avoid spending the whole evening in front of a (25) ____. Sometimes we play cards (26) ____ of watching videos. This helps us keep a good (27) ____ between study and free time."
+    },
+    {
+      "id": "part-7-reading-comprehension",
+      "title": "Part 7: Reading Comprehension",
+      "instruction": "Read the passage and choose the best answer (A, B, C, or D).",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs09-q28",
+          "number": 28,
+          "points": 1,
+          "prompt": "How often does Nhi's family gather?",
+          "explanation": "They gather on the first Sunday of each month.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "Every weekday."
+            },
+            {
+              "id": "B",
+              "text": "Twice a year."
+            },
+            {
+              "id": "C",
+              "text": "Every Sunday."
+            },
+            {
+              "id": "D",
+              "text": "Once a month."
+            }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g8-hk1-gs09-q29",
+          "number": 29,
+          "points": 1,
+          "prompt": "Who tells stories at the gathering?",
+          "explanation": "The text states that her grandfather tells stories.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "A neighbour."
+            },
+            {
+              "id": "B",
+              "text": "A village guide."
+            },
+            {
+              "id": "C",
+              "text": "Nhi's grandfather."
+            },
+            {
+              "id": "D",
+              "text": "Nhi's teacher."
+            }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g8-hk1-gs09-q30",
+          "number": 30,
+          "points": 1,
+          "prompt": "What did Nhi do before recording?",
+          "explanation": "She suggested recording with his permission.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "She bought expensive gifts."
+            },
+            {
+              "id": "B",
+              "text": "She cancelled the meeting."
+            },
+            {
+              "id": "C",
+              "text": "She got her grandfather's permission."
+            },
+            {
+              "id": "D",
+              "text": "She asked a radio station."
+            }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g8-hk1-gs09-q31",
+          "number": 31,
+          "points": 1,
+          "prompt": "What was the purpose of labelling the recording files?",
+          "explanation": "Dates and topics help identify recordings.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "To replace the family's monthly meeting."
+            },
+            {
+              "id": "B",
+              "text": "To check the price of gifts."
+            },
+            {
+              "id": "C",
+              "text": "To sell them online."
+            },
+            {
+              "id": "D",
+              "text": "To make the stories easier to identify."
+            }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g8-hk1-gs09-q32",
+          "number": 32,
+          "points": 1,
+          "prompt": "How does Nhi feel about recordings and family gatherings?",
+          "explanation": "She says recordings are not a replacement for meeting in person.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "Only young people should listen."
+            },
+            {
+              "id": "B",
+              "text": "Recordings are useful, but meeting in person is still important."
+            },
+            {
+              "id": "C",
+              "text": "Family stories should never be recorded."
+            },
+            {
+              "id": "D",
+              "text": "Recordings should replace all gatherings."
+            }
+          ],
+          "answer": "B"
+        }
+      ],
+      "passage": "Nhi's family holds a small gathering on the first Sunday of every month. Each person brings something to share, but they do not have to buy expensive gifts. Nhi's grandfather tells stories about his childhood, and her younger cousins often ask him questions. Last month, Nhi suggested recording the stories with his permission. She then wrote a short summary of each recording and put it in a folder. Her cousin helped label the files with the dates and topics. The family can now listen to the stories even when some members cannot attend the gatherings. Nhi says the recordings are not a replacement for meeting in person. They are simply another way to remember the stories and enjoy them together."
+    },
+    {
+      "id": "part-8-sentence-rearrangement",
+      "title": "Part 8: Sentence Rearrangement",
+      "instruction": "Rearrange all the given words or phrases to make a complete sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs09-q33",
+          "number": 33,
+          "points": 1,
+          "prompt": "to make / she / wants / a birthday card",
+          "explanation": "Want + to-infinitive.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "She wants to make a birthday card.",
+            "She wants to make a birthday card"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs09-q34",
+          "number": 34,
+          "points": 1,
+          "prompt": "more heavily / today / than yesterday / it is raining",
+          "explanation": "More heavily compares the intensity of rain.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "It is raining more heavily today than yesterday.",
+            "It is raining more heavily today than yesterday",
+            "It is raining today more heavily than yesterday.",
+            "It is raining today more heavily than yesterday",
+            "Today, it is raining more heavily than yesterday.",
+            "Today, it is raining more heavily than yesterday",
+            "Today it is raining more heavily than yesterday.",
+            "Today it is raining more heavily than yesterday"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs09-q35",
+          "number": 35,
+          "points": 1,
+          "prompt": "how many / are / there / stalls / at the market",
+          "explanation": "How many + plural noun + are there.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "How many stalls are there at the market?",
+            "How many stalls are there at the market"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs09-q36",
+          "number": 36,
+          "points": 1,
+          "prompt": "if you need help / will show you / I / the way",
+          "explanation": "Both conditional clause orders work.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "I will show you the way if you need help.",
+            "I will show you the way if you need help",
+            "If you need help, I will show you the way.",
+            "If you need help, I will show you the way",
+            "If you need help I will show you the way.",
+            "If you need help I will show you the way"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-9-sentence-transformation",
+      "title": "Part 9: Sentence Transformation",
+      "instruction": "Complete the second sentence so that it has the same meaning as the first. Follow the given cue.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs09-q37",
+          "number": 37,
+          "points": 1,
+          "prompt": "Tuan enjoys building models. → Tuan is interested in ____ .",
+          "explanation": "Interested in takes a gerund.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "building models"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs09-q38",
+          "number": 38,
+          "points": 1,
+          "prompt": "My sister gets up earlier than me. → I get up ____ my sister. (Use later.)",
+          "explanation": "Later reverses the time comparison.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "later than"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs09-q39",
+          "number": 39,
+          "points": 1,
+          "prompt": "Hurry, or you will miss the beginning of the show. → If you ____ , you will miss the beginning of the show.",
+          "explanation": "The negative condition keeps the warning.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "do not hurry",
+            "don't hurry"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs09-q40",
+          "number": 40,
+          "points": 1,
+          "prompt": "The room was small, but it was comfortable. → Although the room ____ , it was comfortable.",
+          "explanation": "Although introduces a contrast.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "was small"
+          ]
+        }
+      ]
+    }
+  ]
+}

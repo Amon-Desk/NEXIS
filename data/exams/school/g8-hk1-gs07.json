@@ -1,0 +1,877 @@
+{
+  "id": "g8-hk1-gs07",
+  "level": "school",
+  "category": "school",
+  "grade": 8,
+  "semester": 1,
+  "title": "Global Success 8 - HK1 - Practice Test 07",
+  "durationMin": 60,
+  "status": "draft",
+  "parts": [
+    {
+      "id": "part-1-pronunciation",
+      "title": "Part 1: Pronunciation",
+      "instruction": "Choose the word whose bracketed part is pronounced differently from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs07-q01",
+          "number": 1,
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently from the others.",
+          "explanation": "Look has /ʊ/; the other words have /uː/",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "b[oo]t"
+            },
+            {
+              "id": "B",
+              "text": "sch[oo]l"
+            },
+            {
+              "id": "C",
+              "text": "p[oo]l"
+            },
+            {
+              "id": "D",
+              "text": "l[oo]k"
+            }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g8-hk1-gs07-q02",
+          "number": 2,
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently from the others.",
+          "explanation": "Wing has /ŋ/; the others have /n/.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "wi[ng]"
+            },
+            {
+              "id": "B",
+              "text": "[n]eed"
+            },
+            {
+              "id": "C",
+              "text": "[n]et"
+            },
+            {
+              "id": "D",
+              "text": "[n]ine"
+            }
+          ],
+          "answer": "A"
+        }
+      ]
+    },
+    {
+      "id": "part-2-word-stress",
+      "title": "Part 2: Word Stress",
+      "instruction": "Choose the word whose main stress falls on a different syllable from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs07-q03",
+          "number": 3,
+          "points": 1,
+          "prompt": "Choose the word whose main stress falls on a different syllable from the others.",
+          "explanation": "Collect has second-syllable stress; the others have first-syllable stress.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "basket"
+            },
+            {
+              "id": "B",
+              "text": "collect"
+            },
+            {
+              "id": "C",
+              "text": "village"
+            },
+            {
+              "id": "D",
+              "text": "market"
+            }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g8-hk1-gs07-q04",
+          "number": 4,
+          "points": 1,
+          "prompt": "Choose the word whose main stress falls on a different syllable from the others.",
+          "explanation": "Popular has first-syllable stress; the others have second-syllable stress.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "tomato"
+            },
+            {
+              "id": "B",
+              "text": "apartment"
+            },
+            {
+              "id": "C",
+              "text": "adventure"
+            },
+            {
+              "id": "D",
+              "text": "popular"
+            }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-3-vocab-grammar",
+      "title": "Part 3: Vocabulary and Grammar",
+      "instruction": "Choose the best option (A, B, C, or D).",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs07-q05",
+          "number": 5,
+          "points": 1,
+          "prompt": "My sister enjoys making short videos and posting them on her ____.",
+          "explanation": "A blog can contain posts including videos.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "basket"
+            },
+            {
+              "id": "B",
+              "text": "blog"
+            },
+            {
+              "id": "C",
+              "text": "tent"
+            },
+            {
+              "id": "D",
+              "text": "field"
+            }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g8-hk1-gs07-q06",
+          "number": 6,
+          "points": 1,
+          "prompt": "Many people in this area earn a living by growing ____.",
+          "explanation": "Crops are plants grown for food or other uses.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "roads"
+            },
+            {
+              "id": "B",
+              "text": "crops"
+            },
+            {
+              "id": "C",
+              "text": "tools"
+            },
+            {
+              "id": "D",
+              "text": "clouds"
+            }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g8-hk1-gs07-q07",
+          "number": 7,
+          "points": 1,
+          "prompt": "A classmate who always keeps your secrets is ____.",
+          "explanation": "Trustworthy describes someone you can trust.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "trustworthy"
+            },
+            {
+              "id": "B",
+              "text": "noisy"
+            },
+            {
+              "id": "C",
+              "text": "crowded"
+            },
+            {
+              "id": "D",
+              "text": "careless"
+            }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g8-hk1-gs07-q08",
+          "number": 8,
+          "points": 1,
+          "prompt": "The visitors watched a local group perform a ____ dance passed down through generations.",
+          "explanation": "Traditional means passed down over time.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "private"
+            },
+            {
+              "id": "B",
+              "text": "digital"
+            },
+            {
+              "id": "C",
+              "text": "modernised"
+            },
+            {
+              "id": "D",
+              "text": "traditional"
+            }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g8-hk1-gs07-q09",
+          "number": 9,
+          "points": 1,
+          "prompt": "We always ____ the table before the family meal.",
+          "explanation": "Set the table means prepare it with plates and cutlery.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "do"
+            },
+            {
+              "id": "B",
+              "text": "set"
+            },
+            {
+              "id": "C",
+              "text": "hand"
+            },
+            {
+              "id": "D",
+              "text": "put off"
+            }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g8-hk1-gs07-q10",
+          "number": 10,
+          "points": 1,
+          "prompt": "My friends chose ____ at home instead of going out.",
+          "explanation": "Choose takes a to-infinitive here.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "staying"
+            },
+            {
+              "id": "B",
+              "text": "stayed"
+            },
+            {
+              "id": "C",
+              "text": "stay"
+            },
+            {
+              "id": "D",
+              "text": "to stay"
+            }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g8-hk1-gs07-q11",
+          "number": 11,
+          "points": 1,
+          "prompt": "Mai sings ____ than her sister.",
+          "explanation": "Better is the comparative of well.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "better"
+            },
+            {
+              "id": "B",
+              "text": "best"
+            },
+            {
+              "id": "C",
+              "text": "more good"
+            },
+            {
+              "id": "D",
+              "text": "gooder"
+            }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g8-hk1-gs07-q12",
+          "number": 12,
+          "points": 1,
+          "prompt": "My phone was out of power, ____ I could not call you.",
+          "explanation": "So introduces the result.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "so"
+            },
+            {
+              "id": "B",
+              "text": "yet"
+            },
+            {
+              "id": "C",
+              "text": "but"
+            },
+            {
+              "id": "D",
+              "text": "or"
+            }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g8-hk1-gs07-q13",
+          "number": 13,
+          "points": 1,
+          "prompt": "Choose the correct article for this general statement: ____ rice is an important food in many countries.",
+          "explanation": "Use no article before an uncountable noun when speaking generally.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "An"
+            },
+            {
+              "id": "B",
+              "text": "The"
+            },
+            {
+              "id": "C",
+              "text": "No article"
+            },
+            {
+              "id": "D",
+              "text": "A"
+            }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g8-hk1-gs07-q14",
+          "number": 14,
+          "points": 1,
+          "prompt": "We need a ____ cooking oil for this dish.",
+          "explanation": "A little is used with an uncountable noun.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "little"
+            },
+            {
+              "id": "B",
+              "text": "few"
+            },
+            {
+              "id": "C",
+              "text": "many"
+            },
+            {
+              "id": "D",
+              "text": "several"
+            }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g8-hk1-gs07-q15",
+          "number": 15,
+          "points": 1,
+          "prompt": "Visitor: What is the countryside like? Local: ____",
+          "explanation": "The reply describes the countryside.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "Yes, I am."
+            },
+            {
+              "id": "B",
+              "text": "It's next Monday."
+            },
+            {
+              "id": "C",
+              "text": "I have two pencils."
+            },
+            {
+              "id": "D",
+              "text": "It's quiet and green."
+            }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g8-hk1-gs07-q16",
+          "number": 16,
+          "points": 1,
+          "prompt": "Guest: Is it OK if I take a photo? Host: ____",
+          "explanation": "Yes, of course gives permission.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "I don't like tea."
+            },
+            {
+              "id": "B",
+              "text": "I'm sixteen."
+            },
+            {
+              "id": "C",
+              "text": "Yes, of course."
+            },
+            {
+              "id": "D",
+              "text": "That's a long story."
+            }
+          ],
+          "answer": "C"
+        }
+      ]
+    },
+    {
+      "id": "part-4-verb-forms",
+      "title": "Part 4: Verb Forms",
+      "instruction": "Complete each sentence with the correct form of the verb in brackets.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs07-q17",
+          "number": 17,
+          "points": 1,
+          "prompt": "My best friend loves ____ (draw) animals.",
+          "explanation": "Love can take a gerund or to-infinitive.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "drawing",
+            "to draw"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs07-q18",
+          "number": 18,
+          "points": 1,
+          "prompt": "I think the new park ____ (open) to visitors next month. Use the future simple.",
+          "explanation": "Will + base verb expresses a future prediction.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "will open"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs07-q19",
+          "number": 19,
+          "points": 1,
+          "prompt": "If our team ____ (win) tomorrow, we will celebrate together.",
+          "explanation": "Use present simple with a singular subject.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "wins"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-5-word-forms",
+      "title": "Part 5: Word Forms",
+      "instruction": "Complete each sentence with the correct form of the word in brackets.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs07-q20",
+          "number": 20,
+          "points": 1,
+          "prompt": "The village is known for its ____ (PRODUCT) of high-quality tea.",
+          "explanation": "Production is the noun for making or growing goods.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "production"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs07-q21",
+          "number": 21,
+          "points": 1,
+          "prompt": "It is ____ (HELP) to discuss problems with a trusted adult.",
+          "explanation": "Helpful is the adjective form.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "helpful"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs07-q22",
+          "number": 22,
+          "points": 1,
+          "prompt": "The artist painted the wooden figures ____ (SKILL).",
+          "explanation": "Skilfully is British spelling; skillfully is American spelling.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "skilfully",
+            "skillfully"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-6-cloze-reading",
+      "title": "Part 6: Reading Cloze",
+      "instruction": "Read the passage and fill each gap (23) to (27) with one word from the box.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs07-q23",
+          "number": 23,
+          "points": 1,
+          "prompt": "Gap (23): Choose a word from the box.",
+          "explanation": "An invitation asks someone to attend an event.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "invitation"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs07-q24",
+          "number": 24,
+          "points": 1,
+          "prompt": "Gap (24): Choose a word from the box.",
+          "explanation": "Arrival is the act of reaching a place.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "arrival"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs07-q25",
+          "number": 25,
+          "points": 1,
+          "prompt": "Gap (25): Choose a word from the box.",
+          "explanation": "Greet means welcome someone by saying hello.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "greet"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs07-q26",
+          "number": 26,
+          "points": 1,
+          "prompt": "Gap (26): Choose a word from the box.",
+          "explanation": "Offer means present something for someone to accept.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "offer"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs07-q27",
+          "number": 27,
+          "points": 1,
+          "prompt": "Gap (27): Choose a word from the box.",
+          "explanation": "Respect means consideration for others.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "respect"
+          ]
+        }
+      ],
+      "passage": "Word box: offer | computer | invitation | train | greet | arrival | respect\n\nOur neighbour sent us an (23) ____ to her family gathering. We checked the time carefully to avoid a late (24) ____. At the door, we remembered to (25) ____ the older family members first. The host was happy to (26) ____ us some tea and fruit. My parents explained that these small actions show (27) ____ for other people."
+    },
+    {
+      "id": "part-7-reading-comprehension",
+      "title": "Part 7: Reading Comprehension",
+      "instruction": "Read the passage and choose the best answer (A, B, C, or D).",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs07-q28",
+          "number": 28,
+          "points": 1,
+          "prompt": "What did Mai's uncle grow?",
+          "explanation": "The text mentions vegetable beds.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "Tea in a factory."
+            },
+            {
+              "id": "B",
+              "text": "Only flowers."
+            },
+            {
+              "id": "C",
+              "text": "Vegetables."
+            },
+            {
+              "id": "D",
+              "text": "Rice beside the river."
+            }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g8-hk1-gs07-q29",
+          "number": 29,
+          "points": 1,
+          "prompt": "What problem did he notice?",
+          "explanation": "Water from the hose was wasted on the path.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "The bottles were too expensive."
+            },
+            {
+              "id": "B",
+              "text": "Much of the water ran down the path."
+            },
+            {
+              "id": "C",
+              "text": "There were too many neighbours."
+            },
+            {
+              "id": "D",
+              "text": "The plants grew too fast."
+            }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g8-hk1-gs07-q30",
+          "number": 30,
+          "points": 1,
+          "prompt": "How did the bottles help?",
+          "explanation": "Small holes allowed water to reach the soil slowly.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "They collected all the vegetables."
+            },
+            {
+              "id": "B",
+              "text": "They stopped sunlight reaching the plants."
+            },
+            {
+              "id": "C",
+              "text": "They made the plants grow without water."
+            },
+            {
+              "id": "D",
+              "text": "They released water slowly near the roots."
+            }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g8-hk1-gs07-q31",
+          "number": 31,
+          "points": 1,
+          "prompt": "What did Mai's uncle still need to do?",
+          "explanation": "The text says he still checked the plants in hot weather.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "Water the path every morning."
+            },
+            {
+              "id": "B",
+              "text": "Stop growing vegetables."
+            },
+            {
+              "id": "C",
+              "text": "Check plants on very hot days."
+            },
+            {
+              "id": "D",
+              "text": "Buy a larger farm."
+            }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g8-hk1-gs07-q32",
+          "number": 32,
+          "points": 1,
+          "prompt": "What is the main purpose of the passage?",
+          "explanation": "The passage explains how a simple change reduced water use.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "To advertise a new brand of bottles."
+            },
+            {
+              "id": "B",
+              "text": "To compare village schools."
+            },
+            {
+              "id": "C",
+              "text": "To describe a simple way to save water on a farm."
+            },
+            {
+              "id": "D",
+              "text": "To explain why farming is impossible in summer."
+            }
+          ],
+          "answer": "C"
+        }
+      ],
+      "passage": "Mai's uncle has a small farm at the edge of a village. He used to water the vegetable beds with a hose every afternoon. During a dry month, he noticed that much of the water ran down the path rather than reaching the plants. He asked a neighbour for advice and began placing empty bottles beside the roots. Small holes in the bottles allowed water to enter the soil slowly. Mai helped him refill the bottles each morning during her holiday. The vegetables stayed healthy, and her uncle used less water than before. He still needed to check the plants on very hot days. He hopes to show this simple method to other farmers at the next village meeting."
+    },
+    {
+      "id": "part-8-sentence-rearrangement",
+      "title": "Part 8: Sentence Rearrangement",
+      "instruction": "Rearrange all the given words or phrases to make a complete sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs07-q33",
+          "number": 33,
+          "points": 1,
+          "prompt": "my parents / prefer / watching films / at home",
+          "explanation": "Prefer can take a gerund.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "My parents prefer watching films at home.",
+            "My parents prefer watching films at home",
+            "At home, my parents prefer watching films.",
+            "At home, my parents prefer watching films",
+            "At home my parents prefer watching films.",
+            "At home my parents prefer watching films"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs07-q34",
+          "number": 34,
+          "points": 1,
+          "prompt": "more fluently / than before / speaks / Linh",
+          "explanation": "More fluently is a comparative adverb.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "Linh speaks more fluently than before.",
+            "Linh speaks more fluently than before"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs07-q35",
+          "number": 35,
+          "points": 1,
+          "prompt": "what time / does / the market / open",
+          "explanation": "What time + does + subject + base verb.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "What time does the market open?",
+            "What time does the market open"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs07-q36",
+          "number": 36,
+          "points": 1,
+          "prompt": "will take / if the bus is full / we / a taxi",
+          "explanation": "Both conditional clause orders are possible.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "We will take a taxi if the bus is full.",
+            "We will take a taxi if the bus is full",
+            "If the bus is full, we will take a taxi.",
+            "If the bus is full, we will take a taxi",
+            "If the bus is full we will take a taxi.",
+            "If the bus is full we will take a taxi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-9-sentence-transformation",
+      "title": "Part 9: Sentence Transformation",
+      "instruction": "Complete the second sentence so that it has the same meaning as the first. Follow the given cue.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs07-q37",
+          "number": 37,
+          "points": 1,
+          "prompt": "My mother enjoys growing flowers. → My mother is interested in ____ .",
+          "explanation": "Interested in is followed by a gerund.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "growing flowers"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs07-q38",
+          "number": 38,
+          "points": 1,
+          "prompt": "Peter swims worse than John. → John swims ____ Peter. (Use better.)",
+          "explanation": "Better is the opposite comparative of worse.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "better than"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs07-q39",
+          "number": 39,
+          "points": 1,
+          "prompt": "Wear a coat, or you will feel cold. → If you ____ a coat, you will feel cold.",
+          "explanation": "The negative if-clause keeps the warning.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "do not wear",
+            "don't wear"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs07-q40",
+          "number": 40,
+          "points": 1,
+          "prompt": "She was busy, but she answered the phone. → She answered the phone ____ busy. (Use although.)",
+          "explanation": "Although links two contrasting facts.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "although she was"
+          ]
+        }
+      ]
+    }
+  ]
+}

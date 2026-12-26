@@ -1,0 +1,875 @@
+{
+  "id": "g8-hk1-gs10",
+  "level": "school",
+  "category": "school",
+  "grade": 8,
+  "semester": 1,
+  "title": "Global Success 8 - HK1 - Practice Test 10",
+  "durationMin": 60,
+  "status": "draft",
+  "parts": [
+    {
+      "id": "part-1-pronunciation",
+      "title": "Part 1: Pronunciation",
+      "instruction": "Choose the word whose bracketed part is pronounced differently from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs10-q01",
+          "number": 1,
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently from the others.",
+          "explanation": "Who has /uː/; the others have /ʊ/.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "p[u]t"
+            },
+            {
+              "id": "B",
+              "text": "c[ou]ld"
+            },
+            {
+              "id": "C",
+              "text": "w[oo]l"
+            },
+            {
+              "id": "D",
+              "text": "wh[o]"
+            }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g8-hk1-gs10-q02",
+          "number": 2,
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently from the others.",
+          "explanation": "King ends with /ŋ/; the others begin with /n/.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "ki[ng]"
+            },
+            {
+              "id": "B",
+              "text": "[n]ew"
+            },
+            {
+              "id": "C",
+              "text": "[n]urse"
+            },
+            {
+              "id": "D",
+              "text": "[n]ight"
+            }
+          ],
+          "answer": "A"
+        }
+      ]
+    },
+    {
+      "id": "part-2-word-stress",
+      "title": "Part 2: Word Stress",
+      "instruction": "Choose the word whose main stress falls on a different syllable from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs10-q03",
+          "number": 3,
+          "points": 1,
+          "prompt": "Choose the word whose main stress falls on a different syllable from the others.",
+          "explanation": "Begin has second-syllable stress; the others have first-syllable stress.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "people"
+            },
+            {
+              "id": "B",
+              "text": "mother"
+            },
+            {
+              "id": "C",
+              "text": "begin"
+            },
+            {
+              "id": "D",
+              "text": "lesson"
+            }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g8-hk1-gs10-q04",
+          "number": 4,
+          "points": 1,
+          "prompt": "Choose the word whose main stress falls on a different syllable from the others.",
+          "explanation": "Dangerous has first-syllable stress; the others have second-syllable stress.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "creative"
+            },
+            {
+              "id": "B",
+              "text": "enjoyable"
+            },
+            {
+              "id": "C",
+              "text": "dangerous"
+            },
+            {
+              "id": "D",
+              "text": "unusual"
+            }
+          ],
+          "answer": "C"
+        }
+      ]
+    },
+    {
+      "id": "part-3-vocab-grammar",
+      "title": "Part 3: Vocabulary and Grammar",
+      "instruction": "Choose the best option (A, B, C, or D).",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs10-q05",
+          "number": 5,
+          "points": 1,
+          "prompt": "I enjoy ____ because I can make cakes and biscuits for my friends.",
+          "explanation": "Baking means cooking food in an oven.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "baking"
+            },
+            {
+              "id": "B",
+              "text": "climbing"
+            },
+            {
+              "id": "C",
+              "text": "cycling"
+            },
+            {
+              "id": "D",
+              "text": "skating"
+            }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g8-hk1-gs10-q06",
+          "number": 6,
+          "points": 1,
+          "prompt": "The small path is too ____ for two cars to pass each other.",
+          "explanation": "Narrow means not wide.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "narrow"
+            },
+            {
+              "id": "B",
+              "text": "soft"
+            },
+            {
+              "id": "C",
+              "text": "bright"
+            },
+            {
+              "id": "D",
+              "text": "sweet"
+            }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g8-hk1-gs10-q07",
+          "number": 7,
+          "points": 1,
+          "prompt": "A useful way to reduce ____ is to divide a large assignment into smaller tasks.",
+          "explanation": "Dividing work into smaller tasks can reduce stress.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "traffic"
+            },
+            {
+              "id": "B",
+              "text": "furniture"
+            },
+            {
+              "id": "C",
+              "text": "stress"
+            },
+            {
+              "id": "D",
+              "text": "rainfall"
+            }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g8-hk1-gs10-q08",
+          "number": 8,
+          "points": 1,
+          "prompt": "During the visit, we learned how people make clothes from traditional ____.",
+          "explanation": "Fabric is material used to make clothes.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "roads"
+            },
+            {
+              "id": "B",
+              "text": "tickets"
+            },
+            {
+              "id": "C",
+              "text": "stones"
+            },
+            {
+              "id": "D",
+              "text": "fabrics"
+            }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g8-hk1-gs10-q09",
+          "number": 9,
+          "points": 1,
+          "prompt": "The neighbours ____ a celebration every spring in the community hall.",
+          "explanation": "Hold a celebration means organise one.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "look after"
+            },
+            {
+              "id": "B",
+              "text": "catch"
+            },
+            {
+              "id": "C",
+              "text": "hold"
+            },
+            {
+              "id": "D",
+              "text": "take off"
+            }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g8-hk1-gs10-q10",
+          "number": 10,
+          "points": 1,
+          "prompt": "My teacher recommended ____ a little English every day.",
+          "explanation": "Recommend takes a gerund in this structure.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "read"
+            },
+            {
+              "id": "B",
+              "text": "reading"
+            },
+            {
+              "id": "C",
+              "text": "to reading"
+            },
+            {
+              "id": "D",
+              "text": "to read"
+            }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g8-hk1-gs10-q11",
+          "number": 11,
+          "points": 1,
+          "prompt": "The new student completed the task ____ than the rest of the class.",
+          "explanation": "More successfully is a comparative adverb.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "more successfully"
+            },
+            {
+              "id": "B",
+              "text": "more successful"
+            },
+            {
+              "id": "C",
+              "text": "most successful"
+            },
+            {
+              "id": "D",
+              "text": "successfullier"
+            }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g8-hk1-gs10-q12",
+          "number": 12,
+          "points": 1,
+          "prompt": "I think you ____ the craft festival next week.",
+          "explanation": "Will + base verb expresses a future prediction.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "enjoying"
+            },
+            {
+              "id": "B",
+              "text": "will enjoy"
+            },
+            {
+              "id": "C",
+              "text": "enjoyed"
+            },
+            {
+              "id": "D",
+              "text": "will enjoys"
+            }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g8-hk1-gs10-q13",
+          "number": 13,
+          "points": 1,
+          "prompt": "There was ____ unusual musical instrument on display.",
+          "explanation": "Unusual begins with a vowel sound.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "a"
+            },
+            {
+              "id": "B",
+              "text": "much"
+            },
+            {
+              "id": "C",
+              "text": "many"
+            },
+            {
+              "id": "D",
+              "text": "an"
+            }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g8-hk1-gs10-q14",
+          "number": 14,
+          "points": 1,
+          "prompt": "____ bowls of rice would you like? Two, please.",
+          "explanation": "How many is used with countable plural nouns.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "How long"
+            },
+            {
+              "id": "B",
+              "text": "How many"
+            },
+            {
+              "id": "C",
+              "text": "How much"
+            },
+            {
+              "id": "D",
+              "text": "How often"
+            }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g8-hk1-gs10-q15",
+          "number": 15,
+          "points": 1,
+          "prompt": "Friend: Would you mind helping me with this model? You: ____",
+          "explanation": "Not at all politely agrees to help.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "That's my new bag."
+            },
+            {
+              "id": "B",
+              "text": "Not at all. Happy to help."
+            },
+            {
+              "id": "C",
+              "text": "No, today is Friday."
+            },
+            {
+              "id": "D",
+              "text": "Yes, it's a model."
+            }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g8-hk1-gs10-q16",
+          "number": 16,
+          "points": 1,
+          "prompt": "Visitor: Thank you for the lovely meal. Host: ____",
+          "explanation": "The reply acknowledges the guest's thanks.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "Please bring your homework."
+            },
+            {
+              "id": "B",
+              "text": "I'm glad you enjoyed it."
+            },
+            {
+              "id": "C",
+              "text": "It's closed on Tuesdays."
+            },
+            {
+              "id": "D",
+              "text": "I'm sorry to hear that."
+            }
+          ],
+          "answer": "B"
+        }
+      ]
+    },
+    {
+      "id": "part-4-verb-forms",
+      "title": "Part 4: Verb Forms",
+      "instruction": "Complete each sentence with the correct form of the verb in brackets.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs10-q17",
+          "number": 17,
+          "points": 1,
+          "prompt": "The students learnt how ____ (make) simple clay bowls.",
+          "explanation": "Learn takes a to-infinitive for a skill.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "to make"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs10-q18",
+          "number": 18,
+          "points": 1,
+          "prompt": "Do you fancy ____ (join) our chess group?",
+          "explanation": "Fancy takes a gerund.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "joining"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs10-q19",
+          "number": 19,
+          "points": 1,
+          "prompt": "If we ____ (recycle) more paper, we will produce less waste.",
+          "explanation": "First conditional uses present simple in the if-clause.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "recycle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-5-word-forms",
+      "title": "Part 5: Word Forms",
+      "instruction": "Complete each sentence with the correct form of the word in brackets.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs10-q20",
+          "number": 20,
+          "points": 1,
+          "prompt": "The new road has improved the ____ (CONNECT) between the two villages.",
+          "explanation": "Connection is the noun form of connect.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "connection"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs10-q21",
+          "number": 21,
+          "points": 1,
+          "prompt": "The class discussed the problem ____ (OPEN) and found a solution.",
+          "explanation": "Openly describes how they discussed it.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "openly"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs10-q22",
+          "number": 22,
+          "points": 1,
+          "prompt": "The flowers were a beautiful ____ (DECORATE) for the table.",
+          "explanation": "Decoration is a noun for something that makes a place attractive.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "decoration"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-6-cloze-reading",
+      "title": "Part 6: Reading Cloze",
+      "instruction": "Read the passage and fill each gap (23) to (27) with one word from the box.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs10-q23",
+          "number": 23,
+          "points": 1,
+          "prompt": "Gap (23): Choose a word from the box.",
+          "explanation": "A display is an organised presentation of items.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "display"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs10-q24",
+          "number": 24,
+          "points": 1,
+          "prompt": "Gap (24): Choose a word from the box.",
+          "explanation": "Objects are physical things.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "objects"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs10-q25",
+          "number": 25,
+          "points": 1,
+          "prompt": "Gap (25): Choose a word from the box.",
+          "explanation": "A guide explains a place or collection to visitors.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "guide"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs10-q26",
+          "number": 26,
+          "points": 1,
+          "prompt": "Gap (26): Choose a word from the box.",
+          "explanation": "Questions ask for information.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "questions"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs10-q27",
+          "number": 27,
+          "points": 1,
+          "prompt": "Gap (27): Choose a word from the box.",
+          "explanation": "Notes are short written records.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "notes"
+          ]
+        }
+      ],
+      "passage": "Word box: questions | notes | objects | lunch | bicycle | display | guide\n\nLast week, we visited a small cultural centre. At the entrance, there was a (23) ____ of traditional clothing. Behind the glass were several valuable (24) ____ made from wood and metal. A local (25) ____ explained their uses. We asked several (26) ____ about how the items were made. Before leaving, we wrote short (27) ____ to help us remember the information."
+    },
+    {
+      "id": "part-7-reading-comprehension",
+      "title": "Part 7: Reading Comprehension",
+      "instruction": "Read the passage and choose the best answer (A, B, C, or D).",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs10-q28",
+          "number": 28,
+          "points": 1,
+          "prompt": "What problem did the school notice?",
+          "explanation": "The first sentence states the waste problem.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "The school had too few teachers."
+            },
+            {
+              "id": "B",
+              "text": "Students arrived late for class."
+            },
+            {
+              "id": "C",
+              "text": "Students threw away many plastic cups."
+            },
+            {
+              "id": "D",
+              "text": "The canteen sold no food."
+            }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g8-hk1-gs10-q29",
+          "number": 29,
+          "points": 1,
+          "prompt": "Who agreed to let students bring their own cups?",
+          "explanation": "The manager agreed to the council's request.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "A parent."
+            },
+            {
+              "id": "B",
+              "text": "A bus driver."
+            },
+            {
+              "id": "C",
+              "text": "The school librarian."
+            },
+            {
+              "id": "D",
+              "text": "The canteen manager."
+            }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g8-hk1-gs10-q30",
+          "number": 30,
+          "points": 1,
+          "prompt": "Where was the reminder poster placed?",
+          "explanation": "The council put it near the school entrance.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "Near the school entrance."
+            },
+            {
+              "id": "B",
+              "text": "In the head teacher's office."
+            },
+            {
+              "id": "C",
+              "text": "At the bus stop."
+            },
+            {
+              "id": "D",
+              "text": "Inside the library."
+            }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g8-hk1-gs10-q31",
+          "number": 31,
+          "points": 1,
+          "prompt": "Why did the council prepare extra reusable cups?",
+          "explanation": "The extra cups were for students who forgot theirs.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "The students needed cups for art lessons."
+            },
+            {
+              "id": "B",
+              "text": "They wanted to sell cups to teachers."
+            },
+            {
+              "id": "C",
+              "text": "They planned to stop selling drinks."
+            },
+            {
+              "id": "D",
+              "text": "Some students forgot to bring their own."
+            }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g8-hk1-gs10-q32",
+          "number": 32,
+          "points": 1,
+          "prompt": "What does the passage show about the student council?",
+          "explanation": "It tried a practical solution and asked for further suggestions.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "It expects everyone to buy new cups."
+            },
+            {
+              "id": "B",
+              "text": "It ignores suggestions from classmates."
+            },
+            {
+              "id": "C",
+              "text": "It makes practical changes and listens to students' ideas."
+            },
+            {
+              "id": "D",
+              "text": "It bans all drinks at school."
+            }
+          ],
+          "answer": "C"
+        }
+      ],
+      "passage": "A school in a small town noticed that students threw away many plastic cups after morning breaks. The student council asked the canteen manager if students could bring their own cups. The manager agreed, but some students forgot their cups, especially during the first week. The council made a poster near the school entrance to remind everyone. They also prepared a few clean reusable cups for students who had forgotten theirs. At the end of the month, the canteen was using fewer disposable cups. The council asked students what other changes they would like to see. Several students suggested that the school should provide a place to refill water bottles. The council plans to discuss that idea with the head teacher next."
+    },
+    {
+      "id": "part-8-sentence-rearrangement",
+      "title": "Part 8: Sentence Rearrangement",
+      "instruction": "Rearrange all the given words or phrases to make a complete sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs10-q33",
+          "number": 33,
+          "points": 1,
+          "prompt": "stopped / watching videos / I / before dinner",
+          "explanation": "Stop + gerund means cease an activity.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "I stopped watching videos before dinner.",
+            "I stopped watching videos before dinner",
+            "Before dinner, I stopped watching videos.",
+            "Before dinner, I stopped watching videos",
+            "Before dinner I stopped watching videos.",
+            "Before dinner I stopped watching videos"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs10-q34",
+          "number": 34,
+          "points": 1,
+          "prompt": "than the other student / the new student / more clearly / spoke",
+          "explanation": "More clearly is an adverbial comparison.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "The new student spoke more clearly than the other student.",
+            "The new student spoke more clearly than the other student"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs10-q35",
+          "number": 35,
+          "points": 1,
+          "prompt": "who / made / this / beautiful basket",
+          "explanation": "Who is the subject of the question.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "Who made this beautiful basket?",
+            "Who made this beautiful basket"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs10-q36",
+          "number": 36,
+          "points": 1,
+          "prompt": "will visit / if / the museum / it is open / we",
+          "explanation": "Either order of the conditional clauses is possible.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "We will visit the museum if it is open.",
+            "We will visit the museum if it is open",
+            "If it is open, we will visit the museum.",
+            "If it is open, we will visit the museum",
+            "If it is open we will visit the museum.",
+            "If it is open we will visit the museum"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-9-sentence-transformation",
+      "title": "Part 9: Sentence Transformation",
+      "instruction": "Complete the second sentence so that it has the same meaning as the first. Follow the given cue.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs10-q37",
+          "number": 37,
+          "points": 1,
+          "prompt": "My aunt likes making bread. → My aunt is keen on ____ .",
+          "explanation": "Keen on takes a gerund.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "making bread"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs10-q38",
+          "number": 38,
+          "points": 1,
+          "prompt": "The old train runs less smoothly than the new one. → The new train runs ____ the old one. (Use more smoothly.)",
+          "explanation": "More smoothly reverses the comparison.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "more smoothly than"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs10-q39",
+          "number": 39,
+          "points": 1,
+          "prompt": "Look at the map, or you will get lost. → If you ____ at the map, you will get lost.",
+          "explanation": "Use the negative present simple in the condition.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "do not look",
+            "don't look"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs10-q40",
+          "number": 40,
+          "points": 1,
+          "prompt": "We stayed indoors because it was raining. → It was raining, ____ stayed indoors. (Use so we.)",
+          "explanation": "So introduces the result.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "so we"
+          ]
+        }
+      ]
+    }
+  ]
+}

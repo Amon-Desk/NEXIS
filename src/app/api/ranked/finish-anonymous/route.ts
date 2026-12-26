@@ -1,7 +1,10 @@
 import { gradeExam } from "@/lib/grading";
 import { buildAnswerReview } from "@/lib/review";
 import { verifyAnonymousSimulationToken } from "@/lib/server/auth";
-import { readGeneratedExamRecordFromSupabase } from "@/lib/server/modularStore";
+import {
+  disposeGeneratedExamFromSupabase,
+  readGeneratedExamRecordFromSupabase,
+} from "@/lib/server/modularStore";
 import { asPlainObject, parseJsonBody } from "@/lib/server/validation";
 import type { UserAnswersMap } from "@/types/exam";
 
@@ -50,9 +53,34 @@ export async function POST(request: Request) {
       return Response.json(
         {
           ok: false,
-          error: "Không tìm thấy đề thi mô phỏng cho phiên làm bài này.",
+          error: "Không tìm thấy đề thi mô phỏng cho phiên làm bài này hoặc phiên đã kết thúc.",
         },
         { status: 404 },
+      );
+    }
+
+    // Single-use & TTL enforcement: completed, expired, or abandoned attempts cannot be reused.
+    const expiresAtMs = record.expires_at ? Date.parse(record.expires_at) : Number.NaN;
+    if (
+      record.attempt_status &&
+      record.attempt_status !== "active"
+    ) {
+      return Response.json(
+        {
+          ok: false,
+          error: "Phiên thi mô phỏng này đã kết thúc và không thể nộp lại.",
+        },
+        { status: 409 },
+      );
+    }
+    if (Number.isFinite(expiresAtMs) && Date.now() > expiresAtMs) {
+      await disposeGeneratedExamFromSupabase(record.generated_id);
+      return Response.json(
+        {
+          ok: false,
+          error: "Phiên thi mô phỏng đã hết hạn. Vui lòng bắt đầu một lượt thi mới.",
+        },
+        { status: 410 },
       );
     }
 
@@ -76,6 +104,10 @@ export async function POST(request: Request) {
       grade.objectiveTotal > 0
         ? Math.round((grade.objectiveScore / grade.objectiveTotal) * 10000) / 100
         : 0;
+
+    // Disposable lifecycle: immediately dispose of the temporary server-side
+    // exam payload once grading and session-only review construction finish.
+    await disposeGeneratedExamFromSupabase(record.generated_id);
 
     return Response.json({
       ok: true,

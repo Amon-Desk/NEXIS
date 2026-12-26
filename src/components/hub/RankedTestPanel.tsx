@@ -1,5 +1,6 @@
 "use client";
 
+import type { SimulacrumAvailabilityState } from "@/lib/modular/types";
 import SlideButton from "@/components/ui/SlideButton";
 import { pad2 } from "@/lib/hubFormat";
 import { hubMonoClass, hubPanelClass } from "./hubStyles";
@@ -20,6 +21,18 @@ const CORNER_MARKS = [
   "-bottom-[6px] -left-[5px]",
   "-bottom-[6px] -right-[5px]",
 ];
+
+function unavailableLabel(state?: SimulacrumAvailabilityState): string {
+  switch (state) {
+    case "INSUFFICIENT_CONTENT":
+      return "Chưa đủ nguồn đề";
+    case "INVALID_CONFIGURATION":
+      return "Tạm bảo trì";
+    case "DISABLED":
+    default:
+      return "Chưa mở thi";
+  }
+}
 
 /** Minimal geometric shuffle icon communicating modular exam generation. */
 function ShuffleIcon() {
@@ -44,19 +57,25 @@ function ShuffleIcon() {
 }
 
 /**
- * Primary Ranked Test call-to-action panel on the Hub.
+ * Primary SIMULACRUM ("Thi mô phỏng") call-to-action panel on the Hub.
  * Automatically inherits the active Hub selection (Certificate level or School
- * grade & semester), displays active Blueprint specs, and disables cleanly
- * with "Chưa mở thi" whenever availability gates are not satisfied.
+ * grade & semester), displays active Blueprint specs, and maps the 4-state
+ * readiness machine cleanly with retry handling on network errors.
  */
 export default function RankedTestPanel({
   target,
   scopeLabel,
 }: RankedTestPanelProps) {
-  const { status, data } = useRankedAvailability(target);
+  const { status, data, retry } = useRankedAvailability(target);
   const blueprint = data?.blueprint ?? null;
-  const isAvailable = status === "ready" && Boolean(data?.available);
+  const readinessState: SimulacrumAvailabilityState =
+    data?.state ?? (data?.available ? "READY" : "DISABLED");
+  const isAvailable = status === "ready" && readinessState === "READY";
   const isLoading = status === "loading";
+  const isError = status === "error";
+  const statusBadgeText = isError
+    ? "Lỗi kết nối"
+    : unavailableLabel(readinessState);
 
   const displayScope =
     target.category === "school" && blueprint?.curriculum
@@ -95,7 +114,7 @@ export default function RankedTestPanel({
             role="status"
             className={`${hubMonoClass} border border-hub-border bg-hub-bg px-2 py-0.5 text-[10px] tracking-[0.12em] text-hub-muted`}
           >
-            Chưa mở thi
+            {statusBadgeText}
           </span>
         )}
       </div>
@@ -115,8 +134,9 @@ export default function RankedTestPanel({
         </div>
 
         <p className="text-xs leading-relaxed text-hub-muted">
-          Đề thi mô phỏng được tổ hợp từ ngân hàng câu hỏi. Hỗ trợ tự luyện ẩn
-          danh hoặc nộp bài cho giáo viên.
+          {isError
+            ? "Không thể kiểm tra trạng thái thi mô phỏng lúc này. Vui lòng thử lại."
+            : "Đề thi mô phỏng được tổ hợp từ ngân hàng câu hỏi. Hỗ trợ tự luyện ẩn danh hoặc nộp bài cho giáo viên."}
         </p>
       </div>
 
@@ -131,6 +151,17 @@ export default function RankedTestPanel({
           >
             BẮT ĐẦU THI MÔ PHỎNG
           </SlideButton>
+        ) : isError ? (
+          <SlideButton
+            type="button"
+            variant="secondary"
+            size="md"
+            arrow="none"
+            onClick={retry}
+            className="w-full"
+          >
+            Thử lại
+          </SlideButton>
         ) : (
           <SlideButton
             type="button"
@@ -140,7 +171,7 @@ export default function RankedTestPanel({
             disabled
             className="w-full"
           >
-            {isLoading ? "Đang kiểm tra..." : "Chưa mở thi"}
+            {isLoading ? "Đang kiểm tra..." : statusBadgeText}
           </SlideButton>
         )}
       </div>

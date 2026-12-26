@@ -1,0 +1,871 @@
+{
+  "id": "g8-hk1-gs06",
+  "level": "school",
+  "category": "school",
+  "grade": 8,
+  "semester": 1,
+  "title": "Global Success 8 - HK1 - Practice Test 06",
+  "durationMin": 60,
+  "status": "draft",
+  "parts": [
+    {
+      "id": "part-1-pronunciation",
+      "title": "Part 1: Pronunciation",
+      "instruction": "Choose the word whose bracketed part is pronounced differently from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs06-q01",
+          "number": 1,
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently from the others.",
+          "explanation": "Cool has /uː/; the others have /ɔɪ/.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "c[oo]l"
+            },
+            {
+              "id": "B",
+              "text": "p[oi]nt"
+            },
+            {
+              "id": "C",
+              "text": "j[oi]n"
+            },
+            {
+              "id": "D",
+              "text": "c[oi]n"
+            }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g8-hk1-gs06-q02",
+          "number": 2,
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently from the others.",
+          "explanation": "Goat begins with /g/; the others begin with /k/.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "[c]amp"
+            },
+            {
+              "id": "B",
+              "text": "[c]up"
+            },
+            {
+              "id": "C",
+              "text": "[k]eep"
+            },
+            {
+              "id": "D",
+              "text": "[g]oat"
+            }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-2-word-stress",
+      "title": "Part 2: Word Stress",
+      "instruction": "Choose the word whose main stress falls on a different syllable from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs06-q03",
+          "number": 3,
+          "points": 1,
+          "prompt": "Choose the word whose main stress falls on a different syllable from the others.",
+          "explanation": "Invite has second-syllable stress; the others have first-syllable stress.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "invite"
+            },
+            {
+              "id": "B",
+              "text": "dinner"
+            },
+            {
+              "id": "C",
+              "text": "morning"
+            },
+            {
+              "id": "D",
+              "text": "water"
+            }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g8-hk1-gs06-q04",
+          "number": 4,
+          "points": 1,
+          "prompt": "Choose the word whose main stress falls on a different syllable from the others.",
+          "explanation": "Colourful has first-syllable stress; the others have second-syllable stress.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "delicious"
+            },
+            {
+              "id": "B",
+              "text": "colourful"
+            },
+            {
+              "id": "C",
+              "text": "enormous"
+            },
+            {
+              "id": "D",
+              "text": "pollution"
+            }
+          ],
+          "answer": "B"
+        }
+      ]
+    },
+    {
+      "id": "part-3-vocab-grammar",
+      "title": "Part 3: Vocabulary and Grammar",
+      "instruction": "Choose the best option (A, B, C, or D).",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs06-q05",
+          "number": 5,
+          "points": 1,
+          "prompt": "My aunt uses yarn and two long needles for ____.",
+          "explanation": "Knitting is making fabric with yarn and needles.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "drawing"
+            },
+            {
+              "id": "B",
+              "text": "fishing"
+            },
+            {
+              "id": "C",
+              "text": "dancing"
+            },
+            {
+              "id": "D",
+              "text": "knitting"
+            }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g8-hk1-gs06-q06",
+          "number": 6,
+          "points": 1,
+          "prompt": "The children helped ____ the buffaloes to the field.",
+          "explanation": "Herd means move animals together in a group.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "herd"
+            },
+            {
+              "id": "B",
+              "text": "bake"
+            },
+            {
+              "id": "C",
+              "text": "paint"
+            },
+            {
+              "id": "D",
+              "text": "fold"
+            }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g8-hk1-gs06-q07",
+          "number": 7,
+          "points": 1,
+          "prompt": "Our class organised a meeting to discuss how to deal with exam ____.",
+          "explanation": "Exam stress is worry related to examinations.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "stress"
+            },
+            {
+              "id": "B",
+              "text": "transport"
+            },
+            {
+              "id": "C",
+              "text": "equipment"
+            },
+            {
+              "id": "D",
+              "text": "scenery"
+            }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g8-hk1-gs06-q08",
+          "number": 8,
+          "points": 1,
+          "prompt": "We learned about different ____ spoken by ethnic groups in Viet Nam.",
+          "explanation": "Languages are systems of communication.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "inventions"
+            },
+            {
+              "id": "B",
+              "text": "medicines"
+            },
+            {
+              "id": "C",
+              "text": "languages"
+            },
+            {
+              "id": "D",
+              "text": "vehicles"
+            }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g8-hk1-gs06-q09",
+          "number": 9,
+          "points": 1,
+          "prompt": "At the end of the year, we ____ our respects to our ancestors.",
+          "explanation": "Pay respects is a fixed expression.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "put"
+            },
+            {
+              "id": "B",
+              "text": "take"
+            },
+            {
+              "id": "C",
+              "text": "make"
+            },
+            {
+              "id": "D",
+              "text": "pay"
+            }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g8-hk1-gs06-q10",
+          "number": 10,
+          "points": 1,
+          "prompt": "I don't mind ____ the dishes after dinner.",
+          "explanation": "Mind takes a gerund.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "to wash"
+            },
+            {
+              "id": "B",
+              "text": "washed"
+            },
+            {
+              "id": "C",
+              "text": "washing"
+            },
+            {
+              "id": "D",
+              "text": "wash"
+            }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g8-hk1-gs06-q11",
+          "number": 11,
+          "points": 1,
+          "prompt": "My father drives ____ on wet roads than on dry roads.",
+          "explanation": "More slowly is the comparative adverb.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "more slowly"
+            },
+            {
+              "id": "B",
+              "text": "most slowly"
+            },
+            {
+              "id": "C",
+              "text": "more slow"
+            },
+            {
+              "id": "D",
+              "text": "slowlier"
+            }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g8-hk1-gs06-q12",
+          "number": 12,
+          "points": 1,
+          "prompt": "The library was closed, ____ we went to the park instead.",
+          "explanation": "So expresses the result of the closure.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "or"
+            },
+            {
+              "id": "B",
+              "text": "so"
+            },
+            {
+              "id": "C",
+              "text": "nor"
+            },
+            {
+              "id": "D",
+              "text": "for"
+            }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g8-hk1-gs06-q13",
+          "number": 13,
+          "points": 1,
+          "prompt": "There is ____ old bridge across the stream.",
+          "explanation": "Old begins with a vowel sound.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "few"
+            },
+            {
+              "id": "B",
+              "text": "an"
+            },
+            {
+              "id": "C",
+              "text": "a"
+            },
+            {
+              "id": "D",
+              "text": "many"
+            }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g8-hk1-gs06-q14",
+          "number": 14,
+          "points": 1,
+          "prompt": "I promise I ____ you the photos tonight.",
+          "explanation": "Will + base verb can express a promise.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "sent"
+            },
+            {
+              "id": "B",
+              "text": "am send"
+            },
+            {
+              "id": "C",
+              "text": "will send"
+            },
+            {
+              "id": "D",
+              "text": "will sending"
+            }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g8-hk1-gs06-q15",
+          "number": 15,
+          "points": 1,
+          "prompt": "Friend: Shall we take the bus instead of driving? You: ____",
+          "explanation": "Good idea accepts a suggestion.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "It's not my birthday."
+            },
+            {
+              "id": "B",
+              "text": "Good idea."
+            },
+            {
+              "id": "C",
+              "text": "I don't know her name."
+            },
+            {
+              "id": "D",
+              "text": "Yes, it's blue."
+            }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g8-hk1-gs06-q16",
+          "number": 16,
+          "points": 1,
+          "prompt": "Nam: Could you repeat that, please? Mai: ____",
+          "explanation": "Of course agrees to the request.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "Not at all, thanks."
+            },
+            {
+              "id": "B",
+              "text": "Happy birthday."
+            },
+            {
+              "id": "C",
+              "text": "Of course."
+            },
+            {
+              "id": "D",
+              "text": "Congratulations."
+            }
+          ],
+          "answer": "C"
+        }
+      ]
+    },
+    {
+      "id": "part-4-verb-forms",
+      "title": "Part 4: Verb Forms",
+      "instruction": "Complete each sentence with the correct form of the verb in brackets.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs06-q17",
+          "number": 17,
+          "points": 1,
+          "prompt": "The boys managed ____ (finish) their poster before noon.",
+          "explanation": "Manage takes a to-infinitive.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "to finish"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs06-q18",
+          "number": 18,
+          "points": 1,
+          "prompt": "I miss ____ (chat) with my old classmates.",
+          "explanation": "Miss takes a gerund.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "chatting"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs06-q19",
+          "number": 19,
+          "points": 1,
+          "prompt": "If the shop ____ (close) early, we will buy snacks tomorrow.",
+          "explanation": "Use present simple in the if-clause.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "closes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-5-word-forms",
+      "title": "Part 5: Word Forms",
+      "instruction": "Complete each sentence with the correct form of the word in brackets.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs06-q20",
+          "number": 20,
+          "points": 1,
+          "prompt": "The countryside offers a ____ (RELAX) place to spend the weekend.",
+          "explanation": "Relaxing describes something that helps people relax.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "relaxing"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs06-q21",
+          "number": 21,
+          "points": 1,
+          "prompt": "He explained his idea ____ (CALM) during the discussion.",
+          "explanation": "Calmly modifies explained.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "calmly"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs06-q22",
+          "number": 22,
+          "points": 1,
+          "prompt": "The ____ (CELEBRATE) lasted until the evening.",
+          "explanation": "Celebration is the noun form.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "celebration"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-6-cloze-reading",
+      "title": "Part 6: Reading Cloze",
+      "instruction": "Read the passage and fill each gap (23) to (27) with one word from the box.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs06-q23",
+          "number": 23,
+          "points": 1,
+          "prompt": "Gap (23): Choose a word from the box.",
+          "explanation": "Materials are the things used to make an object.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "materials"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs06-q24",
+          "number": 24,
+          "points": 1,
+          "prompt": "Gap (24): Choose a word from the box.",
+          "explanation": "A design is a plan or drawing of how something will look.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "design"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs06-q25",
+          "number": 25,
+          "points": 1,
+          "prompt": "Gap (25): Choose a word from the box.",
+          "explanation": "Carefully describes neat, attentive work.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "carefully"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs06-q26",
+          "number": 26,
+          "points": 1,
+          "prompt": "Gap (26): Choose a word from the box.",
+          "explanation": "Share with means show or give to others.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "share"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs06-q27",
+          "number": 27,
+          "points": 1,
+          "prompt": "Gap (27): Choose a word from the box.",
+          "explanation": "Proud of means pleased with an achievement.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "proud"
+          ]
+        }
+      ],
+      "passage": "Word box: share | proud | materials | design | carefully | salt | weather\n\nOur after-school craft group makes greeting cards. We bring simple (23) ____ such as paper, glue and coloured pencils. Before cutting the paper, each student chooses a (24) ____ and draws it lightly. We work (25) ____ so that the cards look neat. At the end of the lesson, we (26) ____ our cards with classmates and give each other ideas. We feel (27) ____ of the things we make."
+    },
+    {
+      "id": "part-7-reading-comprehension",
+      "title": "Part 7: Reading Comprehension",
+      "instruction": "Read the passage and choose the best answer (A, B, C, or D).",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs06-q28",
+          "number": 28,
+          "points": 1,
+          "prompt": "What interrupted Lan's homework?",
+          "explanation": "She checked messages every few minutes.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "Watching television with her brother."
+            },
+            {
+              "id": "B",
+              "text": "Reading novels."
+            },
+            {
+              "id": "C",
+              "text": "Checking her class chat."
+            },
+            {
+              "id": "D",
+              "text": "Cooking dinner."
+            }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g8-hk1-gs06-q29",
+          "number": 29,
+          "points": 1,
+          "prompt": "Where did Lan put her phone?",
+          "explanation": "The passage states she left it on a shelf.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "Next to her homework."
+            },
+            {
+              "id": "B",
+              "text": "In her school bag at school."
+            },
+            {
+              "id": "C",
+              "text": "Under her pillow."
+            },
+            {
+              "id": "D",
+              "text": "On a shelf away from her desk."
+            }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g8-hk1-gs06-q30",
+          "number": 30,
+          "points": 1,
+          "prompt": "How did Lan feel on the first evening?",
+          "explanation": "She worried she might miss important messages.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "Excited about a party."
+            },
+            {
+              "id": "B",
+              "text": "Bored with reading."
+            },
+            {
+              "id": "C",
+              "text": "Worried about missing something important."
+            },
+            {
+              "id": "D",
+              "text": "Angry with her teacher."
+            }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g8-hk1-gs06-q31",
+          "number": 31,
+          "points": 1,
+          "prompt": "Why did her classmates accept slower replies?",
+          "explanation": "They knew her routine and did not expect immediate replies.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "They had all lost their phones."
+            },
+            {
+              "id": "B",
+              "text": "They knew about her new routine."
+            },
+            {
+              "id": "C",
+              "text": "They never used the class chat."
+            },
+            {
+              "id": "D",
+              "text": "They no longer liked her."
+            }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g8-hk1-gs06-q32",
+          "number": 32,
+          "points": 1,
+          "prompt": "What lesson does the passage suggest?",
+          "explanation": "Lan balanced chatting with more focused study.",
+          "type": "mcq",
+          "options": [
+            {
+              "id": "A",
+              "text": "Phones should be used for every task."
+            },
+            {
+              "id": "B",
+              "text": "Homework is better done after midnight."
+            },
+            {
+              "id": "C",
+              "text": "Students must stop talking to friends."
+            },
+            {
+              "id": "D",
+              "text": "Managing chat time can make studying more effective."
+            }
+          ],
+          "answer": "D"
+        }
+      ],
+      "passage": "Lan used to check her class chat every few minutes while doing homework. She often finished late because she spent so much time reading messages. Her friend suggested setting a particular time to read messages after homework. Lan tried this for a week. She put her phone on silent and left it on a shelf away from her desk. On the first evening, she felt worried that she might miss something important. However, her classmates knew her new routine, and they did not expect an immediate reply. Lan finished her homework earlier and had more time to read for pleasure. She still enjoys chatting with friends, but she now chooses when to do it."
+    },
+    {
+      "id": "part-8-sentence-rearrangement",
+      "title": "Part 8: Sentence Rearrangement",
+      "instruction": "Rearrange all the given words or phrases to make a complete sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs06-q33",
+          "number": 33,
+          "points": 1,
+          "prompt": "making / do you / enjoy / paper flowers",
+          "explanation": "Do + subject + enjoy + gerund.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "Do you enjoy making paper flowers?",
+            "Do you enjoy making paper flowers"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs06-q34",
+          "number": 34,
+          "points": 1,
+          "prompt": "than the children / the guide / more loudly / spoke",
+          "explanation": "Comparative adverb + than.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "The guide spoke more loudly than the children.",
+            "The guide spoke more loudly than the children"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs06-q35",
+          "number": 35,
+          "points": 1,
+          "prompt": "how many / have / eggs / do / we",
+          "explanation": "How many asks about countable nouns.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "How many eggs do we have?",
+            "How many eggs do we have"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs06-q36",
+          "number": 36,
+          "points": 1,
+          "prompt": "will go / if it is sunny / we / for a walk",
+          "explanation": "A first conditional describes a possible future result.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "We will go for a walk if it is sunny.",
+            "We will go for a walk if it is sunny",
+            "If it is sunny, we will go for a walk.",
+            "If it is sunny, we will go for a walk",
+            "If it is sunny we will go for a walk.",
+            "If it is sunny we will go for a walk"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-9-sentence-transformation",
+      "title": "Part 9: Sentence Transformation",
+      "instruction": "Complete the second sentence so that it has the same meaning as the first. Follow the given cue.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g8-hk1-gs06-q37",
+          "number": 37,
+          "points": 1,
+          "prompt": "My niece likes collecting stamps. → My niece is keen on ____ .",
+          "explanation": "Keen on takes a gerund.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "collecting stamps"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs06-q38",
+          "number": 38,
+          "points": 1,
+          "prompt": "This worker finishes tasks earlier than that worker. → That worker finishes tasks ____ this worker. (Use later.)",
+          "explanation": "Later reverses the comparison.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "later than"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs06-q39",
+          "number": 39,
+          "points": 1,
+          "prompt": "Be quiet, or you will wake the baby. → If you ____ quiet, you will wake the baby.",
+          "explanation": "Use the negative of be in the if-clause.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "are not",
+            "aren't"
+          ]
+        },
+        {
+          "id": "g8-hk1-gs06-q40",
+          "number": 40,
+          "points": 1,
+          "prompt": "It was cold, yet he went swimming. → Although it ____ , he went swimming.",
+          "explanation": "Although introduces the contrasting fact.",
+          "type": "fill_blank",
+          "acceptedAnswers": [
+            "was cold"
+          ]
+        }
+      ]
+    }
+  ]
+}

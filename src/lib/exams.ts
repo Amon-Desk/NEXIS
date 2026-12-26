@@ -3,7 +3,6 @@ import path from "node:path";
 import { cacheLife, cacheTag } from "next/cache";
 import { validateExamQuestions } from "@/lib/examValidate";
 import { readExamOverrideData } from "@/lib/server/examOverrides";
-import { readGeneratedExamFromSupabase } from "@/lib/server/modularStore";
 import type { ExamData, LevelId } from "@/types/exam";
 
 /** Exam ids are file names, so only accept a conservative character set. */
@@ -82,15 +81,9 @@ export async function getExamById(
 
   if (!SAFE_EXAM_ID.test(id)) return null;
 
-  if (id.startsWith("gen-")) {
-    const generated = toValidExam(
-      level,
-      id,
-      await readGeneratedExamFromSupabase(level, id),
-      "supabase_generated",
-    );
-    if (generated) return generated;
-  }
+  // Dynamic generated exam snapshots must never be served through the
+  // days-cached public exam loader (they are managed via /api/ranked/*).
+  if (id.startsWith("gen-")) return null;
 
   const override = toValidExam(
     level,

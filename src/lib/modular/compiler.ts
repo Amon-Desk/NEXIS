@@ -3,20 +3,23 @@ import { validateExamQuestions } from "@/lib/examValidate";
 import { questionPointCount } from "@/lib/imageScoring";
 import type { ExamData, ExamPart, Question } from "@/types/exam";
 import { isListeningOrAudioPart } from "./tagger";
-import type {
-  BlueprintFeasibilityReport,
-  BlueprintPartFeasibility,
-  BlueprintPartRule,
-  DependencyScope,
-  EditorialDifficulty,
-  ExamBlueprint,
-  GeneratedExamInstance,
-  PaperModuleRecord,
-  PartModuleRecord,
-  QuestionBankRecord,
-  RegistrySnapshot,
-  SourceWeight,
-  TeacherDropProfileConfig,
+import { isValidTaxonomyId } from "./taxonomy";
+import {
+  normalizeSourceWeight,
+  type BlueprintFeasibilityReport,
+  type BlueprintPartFeasibility,
+  type BlueprintPartRule,
+  type DependencyScope,
+  type EditorialDifficulty,
+  type ExamBlueprint,
+  type GeneratedExamInstance,
+  type PaperModuleRecord,
+  type PartModuleRecord,
+  type QuestionBankRecord,
+  type RegistrySnapshot,
+  type SimulacrumAvailabilityState,
+  type SourceWeight,
+  type TeacherDropProfileConfig,
 } from "./types";
 
 /**
@@ -108,8 +111,11 @@ function cloneJson<T>(value: T): T {
 }
 
 /**
- * Resolves the effective Teacher Drop Profile weight (0, 1, or 2) for a source
- * examination. Unlisted sources default to 1 (Normal).
+ * Resolves the effective selection weight for a source examination:
+ * - Anonymous Run (`dropProfile` is null/undefined): returns `1` (globally eligible).
+ * - Teacher-Directed Run (`dropProfile` is provided): enforces strict sparse
+ *   allowlist semantics — unlisted sources default to `0` (OFF / excluded),
+ *   ON = `1`, PRIORITY = `3` (legacy `2` normalized to `3`).
  */
 export function resolveSourceWeight(
   source: { level: string; examId: string },
@@ -120,8 +126,7 @@ export function resolveSourceWeight(
   const raw =
     dropProfile.sourceWeights[sourceKey] ??
     dropProfile.sourceWeights[source.examId];
-  if (raw === 0 || raw === 1 || raw === 2) return raw;
-  return 1;
+  return normalizeSourceWeight(raw);
 }
 
 /**
@@ -420,6 +425,110 @@ function filterEligibleComposableQuestions(
 }
 
 /**
+ * Validates the structural configuration of an ExamBlueprint independent of
+ * current Question Bank pool capacity.
+ */
+export function validateBlueprintConfiguration(
+  blueprint: ExamBlueprint,
+): string[] {
+  const errors: string[] = [];
+  if (!blueprint.blueprintId || !blueprint.blueprintId.trim()) {
+    errors.push("Blueprint is missing a valid blueprintId.");
+  }
+  if (!Number.isInteger(blueprint.version) || blueprint.version < 1) {
+    errors.push(`Blueprint "${blueprint.blueprintId}" has invalid version (${String(blueprint.version)}).`);
+  }
+  if (!Number.isFinite(blueprint.durationMin) || blueprint.durationMin <= 0) {
+    errors.push(`Blueprint "${blueprint.blueprintId}" has invalid durationMin (${String(blueprint.durationMin)}).`);
+  }
+  if (!Array.isArray(blueprint.parts) || blueprint.parts.length === 0) {
+    errors.push(`Blueprint "${blueprint.blueprintId}" must define at least one part rule.`);
+    return errors;
+  }
+
+  const seenPartIds = new Set<string>();
+  for (const rule of blueprint.parts) {
+    if (!rule.id || !rule.id.trim()) {
+      errors.push(`Blueprint "${blueprint.blueprintId}" has a part rule with an empty id.`);
+    } else if (seenPartIds.has(rule.id)) {
+      errors.push(`Blueprint "${blueprint.blueprintId}" has duplicate part rule id "${rule.id}".`);
+    } else {
+      seenPartIds.add(rule.id);
+    }
+
+    if (!Number.isInteger(rule.count) || rule.count < 1) {
+      errors.push(`Rule "${rule.id}" must have count >= 1.`);
+    }
+
+    const scope = resolveRuleScope(rule);
+    if (scope === "paper") {
+      if (!rule.canonicalPaperTypes || rule.canonicalPaperTypes.length === 0) {
+        errors.push(`Paper rule "${rule.id}" must declare at least one canonicalPaperType.`);
+      }
+    } else if (rule.compositionMode === "composable") {
+      if (!rule.compatibilityKeys || rule.compatibilityKeys.length === 0) {
+        errors.push(`Composable rule "${rule.id}" must declare at least one compatibilityKey.`);
+      }
+    } else {
+      const hasSelector =
+        (rule.canonicalPartTypes && rule.canonicalPartTypes.length > 0) ||
+        (rule.compatibilityKeys && rule.compatibilityKeys.length > 0);
+      if (!hasSelector) {
+        errors.push(`Atomic rule "${rule.id}" must declare canonicalPartTypes or compatibilityKeys.`);
+      }
+    }
+
+    for (const prefix of rule.requiredTaxonomyPrefixes ?? []) {
+      if (!isValidTaxonomyId(prefix)) {
+        errors.push(`Rule "${rule.id}" references unknown required taxonomy tag "${prefix}".`);
+      }
+    }
+    for (const prefix of rule.excludedTaxonomyPrefixes ?? []) {
+      if (!isValidTaxonomyId(prefix)) {
+        errors.push(`Rule "${rule.id}" references unknown excluded taxonomy tag "${prefix}".`);
+      }
+    }
+  }
+
+  return errors;
+}
+
+/**
+ * Resolves the 4-state SIMULACRUM availability machine:
+ * 1. DISABLED (administrative enablement off)
+ * 2. INVALID_CONFIGURATION (blueprint schema/rules invalid)
+ * 3. INSUFFICIENT_CONTENT (pool capacity or persistence not ready)
+ * 4. READY
+ */
+export function resolveBlueprintReadinessState(
+  blueprint: ExamBlueprint,
+  feasibility: BlueprintFeasibilityReport,
+  options: {
+    persistenceAvailable?: boolean;
+    requireVerified?: boolean;
+  } = {},
+): SimulacrumAvailabilityState {
+  if (!blueprint.enabledForGeneration) {
+    return "DISABLED";
+  }
+  if (
+    feasibility.configurationErrors &&
+    feasibility.configurationErrors.length > 0
+  ) {
+    return "INVALID_CONFIGURATION";
+  }
+  const persistenceOk = options.persistenceAvailable ?? true;
+  const poolOk =
+    options.requireVerified !== false
+      ? feasibility.verifiedPoolFeasible
+      : feasibility.feasible;
+  if (!persistenceOk || !poolOk) {
+    return "INSUFFICIENT_CONTENT";
+  }
+  return "READY";
+}
+
+/**
  * Evaluates whether the current Question Bank can satisfy every part/paper rule
  * of a Blueprint, reporting exact pool sizes and missing requirements.
  */
@@ -428,6 +537,7 @@ export function evaluateBlueprintFeasibility(
   registry: RegistrySnapshot,
   dropProfile?: TeacherDropProfileConfig | null,
 ): BlueprintFeasibilityReport {
+  const configurationErrors = validateBlueprintConfiguration(blueprint);
   const parts: BlueprintPartFeasibility[] = [];
   const missingRequirements: string[] = [];
   const emptySet = new Set<string>();
@@ -481,10 +591,22 @@ export function evaluateBlueprintFeasibility(
     });
   }
 
+  const allFeasible = configurationErrors.length === 0 && parts.every((p) => p.feasible);
+  const allVerifiedFeasible =
+    configurationErrors.length === 0 && parts.every((p) => p.verifiedFeasible);
+  const technicalState: Exclude<SimulacrumAvailabilityState, "DISABLED"> =
+    configurationErrors.length > 0
+      ? "INVALID_CONFIGURATION"
+      : allVerifiedFeasible
+        ? "READY"
+        : "INSUFFICIENT_CONTENT";
+
   return {
     blueprintId: blueprint.blueprintId,
-    feasible: parts.every((p) => p.feasible),
-    verifiedPoolFeasible: parts.every((p) => p.verifiedFeasible),
+    feasible: allFeasible,
+    verifiedPoolFeasible: allVerifiedFeasible,
+    technicalState,
+    configurationErrors,
     parts,
     missingRequirements,
   };

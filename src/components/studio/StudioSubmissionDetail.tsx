@@ -23,6 +23,11 @@ import {
   type QuestionGradingStatus,
 } from "@/lib/grading";
 import { buildAnswerReview, type QuestionReview } from "@/lib/review";
+import {
+  buildQuestionReviewFromSnapshot,
+  isResultReviewSnapshot,
+  type ResultReviewSnapshot,
+} from "@/lib/reviewSnapshot";
 import type { ExamResultRow } from "@/lib/types/studio";
 import type { ExamData, ExamPart, Question, UserAnswersMap } from "@/types/exam";
 
@@ -48,7 +53,13 @@ function statusTagClass(status: QuestionGradingStatus): string {
 type DetailState =
   | { phase: "loading" }
   | { phase: "error"; message: string }
-  | { phase: "ready"; exam: ExamData; row: ExamResultRow; review: QuestionReview[] };
+  | {
+      phase: "ready";
+      exam: ExamData | null;
+      reviewSnapshot: ResultReviewSnapshot | null;
+      row: ExamResultRow;
+      review: QuestionReview[];
+    };
 
 function asAnswersMap(value: unknown): UserAnswersMap {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
@@ -114,6 +125,7 @@ export default function StudioSubmissionDetail({
         const json = (await res.json().catch(() => null)) as {
           row?: ExamResultRow;
           exam?: ExamData | null;
+          reviewSnapshot?: ResultReviewSnapshot | null;
           error?: string;
         } | null;
 
@@ -124,7 +136,15 @@ export default function StudioSubmissionDetail({
           });
           return;
         }
-        if (!json.exam) {
+
+        const snapshot = isResultReviewSnapshot(json.reviewSnapshot)
+          ? json.reviewSnapshot
+          : isResultReviewSnapshot(json.row.review_snapshot_json)
+            ? json.row.review_snapshot_json
+            : null;
+        const exam = json.exam ?? null;
+
+        if (!snapshot && !exam) {
           setState({
             phase: "error",
             message: `Không tìm thấy đề thi gốc khớp với "${row.exam_id}".`,
@@ -132,18 +152,19 @@ export default function StudioSubmissionDetail({
           return;
         }
 
-        const review = buildAnswerReview(
-          json.exam,
-          asAnswersMap(json.row.answers_json),
-          {
-            showZoneNotes: true,
-            manualGrades: asManualGradesMap(json.row.manual_grades_json),
-            isAnonymous: false,
-          },
-        );
+        const manualGrades = asManualGradesMap(json.row.manual_grades_json);
+        const review = snapshot
+          ? buildQuestionReviewFromSnapshot(snapshot, manualGrades)
+          : buildAnswerReview(exam!, asAnswersMap(json.row.answers_json), {
+              showZoneNotes: true,
+              manualGrades,
+              isAnonymous: false,
+            });
+
         setState({
           phase: "ready",
-          exam: json.exam,
+          exam,
+          reviewSnapshot: snapshot,
           row: json.row,
           review,
         });
@@ -214,19 +235,23 @@ export default function StudioSubmissionDetail({
       }
 
       const updatedRow = json.row;
-      const updatedReview = buildAnswerReview(
-        state.exam,
-        asAnswersMap(updatedRow.answers_json),
-        {
-          showZoneNotes: true,
-          manualGrades: asManualGradesMap(updatedRow.manual_grades_json),
-          isAnonymous: false,
-        },
-      );
+      const updatedManualGrades = asManualGradesMap(updatedRow.manual_grades_json);
+      const updatedReview = state.reviewSnapshot
+        ? buildQuestionReviewFromSnapshot(state.reviewSnapshot, updatedManualGrades)
+        : buildAnswerReview(
+            state.exam!,
+            asAnswersMap(updatedRow.answers_json),
+            {
+              showZoneNotes: true,
+              manualGrades: updatedManualGrades,
+              isAnonymous: false,
+            },
+          );
 
       setState({
         phase: "ready",
         exam: state.exam,
+        reviewSnapshot: state.reviewSnapshot,
         row: updatedRow,
         review: updatedReview,
       });
@@ -293,22 +318,40 @@ export default function StudioSubmissionDetail({
           const isEditingThis = gradingQuestionId === item.id;
           const canManuallyGrade =
             Boolean(item.isSubjective) && item.status !== "unanswered";
-          const taskContext = isEditingThis
-            ? findQuestionAndPart(state.exam, item.id)
+          const snapshotItem = isEditingThis
+            ? state.reviewSnapshot?.items.find((entry) => entry.id === item.id) ?? null
             : null;
-          const scoringConfig =
-            taskContext
-              ? getSubjectiveScoringConfig(state.exam, taskContext.question)
+          const examTaskContext =
+            isEditingThis && state.exam
+              ? findQuestionAndPart(state.exam, item.id)
               : null;
-          const taskImages = taskContext
-            ? taskContext.part.imagePaths && taskContext.part.imagePaths.length > 0
-              ? taskContext.part.imagePaths
-              : taskContext.part.imagePath
-                ? [taskContext.part.imagePath]
-                : taskContext.question.imagePath
-                  ? [taskContext.question.imagePath]
+          const taskContext = examTaskContext
+            ? {
+                partTitle: examTaskContext.part.title,
+                instruction: examTaskContext.part.instruction,
+                prompt: examTaskContext.question.prompt,
+                imageSize: examTaskContext.part.imageSize,
+              }
+            : snapshotItem
+              ? {
+                  partTitle: snapshotItem.partTitle ?? item.partTitle ?? "",
+                  instruction: snapshotItem.instruction ?? "",
+                  prompt: snapshotItem.prompt ?? "",
+                  imageSize: snapshotItem.imageSize,
+                }
+              : null;
+          const scoringConfig = examTaskContext && state.exam
+            ? getSubjectiveScoringConfig(state.exam, examTaskContext.question)
+            : snapshotItem?.scoringConfig ?? null;
+          const taskImages = examTaskContext
+            ? examTaskContext.part.imagePaths && examTaskContext.part.imagePaths.length > 0
+              ? examTaskContext.part.imagePaths
+              : examTaskContext.part.imagePath
+                ? [examTaskContext.part.imagePath]
+                : examTaskContext.question.imagePath
+                  ? [examTaskContext.question.imagePath]
                   : []
-            : [];
+            : snapshotItem?.imagePaths ?? [];
 
           return (
             <li
@@ -396,10 +439,10 @@ export default function StudioSubmissionDetail({
                       <p
                         className={`${swissMonoClass} text-[10px] tracking-[0.14em] text-hub-accent`}
                       >
-                        CHẤM BÀI THỦ CÔNG · {taskContext.part.title}
+                        CHẤM BÀI THỦ CÔNG · {taskContext.partTitle}
                       </p>
                       <p className="mt-1 text-sm font-medium text-hub-text">
-                        {taskContext.question.prompt}
+                        {taskContext.prompt}
                       </p>
                     </div>
                     {typeof item.wordCount === "number" && (
@@ -409,9 +452,9 @@ export default function StudioSubmissionDetail({
                     )}
                   </div>
 
-                  {taskContext.part.instruction && (
+                  {taskContext.instruction && (
                     <p className="text-xs leading-relaxed text-hub-muted">
-                      {taskContext.part.instruction}
+                      {taskContext.instruction}
                     </p>
                   )}
 
@@ -430,8 +473,8 @@ export default function StudioSubmissionDetail({
                             <BookPagePane
                               key={imgPath}
                               path={imgPath}
-                              alt={`Đề bài ${taskContext.part.title}${taskImages.length > 1 ? ` (${idx + 1})` : ""}`}
-                              size={taskContext.part.imageSize}
+                              alt={`Đề bài ${taskContext.partTitle}${taskImages.length > 1 ? ` (${idx + 1})` : ""}`}
+                              size={taskContext.imageSize}
                               zoomable
                             />
                           ))}

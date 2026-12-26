@@ -1,10 +1,12 @@
-import { findBuiltinBlueprint } from "@/lib/modular/blueprints";
 import {
   compileExamFromBlueprint,
   evaluateBlueprintFeasibility,
 } from "@/lib/modular/compiler";
 import type { ExamBlueprint } from "@/lib/modular/types";
-import { loadQuestionBankRegistry } from "@/lib/server/modularRuntime";
+import {
+  loadQuestionBankRegistry,
+  resolveBlueprintById,
+} from "@/lib/server/modularRuntime";
 import {
   requireAuthenticatedTeacher,
   studioUnauthorizedResponse,
@@ -26,7 +28,7 @@ export async function POST(request: Request) {
   }
 
   const blueprintId = normalizeText(body.blueprintId, 120);
-  const baseBlueprint = findBuiltinBlueprint(blueprintId);
+  const baseBlueprint = await resolveBlueprintById(blueprintId);
   if (!baseBlueprint) {
     return Response.json(
       { ok: false, errors: [`Không tìm thấy blueprint "${blueprintId}".`] },

@@ -9,12 +9,11 @@ import { validateExamQuestions } from "@/lib/examValidate";
 import {
   BUILTIN_BLUEPRINTS,
   estimateBlueprintQuestionCount,
-  findBlueprintForScope,
-  findBuiltinBlueprint,
 } from "@/lib/modular/blueprints";
 import {
   compileExamFromBlueprint,
   evaluateBlueprintFeasibility,
+  resolveBlueprintReadinessState,
   type CompileOptions,
   type CompileOutcome,
 } from "@/lib/modular/compiler";
@@ -22,9 +21,18 @@ import {
   buildRegistryFromExams,
   type SourceExamInput,
 } from "@/lib/modular/registry";
-import { isExamDataShape, type RegistrySnapshot } from "@/lib/modular/types";
+import {
+  buildDropProfileScopeKey,
+  isExamDataShape,
+  type BlueprintFeasibilityReport,
+  type ExamBlueprint,
+  type RegistrySnapshot,
+  type SimulacrumAvailabilityState,
+  type TeacherDropProfileConfig,
+} from "@/lib/modular/types";
 import { listExamOverrideRows } from "@/lib/server/examOverrides";
 import {
+  fetchBlueprintsFromSupabase,
   fetchVerifiedAuditHashesFromSupabase,
   isGeneratedExamPersistenceAvailable,
   saveGeneratedExamToSupabase,
@@ -53,11 +61,56 @@ function examsRoot(): string {
 }
 
 /**
+ * Loads active exam blueprints from Supabase `exam_blueprints` (latest active
+ * version per `blueprintId`), falling back to `BUILTIN_BLUEPRINTS` when
+ * Supabase is unconfigured, empty, or unavailable.
+ */
+export async function loadActiveBlueprints(): Promise<ExamBlueprint[]> {
+  const fromDb = await fetchBlueprintsFromSupabase();
+  if (fromDb && fromDb.length > 0) return fromDb;
+  return [...BUILTIN_BLUEPRINTS];
+}
+
+/** Resolves a single active blueprint by ID from Supabase (with code fallback). */
+export async function resolveBlueprintById(
+  blueprintId: string,
+): Promise<ExamBlueprint | null> {
+  const blueprints = await loadActiveBlueprints();
+  return blueprints.find((bp) => bp.blueprintId === blueprintId) ?? null;
+}
+
+/** Resolves the active blueprint matching a Hub scope from Supabase (with code fallback). */
+export async function resolveBlueprintForScope(scope: {
+  category: "certificate" | "school";
+  level: string;
+  grade?: number;
+  semester?: number;
+}): Promise<ExamBlueprint | null> {
+  const blueprints = await loadActiveBlueprints();
+  return (
+    blueprints.find((bp) => {
+      if (bp.category !== scope.category || bp.level !== scope.level) {
+        return false;
+      }
+      if (scope.category === "school") {
+        return bp.grade === scope.grade && bp.semester === scope.semester;
+      }
+      return true;
+    }) ?? null
+  );
+}
+
+/**
  * Loads all valid ExamData files across bundled JSON files and Supabase
  * runtime overrides (overrides win for the same `${level}:${id}`).
+ * Pass `{ publishedOnly: true }` for SIMULACRUM / Question Bank pools so draft
+ * exams are strictly excluded.
  */
-export async function loadAllAuthoritativeExams(): Promise<SourceExamInput[]> {
+export async function loadAllAuthoritativeExams(options?: {
+  publishedOnly?: boolean;
+}): Promise<SourceExamInput[]> {
   const byKey = new Map<string, SourceExamInput>();
+  const publishedOnly = options?.publishedOnly === true;
 
   // 1. Bundled JSON files
   for (const level of ALL_LEVEL_IDS) {
@@ -101,16 +154,22 @@ export async function loadAllAuthoritativeExams(): Promise<SourceExamInput[]> {
     byKey.set(`${row.level}:${exam.id}`, { exam, origin: "override" });
   }
 
-  return [...byKey.values()];
+  const all = [...byKey.values()];
+  if (!publishedOnly) return all;
+  return all.filter((entry) => (entry.exam.status ?? "published") === "published");
 }
 
 /**
- * Builds the live Question Bank & Part Module registry from all source exams
- * and hydrates verified audit statuses from Supabase when configured.
+ * Builds the live Question Bank & Part Module registry from authoritative source
+ * exams and hydrates verified audit statuses from Supabase when configured.
+ * Pass `{ publishedOnly: true }` for live SIMULACRUM availability and generation
+ * so draft exams are strictly excluded from student-facing pools.
  */
-export async function loadQuestionBankRegistry(): Promise<RegistrySnapshot> {
+export async function loadQuestionBankRegistry(options?: {
+  publishedOnly?: boolean;
+}): Promise<RegistrySnapshot> {
   const [sources, verified] = await Promise.all([
-    loadAllAuthoritativeExams(),
+    loadAllAuthoritativeExams({ publishedOnly: options?.publishedOnly === true }),
     fetchVerifiedAuditHashesFromSupabase(),
   ]);
   const snapshot = buildRegistryFromExams(sources);
@@ -169,7 +228,7 @@ export async function evaluateRankedAvailability(
   scope: RankedScopeInput,
 ): Promise<RankedAvailabilityResponse> {
   const scopeLabel = scopeDisplayLabel(scope);
-  const blueprint = findBlueprintForScope(
+  const blueprint = await resolveBlueprintForScope(
     scope.category === "school"
       ? {
           category: "school",
@@ -183,6 +242,7 @@ export async function evaluateRankedAvailability(
   if (!blueprint) {
     return {
       available: false,
+      state: "DISABLED",
       reason: "Chưa có khung đề thi mô phỏng cho phạm vi này.",
       scopeLabel,
       blueprint: null,
@@ -190,7 +250,7 @@ export async function evaluateRankedAvailability(
   }
 
   const [registry, persistenceAvailable] = await Promise.all([
-    loadQuestionBankRegistry(),
+    loadQuestionBankRegistry({ publishedOnly: true }),
     isGeneratedExamPersistenceAvailable(),
   ]);
 
@@ -213,29 +273,41 @@ export async function evaluateRankedAvailability(
     enabledForGeneration: blueprint.enabledForGeneration,
   };
 
-  if (!blueprint.enabledForGeneration) {
+  const feasibility = evaluateBlueprintFeasibility(blueprint, registry);
+  const state = resolveBlueprintReadinessState(blueprint, feasibility, {
+    persistenceAvailable,
+    requireVerified: true,
+  });
+
+  if (state === "DISABLED") {
     return {
       available: false,
+      state,
       reason: "Khung đề thi mô phỏng cho phạm vi này chưa được mở.",
       scopeLabel,
       blueprint: blueprintSummary,
     };
   }
 
-  if (!persistenceAvailable) {
+  if (state === "INVALID_CONFIGURATION") {
     return {
       available: false,
-      reason: "Hệ thống lưu trữ đề thi mô phỏng chưa sẵn sàng.",
+      state,
+      reason: "Cấu hình khung đề thi mô phỏng không hợp lệ.",
+      missingRequirements: feasibility.configurationErrors,
       scopeLabel,
       blueprint: blueprintSummary,
     };
   }
 
-  const feasibility = evaluateBlueprintFeasibility(blueprint, registry);
-  if (!feasibility.verifiedPoolFeasible) {
+  if (state === "INSUFFICIENT_CONTENT") {
     return {
       available: false,
-      reason: "Ngân hàng câu hỏi đã xác minh chưa đủ để tổ hợp đề thi.",
+      state,
+      reason: !persistenceAvailable
+        ? "Hệ thống lưu trữ đề thi mô phỏng chưa sẵn sàng."
+        : "Ngân hàng câu hỏi đã xác minh chưa đủ để tổ hợp đề thi.",
+      missingRequirements: feasibility.missingRequirements,
       scopeLabel,
       blueprint: blueprintSummary,
     };
@@ -243,8 +315,123 @@ export async function evaluateRankedAvailability(
 
   return {
     available: true,
+    state: "READY",
     scopeLabel,
     blueprint: blueprintSummary,
+  };
+}
+
+export interface TeacherReadinessResult {
+  scopeLabel: string;
+  state: SimulacrumAvailabilityState;
+  available: boolean;
+  enabledCount: number;
+  priorityCount: number;
+  reason?: string;
+  missingRequirements: string[];
+  feasibility: BlueprintFeasibilityReport | null;
+}
+
+/**
+ * Evaluates SIMULACRUM readiness for a specific teacher's sparse allowlist.
+ * Global READY never implies teacher-level READY: a teacher with 0 enabled
+ * sources always receives INSUFFICIENT_CONTENT.
+ */
+export async function evaluateTeacherReadiness(
+  scope: RankedScopeInput,
+  teacherProfile: TeacherDropProfileConfig | null,
+  options: { requireVerified?: boolean } = {},
+): Promise<TeacherReadinessResult> {
+  const scopeLabel = scopeDisplayLabel(scope);
+  const scopeKey = buildDropProfileScopeKey(
+    scope.category === "school"
+      ? {
+          category: "school",
+          level: "school",
+          grade: scope.grade,
+          semester: scope.semester,
+        }
+      : { category: "certificate", level: scope.level },
+  );
+
+  const effectiveProfile: TeacherDropProfileConfig = teacherProfile ?? {
+    scopeKey,
+    version: 0,
+    sourceWeights: {},
+  };
+
+  let enabledCount = 0;
+  let priorityCount = 0;
+  for (const w of Object.values(effectiveProfile.sourceWeights)) {
+    if (w === 1) enabledCount += 1;
+    else if (w === 3) {
+      enabledCount += 1;
+      priorityCount += 1;
+    }
+  }
+
+  const blueprint = await resolveBlueprintForScope(
+    scope.category === "school"
+      ? {
+          category: "school",
+          level: "school",
+          grade: scope.grade,
+          semester: scope.semester,
+        }
+      : { category: "certificate", level: scope.level },
+  );
+
+  if (!blueprint) {
+    return {
+      scopeLabel,
+      state: "DISABLED",
+      available: false,
+      enabledCount,
+      priorityCount,
+      reason: "Chưa có khung đề SIMULACRUM cho phạm vi này.",
+      missingRequirements: [],
+      feasibility: null,
+    };
+  }
+
+  const [registry, persistenceAvailable] = await Promise.all([
+    loadQuestionBankRegistry({ publishedOnly: true }),
+    isGeneratedExamPersistenceAvailable(),
+  ]);
+
+  const feasibility = evaluateBlueprintFeasibility(
+    blueprint,
+    registry,
+    effectiveProfile,
+  );
+  const state = resolveBlueprintReadinessState(blueprint, feasibility, {
+    persistenceAvailable,
+    requireVerified: options.requireVerified ?? true,
+  });
+
+  return {
+    scopeLabel,
+    state,
+    available: state === "READY",
+    enabledCount,
+    priorityCount,
+    ...(state === "DISABLED"
+      ? { reason: "Khung đề SIMULACRUM cho phạm vi này chưa được mở." }
+      : state === "INVALID_CONFIGURATION"
+        ? { reason: "Cấu hình khung đề không hợp lệ." }
+        : state === "INSUFFICIENT_CONTENT"
+          ? {
+              reason:
+                enabledCount === 0
+                  ? "Chưa có đề nguồn nào được bật (OFF mặc định)."
+                  : "Nguồn đề giáo viên đã bật chưa đủ đáp ứng khung đề.",
+            }
+          : {}),
+    missingRequirements:
+      state === "INVALID_CONFIGURATION"
+        ? (feasibility.configurationErrors ?? [])
+        : feasibility.missingRequirements,
+    feasibility,
   };
 }
 
@@ -287,7 +474,7 @@ export async function compileAndPersistBlueprint(
     }
   | { ok: false; errors: string[] }
 > {
-  const blueprint = findBuiltinBlueprint(blueprintId);
+  const blueprint = await resolveBlueprintById(blueprintId);
   if (!blueprint) {
     return {
       ok: false,
@@ -295,7 +482,7 @@ export async function compileAndPersistBlueprint(
     };
   }
 
-  const registry = await loadQuestionBankRegistry();
+  const registry = await loadQuestionBankRegistry({ publishedOnly: true });
   const compiled = compileExamFromBlueprint(blueprint, registry, options);
   if (!compiled.ok) {
     return compiled;

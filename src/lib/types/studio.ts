@@ -83,6 +83,8 @@ export interface ExamResultRow {
   pending_manual_count?: number;
   manual_grades_json?: ManualGradesMap | null;
   grading_history_json?: ManualGradeHistoryEntry[] | null;
+  /** Minimal self-contained question-level review snapshot retained after temporary exam disposal. */
+  review_snapshot_json?: unknown;
   graded_at?: string | null;
   graded_by?: string | null;
   sheets_synced_at?: string | null;

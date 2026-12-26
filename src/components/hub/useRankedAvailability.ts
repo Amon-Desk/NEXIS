@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { RankedAvailabilityResponse } from "@/lib/types/hub";
 import type { LeaderboardTarget } from "./useLeaderboard";
 
@@ -9,6 +9,7 @@ export type RankedAvailabilityStatus = "loading" | "ready" | "error";
 export interface RankedAvailabilityState {
   status: RankedAvailabilityStatus;
   data: RankedAvailabilityResponse | null;
+  retry: () => void;
 }
 
 function scopeKey(target: LeaderboardTarget): string {
@@ -39,16 +40,22 @@ export function useRankedAvailability(
   target: LeaderboardTarget,
 ): RankedAvailabilityState {
   const key = scopeKey(target);
+  const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{
     key: string;
+    attempt: number;
     data: RankedAvailabilityResponse | null;
     failed: boolean;
   } | null>(null);
 
+  const retry = useCallback(() => {
+    setAttempt((prev) => prev + 1);
+  }, []);
+
   useEffect(() => {
     const controller = new AbortController();
 
-    async function load(requestKey: string) {
+    async function load(requestKey: string, requestAttempt: number) {
       try {
         const params = buildRankedParams(target);
         const res = await fetch(`/api/ranked/availability?${params.toString()}`, {
@@ -63,25 +70,37 @@ export function useRankedAvailability(
         if (!res.ok || !payload) {
           throw new Error("Failed to check ranked availability.");
         }
-        setResult({ key: requestKey, data: payload, failed: false });
+        setResult({
+          key: requestKey,
+          attempt: requestAttempt,
+          data: payload,
+          failed: false,
+        });
       } catch {
         if (controller.signal.aborted) return;
-        setResult({ key: requestKey, data: null, failed: true });
+        setResult({
+          key: requestKey,
+          attempt: requestAttempt,
+          data: null,
+          failed: true,
+        });
       }
     }
 
-    void load(key);
+    void load(key, attempt);
     return () => controller.abort();
     // `key` uniquely encodes all fields of `target`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, attempt]);
 
-  const current = result?.key === key ? result : null;
+  const current =
+    result?.key === key && result.attempt === attempt ? result : null;
   if (!current) {
-    return { status: "loading", data: null };
+    return { status: "loading", data: null, retry };
   }
   return {
     status: current.failed ? "error" : "ready",
     data: current.data,
+    retry,
   };
 }

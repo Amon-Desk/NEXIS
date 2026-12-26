@@ -2,10 +2,16 @@
 
 import {
   swissFocusRing,
+  swissTagAccentClass,
   swissTagClass,
+  swissTagMutedClass,
   swissTagSuccessClass,
   swissTdClass,
 } from "@/components/ui/swissStyles";
+import {
+  ASSESSMENT_ORIGIN_LABELS,
+  resolveAssessmentOrigin,
+} from "@/lib/modular/types";
 import {
   formatDuration,
   formatPercentage,
@@ -38,6 +44,8 @@ export default function StudioResultRow({
     !isPending &&
     row.manual_score !== null &&
     row.manual_score !== undefined;
+  const origin = resolveAssessmentOrigin(row);
+  const isSimulacrum = origin !== "standard";
 
   return (
     <tr
@@ -63,6 +71,11 @@ export default function StudioResultRow({
       <td className={`${swissTdClass} text-hub-muted`}>
         <div className="flex flex-wrap items-center gap-2">
           <span>{row.exam_title ?? row.exam_id}</span>
+          <span
+            className={isSimulacrum ? swissTagAccentClass : swissTagMutedClass}
+          >
+            {ASSESSMENT_ORIGIN_LABELS[origin]}
+          </span>
           {isPending && (
             <span className={PENDING_TAG_CLASS}>
               Chờ chấm{pendingCount > 0 ? ` (${pendingCount})` : ""}

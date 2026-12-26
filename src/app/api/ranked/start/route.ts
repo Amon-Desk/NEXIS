@@ -4,7 +4,6 @@ import {
   parseSchoolSemester,
 } from "@/lib/category";
 import { normalizeLobbyField, parseTestModeStudentFields } from "@/lib/examLobby";
-import { findBlueprintForScope } from "@/lib/modular/blueprints";
 import { stripAnswerKeysForClient } from "@/lib/modular/sanitize";
 import {
   buildDropProfileScopeKey,
@@ -14,8 +13,12 @@ import {
   createAnonymousSimulationToken,
   createRankedSessionToken,
 } from "@/lib/server/auth";
-import { compileAndPersistBlueprint } from "@/lib/server/modularRuntime";
 import {
+  compileAndPersistBlueprint,
+  resolveBlueprintForScope,
+} from "@/lib/server/modularRuntime";
+import {
+  computeAttemptExpiresAt,
   fetchRecentGeneratedSourceExamIds,
   isGeneratedExamPersistenceAvailable,
   readTeacherDropProfileFromSupabase,
@@ -101,7 +104,7 @@ export async function POST(request: Request) {
           { status: 400 },
         );
       }
-      blueprint = findBlueprintForScope({
+      blueprint = await resolveBlueprintForScope({
         category: "school",
         level: "school",
         grade,
@@ -121,7 +124,7 @@ export async function POST(request: Request) {
           { status: 400 },
         );
       }
-      blueprint = findBlueprintForScope({
+      blueprint = await resolveBlueprintForScope({
         category: "certificate",
         level,
       });
@@ -154,6 +157,7 @@ export async function POST(request: Request) {
     }
 
     const startedAt = new Date().toISOString();
+    const expiresAt = computeAttemptExpiresAt(startedAt, blueprint.durationMin);
 
     // Branch A: Anonymous Exam Simulation (all 3 fields empty)
     if (isAnonymous) {
@@ -173,6 +177,7 @@ export async function POST(request: Request) {
           studentName: null,
           studentClass: null,
           startedAt,
+          expiresAt,
         },
       });
 
@@ -261,13 +266,21 @@ export async function POST(request: Request) {
       );
     }
 
-    const [dropProfile, recentSourceExamIds]: [
+    const [savedDropProfile, recentSourceExamIds]: [
       TeacherDropProfileConfig | null,
       string[],
     ] = await Promise.all([
       readTeacherDropProfileFromSupabase(teacher.id, scopeKey),
       fetchRecentGeneratedSourceExamIds(blueprint.blueprintId, teacher.id, 3),
     ]);
+
+    // Strict Teacher-Directed allowlist: missing profile means ALL sources OFF (weight 0).
+    // Never fall back to globally available sources when a teacher has no enabled sources.
+    const dropProfile: TeacherDropProfileConfig = savedDropProfile ?? {
+      scopeKey,
+      version: 0,
+      sourceWeights: {},
+    };
 
     const compiled = await compileAndPersistBlueprint(blueprint.blueprintId, {
       persist: true,
@@ -281,21 +294,23 @@ export async function POST(request: Request) {
         studentName: studentFields.studentName,
         studentClass: studentFields.className,
         startedAt,
+        expiresAt,
         dropProfile,
       },
     });
 
     if (!compiled.ok) {
-      const hasTeacherExclusions = Boolean(
-        dropProfile &&
-          Object.values(dropProfile.sourceWeights).some((w) => w === 0),
-      );
+      const enabledCount = Object.values(dropProfile.sourceWeights).filter(
+        (w) => w === 1 || w === 3,
+      ).length;
       return Response.json(
         {
           ok: false,
-          error: hasTeacherExclusions
-            ? "Phạm vi sinh đề của giáo viên hiện không đủ nguồn câu hỏi hợp lệ để tạo đề theo khung đề chuẩn. Vui lòng báo giáo viên điều chỉnh mục Phạm vi sinh đề."
-            : "Ngân hàng câu hỏi đã xác minh chưa đủ để tạo đề thi mô phỏng lúc này.",
+          code: "INSUFFICIENT_CONTENT",
+          error:
+            enabledCount === 0
+              ? "Giáo viên chưa bật đề nguồn nào trong Bộ điều khiển SIMULACRUM cho phạm vi này. Vui lòng báo giáo viên bật nguồn đề."
+              : "Phạm vi sinh đề của giáo viên hiện không đủ nguồn câu hỏi hợp lệ để tạo đề theo khung đề chuẩn. Vui lòng báo giáo viên điều chỉnh Bộ điều khiển SIMULACRUM.",
           details: compiled.errors,
         },
         { status: 422 },
