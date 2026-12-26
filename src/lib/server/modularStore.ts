@@ -494,6 +494,75 @@ export async function updateQuestionMetadataInSupabase(input: {
   }
 }
 
+/**
+ * Exam-level curator approval for SIMULACRUM: bulk-updates all `part_modules`
+ * and `question_bank` rows belonging to one published `sourceKey`
+ * (`${level}:${examId}`) to `verified` (approved) or `classified` (revoked),
+ * avoiding repetitive per-question verification clicks.
+ */
+export async function approveSourceExamForSimulacrumInSupabase(input: {
+  sourceKey: string;
+  approved: boolean;
+  actor: string;
+}): Promise<PersistenceOutcome> {
+  if (!isSupabaseConfigured()) {
+    return {
+      status: "unconfigured",
+      detail: "Supabase is not configured.",
+    };
+  }
+
+  const now = new Date().toISOString();
+  const nextStatus: MetadataAuditStatus = input.approved
+    ? "verified"
+    : "classified";
+  const patchBody = {
+    audit_status: nextStatus,
+    stale: false,
+    ...(input.approved
+      ? { verified_by: input.actor, verified_at: now }
+      : { verified_by: null, verified_at: null }),
+    updated_at: now,
+  };
+
+  try {
+    const encodedKey = encodeURIComponent(input.sourceKey);
+    await Promise.all([
+      supabaseRequest({
+        method: "PATCH",
+        path: `part_modules?source_key=eq.${encodedKey}`,
+        prefer: "return=minimal",
+        body: patchBody,
+      }),
+      supabaseRequest({
+        method: "PATCH",
+        path: `question_bank?source_key=eq.${encodedKey}`,
+        prefer: "return=minimal",
+        body: patchBody,
+      }),
+    ]);
+
+    await supabaseRequest({
+      method: "POST",
+      path: "metadata_audit_log",
+      prefer: "return=minimal",
+      body: {
+        entity_type: "exam_source",
+        entity_id: input.sourceKey,
+        new_status: nextStatus,
+        actor: input.actor,
+        notes: input.approved
+          ? "Curator approved entire published source exam for SIMULACRUM."
+          : "Curator revoked exam-level SIMULACRUM approval.",
+      },
+    });
+
+    return { status: "saved" };
+  } catch (error) {
+    return { status: "failed", detail: describeError(error) };
+  }
+}
+
 export interface GeneratedExamSessionLock {
   sessionMode: "practice" | "test";
   compositionMode: "generated";

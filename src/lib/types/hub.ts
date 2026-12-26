@@ -29,11 +29,23 @@ export interface LeaderboardEntry {
   submittedAt: string;
 }
 
+export type ReadinessBlockingCode =
+  | "NO_BLUEPRINT"
+  | "ADMIN_DISABLED"
+  | "INVALID_CONFIGURATION"
+  | "PERSISTENCE_UNAVAILABLE"
+  | "NO_PUBLISHED_SOURCES"
+  | "AWAITING_EXAM_APPROVAL"
+  | "TEACHER_ALLOWLIST_EMPTY"
+  | "MISSING_BLUEPRINT_SLOTS";
+
 /** Availability and metadata of the Ranked Test for the active Hub scope. */
 export interface RankedAvailabilityResponse {
   available: boolean;
   /** Explicit 4-state readiness machine: DISABLED | INVALID_CONFIGURATION | INSUFFICIENT_CONTENT | READY. */
   state?: SimulacrumAvailabilityState;
+  /** Exact machine-readable blocking cause when `available === false`. */
+  blockingCode?: ReadinessBlockingCode;
   /** Active skill scope evaluated by this response (always "full" for School). */
   skillScope?: SkillScope;
   /** Supported skill scopes derived from the active blueprint (Certificate only). */

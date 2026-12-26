@@ -63,6 +63,22 @@ interface BlueprintEntry {
   feasibility: BlueprintFeasibilityReport;
 }
 
+interface SourceApprovalRow {
+  sourceKey: string;
+  examId: string;
+  level: string;
+  category: ExamCategory;
+  grade: number | null;
+  semester: number | null;
+  title: string;
+  status: "draft" | "published";
+  moduleCount: number;
+  verifiedModuleCount: number;
+  questionCount: number;
+  verifiedQuestionCount: number;
+  fullyApproved: boolean;
+}
+
 interface QuestionBankPayload {
   canEditMetadata: boolean;
   supabaseConfigured: boolean;
@@ -71,6 +87,7 @@ interface QuestionBankPayload {
   questions: QuestionRow[];
   modules: ModuleRow[];
   blueprints: BlueprintEntry[];
+  sources?: SourceApprovalRow[];
 }
 
 interface PreviewState {
@@ -145,6 +162,8 @@ export default function StudioQuestionBankPanel({
   const [partCountOverrides, setPartCountOverrides] = useState<Record<string, number>>({});
   const [togglingBp, setTogglingBp] = useState(false);
   const [bpToggleFeedback, setBpToggleFeedback] = useState("");
+  const [approvingSourceKey, setApprovingSourceKey] = useState<string | null>(null);
+  const [approvalFeedback, setApprovalFeedback] = useState("");
   const [preview, setPreview] = useState<PreviewState>({
     loading: false,
     error: "",
@@ -285,6 +304,64 @@ export default function StudioQuestionBankPanel({
       setMetaFeedback("Lỗi kết nối khi lưu metadata.");
     } finally {
       setSavingMeta(false);
+    }
+  }
+
+  const activeBlueprintSources = useMemo(() => {
+    if (!data?.sources || !activeBlueprintEntry) return [];
+    const bp = activeBlueprintEntry.blueprint;
+    return data.sources.filter((src) => {
+      if (src.category !== bp.category || src.level !== bp.level) return false;
+      if (bp.category === "school") {
+        return src.grade === bp.grade && src.semester === bp.semester;
+      }
+      return true;
+    });
+  }, [data, activeBlueprintEntry]);
+
+  async function handleApproveSourceExam(sourceKey: string, approved: boolean) {
+    setApprovingSourceKey(sourceKey);
+    setApprovalFeedback("");
+    try {
+      const res = await fetch("/api/studio/question-bank/approve-exam", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sourceKey, approved }),
+      });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+      } | null;
+      if (!res.ok || !json?.ok) {
+        setApprovalFeedback(json?.error ?? "Không thể cập nhật duyệt đề nguồn.");
+        return;
+      }
+      setData((prev) =>
+        prev
+          ? {
+              ...prev,
+              sources: prev.sources?.map((src) =>
+                src.sourceKey === sourceKey
+                  ? {
+                      ...src,
+                      verifiedModuleCount: approved ? src.moduleCount : 0,
+                      verifiedQuestionCount: approved ? src.questionCount : 0,
+                      fullyApproved: approved && src.status === "published",
+                    }
+                  : src,
+              ),
+            }
+          : prev,
+      );
+      setApprovalFeedback(
+        approved
+          ? `Đã duyệt toàn bộ đề nguồn "${sourceKey}" cho SIMULACRUM.`
+          : `Đã hủy duyệt đề nguồn "${sourceKey}".`,
+      );
+    } catch {
+      setApprovalFeedback("Lỗi kết nối khi duyệt đề nguồn.");
+    } finally {
+      setApprovingSourceKey(null);
     }
   }
 
@@ -996,6 +1073,97 @@ export default function StudioQuestionBankPanel({
                 </tbody>
               </table>
             </div>
+
+            {activeBlueprintSources.length > 0 && (
+              <div className="space-y-2 border-t border-hub-border pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className={`${swissMonoClass} text-[10px] text-hub-muted`}>
+                    Duyệt nhanh cấp đề nguồn (Exam-Level Approval) ·{" "}
+                    {activeBlueprintSources.filter((s) => s.fullyApproved).length}/
+                    {activeBlueprintSources.length} đã duyệt
+                  </p>
+                  {approvalFeedback && (
+                    <span className="font-mono text-[11px] text-hub-accent">
+                      {approvalFeedback}
+                    </span>
+                  )}
+                </div>
+                <div className="max-h-56 overflow-y-auto border border-hub-border">
+                  <table className="w-full border-collapse text-left text-xs">
+                    <thead className="sticky top-0 bg-hub-surface">
+                      <tr>
+                        <th className={swissThClass}>Đề nguồn</th>
+                        <th className={swissThClass}>Xuất bản</th>
+                        <th className={swissThClass}>Đã duyệt</th>
+                        <th className={`${swissThClass} text-right`}>Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {activeBlueprintSources.map((src) => {
+                        const isDraft = src.status !== "published";
+                        const busy = approvingSourceKey === src.sourceKey;
+                        return (
+                          <tr key={src.sourceKey}>
+                            <td className={swissTdClass}>
+                              <span className="font-medium text-hub-text">
+                                {src.title}
+                              </span>
+                              <span className="ml-2 font-mono text-[10px] text-hub-muted">
+                                {src.examId}
+                              </span>
+                            </td>
+                            <td className={swissTdClass}>
+                              <span
+                                className={
+                                  isDraft ? swissTagWarnClass : swissTagSuccessClass
+                                }
+                              >
+                                {isDraft ? "Draft" : "Published"}
+                              </span>
+                            </td>
+                            <td className={`${swissTdClass} font-mono text-[11px] tabular-nums`}>
+                              {src.verifiedModuleCount}/{src.moduleCount} mod ·{" "}
+                              {src.verifiedQuestionCount}/{src.questionCount} câu
+                            </td>
+                            <td className={`${swissTdClass} text-right`}>
+                              {data.canEditMetadata ? (
+                                <button
+                                  type="button"
+                                  disabled={busy || isDraft || !data.supabaseConfigured}
+                                  onClick={() =>
+                                    void handleApproveSourceExam(
+                                      src.sourceKey,
+                                      !src.fullyApproved,
+                                    )
+                                  }
+                                  className={`h-7 border px-2 font-mono text-[10px] uppercase disabled:opacity-40 ${swissFocusRing} ${
+                                    src.fullyApproved
+                                      ? "border-hub-border bg-hub-bg text-hub-muted hover:text-hub-text"
+                                      : "border-emerald-400/60 bg-emerald-400/10 text-emerald-200 hover:bg-emerald-400/20"
+                                  }`}
+                                >
+                                  {busy
+                                    ? "..."
+                                    : isDraft
+                                      ? "Cần xuất bản"
+                                      : src.fullyApproved
+                                        ? "Hủy duyệt"
+                                        : "Duyệt đề"}
+                                </button>
+                              ) : (
+                                <span className="font-mono text-[10px] text-hub-muted">
+                                  {src.fullyApproved ? "Đã duyệt" : "Chưa duyệt"}
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
 
             {preview.error && (
               <div className="border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-300">

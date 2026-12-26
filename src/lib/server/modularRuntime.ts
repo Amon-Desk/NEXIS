@@ -48,7 +48,10 @@ import {
   type GeneratedExamSessionLock,
   type PersistenceOutcome,
 } from "@/lib/server/modularStore";
-import type { RankedAvailabilityResponse } from "@/lib/types/hub";
+import type {
+  RankedAvailabilityResponse,
+  ReadinessBlockingCode,
+} from "@/lib/types/hub";
 import type {
   CertificateLevelId,
   ExamData,
@@ -252,9 +255,10 @@ export async function evaluateRankedAvailability(
     return {
       available: false,
       state: "DISABLED",
+      blockingCode: "NO_BLUEPRINT",
       skillScope: effectiveSkillScope,
       supportedSkillScopes: [{ id: "full", label: SKILL_SCOPE_LABELS.full }],
-      reason: "Chưa có khung đề thi mô phỏng cho phạm vi này.",
+      reason: "Chưa cấu hình khung đề (Blueprint) SIMULACRUM cho phạm vi này.",
       scopeLabel,
       blueprint: null,
     };
@@ -270,6 +274,7 @@ export async function evaluateRankedAvailability(
     return {
       available: false,
       state: "INVALID_CONFIGURATION",
+      blockingCode: "INVALID_CONFIGURATION",
       skillScope: effectiveSkillScope,
       supportedSkillScopes,
       reason: `Phạm vi kỹ năng "${SKILL_SCOPE_LABELS[effectiveSkillScope]}" chưa được hỗ trợ cho khung đề này.`,
@@ -312,9 +317,10 @@ export async function evaluateRankedAvailability(
     return {
       available: false,
       state,
+      blockingCode: "ADMIN_DISABLED",
       skillScope: effectiveSkillScope,
       supportedSkillScopes,
-      reason: "Khung đề thi mô phỏng cho phạm vi này chưa được mở.",
+      reason: "Khung đề SIMULACRUM cho phạm vi này đang tắt ở cấp quản trị (enabled_for_generation = false).",
       scopeLabel,
       blueprint: blueprintSummary,
     };
@@ -324,6 +330,7 @@ export async function evaluateRankedAvailability(
     return {
       available: false,
       state,
+      blockingCode: "INVALID_CONFIGURATION",
       skillScope: effectiveSkillScope,
       supportedSkillScopes,
       reason: "Cấu hình khung đề thi mô phỏng không hợp lệ.",
@@ -334,14 +341,42 @@ export async function evaluateRankedAvailability(
   }
 
   if (state === "INSUFFICIENT_CONTENT") {
+    const publishedInScope = [...registry.sourceExams.values()].filter((entry) => {
+      if (scope.category === "school") {
+        return (
+          entry.exam.level === "school" &&
+          entry.exam.grade === scope.grade &&
+          entry.exam.semester === scope.semester
+        );
+      }
+      return entry.exam.level === scope.level;
+    }).length;
+
+    let blockingCode: ReadinessBlockingCode;
+    let reason: string;
+    if (!persistenceAvailable) {
+      blockingCode = "PERSISTENCE_UNAVAILABLE";
+      reason = "Hệ thống lưu trữ phiên thi tạm chưa sẵn sàng.";
+    } else if (publishedInScope === 0) {
+      blockingCode = "NO_PUBLISHED_SOURCES";
+      reason =
+        "Chưa có đề nguồn nào ở trạng thái đã xuất bản (published) trong phạm vi này.";
+    } else if (feasibility.feasible && !feasibility.verifiedPoolFeasible) {
+      blockingCode = "AWAITING_EXAM_APPROVAL";
+      reason = `Đã có ${publishedInScope} đề nguồn xuất bản đáp ứng khung đề nhưng chưa được curator duyệt cho SIMULACRUM.`;
+    } else {
+      blockingCode = "MISSING_BLUEPRINT_SLOTS";
+      reason =
+        "Nguồn đề đã xuất bản hiện chưa đáp ứng đủ các phần bắt buộc của khung đề.";
+    }
+
     return {
       available: false,
       state,
+      blockingCode,
       skillScope: effectiveSkillScope,
       supportedSkillScopes,
-      reason: !persistenceAvailable
-        ? "Hệ thống lưu trữ đề thi mô phỏng chưa sẵn sàng."
-        : "Ngân hàng câu hỏi đã xác minh chưa đủ để tổ hợp đề thi.",
+      reason,
       missingRequirements: feasibility.missingRequirements,
       scopeLabel,
       blueprint: blueprintSummary,

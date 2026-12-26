@@ -98,6 +98,45 @@ export async function GET() {
     feasibility: evaluateBlueprintFeasibility(bp, registry),
   }));
 
+  const sources = [...registry.sourceExams.entries()]
+    .map(([sourceKey, entry]) => {
+      const mods = registry.modules.filter(
+        (m) =>
+          m.source.level === entry.exam.level && m.source.examId === entry.exam.id,
+      );
+      const qs = registry.questions.filter(
+        (q) =>
+          q.source.level === entry.exam.level && q.source.examId === entry.exam.id,
+      );
+      const verifiedModuleCount = mods.filter(
+        (m) => m.auditStatus === "verified",
+      ).length;
+      const verifiedQuestionCount = qs.filter(
+        (q) => q.auditStatus === "verified",
+      ).length;
+      const status = entry.exam.status ?? "published";
+      return {
+        sourceKey,
+        examId: entry.exam.id,
+        level: entry.exam.level,
+        category: entry.exam.category ?? (entry.exam.level === "school" ? "school" : "certificate"),
+        grade: entry.exam.grade ?? null,
+        semester: entry.exam.semester ?? null,
+        title: entry.exam.title,
+        status,
+        moduleCount: mods.length,
+        verifiedModuleCount,
+        questionCount: qs.length,
+        verifiedQuestionCount,
+        fullyApproved:
+          status === "published" &&
+          mods.length > 0 &&
+          verifiedModuleCount === mods.length &&
+          verifiedQuestionCount === qs.length,
+      };
+    })
+    .sort((a, b) => a.sourceKey.localeCompare(b.sourceKey));
+
   return Response.json({
     canEditMetadata,
     supabaseConfigured: isSupabaseConfigured(),
@@ -106,6 +145,7 @@ export async function GET() {
     questions,
     modules,
     blueprints,
+    sources,
   });
 }
 

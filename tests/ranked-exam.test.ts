@@ -371,7 +371,14 @@ test("Blueprint availability gates disabled certificates and unverified pools cl
     level: "starters",
   });
   assert.equal(startersAvail.available, false);
-  assert.equal(startersAvail.blueprint, null);
+  assert.ok(startersAvail.blueprint);
+
+  const petAvail = await evaluateRankedAvailability({
+    category: "certificate",
+    level: "pet",
+  });
+  assert.equal(petAvail.available, false);
+  assert.equal(petAvail.blueprint, null);
 
   const registry = await loadQuestionBankRegistry();
   const g7Bp = findBlueprintForScope({
