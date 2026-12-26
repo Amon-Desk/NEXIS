@@ -6,7 +6,9 @@ import {
   swissMonoClass,
   swissPanelClass,
   swissTagAccentClass,
+  swissTagDangerClass,
   swissTagMutedClass,
+  swissTagSuccessClass,
 } from "@/components/ui/swissStyles";
 import { formatScore } from "@/lib/grading";
 import { examCode } from "@/lib/hubFormat";
@@ -221,6 +223,105 @@ export default function RankedResultScreen({
             </div>
           </div>
         )}
+
+        {isConfirmed &&
+          verifiedResult?.review &&
+          verifiedResult.review.length > 0 && (
+            <section className="space-y-6 pt-2">
+              <div className="flex items-center justify-between gap-3 border-b border-hub-border pb-3">
+                <h2 className="text-lg font-semibold tracking-tight text-hub-text">
+                  Xem lại bài làm
+                </h2>
+                <span className={swissTagMutedClass}>
+                  {verifiedResult.review.filter((item) => item.isCorrect).length}/
+                  {verifiedResult.review.length} câu đúng
+                </span>
+              </div>
+
+              {exam.parts.map((part) => {
+                const partItems = verifiedResult.review!.filter(
+                  (item) => item.partId === part.id,
+                );
+                if (partItems.length === 0) return null;
+                const partCorrect = partItems.filter(
+                  (item) => item.isCorrect,
+                ).length;
+
+                return (
+                  <div key={part.id} className="space-y-3">
+                    <div className="flex items-center justify-between gap-3 border-b border-hub-border pb-2">
+                      <h3
+                        className={`${swissMonoClass} text-xs font-semibold tracking-[0.14em] text-hub-accent`}
+                      >
+                        {part.title}
+                      </h3>
+                      <span
+                        className={
+                          partCorrect === partItems.length
+                            ? swissTagAccentClass
+                            : swissTagMutedClass
+                        }
+                      >
+                        {partCorrect}/{partItems.length} đúng
+                      </span>
+                    </div>
+
+                    <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                      {partItems.map((item) => (
+                        <li
+                          key={item.id}
+                          className={`${swissPanelClass} relative overflow-hidden p-4 pl-5 text-sm`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`absolute inset-y-0 left-0 w-[2px] ${
+                              item.isCorrect ? "bg-emerald-400" : "bg-rose-500"
+                            }`}
+                          />
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0 space-y-1">
+                              {item.partTitle && (
+                                <p
+                                  className={`${swissMonoClass} truncate text-[10px] tracking-[0.12em] text-hub-muted`}
+                                >
+                                  {item.partTitle}
+                                </p>
+                              )}
+                              <span className="block font-mono text-sm font-semibold text-hub-text">
+                                Câu {item.number}
+                              </span>
+                            </div>
+                            <span
+                              className={
+                                item.isCorrect
+                                  ? swissTagSuccessClass
+                                  : swissTagDangerClass
+                              }
+                            >
+                              {item.isCorrect ? "Đúng" : "Sai"}
+                            </span>
+                          </div>
+
+                          <div className="mt-3 text-xs text-hub-muted">
+                            <span>Trả lời của bạn: </span>
+                            {item.userAnswer.includes("\n") ? (
+                              <div className="mt-1.5 border border-hub-border bg-hub-bg p-2.5 text-sm leading-6 font-normal whitespace-pre-wrap break-words text-hub-text">
+                                {item.userAnswer}
+                              </div>
+                            ) : (
+                              <span className="text-sm font-medium whitespace-pre-wrap break-words text-hub-text">
+                                {item.userAnswer}
+                              </span>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </section>
+          )}
 
         <div className="flex flex-col gap-3 border-t border-hub-border pt-6 sm:flex-row">
           <SlideButton

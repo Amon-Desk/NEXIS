@@ -181,6 +181,38 @@ export default function ExamShell({ exam }: ExamShellProps) {
     setDurationSec(0);
   }
 
+  /**
+   * Starts a fresh Practice attempt of the exact same fixed exam immediately:
+   * resets timer, clears previous answers/flags/draft/submission state, and
+   * enters the active exam room on Part 1.
+   */
+  function retakePracticeExam() {
+    const now = Date.now();
+    const fullDurationSec = exam.durationMin * 60;
+    submittedRef.current = false;
+    submissionIdRef.current = null;
+    deadlineRef.current = now + fullDurationSec * 1000;
+    clearSavedDraft();
+    reset();
+    setActiveExam(exam);
+    setCompositionMode("fixed");
+    setStudentName("");
+    setClassName("");
+    setTeacherName("");
+    setMode("mock");
+    setTarget(null);
+    setAnswers({});
+    setRemainingSec(fullDurationSec);
+    setStartedAt(now);
+    setCurrentPartIndex(0);
+    setFlaggedQuestionIds([]);
+    setDurationSec(0);
+    setPhase("active");
+    if (typeof window !== "undefined") {
+      window.scrollTo(0, 0);
+    }
+  }
+
   function updateAnswer(questionId: string, value: UserAnswer) {
     setAnswers((prev) => ({ ...prev, [questionId]: value }));
   }
@@ -232,6 +264,7 @@ export default function ExamShell({ exam }: ExamShellProps) {
           submitMessage={submitMessage}
           onRetrySubmit={retry}
           onRestart={restartExam}
+          onRetakePractice={isPracticeMode ? retakePracticeExam : undefined}
         />
       ) : (
         <ActiveExamView

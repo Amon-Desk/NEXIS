@@ -12,7 +12,6 @@ import { isLongFormWritingQuestion } from "@/lib/partLayout";
 import { studentText } from "@/lib/questionText";
 import MediaImage from "@/components/ui/MediaImage";
 import { swissMonoClass, swissTagAccentClass } from "@/components/ui/swissStyles";
-import { recordWrongQuestion } from "@/lib/wrongAnswers";
 import type { Question, UserAnswer } from "@/types/exam";
 import { useOptionalExamSession } from "./ExamSessionContext";
 import ImageColorDropInput from "./ImageColorDropInput";
@@ -63,10 +62,10 @@ export default function QuestionCard({
   const stringValue = typeof value === "string" ? value : "";
   const answered = isAnswerFilled(value);
   const flagged = session ? session.flaggedQuestionIds.includes(question.id) : false;
-  const instantCheckEnabled =
-    allowInstantCheck !== undefined
-      ? allowInstantCheck
-      : Boolean(session?.isPracticeMode);
+  // Instant feedback is strictly prohibited during any active examination
+  // (Practice Mode and Ranked/Test Mode). It is allowed only in standalone
+  // post-examination Wrong Answer Review where no ExamSessionProvider exists.
+  const instantCheckEnabled = !session && Boolean(allowInstantCheck);
   const numberLabel = `Question ${formatLocalNumber(ordinal, questionPointCount(question))}`;
   const surfaceClass = flush
     ? "space-y-3"
@@ -149,17 +148,14 @@ export default function QuestionCard({
         />
       )}
 
-      <QuestionInstantCheck
-        question={question}
-        value={value}
-        enabled={instantCheckEnabled}
-        onResult={(correct) => {
-          if (!correct && session) {
-            recordWrongQuestion(session.exam, question);
-          }
-          onInstantResult?.(correct);
-        }}
-      />
+      {instantCheckEnabled && (
+        <QuestionInstantCheck
+          question={question}
+          value={value}
+          enabled={instantCheckEnabled}
+          onResult={onInstantResult}
+        />
+      )}
     </article>
   );
 }

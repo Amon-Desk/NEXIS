@@ -18,21 +18,39 @@ interface ReviewAnswerCardProps {
   item: QuestionReview;
   /** Renders the question's own picture inline as a compact thumbnail. */
   showImage?: boolean;
+  /** Shows expected answers immediately without the 3-click reveal gate (Practice Mode). */
+  revealImmediately?: boolean;
+  /** Displays verified explanations on incorrect answers when source content provides them (Practice Mode only). */
+  showExplanation?: boolean;
 }
 
 /**
- * One card in the "Xem lại đáp án" grid. Correct items show the answer key
- * right away; wrong or unanswered items keep it masked until the card has been
- * clicked three times, so the student can retry before seeing the key.
+ * One card in the "Xem lại đáp án" grid. In Practice Mode, expected answers,
+ * accepted alternatives, and verified explanations for incorrect answers are
+ * shown directly after submission.
  */
 export default function ReviewAnswerCard({
   item,
   showImage = false,
+  revealImmediately = false,
+  showExplanation = false,
 }: ReviewAnswerCardProps) {
   const [clicks, setClicks] = useState(0);
-  const revealed = item.isCorrect || clicks >= REVEAL_CLICKS;
+  const revealed = revealImmediately || item.isCorrect || clicks >= REVEAL_CLICKS;
   const clicksLeft = REVEAL_CLICKS - clicks;
   const hasThumb = showImage && Boolean(item.imagePath);
+  const hasAlternatives =
+    Array.isArray(item.acceptedAnswers) && item.acceptedAnswers.length > 1;
+  const primaryAnswer = hasAlternatives
+    ? item.acceptedAnswers![0]
+    : item.correctAnswer;
+  const alternativeAnswers = hasAlternatives
+    ? item.acceptedAnswers!.slice(1)
+    : [];
+  const explanationText =
+    showExplanation && !item.isCorrect && item.explanation
+      ? item.explanation
+      : null;
 
   function handleReveal() {
     if (revealed) return;
@@ -103,12 +121,30 @@ export default function ReviewAnswerCard({
           </div>
 
           {revealed ? (
-            <p className="mt-1 text-xs text-hub-muted">
-              Đáp án đúng:{" "}
-              <span className="text-sm font-medium text-hub-accent">
-                {item.correctAnswer}
-              </span>
-            </p>
+            <div className="mt-1 space-y-1">
+              <p className="text-xs text-hub-muted">
+                Đáp án đúng:{" "}
+                <span className="text-sm font-medium text-hub-accent">
+                  {primaryAnswer}
+                </span>
+              </p>
+              {alternativeAnswers.length > 0 && (
+                <p className="text-xs text-hub-muted">
+                  Đáp án chấp nhận khác:{" "}
+                  <span className="font-medium text-hub-text">
+                    {alternativeAnswers.join(" · ")}
+                  </span>
+                </p>
+              )}
+              {explanationText && (
+                <p className="mt-2 border-t border-hub-border/70 pt-2 text-xs leading-relaxed text-hub-text">
+                  <span className="font-mono text-[11px] text-hub-muted">
+                    Giải thích:{" "}
+                  </span>
+                  {explanationText}
+                </p>
+              )}
+            </div>
           ) : (
             <button
               type="button"

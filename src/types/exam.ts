@@ -92,7 +92,7 @@ interface QuestionBase {
   zoomable?: boolean;
   /** Defaults to 1 when omitted. */
   points?: number;
-  /** Optional validated explanation shown only after checking in Practice Mode or post-submit. */
+  /** Optional validated explanation shown only in post-submit Practice review or Wrong Answer Review. */
   explanation?: string;
   /** Optional custom config read by row widgets; wins over `part.ui` keys. */
   ui?: Record<string, unknown>;

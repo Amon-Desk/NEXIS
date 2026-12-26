@@ -12,7 +12,7 @@ import type { Question, UserAnswer } from "@/types/exam";
 interface QuestionInstantCheckProps {
   question: Question;
   value: UserAnswer | undefined;
-  /** Strictly true only in anonymous Practice Mode or local Wrong Answer Review. */
+  /** Strictly true only in standalone post-exam Wrong Answer Review. */
   enabled: boolean;
   onResult?: (correct: boolean) => void;
   onRetry?: () => void;
@@ -20,8 +20,8 @@ interface QuestionInstantCheckProps {
 }
 
 /**
- * Practice-only immediate answer check control.
- * Never renders when `enabled` is false (e.g. Test Mode).
+ * Post-exam Wrong Answer Review immediate check control.
+ * Never rendered during an active exam (Practice Mode or Test/Ranked Mode).
  */
 export default function QuestionInstantCheck({
   question,

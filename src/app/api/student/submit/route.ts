@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { gradeExam } from "@/lib/grading";
+import { buildRankedAnswerReview } from "@/lib/review";
 import {
   verifyRankedSessionToken,
   verifySubmissionToken,
@@ -176,6 +177,7 @@ interface ExistingRankedRow {
   submitted_at: string;
   blueprint_id: string | null;
   blueprint_version: number | null;
+  answers_json: unknown;
 }
 
 async function handleRankedSubmission(
@@ -229,7 +231,7 @@ async function handleRankedSubmission(
   // existing authoritative result and can never alter the official score.
   const existingRows = await supabaseRequest<ExistingRankedRow[]>({
     method: "GET",
-    path: `exam_results?select=id,score,total_questions,percentage,duration_seconds,submitted_at,blueprint_id,blueprint_version&generated_exam_id=eq.${encodeURIComponent(token.generatedId)}&is_ranked=eq.true&limit=1`,
+    path: `exam_results?select=id,score,total_questions,percentage,duration_seconds,submitted_at,blueprint_id,blueprint_version,answers_json&generated_exam_id=eq.${encodeURIComponent(token.generatedId)}&is_ranked=eq.true&limit=1`,
   });
   const existing = existingRows?.[0];
   if (existing) {
@@ -241,6 +243,8 @@ async function handleRankedSubmission(
         : total > 0
           ? Math.round((score / total) * 10000) / 100
           : 0;
+    const storedAnswers = (asPlainObject(existing.answers_json) ??
+      {}) as UserAnswersMap;
     const verifiedResult: VerifiedRankedResult = {
       generatedId: token.generatedId,
       blueprintId: existing.blueprint_id ?? record.blueprint_id,
@@ -251,6 +255,7 @@ async function handleRankedSubmission(
       durationSec: Number(existing.duration_seconds) || 0,
       submittedAt: existing.submitted_at,
       rankedEligible: true,
+      review: buildRankedAnswerReview(record.resolved_exam, storedAnswers),
     };
     const webhookUrl = teacher.sheets_webhook_url?.trim() ?? "";
     const resp: SubmitResponse = {
@@ -339,6 +344,7 @@ async function handleRankedSubmission(
     durationSec: elapsedSec,
     submittedAt,
     rankedEligible: true,
+    review: buildRankedAnswerReview(record.resolved_exam, answers),
   };
 
   const sheetFields: SubmissionFields = {

@@ -22,10 +22,28 @@ export interface QuestionReview {
   userAnswer: string;
   /** The grading key rendered as readable text. */
   correctAnswer: string;
+  /** Accepted answer alternatives when multiple valid answers exist. */
+  acceptedAnswers?: string[];
+  /** Verified source explanation; undefined when source content provides none. */
+  explanation?: string;
   /** Per-question picture shown inline as a thumbnail when not a shared page. */
   imagePath?: string;
   imageSize?: ImageSize;
   zoomable?: boolean;
+}
+
+/**
+ * Post-submission review item for Ranked Test Mode.
+ * Strictly omits correct answers, accepted alternatives, and explanations
+ * per the ranked examination review policy.
+ */
+export interface RankedQuestionReview {
+  id: string;
+  number: number;
+  partId?: string;
+  partTitle?: string;
+  isCorrect: boolean;
+  userAnswer: string;
 }
 
 const NOT_ANSWERED = "Chưa trả lời";
@@ -130,6 +148,13 @@ export interface AnswerReviewOptions {
   showZoneNotes?: boolean;
 }
 
+/** Returns a trimmed verified explanation only when source content provides one. */
+function verifiedExplanation(question: Question): string | undefined {
+  if (typeof question.explanation !== "string") return undefined;
+  const trimmed = question.explanation.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
 /** Builds a per-question review of the student's answers for the result screen. */
 export function buildAnswerReview(
   exam: ExamData,
@@ -141,12 +166,14 @@ export function buildAnswerReview(
   for (const part of exam.parts) {
     for (const question of part.questions) {
       const answer = answers[question.id];
+      const explanation = verifiedExplanation(question);
       if (question.type === "image_pin_matching") {
         review.push(
           ...buildPinReview(question, answer).map((item) => ({
             ...item,
             partId: part.id,
             partTitle: part.title,
+            ...(explanation ? { explanation } : {}),
           })),
         );
         continue;
@@ -157,10 +184,17 @@ export function buildAnswerReview(
             ...item,
             partId: part.id,
             partTitle: part.title,
+            ...(explanation ? { explanation } : {}),
           })),
         );
         continue;
       }
+      const acceptedAnswers =
+        question.type === "fill_blank"
+          ? question.acceptedAnswers
+              .map((entry) => entry.trim())
+              .filter((entry) => entry.length > 0)
+          : undefined;
       review.push({
         id: question.id,
         number: question.number,
@@ -169,6 +203,10 @@ export function buildAnswerReview(
         isCorrect: isQuestionCorrect(question, answer),
         userAnswer: describeUserAnswer(question, answer),
         correctAnswer: describeCorrectAnswer(question),
+        ...(acceptedAnswers && acceptedAnswers.length > 1
+          ? { acceptedAnswers }
+          : {}),
+        ...(explanation ? { explanation } : {}),
         imagePath: question.imagePath,
         imageSize: question.imageSize,
         zoomable: question.zoomable,
@@ -177,4 +215,23 @@ export function buildAnswerReview(
   }
 
   return review;
+}
+
+/**
+ * Builds a post-submission review for Ranked Test Mode from the authoritative
+ * exam on the server. Intentionally omits expected answers, accepted
+ * alternatives, and educational explanations per ranked review policy.
+ */
+export function buildRankedAnswerReview(
+  exam: ExamData,
+  answers: UserAnswersMap,
+): RankedQuestionReview[] {
+  return buildAnswerReview(exam, answers).map((item) => ({
+    id: item.id,
+    number: item.number,
+    ...(item.partId ? { partId: item.partId } : {}),
+    ...(item.partTitle ? { partTitle: item.partTitle } : {}),
+    isCorrect: item.isCorrect,
+    userAnswer: item.userAnswer,
+  }));
 }

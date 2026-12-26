@@ -11,7 +11,6 @@ import {
   type RowMedia,
 } from "@/lib/partLayout";
 import { studentText } from "@/lib/questionText";
-import { recordWrongQuestion } from "@/lib/wrongAnswers";
 import type {
   ExamPart,
   McqQuestion,
@@ -23,7 +22,6 @@ import { InlineCloze } from "./AnswerRows";
 import { BookSplitGroup, groupPageRows } from "./BookMedia";
 import { useOptionalExamSession } from "./ExamSessionContext";
 import QuestionFlagButton from "./QuestionFlagButton";
-import QuestionInstantCheck from "./QuestionInstantCheck";
 import { resolveRowWidget } from "./widgets/registry";
 
 /* -------------------------------------------------------------------------
@@ -232,7 +230,6 @@ export default function AnswerSheet({
     // Part-level widget config is the default; question-level keys win.
     const ui = part.ui || question.ui ? { ...part.ui, ...question.ui } : undefined;
     const flagged = session ? session.flaggedQuestionIds.includes(question.id) : false;
-    const canInstantCheck = Boolean(session?.isPracticeMode);
 
     return (
       <div
@@ -251,36 +248,20 @@ export default function AnswerSheet({
             ui={ui}
           />
         </ul>
-        {(session || canInstantCheck) && (
+        {session && (
           <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-2.5 sm:px-4">
-            {session ? (
-              <div className="flex items-center gap-1.5">
-                <QuestionFlagButton
-                  flagged={flagged}
-                  questionLabel={`Câu ${ordinal}`}
-                  onToggle={() => session.onToggleFlag(question.id)}
-                />
-                {flagged && (
-                  <span className="font-mono text-[10px] tracking-wider text-amber-300 uppercase">
-                    Đã đánh dấu
-                  </span>
-                )}
-              </div>
-            ) : (
-              <span />
-            )}
-
-            <QuestionInstantCheck
-              question={question}
-              value={answers[question.id]}
-              enabled={canInstantCheck}
-              compact
-              onResult={(correct) => {
-                if (!correct && session) {
-                  recordWrongQuestion(session.exam, question);
-                }
-              }}
-            />
+            <div className="flex items-center gap-1.5">
+              <QuestionFlagButton
+                flagged={flagged}
+                questionLabel={`Câu ${ordinal}`}
+                onToggle={() => session.onToggleFlag(question.id)}
+              />
+              {flagged && (
+                <span className="font-mono text-[10px] tracking-wider text-amber-300 uppercase">
+                  Đã đánh dấu
+                </span>
+              )}
+            </div>
           </div>
         )}
       </div>

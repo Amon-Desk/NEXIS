@@ -18,6 +18,7 @@ import type { SubmitStatus } from "@/lib/submit";
 import { formatTime } from "@/lib/time";
 import type { ExamData, ExamMode, UserAnswersMap } from "@/types/exam";
 import { BookPagePane } from "./BookMedia";
+import ResultRetakeSlide from "./ResultRetakeSlide";
 import ResultReturnSlide from "./ResultReturnSlide";
 import ReviewAnswerCard from "./ReviewAnswerCard";
 
@@ -34,6 +35,8 @@ interface ResultScreenProps {
   submitMessage: string | null;
   onRetrySubmit: () => void;
   onRestart: () => void;
+  /** Present only for Practice Mode: starts a fresh Practice attempt immediately. */
+  onRetakePractice?: () => void;
 }
 
 const STATUS_STYLES: Record<SubmitStatus, string> = {
@@ -77,7 +80,9 @@ export default function ResultScreen({
   submitMessage,
   onRetrySubmit,
   onRestart,
+  onRetakePractice,
 }: ResultScreenProps) {
+  const isPractice = mode === "mock";
   const grade = gradeExam(exam, answers);
   const review = SHOW_CORRECT_ANSWERS ? buildAnswerReview(exam, answers) : [];
 
@@ -109,12 +114,17 @@ export default function ResultScreen({
   return (
     <div className="exam-shell flex flex-1 flex-col">
       <header className="sticky top-0 z-20 border-b border-hub-border bg-hub-bg">
-        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <p
-            className={`${swissMonoClass} text-[12px] tracking-[0.2em] text-hub-text`}
-          >
-            NEXIS <span className="text-hub-accent">{"//"}</span> KẾT QUẢ
-          </p>
+        <div className="mx-auto flex min-h-14 w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:flex-nowrap sm:px-6 sm:py-0">
+          <div className="flex flex-wrap items-center gap-3">
+            <p
+              className={`${swissMonoClass} text-[12px] tracking-[0.2em] text-hub-text`}
+            >
+              NEXIS <span className="text-hub-accent">{"//"}</span> KẾT QUẢ
+            </p>
+            {isPractice && onRetakePractice && (
+              <ResultRetakeSlide onRetake={onRetakePractice} />
+            )}
+          </div>
           <ResultReturnSlide />
         </div>
       </header>
@@ -315,6 +325,8 @@ export default function ResultScreen({
                           <ReviewAnswerCard
                             key={item.id}
                             item={item}
+                            revealImmediately={isPractice}
+                            showExplanation={isPractice}
                             showImage={Boolean(
                               item.imagePath &&
                                 !partImageSet.has(item.imagePath),
@@ -329,6 +341,8 @@ export default function ResultScreen({
                         <ReviewAnswerCard
                           key={item.id}
                           item={item}
+                          revealImmediately={isPractice}
+                          showExplanation={isPractice}
                           showImage={Boolean(item.imagePath)}
                         />
                       ))}

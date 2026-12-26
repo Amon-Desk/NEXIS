@@ -1,3 +1,4 @@
+import type { RankedQuestionReview } from "@/lib/review";
 import type {
   CertificateLevelId,
   ExamCategory,
@@ -124,6 +125,8 @@ export interface VerifiedRankedResult {
   durationSec: number;
   submittedAt: string;
   rankedEligible: boolean;
+  /** Policy-filtered per-question review (student response + correct/incorrect status only). */
+  review?: RankedQuestionReview[];
 }
 
 /** Response of `POST /api/student/submit`. */
