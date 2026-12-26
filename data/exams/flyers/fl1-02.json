@@ -140,7 +140,7 @@
       "id": "l-p3",
       "title": "Listening - Part 3",
       "instruction": "Listen and write a letter in each box.",
-      "layout": "question_list",
+      "layout": "split_media_left",
       "questions": [
         {
           "id": "l-p3-q1",
@@ -150,43 +150,35 @@
           "options": [
             {
               "id": "a",
-              "text": "A",
-              "imagePath": "flyers/fl1-02/l-p3/a.jpg"
+              "text": "A"
             },
             {
               "id": "b",
-              "text": "B",
-              "imagePath": "flyers/fl1-02/l-p3/b.jpg"
+              "text": "B"
             },
             {
               "id": "c",
-              "text": "C",
-              "imagePath": "flyers/fl1-02/l-p3/c.jpg"
+              "text": "C"
             },
             {
               "id": "d",
-              "text": "D",
-              "imagePath": "flyers/fl1-02/l-p3/d.jpg"
+              "text": "D"
             },
             {
               "id": "e",
-              "text": "E",
-              "imagePath": "flyers/fl1-02/l-p3/e.jpg"
+              "text": "E"
             },
             {
               "id": "f",
-              "text": "F",
-              "imagePath": "flyers/fl1-02/l-p3/f.jpg"
+              "text": "F"
             },
             {
               "id": "g",
-              "text": "G",
-              "imagePath": "flyers/fl1-02/l-p3/g.jpg"
+              "text": "G"
             },
             {
               "id": "h",
-              "text": "H",
-              "imagePath": "flyers/fl1-02/l-p3/h.jpg"
+              "text": "H"
             }
           ],
           "answer": "h"
@@ -199,43 +191,35 @@
           "options": [
             {
               "id": "a",
-              "text": "A",
-              "imagePath": "flyers/fl1-02/l-p3/a.jpg"
+              "text": "A"
             },
             {
               "id": "b",
-              "text": "B",
-              "imagePath": "flyers/fl1-02/l-p3/b.jpg"
+              "text": "B"
             },
             {
               "id": "c",
-              "text": "C",
-              "imagePath": "flyers/fl1-02/l-p3/c.jpg"
+              "text": "C"
             },
             {
               "id": "d",
-              "text": "D",
-              "imagePath": "flyers/fl1-02/l-p3/d.jpg"
+              "text": "D"
             },
             {
               "id": "e",
-              "text": "E",
-              "imagePath": "flyers/fl1-02/l-p3/e.jpg"
+              "text": "E"
             },
             {
               "id": "f",
-              "text": "F",
-              "imagePath": "flyers/fl1-02/l-p3/f.jpg"
+              "text": "F"
             },
             {
               "id": "g",
-              "text": "G",
-              "imagePath": "flyers/fl1-02/l-p3/g.jpg"
+              "text": "G"
             },
             {
               "id": "h",
-              "text": "H",
-              "imagePath": "flyers/fl1-02/l-p3/h.jpg"
+              "text": "H"
             }
           ],
           "answer": "g"
@@ -248,43 +232,35 @@
           "options": [
             {
               "id": "a",
-              "text": "A",
-              "imagePath": "flyers/fl1-02/l-p3/a.jpg"
+              "text": "A"
             },
             {
               "id": "b",
-              "text": "B",
-              "imagePath": "flyers/fl1-02/l-p3/b.jpg"
+              "text": "B"
             },
             {
               "id": "c",
-              "text": "C",
-              "imagePath": "flyers/fl1-02/l-p3/c.jpg"
+              "text": "C"
             },
             {
               "id": "d",
-              "text": "D",
-              "imagePath": "flyers/fl1-02/l-p3/d.jpg"
+              "text": "D"
             },
             {
               "id": "e",
-              "text": "E",
-              "imagePath": "flyers/fl1-02/l-p3/e.jpg"
+              "text": "E"
             },
             {
               "id": "f",
-              "text": "F",
-              "imagePath": "flyers/fl1-02/l-p3/f.jpg"
+              "text": "F"
             },
             {
               "id": "g",
-              "text": "G",
-              "imagePath": "flyers/fl1-02/l-p3/g.jpg"
+              "text": "G"
             },
             {
               "id": "h",
-              "text": "H",
-              "imagePath": "flyers/fl1-02/l-p3/h.jpg"
+              "text": "H"
             }
           ],
           "answer": "a"
@@ -297,43 +273,35 @@
           "options": [
             {
               "id": "a",
-              "text": "A",
-              "imagePath": "flyers/fl1-02/l-p3/a.jpg"
+              "text": "A"
             },
             {
               "id": "b",
-              "text": "B",
-              "imagePath": "flyers/fl1-02/l-p3/b.jpg"
+              "text": "B"
             },
             {
               "id": "c",
-              "text": "C",
-              "imagePath": "flyers/fl1-02/l-p3/c.jpg"
+              "text": "C"
             },
             {
               "id": "d",
-              "text": "D",
-              "imagePath": "flyers/fl1-02/l-p3/d.jpg"
+              "text": "D"
             },
             {
               "id": "e",
-              "text": "E",
-              "imagePath": "flyers/fl1-02/l-p3/e.jpg"
+              "text": "E"
             },
             {
               "id": "f",
-              "text": "F",
-              "imagePath": "flyers/fl1-02/l-p3/f.jpg"
+              "text": "F"
             },
             {
               "id": "g",
-              "text": "G",
-              "imagePath": "flyers/fl1-02/l-p3/g.jpg"
+              "text": "G"
             },
             {
               "id": "h",
-              "text": "H",
-              "imagePath": "flyers/fl1-02/l-p3/h.jpg"
+              "text": "H"
             }
           ],
           "answer": "c"
@@ -346,54 +314,52 @@
           "options": [
             {
               "id": "a",
-              "text": "A",
-              "imagePath": "flyers/fl1-02/l-p3/a.jpg"
+              "text": "A"
             },
             {
               "id": "b",
-              "text": "B",
-              "imagePath": "flyers/fl1-02/l-p3/b.jpg"
+              "text": "B"
             },
             {
               "id": "c",
-              "text": "C",
-              "imagePath": "flyers/fl1-02/l-p3/c.jpg"
+              "text": "C"
             },
             {
               "id": "d",
-              "text": "D",
-              "imagePath": "flyers/fl1-02/l-p3/d.jpg"
+              "text": "D"
             },
             {
               "id": "e",
-              "text": "E",
-              "imagePath": "flyers/fl1-02/l-p3/e.jpg"
+              "text": "E"
             },
             {
               "id": "f",
-              "text": "F",
-              "imagePath": "flyers/fl1-02/l-p3/f.jpg"
+              "text": "F"
             },
             {
               "id": "g",
-              "text": "G",
-              "imagePath": "flyers/fl1-02/l-p3/g.jpg"
+              "text": "G"
             },
             {
               "id": "h",
-              "text": "H",
-              "imagePath": "flyers/fl1-02/l-p3/h.jpg"
+              "text": "H"
             }
           ],
           "answer": "d"
         }
-      ]
+      ],
+      "imagePath": "flyers/fl1-02/pages/l-p3.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 3529
+      },
+      "zoomable": true
     },
     {
       "id": "l-p4",
       "title": "Listening - Part 4",
       "instruction": "Listen and tick (✓) the box.",
-      "layout": "question_list",
+      "layout": "split_media_left",
       "optionStyle": "abc_horizontal",
       "questions": [
         {
@@ -404,18 +370,15 @@
           "options": [
             {
               "id": "a",
-              "text": "A",
-              "imagePath": "flyers/fl1-02/l-p4/q-1-a.jpg"
+              "text": "A"
             },
             {
               "id": "b",
-              "text": "B",
-              "imagePath": "flyers/fl1-02/l-p4/q-1-b.jpg"
+              "text": "B"
             },
             {
               "id": "c",
-              "text": "C",
-              "imagePath": "flyers/fl1-02/l-p4/q-1-c.jpg"
+              "text": "C"
             }
           ],
           "answer": "c"
@@ -428,18 +391,15 @@
           "options": [
             {
               "id": "a",
-              "text": "A",
-              "imagePath": "flyers/fl1-02/l-p4/q-2-a.jpg"
+              "text": "A"
             },
             {
               "id": "b",
-              "text": "B",
-              "imagePath": "flyers/fl1-02/l-p4/q-2-b.jpg"
+              "text": "B"
             },
             {
               "id": "c",
-              "text": "C",
-              "imagePath": "flyers/fl1-02/l-p4/q-2-c.jpg"
+              "text": "C"
             }
           ],
           "answer": "b"
@@ -452,18 +412,15 @@
           "options": [
             {
               "id": "a",
-              "text": "A",
-              "imagePath": "flyers/fl1-02/l-p4/q-3-a.jpg"
+              "text": "A"
             },
             {
               "id": "b",
-              "text": "B",
-              "imagePath": "flyers/fl1-02/l-p4/q-3-b.jpg"
+              "text": "B"
             },
             {
               "id": "c",
-              "text": "C",
-              "imagePath": "flyers/fl1-02/l-p4/q-3-c.jpg"
+              "text": "C"
             }
           ],
           "answer": "a"
@@ -476,18 +433,15 @@
           "options": [
             {
               "id": "a",
-              "text": "A",
-              "imagePath": "flyers/fl1-02/l-p4/q-4-a.jpg"
+              "text": "A"
             },
             {
               "id": "b",
-              "text": "B",
-              "imagePath": "flyers/fl1-02/l-p4/q-4-b.jpg"
+              "text": "B"
             },
             {
               "id": "c",
-              "text": "C",
-              "imagePath": "flyers/fl1-02/l-p4/q-4-c.jpg"
+              "text": "C"
             }
           ],
           "answer": "b"
@@ -500,23 +454,26 @@
           "options": [
             {
               "id": "a",
-              "text": "A",
-              "imagePath": "flyers/fl1-02/l-p4/q-5-a.jpg"
+              "text": "A"
             },
             {
               "id": "b",
-              "text": "B",
-              "imagePath": "flyers/fl1-02/l-p4/q-5-b.jpg"
+              "text": "B"
             },
             {
               "id": "c",
-              "text": "C",
-              "imagePath": "flyers/fl1-02/l-p4/q-5-c.jpg"
+              "text": "C"
             }
           ],
           "answer": "c"
         }
-      ]
+      ],
+      "imagePath": "flyers/fl1-02/pages/l-p4.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 3476
+      },
+      "zoomable": true
     },
     {
       "id": "l-p5",
@@ -637,7 +594,7 @@
       "id": "rw-p1",
       "title": "Reading & Writing - Part 1",
       "instruction": "Look and read. Choose the correct words and write them on the lines.",
-      "layout": "question_list",
+      "layout": "split_media_left",
       "questions": [
         {
           "id": "rw-p1-q1",
@@ -729,14 +686,20 @@
             "cheese"
           ]
         }
-      ]
+      ],
+      "imagePath": "flyers/fl1-02/pages/rw-p1.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 1745
+      },
+      "zoomable": true
     },
     {
       "id": "rw-p2",
       "title": "Reading & Writing - Part 2",
       "instruction": "Read the conversation and choose the best answer.",
       "layout": "split_media_left",
-      "imagePath": "flyers/fl1-02/rw-p2/scene.jpg",
+      "imagePath": "flyers/fl1-02/pages/rw-p2.jpg",
       "questions": [
         {
           "id": "rw-p2-q1",
@@ -943,14 +906,19 @@
           ],
           "answer": "c"
         }
-      ]
+      ],
+      "imageSize": {
+        "width": 1200,
+        "height": 3511
+      },
+      "zoomable": true
     },
     {
       "id": "rw-p3",
       "title": "Reading & Writing - Part 3",
       "instruction": "Read the story. Choose a word from the box.",
       "layout": "split_media_left",
-      "imagePath": "flyers/fl1-02/rw-p3/word-bank.jpg",
+      "imagePath": "flyers/fl1-02/pages/rw-p3.jpg",
       "questions": [
         {
           "id": "rw-p3-q1",
@@ -1006,13 +974,18 @@
             "David wants a winter swim"
           ]
         }
-      ]
+      ],
+      "imageSize": {
+        "width": 1200,
+        "height": 3500
+      },
+      "zoomable": true
     },
     {
       "id": "rw-p4",
       "title": "Reading & Writing - Part 4",
       "instruction": "Read the text. Choose the right words and write them on the lines.",
-      "layout": "question_list",
+      "layout": "split_media_left",
       "questions": [
         {
           "id": "rw-p4-q1",
@@ -1104,14 +1077,20 @@
             "where"
           ]
         }
-      ]
+      ],
+      "imagePath": "flyers/fl1-02/pages/rw-p4.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 3517
+      },
+      "zoomable": true
     },
     {
       "id": "rw-p5",
       "title": "Reading & Writing - Part 5",
       "instruction": "Look at the picture and read the story. Write some words to complete the sentences.",
       "layout": "split_media_left",
-      "imagePath": "flyers/fl1-02/rw-p5/scene.jpg",
+      "imagePath": "flyers/fl1-02/pages/rw-p5.jpg",
       "questions": [
         {
           "id": "rw-p5-q1",
@@ -1181,13 +1160,18 @@
             "cupboards and bed"
           ]
         }
-      ]
+      ],
+      "imageSize": {
+        "width": 1200,
+        "height": 3471
+      },
+      "zoomable": true
     },
     {
       "id": "rw-p6",
       "title": "Reading & Writing - Part 6",
       "instruction": "Read the diary and write the missing words. Write one word on each line.",
-      "layout": "question_list",
+      "layout": "split_media_left",
       "questions": [
         {
           "id": "rw-p6-q1",
@@ -1238,13 +1222,19 @@
             "bought"
           ]
         }
-      ]
+      ],
+      "imagePath": "flyers/fl1-02/pages/rw-p6.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 1746
+      },
+      "zoomable": true
     },
     {
       "id": "rw-p7",
       "title": "Reading & Writing - Part 7",
       "instruction": "Look at the three pictures. Write about this story.",
-      "layout": "paired_scenes",
+      "layout": "split_media_left",
       "questions": [
         {
           "id": "rw-p7-q1",
@@ -1252,12 +1242,19 @@
           "type": "fill_blank",
           "prompt": "Look at the three pictures. Write about this story. Write 20 or more words.",
           "sceneGroupId": "pic-1",
-          "imagePath": "flyers/fl1-02/rw-p7/pic-1.jpg",
           "acceptedAnswers": [
             "George woke up late and missed his school bus. His mother decided to take him to the station by taxi. Luckily, they arrived before the bus, and George could join his school trip."
           ]
         }
-      ]
+      ],
+      "imagePath": "flyers/fl1-02/pages/rw-p7.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 1742
+      },
+      "zoomable": true
     }
-  ]
+  ],
+  "schemaVersion": 2,
+  "templateId": "flyers-2018"
 }

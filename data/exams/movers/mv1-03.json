@@ -142,7 +142,7 @@
       "id": "l-p3",
       "title": "Listening - Part 3",
       "instruction": "Listen and write a letter in each box.",
-      "layout": "question_list",
+      "layout": "split_media_left",
       "questions": [
         {
           "id": "l-p3-q1",
@@ -349,13 +349,19 @@
           ],
           "answer": "f"
         }
-      ]
+      ],
+      "imagePath": "movers/mv1-03/pages/l-p3.jpg",
+      "imageSize": {
+        "width": 1158,
+        "height": 3331
+      },
+      "zoomable": true
     },
     {
       "id": "l-p4",
       "title": "Listening - Part 4",
       "instruction": "Listen and tick (✓) the box.",
-      "layout": "question_list",
+      "layout": "split_media_left",
       "optionStyle": "abc_horizontal",
       "questions": [
         {
@@ -366,18 +372,15 @@
           "options": [
             {
               "id": "a",
-              "text": "A",
-              "imagePath": "movers/mv1-03/l-p4/q-1-a.jpg"
+              "text": "A"
             },
             {
               "id": "b",
-              "text": "B",
-              "imagePath": "movers/mv1-03/l-p4/q-1-b.jpg"
+              "text": "B"
             },
             {
               "id": "c",
-              "text": "C",
-              "imagePath": "movers/mv1-03/l-p4/q-1-c.jpg"
+              "text": "C"
             }
           ],
           "answer": "c"
@@ -390,18 +393,15 @@
           "options": [
             {
               "id": "a",
-              "text": "A",
-              "imagePath": "movers/mv1-03/l-p4/q-2-a.jpg"
+              "text": "A"
             },
             {
               "id": "b",
-              "text": "B",
-              "imagePath": "movers/mv1-03/l-p4/q-2-b.jpg"
+              "text": "B"
             },
             {
               "id": "c",
-              "text": "C",
-              "imagePath": "movers/mv1-03/l-p4/q-2-c.jpg"
+              "text": "C"
             }
           ],
           "answer": "a"
@@ -414,18 +414,15 @@
           "options": [
             {
               "id": "a",
-              "text": "A",
-              "imagePath": "movers/mv1-03/l-p4/q-3-a.jpg"
+              "text": "A"
             },
             {
               "id": "b",
-              "text": "B",
-              "imagePath": "movers/mv1-03/l-p4/q-3-b.jpg"
+              "text": "B"
             },
             {
               "id": "c",
-              "text": "C",
-              "imagePath": "movers/mv1-03/l-p4/q-3-c.jpg"
+              "text": "C"
             }
           ],
           "answer": "a"
@@ -438,18 +435,15 @@
           "options": [
             {
               "id": "a",
-              "text": "A",
-              "imagePath": "movers/mv1-03/l-p4/q-4-a.jpg"
+              "text": "A"
             },
             {
               "id": "b",
-              "text": "B",
-              "imagePath": "movers/mv1-03/l-p4/q-4-b.jpg"
+              "text": "B"
             },
             {
               "id": "c",
-              "text": "C",
-              "imagePath": "movers/mv1-03/l-p4/q-4-c.jpg"
+              "text": "C"
             }
           ],
           "answer": "c"
@@ -462,23 +456,26 @@
           "options": [
             {
               "id": "a",
-              "text": "A",
-              "imagePath": "movers/mv1-03/l-p4/q-5-a.jpg"
+              "text": "A"
             },
             {
               "id": "b",
-              "text": "B",
-              "imagePath": "movers/mv1-03/l-p4/q-5-b.jpg"
+              "text": "B"
             },
             {
               "id": "c",
-              "text": "C",
-              "imagePath": "movers/mv1-03/l-p4/q-5-c.jpg"
+              "text": "C"
             }
           ],
           "answer": "b"
         }
-      ]
+      ],
+      "imagePath": "movers/mv1-03/pages/l-p4.jpg",
+      "imageSize": {
+        "width": 1140,
+        "height": 3324
+      },
+      "zoomable": true
     },
     {
       "id": "l-p5",
@@ -599,7 +596,7 @@
       "id": "rw-p1",
       "title": "Reading & Writing - Part 1",
       "instruction": "Choose the correct words and write them on the lines.",
-      "layout": "question_list",
+      "layout": "split_media_left",
       "questions": [
         {
           "id": "rw-p1-q1",
@@ -646,13 +643,19 @@
             "a city"
           ]
         }
-      ]
+      ],
+      "imagePath": "movers/mv1-03/pages/rw-p1.jpg",
+      "imageSize": {
+        "width": 1153,
+        "height": 3288
+      },
+      "zoomable": true
     },
     {
       "id": "rw-p2",
       "title": "Reading & Writing - Part 2",
       "instruction": "Read the text and choose the best answer.",
-      "layout": "question_list",
+      "layout": "split_media_left",
       "questions": [
         {
           "id": "rw-p2-q1",
@@ -780,13 +783,19 @@
           ],
           "answer": "c"
         }
-      ]
+      ],
+      "imagePath": "movers/mv1-03/pages/rw-p2.jpg",
+      "imageSize": {
+        "width": 1145,
+        "height": 3329
+      },
+      "zoomable": true
     },
     {
       "id": "rw-p3",
       "title": "Reading & Writing - Part 3",
       "instruction": "Read the story. Choose a word from the box.",
-      "layout": "question_list",
+      "layout": "split_media_left",
       "questions": [
         {
           "id": "rw-p3-q1",
@@ -842,13 +851,19 @@
             "The sisters' game"
           ]
         }
-      ]
+      ],
+      "imagePath": "movers/mv1-03/pages/rw-p3.jpg",
+      "imageSize": {
+        "width": 1187,
+        "height": 3407
+      },
+      "zoomable": true
     },
     {
       "id": "rw-p4",
       "title": "Reading & Writing - Part 4",
       "instruction": "Read the text. Choose the right words.",
-      "layout": "question_list",
+      "layout": "split_media_left",
       "questions": [
         {
           "id": "rw-p4-q1",
@@ -895,20 +910,25 @@
             "know"
           ]
         }
-      ]
+      ],
+      "imagePath": "movers/mv1-03/pages/rw-p4.jpg",
+      "imageSize": {
+        "width": 1158,
+        "height": 3333
+      },
+      "zoomable": true
     },
     {
       "id": "rw-p5",
       "title": "Reading & Writing - Part 5",
       "instruction": "Look at the pictures and read the story. Write words to complete the sentences.",
-      "layout": "paired_scenes",
+      "layout": "split_media_left",
       "questions": [
         {
           "id": "rw-p5-q1",
           "number": 1,
           "type": "fill_blank",
           "prompt": "Question 1",
-          "sceneGroupId": "scene-1",
           "acceptedAnswers": [
             "homework",
             "photography"
@@ -919,7 +939,6 @@
           "number": 2,
           "type": "fill_blank",
           "prompt": "Question 2",
-          "sceneGroupId": "scene-1",
           "acceptedAnswers": [
             "funny",
             "a funny photo"
@@ -930,8 +949,6 @@
           "number": 3,
           "type": "fill_blank",
           "prompt": "Question 3",
-          "sceneGroupId": "scene-2",
-          "imagePath": "movers/mv1-03/rw-p5/scene-2.jpg",
           "acceptedAnswers": [
             "family",
             "his family"
@@ -942,8 +959,6 @@
           "number": 4,
           "type": "fill_blank",
           "prompt": "Question 4",
-          "sceneGroupId": "scene-2",
-          "imagePath": "movers/mv1-03/rw-p5/scene-2.jpg",
           "acceptedAnswers": [
             "bag",
             "beach bag"
@@ -954,8 +969,6 @@
           "number": 5,
           "type": "fill_blank",
           "prompt": "Question 5",
-          "sceneGroupId": "scene-3",
-          "imagePath": "movers/mv1-03/rw-p5/scene-3.jpg",
           "acceptedAnswers": [
             "clouds",
             "grey clouds",
@@ -968,8 +981,6 @@
           "number": 6,
           "type": "fill_blank",
           "prompt": "Question 6",
-          "sceneGroupId": "scene-3",
-          "imagePath": "movers/mv1-03/rw-p5/scene-3.jpg",
           "acceptedAnswers": [
             "under the blanket",
             "under a blanket"
@@ -980,20 +991,24 @@
           "number": 7,
           "type": "fill_blank",
           "prompt": "Question 7",
-          "sceneGroupId": "scene-3",
-          "imagePath": "movers/mv1-03/rw-p5/scene-3.jpg",
           "acceptedAnswers": [
             "phone"
           ]
         }
-      ]
+      ],
+      "imagePath": "movers/mv1-03/pages/rw-p5.jpg",
+      "imageSize": {
+        "width": 1166,
+        "height": 5027
+      },
+      "zoomable": true
     },
     {
       "id": "rw-p6",
       "title": "Reading & Writing - Part 6",
       "instruction": "Look and read and write.",
       "layout": "split_media_left",
-      "imagePath": "movers/mv1-03/rw-p6/scene.jpg",
+      "imagePath": "movers/mv1-03/pages/rw-p6.jpg",
       "questions": [
         {
           "id": "rw-p6-q1",
@@ -1053,7 +1068,14 @@
             "The children are sitting at their desks."
           ]
         }
-      ]
+      ],
+      "imageSize": {
+        "width": 1139,
+        "height": 3339
+      },
+      "zoomable": true
     }
-  ]
+  ],
+  "schemaVersion": 2,
+  "templateId": "movers-2018"
 }
