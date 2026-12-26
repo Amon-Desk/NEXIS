@@ -136,7 +136,15 @@ export default function StudioSubmissionDetail({
             </span>
             <span className="min-w-0 flex-1 text-hub-text">
               <span className="text-hub-muted">Đã trả lời: </span>
-              {item.userAnswer}
+              {item.userAnswer.includes("\n") ? (
+                <div className="mt-1.5 border border-hub-border bg-hub-surface p-2.5 text-sm leading-6 whitespace-pre-wrap break-words text-hub-text">
+                  {item.userAnswer}
+                </div>
+              ) : (
+                <span className="whitespace-pre-wrap break-words">
+                  {item.userAnswer}
+                </span>
+              )}
             </span>
             <span className="text-xs text-hub-muted">
               <span className="text-hub-muted/70">Đáp án: </span>

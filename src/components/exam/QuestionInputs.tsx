@@ -101,11 +101,28 @@ export function TrueFalseInput({
   );
 }
 
-/** Free-text input for fill-in-the-blank questions. */
+/** Free-text input for fill-in-the-blank or long-form writing questions. */
 export function FillBlankInput({
   value,
   onChange,
-}: QuestionInputProps<string>) {
+  multiline = false,
+}: QuestionInputProps<string> & { multiline?: boolean }) {
+  if (multiline) {
+    return (
+      <textarea
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        rows={8}
+        enterKeyHint="enter"
+        autoComplete="off"
+        autoCapitalize="sentences"
+        spellCheck={false}
+        aria-label="Bài viết"
+        placeholder="Nhập bài viết của bạn tại đây… (nhấn Enter để xuống dòng)"
+        className={`${inputClass} min-h-[200px] w-full resize-y px-3 py-2.5 text-[15px] leading-6 whitespace-pre-wrap break-words`}
+      />
+    );
+  }
   return (
     <ExamTextInput
       value={value}

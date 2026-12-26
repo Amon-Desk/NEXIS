@@ -106,6 +106,7 @@ export function useImageZoom({
   );
 
   function reset() {
+    anchorRef.current = null;
     commitView({ scale: MIN_SCALE, x: 0, y: 0 });
   }
 
@@ -177,6 +178,19 @@ export function useImageZoom({
     };
     viewport.addEventListener("wheel", handleWheel, { passive: false });
     return () => viewport.removeEventListener("wheel", handleWheel);
+  }, [commitView]);
+
+  useEffect(() => {
+    const handleViewportResize = () => {
+      anchorRef.current = null;
+      commitView(viewRef.current);
+    };
+    window.addEventListener("resize", handleViewportResize);
+    window.addEventListener("orientationchange", handleViewportResize);
+    return () => {
+      window.removeEventListener("resize", handleViewportResize);
+      window.removeEventListener("orientationchange", handleViewportResize);
+    };
   }, [commitView]);
 
   const zoomed = view.scale > MIN_SCALE + SCALE_EPSILON;

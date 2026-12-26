@@ -68,7 +68,8 @@ export type KnownOptionStyle =
   | "tick_cross_right"
   | "yes_no_toggle"
   | "unscramble_side"
-  | "inline_cloze";
+  | "inline_cloze"
+  | "long_form_writing";
 
 /**
  * Visual style of a question's answer choices. Known styles keep autocomplete;

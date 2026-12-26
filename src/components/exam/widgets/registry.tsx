@@ -17,6 +17,7 @@ import { isPinAnswerMap } from "@/lib/imageScoring";
 import { cleanStem } from "@/lib/questionText";
 import type { RowMedia } from "@/lib/partLayout";
 import type { OptionStyle, Question, UserAnswer } from "@/types/exam";
+import LongFormWritingRow from "./LongFormWritingRow";
 
 /**
  * Row Widget Registry
@@ -243,5 +244,6 @@ registerRowWidget("mcq:yes_no_toggle", YesNoWidget);
 registerRowWidget("mcq", McqChoiceWidget);
 registerRowWidget("true_false", TrueFalseWidget);
 registerRowWidget("fill_blank:unscramble_side", UnscrambleWidget);
+registerRowWidget("fill_blank:long_form_writing", LongFormWritingRow);
 registerRowWidget("fill_blank", FillBlankWidget);
 registerRowWidget("matching", MatchingWidget);

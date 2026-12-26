@@ -8,6 +8,7 @@ import {
   isPinAnswerMap,
   questionPointCount,
 } from "@/lib/imageScoring";
+import { isLongFormWritingQuestion } from "@/lib/partLayout";
 import { studentText } from "@/lib/questionText";
 import MediaImage from "@/components/ui/MediaImage";
 import { swissMonoClass, swissTagAccentClass } from "@/components/ui/swissStyles";
@@ -118,7 +119,11 @@ export default function QuestionCard({
         />
       )}
       {question.type === "fill_blank" && (
-        <FillBlankInput value={stringValue} onChange={onChange} />
+        <FillBlankInput
+          value={stringValue}
+          onChange={onChange}
+          multiline={isLongFormWritingQuestion(question)}
+        />
       )}
       {question.type === "matching" && (
         <MatchingInput

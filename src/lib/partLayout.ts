@@ -66,8 +66,55 @@ const CHOICE_STYLES: KnownOptionStyle[] = [
   "tick_cross_right",
   "yes_no_toggle",
 ];
-const GAP_STYLES: KnownOptionStyle[] = ["unscramble_side", "inline_cloze"];
+const GAP_STYLES: KnownOptionStyle[] = [
+  "unscramble_side",
+  "inline_cloze",
+  "long_form_writing",
+];
 const KNOWN_STYLES = new Set<string>([...CHOICE_STYLES, ...GAP_STYLES]);
+
+const MANUAL_GRADING_RE = /manual\s+(?:teacher\s+)?grading|teacher\s+review/i;
+const WRITING_PROMPT_RE =
+  /\b(?:writing\s+task|write\s+(?:at\s+least\s+\d+\s+words|an?\s+(?:email|essay|letter|story|article|report|review)|the\s+story|about\s+\d+\s+words)|\d+\s+words\s+or\s+more)\b/i;
+
+/**
+ * True when a `fill_blank` question is a long-form Writing task (IELTS Writing
+ * Task 1/2, KET email/story, Flyers story, or any manual-grading essay).
+ * Long-form writing tasks must use a multiline `<textarea enterKeyHint="enter">`
+ * instead of a single-line short-answer input with Next-field Enter navigation.
+ */
+export function isLongFormWritingQuestion(
+  question: Question,
+  part?: ExamPart,
+): boolean {
+  if (question.type !== "fill_blank") return false;
+  if (
+    question.optionStyle === "long_form_writing" ||
+    part?.optionStyle === "long_form_writing" ||
+    question.ui?.multiline === true ||
+    part?.ui?.multiline === true
+  ) {
+    return true;
+  }
+  if (
+    question.acceptedAnswers.some((accepted) =>
+      MANUAL_GRADING_RE.test(accepted),
+    )
+  ) {
+    return true;
+  }
+  if (WRITING_PROMPT_RE.test(question.prompt)) {
+    return true;
+  }
+  if (
+    part &&
+    (/^w-/i.test(part.id) || /\bwriting\b/i.test(part.title)) &&
+    WRITING_PROMPT_RE.test(part.instruction)
+  ) {
+    return true;
+  }
+  return false;
+}
 
 /** True when the style is one of the built-in styles above. */
 function isKnownStyle(style: string): style is KnownOptionStyle {
@@ -108,9 +155,13 @@ function isPictureStrip(question: McqQuestion): boolean {
   return question.options.length === 3 && Boolean(question.imagePath);
 }
 
-function inferredStyle(question: Question): KnownOptionStyle | undefined {
+function inferredStyle(
+  question: Question,
+  part?: ExamPart,
+): KnownOptionStyle | undefined {
   if (question.type === "true_false") return "yes_no_toggle";
   if (question.type === "fill_blank") {
+    if (isLongFormWritingQuestion(question, part)) return "long_form_writing";
     return scrambleTiles(question.prompt) ? "unscramble_side" : undefined;
   }
   if (question.type !== "mcq") return undefined;
@@ -138,7 +189,7 @@ export function resolveOptionStyle(
     if (supportsStyle(section, question)) return section;
   }
 
-  return inferredStyle(question);
+  return inferredStyle(question, part);
 }
 
 /** Groups numbered questions in first-appearance order by scene id / picture. */
@@ -187,8 +238,58 @@ export function resolvePartLayout(part: ExamPart): SectionLayout {
 }
 
 /**
- * Layouts that show a book page next to the answer sheet. Built-in book-first
- * layouts answer on their own; a custom layout opts in with
+ * True when the section renders a persistent two-pane layout (left/right on
+ * desktop & landscape, upper/lower on mobile portrait) with independent pane
+ * scrolling and no competing document-level scrollbar.
+ */
+export function isDualPaneLayout(
+  layout: SectionLayout,
+  part?: ExamPart,
+): boolean {
+  if (!part) return layout === "split_media_left";
+  if (layout === "split_media_left") {
+    return (
+      Boolean(part.imagePath) ||
+      Boolean(part.imagePaths && part.imagePaths.length > 0)
+    );
+  }
+  if (layout === "question_list") {
+    const hasPassage = Boolean(part.passage && part.passage.trim().length > 0);
+    const hasImageQuestions = part.questions.some(isImageQuestion);
+    return hasPassage && !hasImageQuestions;
+  }
+  return false;
+}
+
+/**
+ * Clamps a dual-pane split percentage while enforcing minimum pixel dimensions
+ * on both panes so neither pane can accidentally collapse on desktop or mobile.
+ */
+export function clampSplitRatio(
+  rawPct: number,
+  containerPx: number,
+  minPrimaryPx: number,
+  minSecondaryPx: number,
+  minPct = 22,
+  maxPct = 78,
+): number {
+  if (!Number.isFinite(rawPct)) return 50;
+  if (containerPx <= 0) {
+    return Math.min(maxPct, Math.max(minPct, rawPct));
+  }
+  const minFromPx = (minPrimaryPx / containerPx) * 100;
+  const maxFromPx = 100 - (minSecondaryPx / containerPx) * 100;
+  if (minFromPx >= maxFromPx) {
+    return 50;
+  }
+  const lower = Math.max(minPct, minFromPx);
+  const upper = Math.min(maxPct, maxFromPx);
+  return Math.min(upper, Math.max(lower, rawPct));
+}
+
+/**
+ * Layouts that show a book page or passage next to the answer sheet. Built-in
+ * book-first layouts answer on their own; a custom layout opts in with
  * `part.ui.bookFirst = true`.
  */
 export function isBookFirstLayout(
@@ -196,5 +297,6 @@ export function isBookFirstLayout(
   part?: ExamPart,
 ): boolean {
   if (layout === "split_media_left" || layout === "paired_scenes") return true;
+  if (isDualPaneLayout(layout, part)) return true;
   return part?.ui?.bookFirst === true;
 }

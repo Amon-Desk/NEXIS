@@ -150,10 +150,10 @@ export default function ImageZoomModal({
     const previousFocus =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     document.body.style.overflow = "hidden";
-    dialogRef.current?.focus();
+    dialogRef.current?.focus({ preventScroll: true });
     return () => {
       document.body.style.overflow = previousOverflow;
-      previousFocus?.focus();
+      previousFocus?.focus({ preventScroll: true });
     };
   }, []);
 
@@ -188,11 +188,14 @@ export default function ImageZoomModal({
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label={alt ? `Zoomed picture: ${alt}` : "Zoomed picture"}
+      aria-label={alt ? `Ảnh phóng to: ${alt}` : "Ảnh phóng to"}
       tabIndex={-1}
-      className="fixed inset-0 z-50 flex flex-col bg-hub-bg/95 outline-none backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex h-dvh w-full flex-col overflow-hidden bg-hub-bg/95 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] outline-none backdrop-blur-sm"
     >
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-hub-border bg-hub-bg px-3 py-2 sm:px-4">
+      <div
+        onPointerDown={(event) => event.stopPropagation()}
+        className="relative z-20 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-hub-border bg-hub-bg px-3 py-2 sm:px-4"
+      >
         <div className="flex min-w-0 items-center gap-2.5">
           <span
             className={`${swissMonoClass} rounded-[2px] border border-hub-accent/60 bg-hub-accent/10 px-2 py-1 text-xs font-semibold text-hub-accent`}
@@ -203,45 +206,45 @@ export default function ImageZoomModal({
             <span
               className={`${swissMonoClass} hidden rounded-[2px] border border-hub-border bg-hub-surface px-2 py-1 text-[10px] tracking-[0.12em] text-hub-muted sm:inline-flex`}
             >
-              Two-page spread · synced zoom
+              Hai trang · thu phóng đồng bộ
             </span>
           )}
           <span className="hidden truncate text-xs text-hub-muted md:inline">
-            Scroll or pinch to zoom · Drag to move
+            Cuộn hoặc chụm ngón để thu phóng · Kéo để di chuyển
           </span>
         </div>
 
         <div className="flex items-center gap-1.5">
           <ToolButton
-            label="Zoom out"
+            label="Thu nhỏ"
             disabled={!zoom.canZoomOut}
             onClick={zoom.zoomOut}
           >
             −
           </ToolButton>
           <ToolButton
-            label="Zoom in"
+            label="Phóng to"
             disabled={!zoom.canZoomIn}
             onClick={zoom.zoomIn}
           >
             +
           </ToolButton>
           <ToolButton
-            label="Reset zoom"
+            label="Đặt lại thu phóng"
             disabled={!zoom.canReset}
             onClick={zoom.reset}
           >
-            Reset
+            Đặt lại
           </ToolButton>
-          <ToolButton label="Close zoomed picture" onClick={onClose}>
-            Close
+          <ToolButton label="Đóng ảnh phóng to" onClick={onClose}>
+            Đóng
           </ToolButton>
         </div>
       </div>
 
       <div
         ref={viewportRef}
-        className="relative min-h-0 flex-1 touch-none overflow-hidden select-none"
+        className="relative z-10 min-h-0 flex-1 touch-none overflow-hidden overscroll-contain select-none"
         {...pointerHandlers}
       >
         <div

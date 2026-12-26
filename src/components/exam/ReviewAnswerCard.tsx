@@ -89,12 +89,18 @@ export default function ReviewAnswerCard({
             </span>
           </div>
 
-          <p className="mt-3 text-xs text-hub-muted">
-            Trả lời của bạn:{" "}
-            <span className="text-sm font-medium text-hub-text">
-              {item.userAnswer}
-            </span>
-          </p>
+          <div className="mt-3 text-xs text-hub-muted">
+            <span>Trả lời của bạn: </span>
+            {item.userAnswer.includes("\n") ? (
+              <div className="mt-1.5 border border-hub-border bg-hub-bg p-2.5 text-sm leading-6 font-normal whitespace-pre-wrap break-words text-hub-text">
+                {item.userAnswer}
+              </div>
+            ) : (
+              <span className="text-sm font-medium whitespace-pre-wrap break-words text-hub-text">
+                {item.userAnswer}
+              </span>
+            )}
+          </div>
 
           {revealed ? (
             <p className="mt-1 text-xs text-hub-muted">

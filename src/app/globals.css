@@ -154,11 +154,10 @@ body {
   margin-inline: auto;
 }
 
-/* Widen the exam container and let the body scroll as one surface when a
-   two-page spread is active, avoiding independent per-page scrollbars. */
+/* Widen the exam container when a two-page spread is active while keeping
+   dual-pane height locking intact for independent pane scrolling. */
 .exam-container:has([data-spread="true"]) {
   max-width: var(--exam-spread-max-width);
-  height: auto;
 }
 
 /* Two-page spread + compact answer panel: stacked on mobile/tablet, side by

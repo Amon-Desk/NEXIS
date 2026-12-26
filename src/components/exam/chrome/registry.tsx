@@ -7,6 +7,7 @@ import { useExamSession } from "@/components/exam/ExamSessionContext";
 import { examBodyClass } from "@/components/exam/PartContent";
 import { PartTabs } from "@/components/exam/PartNav";
 import QuestionNavigator from "@/components/exam/QuestionNavigator";
+import { isDualPaneLayout, resolvePartLayout } from "@/lib/partLayout";
 
 /**
  * Exam Chrome Registry
@@ -91,6 +92,7 @@ function DefaultExamChrome({ children, footer }: ExamChromeProps) {
     onRequestSubmit,
   } = useExamSession();
   const [navOpen, setNavOpen] = useState(false);
+  const dualPane = part ? isDualPaneLayout(resolvePartLayout(part), part) : false;
 
   return (
     <>
@@ -132,13 +134,22 @@ function DefaultExamChrome({ children, footer }: ExamChromeProps) {
         />
       )}
 
-      {/* Single scroll container: the chrome stays put while the part scrolls. */}
-      <div className={examBodyClass}>
+      {/* Dual-pane sections own independent pane scrolling so the outer body
+          stays locked to the remaining viewport height with no competing scroll. */}
+      <div
+        className={
+          dualPane
+            ? "min-h-0 flex-1 overflow-hidden pb-[env(safe-area-inset-bottom)]"
+            : examBodyClass
+        }
+      >
         <div
           className={
-            bookFirst
-              ? "exam-container flex flex-col px-3 py-3 sm:px-6 sm:py-4 lg:h-full lg:min-h-0"
-              : "exam-container px-3 py-3 sm:px-6 sm:py-4"
+            dualPane
+              ? "exam-container flex h-full min-h-0 flex-col px-2.5 py-2 sm:px-6 sm:py-3"
+              : bookFirst
+                ? "exam-container flex flex-col px-3 py-3 sm:px-6 sm:py-4 lg:h-full lg:min-h-0"
+                : "exam-container px-3 py-3 sm:px-6 sm:py-4"
           }
         >
           {children}

@@ -14,6 +14,7 @@ import ReferenceSpread, {
   hasStaticTwoPageSpread,
   resolveSpreadMode,
 } from "@/components/exam/ReferenceSpread";
+import DualPaneLayout from "./DualPaneLayout";
 import { cardClass, focusRingClass } from "@/components/ui/styles";
 import { isImageQuestion } from "@/lib/imageScoring";
 import { groupScenes, type NumberedQuestion } from "@/lib/partLayout";
@@ -152,17 +153,20 @@ function SplitMediaLayout({
     />
   );
 
-  if (hasReferenceMedia && isTwoPageSpread) {
+  if (hasReferenceMedia) {
     return (
       <section
         data-answer-sheet=""
-        data-spread="true"
-        className="space-y-3"
+        data-spread={isTwoPageSpread ? "true" : undefined}
+        className="flex min-h-0 flex-1 flex-col gap-2"
       >
-        <PartInstructionBar part={part} />
+        <PartInstructionBar part={part} className="shrink-0" />
 
-        <div className="exam-spread-layout">
-          <div className="min-w-0">
+        <DualPaneLayout
+          isSpread={isTwoPageSpread}
+          initialHorizontalRatio={isTwoPageSpread ? 60 : 52}
+          initialVerticalRatio={46}
+          primary={
             <ReferenceSpread
               key={part.id}
               imagePath={pagePath}
@@ -173,12 +177,9 @@ function SplitMediaLayout({
               spreadMode={spreadMode}
               onSpreadChange={handleSpreadChange}
             />
-          </div>
-
-          <div className="min-w-0 xl:sticky xl:top-2 xl:max-h-[calc(100dvh-116px)] xl:overflow-y-auto xl:overscroll-contain xl:pr-0.5">
-            {sheet}
-          </div>
-        </div>
+          }
+          secondary={sheet}
+        />
       </section>
     );
   }
@@ -186,45 +187,11 @@ function SplitMediaLayout({
   return (
     <section
       data-answer-sheet=""
-      className="lg:flex lg:min-h-0 lg:flex-1 lg:flex-col"
+      className="flex min-h-0 flex-1 flex-col gap-2"
     >
-      <div className="space-y-2 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:gap-3 lg:space-y-0">
-        <PinnedBookStrip
-          path={pagePath}
-          alt={`${part.title} book page`}
-          size={part.imageSize}
-          zoomable={part.zoomable}
-        />
-        <PartInstructionBar part={part} className="lg:shrink-0" />
-
-        {hasReferenceMedia ? (
-          /* Shared split grid: single page left, answer sheet right, both panes
-             scrolling on their own and capped at one screen height. */
-          <div className="exam-split-grid lg:min-h-0 lg:flex-1">
-            <div className="hidden lg:block lg:max-h-[calc(100dvh-96px)] lg:min-h-0 lg:min-w-0 lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
-              <ReferenceSpread
-                key={part.id}
-                imagePath={pagePath}
-                imagePaths={pagePaths}
-                imageSize={part.imageSize}
-                alt={`${part.title} book page`}
-                zoomable={part.zoomable}
-                spreadMode={spreadMode}
-                onSpreadChange={handleSpreadChange}
-              />
-            </div>
-
-            <div className="min-w-0 lg:max-h-[calc(100dvh-96px)] lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
-              {sheet}
-            </div>
-          </div>
-        ) : (
-          /* No section page: every shared page is drawn beside its own rows, so
-             the sheet takes the full width instead of a squeezed column. */
-          <div className="min-w-0 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
-            {sheet}
-          </div>
-        )}
+      <PartInstructionBar part={part} className="shrink-0" />
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
+        {sheet}
       </div>
     </section>
   );
@@ -330,7 +297,7 @@ function InteractiveCanvasLayout({
   );
 }
 
-/** Plain question list: compact paper rows inside one sheet card. */
+/** Plain question list: dual-pane when a reading passage is present, single column otherwise. */
 function QuestionListLayout({
   part,
   items,
@@ -340,6 +307,38 @@ function QuestionListLayout({
 }: PartLayoutProps) {
   const canvasItems = items.filter(({ question }) => isImageQuestion(question));
   const sheetItems = items.filter(({ question }) => !isImageQuestion(question));
+  const passageText = studentText(part.passage);
+
+  if (canvasItems.length === 0 && passageText !== "") {
+    return (
+      <section
+        data-answer-sheet=""
+        className="flex min-h-0 flex-1 flex-col gap-2"
+      >
+        <PartInstructionBar part={part} className="shrink-0" />
+        <DualPaneLayout
+          initialHorizontalRatio={50}
+          initialVerticalRatio={46}
+          primaryLabel="Bài đọc"
+          primary={
+            <article className="border border-hub-border bg-hub-surface p-3.5 text-[length:var(--exam-stem-size,15px)] leading-7 whitespace-pre-line text-[color:var(--exam-text,#EDEFF0)] sm:p-5">
+              {passageText}
+            </article>
+          }
+          secondary={
+            <AnswerSheet
+              part={part}
+              items={sheetItems}
+              answers={answers}
+              onAnswerChange={onAnswerChange}
+              showPassage={false}
+              footer={footer}
+            />
+          }
+        />
+      </section>
+    );
+  }
 
   return (
     <section data-answer-sheet="" className="space-y-3">
