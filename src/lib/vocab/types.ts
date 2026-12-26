@@ -7,6 +7,11 @@ import type {
 
 export type VocabularySetStatus = "draft" | "published";
 
+/** Universal TSV template copied by teachers in STUDIO Quick Import. */
+export const VOCABULARY_QUICK_IMPORT_TEMPLATE =
+  "word\tmeaning_vi\tpart_of_speech\tipa\tdefinition_en\texample\n" +
+  "journey\thành trình\tnoun\t/ˈdʒɜːni/\ta trip\tWe went on a journey.";
+
 export interface VocabularyEntry {
   id: string;
   word: string;
@@ -183,7 +188,7 @@ export interface VocabularyProposedSet {
 export interface VocabularyDryRunReport {
   generatedAt: string;
   sourceFile: string;
-  format: "csv" | "xlsx" | "json";
+  format: "csv" | "tsv" | "xlsx" | "json" | "markdown";
   batchClassification: VocabularyBatchClassification;
   totalRows: number;
   emptyRowsSkipped: number;

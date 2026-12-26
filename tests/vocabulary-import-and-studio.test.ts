@@ -5,7 +5,11 @@ import { describe, it } from "node:test";
 import zlib from "node:zlib";
 import { createInMemoryVocabularyRepository } from "@/lib/server/vocabularyStore";
 import { buildVocabularyDryRunReport } from "@/lib/vocab/importValidator";
-import { parseVocabularyBuffer } from "@/lib/vocab/parsers";
+import {
+  parseVocabularyBuffer,
+  parseVocabularyText,
+  VOCABULARY_QUICK_IMPORT_TEMPLATE,
+} from "@/lib/vocab/parsers";
 
 function crc32(buf: Buffer): number {
   let crc = 0xffffffff;
@@ -347,5 +351,97 @@ describe("Vocabulary Draft Ingestion, Idempotency & STUDIO Safety", () => {
     const schoolSet = sets.find((s) => s.title === "Transport School")!;
     const schoolDetail = await repo.getSetDetail(schoolSet.id, { publishedOnly: false });
     assert.equal(schoolDetail?.entries.length, 2);
+  });
+});
+
+describe("STUDIO Quick Import Paste Formats & Import & Publish", () => {
+  it("parses universal TSV copy template, Excel headerless TSV, Markdown tables, AI fenced blocks, and minimal 2-column paste", () => {
+    // 1. Universal TSV Copy Template
+    const fromTemplate = parseVocabularyText(VOCABULARY_QUICK_IMPORT_TEMPLATE);
+    assert.equal(fromTemplate.format, "tsv");
+    assert.equal(fromTemplate.rows.length, 1);
+    assert.equal(fromTemplate.rows[0].fields.word, "journey");
+    assert.equal(fromTemplate.rows[0].fields.meaning_vi, "hành trình");
+    assert.equal(fromTemplate.rows[0].fields.part_of_speech, "noun");
+    assert.equal(fromTemplate.rows[0].fields.ipa, "/ˈdʒɜːni/");
+    assert.equal(fromTemplate.rows[0].fields.definition_en, "a trip");
+    assert.equal(fromTemplate.rows[0].fields.example, "We went on a journey.");
+
+    // 2. AI-wrapped fenced Markdown table with surrounding prose
+    const aiMarkdown = [
+      "Here is the vocabulary list:",
+      "```markdown",
+      "| word | meaning_vi | part_of_speech | ipa |",
+      "| --- | --- | --- | --- |",
+      "| luggage | hành lý | noun | /ˈlʌɡɪdʒ/ |",
+      "| check in | làm thủ tục | phrasal verb | |",
+      "```",
+      "Let me know if you want more!",
+    ].join("\n");
+    const parsedMd = parseVocabularyText(aiMarkdown);
+    assert.equal(parsedMd.format, "markdown");
+    assert.equal(parsedMd.rows.length, 2);
+    assert.equal(parsedMd.rows[0].fields.word, "luggage");
+    assert.equal(parsedMd.rows[1].fields.word, "check in");
+    assert.equal(parsedMd.rows[1].fields.meaning_vi, "làm thủ tục");
+
+    // 3. Headerless 2-column Excel/TSV paste (only word and meaning_vi)
+    const minimalTsv = "departure\tsự khởi hành\narrival\tsự đến nơi";
+    const parsedMin = parseVocabularyText(minimalTsv);
+    assert.equal(parsedMin.format, "tsv");
+    assert.equal(parsedMin.rows.length, 2);
+    assert.equal(parsedMin.rows[0].fields.word, "departure");
+    assert.equal(parsedMin.rows[0].fields.meaning_vi, "sự khởi hành");
+
+    // 4. AI-wrapped JSON array
+    const aiJson = [
+      "```json",
+      '[{"word":"boarding pass","meaning_vi":"thẻ lên máy bay"}]',
+      "```",
+    ].join("\n");
+    const parsedJson = parseVocabularyText(aiJson);
+    assert.equal(parsedJson.format, "json");
+    assert.equal(parsedJson.rows.length, 1);
+    assert.equal(parsedJson.rows[0].fields.word, "boarding pass");
+  });
+
+  it("returns created setIds from ingestDraftBatch so Import & Publish publishes only the imported set(s)", async () => {
+    const repo = createInMemoryVocabularyRepository();
+    const parsed = parseVocabularyText(VOCABULARY_QUICK_IMPORT_TEMPLATE);
+    const report = buildVocabularyDryRunReport({
+      sourceFile: "quick-paste",
+      parsed,
+      batch: {
+        category: "school",
+        grade: 8,
+        semester: 1,
+        curriculum: "Global Success",
+        unit: "Unit 5",
+        setTitle: "Unit 5 - Travel",
+      },
+      existing: { entries: [], sets: [], setMemberships: new Map() },
+    });
+
+    const outcome = await repo.ingestDraftBatch(report, "teacher-1");
+    assert.equal(outcome.setIds.length, 1);
+    assert.equal(outcome.insertedEntries, 1);
+
+    // Still draft until published
+    assert.equal(
+      (await repo.listSets({ category: "school", grade: 8, semester: 1, status: "published" })).length,
+      0,
+    );
+
+    // Import & Publish publishes the returned setIds
+    const publishedCount = await repo.bulkUpdateSets(
+      outcome.setIds,
+      { status: "published" },
+      "teacher-1",
+    );
+    assert.equal(publishedCount, 1);
+    assert.equal(
+      (await repo.listSets({ category: "school", grade: 8, semester: 1, status: "published" })).length,
+      1,
+    );
   });
 });

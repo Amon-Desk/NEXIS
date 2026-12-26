@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import StudioVocabularyQuickImport from "@/components/studio/StudioVocabularyQuickImport";
 import SlideButton from "@/components/ui/SlideButton";
 import SlidingTabs from "@/components/ui/SlidingTabs";
 import {
@@ -56,7 +57,8 @@ export default function StudioVocabularyPanel({
     useState<VocabularySetDetail | null>(null);
   const [previewMode, setPreviewMode] = useState(false);
 
-  // Set create/edit form
+  // Set create/edit form & Quick Import
+  const [showQuickImport, setShowQuickImport] = useState(false);
   const [editingSetId, setEditingSetId] = useState<string | null>(null);
   const [showSetForm, setShowSetForm] = useState(false);
   const [setTitle, setSetTitle] = useState("");
@@ -575,6 +577,13 @@ export default function StudioVocabularyPanel({
   const missingFieldSummary = (list: string[]) =>
     list.length > 0 ? `Thiếu: ${list.join(", ")}` : "Đủ thông tin";
 
+  // Auto-inherit curriculum from existing sets in the selected school scope, defaulting to Global Success.
+  const inheritedCurriculum = useMemo(() => {
+    if (category !== "school") return "";
+    const existingCurriculum = sets.find((s) => s.curriculum?.trim())?.curriculum?.trim();
+    return existingCurriculum || "Global Success";
+  }, [category, sets]);
+
   return (
     <section className="space-y-4">
       <div className={`${swissPanelClass} flex flex-wrap items-center justify-between gap-3 p-4`}>
@@ -600,7 +609,20 @@ export default function StudioVocabularyPanel({
             size="sm"
             bleed={false}
           />
-          <SlideButton variant="primary" size="sm" arrow="none" onClick={openCreateSet}>
+          <SlideButton
+            variant="primary"
+            size="sm"
+            arrow="none"
+            onClick={() => {
+              setShowQuickImport((v) => !v);
+              setShowSetForm(false);
+              setShowEntryForm(false);
+              setNotice("");
+            }}
+          >
+            {showQuickImport ? "Đóng Nhập nhanh" : "⚡ Nhập nhanh"}
+          </SlideButton>
+          <SlideButton variant="secondary" size="sm" arrow="none" onClick={openCreateSet}>
             + Tạo bộ từ
           </SlideButton>
           <SlideButton variant="secondary" size="sm" arrow="none" onClick={openCreateEntry}>
@@ -618,6 +640,22 @@ export default function StudioVocabularyPanel({
         <p role="status" className="border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
           {notice}
         </p>
+      )}
+
+      {showQuickImport && (
+        <StudioVocabularyQuickImport
+          category={category}
+          certificateLevel={certificateLevel}
+          grade={grade}
+          semester={semester}
+          defaultCurriculum={inheritedCurriculum}
+          onClose={() => setShowQuickImport(false)}
+          onImported={async (msg) => {
+            setShowQuickImport(false);
+            setNotice(msg);
+            await loadData();
+          }}
+        />
       )}
 
       {showSetForm && (
@@ -833,8 +871,20 @@ export default function StudioVocabularyPanel({
           )}
 
           {sets.length === 0 ? (
-            <div className={`${swissPanelClass} border-dashed p-8 text-center text-sm text-hub-muted`}>
-              Chưa có bộ từ vựng nào trong phạm vi này. Nhấn &quot;+ Tạo bộ từ&quot; hoặc import bằng WORKSHOP / <code className="font-mono text-xs">npm run import:vocab</code>.
+            <div className={`${swissPanelClass} space-y-3 border-dashed p-8 text-center text-sm text-hub-muted`}>
+              <p>
+                Chưa có bộ từ vựng nào trong phạm vi này. Nhấn &quot;⚡ Nhập nhanh&quot; để dán trực tiếp từ AI / Excel hoặc &quot;+ Tạo bộ từ&quot;.
+              </p>
+              <div className="flex justify-center">
+                <SlideButton
+                  variant="primary"
+                  size="sm"
+                  arrow="none"
+                  onClick={() => setShowQuickImport(true)}
+                >
+                  ⚡ Mở Nhập nhanh (Quick Import)
+                </SlideButton>
+              </div>
             </div>
           ) : (
             <div className="grid gap-3 md:grid-cols-2">

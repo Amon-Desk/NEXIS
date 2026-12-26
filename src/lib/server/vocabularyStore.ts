@@ -306,7 +306,16 @@ export interface VocabularyRepository {
   ingestDraftBatch(
     report: VocabularyDryRunReport,
     actorId: string | null,
-  ): Promise<{ createdSets: number; updatedSets: number; insertedEntries: number; reusedEntries: number; attachedItems: number; skippedDuplicates: number; skippedConflicts: number }>;
+  ): Promise<{
+    setIds: string[];
+    createdSets: number;
+    updatedSets: number;
+    insertedEntries: number;
+    reusedEntries: number;
+    attachedItems: number;
+    skippedDuplicates: number;
+    skippedConflicts: number;
+  }>;
 }
 
 /**
@@ -691,7 +700,16 @@ export function createInMemoryVocabularyRepository(): VocabularyRepository {
         }
       }
 
+      const setIds = [
+        ...new Set(
+          report.proposedSets
+            .map((p) => setIdBySlug.get(p.slug))
+            .filter((id): id is string => Boolean(id)),
+        ),
+      ];
+
       return {
+        setIds,
         createdSets,
         updatedSets,
         insertedEntries,
@@ -1297,7 +1315,16 @@ export const supabaseVocabularyRepository: VocabularyRepository = {
       }
     }
 
+    const setIds = [
+      ...new Set(
+        report.proposedSets
+          .map((p) => setIdBySlug.get(p.slug))
+          .filter((id): id is string => Boolean(id)),
+      ),
+    ];
+
     return {
+      setIds,
       createdSets,
       updatedSets,
       insertedEntries,
@@ -1308,6 +1335,34 @@ export const supabaseVocabularyRepository: VocabularyRepository = {
     };
   },
 };
+
+/** Loads current Vocabulary Bank snapshot for dry-run validation & duplicate detection. */
+export async function loadVocabularyExistingSnapshot(): Promise<{
+  entries: VocabularyEntry[];
+  sets: VocabularySetSummary[];
+  setMemberships: Map<string, Set<string>>;
+}> {
+  assertConfigured();
+  try {
+    const [entries, sets, links] = await Promise.all([
+      supabaseVocabularyRepository.listAllEntries(),
+      supabaseVocabularyRepository.listSets(),
+      supabaseRequest<Array<{ set_id: string; entry_id: string }>>({
+        method: "GET",
+        path: "vocabulary_set_items?select=set_id,entry_id&limit=20000",
+      }),
+    ]);
+    const setMemberships = new Map<string, Set<string>>();
+    for (const row of links ?? []) {
+      const bucket = setMemberships.get(row.set_id) ?? new Set<string>();
+      bucket.add(row.entry_id);
+      setMemberships.set(row.set_id, bucket);
+    }
+    return { entries, sets, setMemberships };
+  } catch (error) {
+    handleDbError(error);
+  }
+}
 
 /** Safe public reader: returns `[]` gracefully if unconfigured or not yet migrated. */
 export async function listPublishedVocabularySetsForHub(

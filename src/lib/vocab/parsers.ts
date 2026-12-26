@@ -1,7 +1,19 @@
 import zlib from "node:zlib";
 import { normalizeVocabText } from "./normalize";
+import { VOCABULARY_QUICK_IMPORT_TEMPLATE } from "./types";
 
-export type VocabularyImportFormat = "csv" | "xlsx" | "json";
+export { VOCABULARY_QUICK_IMPORT_TEMPLATE };
+
+export type VocabularyImportFormat = "csv" | "tsv" | "xlsx" | "json" | "markdown";
+
+const DEFAULT_POSITIONAL_HEADERS = [
+  "word",
+  "meaning_vi",
+  "part_of_speech",
+  "ipa",
+  "definition_en",
+  "example",
+] as const;
 
 export interface ParsedVocabularyRawRow {
   /** 1-based row number in the source spreadsheet / JSON array. */
@@ -30,21 +42,26 @@ const HEADER_ALIASES: Record<string, string> = {
   term: "word",
   phrase: "word",
   english: "word",
+  vocabulary: "word",
+  vocab: "word",
   meaning_vi: "meaning_vi",
   meaning: "meaning_vi",
   vietnamese: "meaning_vi",
   vietnamese_meaning: "meaning_vi",
   meaningvi: "meaning_vi",
+  translation: "meaning_vi",
   part_of_speech: "part_of_speech",
   pos: "part_of_speech",
   partofspeech: "part_of_speech",
   type: "part_of_speech",
+  word_type: "part_of_speech",
   definition_en: "definition_en",
   definition: "definition_en",
   definitionen: "definition_en",
   example: "example",
   example_sentence: "example",
   examplesentence: "example",
+  sentence: "example",
   ipa: "ipa",
   pronunciation: "ipa",
   phonetic: "ipa",
@@ -74,16 +91,19 @@ function canonicalHeaderKey(raw: string): string {
 export function detectVocabularyFormat(fileName: string): VocabularyImportFormat | null {
   const lower = fileName.trim().toLowerCase();
   if (lower.endsWith(".csv")) return "csv";
+  if (lower.endsWith(".tsv") || lower.endsWith(".txt")) return "tsv";
   if (lower.endsWith(".xlsx")) return "xlsx";
   if (lower.endsWith(".json")) return "json";
+  if (lower.endsWith(".md") || lower.endsWith(".markdown")) return "markdown";
   return null;
 }
 
 /**
- * RFC-4180 CSV parser preserving UTF-8 Vietnamese Unicode, quoted commas,
- * escaped double quotes (`""`), and embedded line breaks.
+ * RFC-4180 delimited record parser supporting `,` (CSV) and `\t` (TSV),
+ * preserving UTF-8 Vietnamese Unicode, quoted delimiters, escaped double
+ * quotes (`""`), and embedded line breaks.
  */
-export function parseCsvRecords(input: string): string[][] {
+export function parseDelimitedRecords(input: string, delimiter: "," | "\t"): string[][] {
   const text = input.charCodeAt(0) === 0xfeff ? input.slice(1) : input;
   const rows: string[][] = [];
   let row: string[] = [];
@@ -107,11 +127,11 @@ export function parseCsvRecords(input: string): string[][] {
       continue;
     }
 
-    if (ch === '"') {
+    if (ch === '"' && field.length === 0) {
       inQuotes = true;
       continue;
     }
-    if (ch === ",") {
+    if (ch === delimiter) {
       row.push(field);
       field = "";
       continue;
@@ -135,7 +155,11 @@ export function parseCsvRecords(input: string): string[][] {
   }
 
   if (inQuotes) {
-    throw new Error("Malformed CSV: unclosed quoted field.");
+    throw new Error(
+      delimiter === "\t"
+        ? "Malformed TSV: unclosed quoted field."
+        : "Malformed CSV: unclosed quoted field.",
+    );
   }
 
   if (field.length > 0 || row.length > 0) {
@@ -145,12 +169,63 @@ export function parseCsvRecords(input: string): string[][] {
   return rows;
 }
 
-function rowsFromMatrix(matrix: string[][], rowWarnings?: Map<number, string[]>): ParsedVocabularyRawRow[] {
+/**
+ * RFC-4180 CSV parser preserving UTF-8 Vietnamese Unicode, quoted commas,
+ * escaped double quotes (`""`), and embedded line breaks.
+ */
+export function parseCsvRecords(input: string): string[][] {
+  return parseDelimitedRecords(input, ",");
+}
+
+function isHeaderRow(cells: string[]): boolean {
+  const mapped = cells.map(canonicalHeaderKey);
+  return mapped.includes("word") || mapped.includes("meaning_vi");
+}
+
+function rowsFromMatrix(
+  matrix: string[][],
+  rowWarnings?: Map<number, string[]>,
+  options?: { allowHeaderless?: boolean },
+): ParsedVocabularyRawRow[] {
   if (matrix.length === 0) return [];
-  const headers = matrix[0].map(canonicalHeaderKey);
+
+  const firstNonEmptyIdx = matrix.findIndex((r) => r.some((c) => c.trim().length > 0));
+  if (firstNonEmptyIdx < 0) return [];
+
+  const firstRow = matrix[firstNonEmptyIdx];
+  const hasHeaders = isHeaderRow(firstRow);
+
+  if (!hasHeaders && !options?.allowHeaderless) {
+    const headers = firstRow.map(canonicalHeaderKey);
+    const out: ParsedVocabularyRawRow[] = [];
+    for (let r = firstNonEmptyIdx + 1; r < matrix.length; r += 1) {
+      const cells = matrix[r];
+      const fields: Record<string, string> = {};
+      let nonEmpty = false;
+      for (let c = 0; c < headers.length; c += 1) {
+        const key = headers[c];
+        if (!key) continue;
+        const val = typeof cells[c] === "string" ? cells[c] : "";
+        if (val.trim().length > 0) nonEmpty = true;
+        fields[key] = val;
+      }
+      out.push({
+        rowNumber: r + 1,
+        fields,
+        isBlank: !nonEmpty,
+        warnings: rowWarnings?.get(r + 1) ?? [],
+      });
+    }
+    return out;
+  }
+
+  const headers = hasHeaders
+    ? firstRow.map(canonicalHeaderKey)
+    : firstRow.map((_, idx) => DEFAULT_POSITIONAL_HEADERS[idx] ?? `col_${idx + 1}`);
+  const startRow = hasHeaders ? firstNonEmptyIdx + 1 : firstNonEmptyIdx;
   const out: ParsedVocabularyRawRow[] = [];
 
-  for (let r = 1; r < matrix.length; r += 1) {
+  for (let r = startRow; r < matrix.length; r += 1) {
     const cells = matrix[r];
     const fields: Record<string, string> = {};
     let nonEmpty = false;
@@ -171,15 +246,176 @@ function rowsFromMatrix(matrix: string[][], rowWarnings?: Map<number, string[]>)
   return out;
 }
 
-export function parseCsvVocabulary(text: string): ParsedVocabularyFile {
+export function parseCsvVocabulary(
+  text: string,
+  options?: { allowHeaderless?: boolean },
+): ParsedVocabularyFile {
   const matrix = parseCsvRecords(text);
   if (matrix.length === 0) {
     throw new Error("CSV file is empty.");
   }
   return {
     format: "csv",
-    rows: rowsFromMatrix(matrix),
+    rows: rowsFromMatrix(matrix, undefined, options),
   };
+}
+
+export function parseTsvVocabulary(
+  text: string,
+  options?: { allowHeaderless?: boolean },
+): ParsedVocabularyFile {
+  const matrix = parseDelimitedRecords(text, "\t");
+  if (matrix.length === 0) {
+    throw new Error("TSV input is empty.");
+  }
+  return {
+    format: "tsv",
+    rows: rowsFromMatrix(matrix, undefined, options),
+  };
+}
+
+function splitMarkdownTableLine(line: string): string[] {
+  let trimmed = line.trim();
+  if (trimmed.startsWith("|")) trimmed = trimmed.slice(1);
+  if (trimmed.endsWith("|") && !trimmed.endsWith("\\|")) {
+    trimmed = trimmed.slice(0, -1);
+  }
+  const cells: string[] = [];
+  let current = "";
+  for (let i = 0; i < trimmed.length; i += 1) {
+    const ch = trimmed[i];
+    if (ch === "\\" && trimmed[i + 1] === "|") {
+      current += "|";
+      i += 1;
+    } else if (ch === "|") {
+      cells.push(current.trim());
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  cells.push(current.trim());
+  return cells;
+}
+
+function isMarkdownSeparatorLine(line: string): boolean {
+  const cells = splitMarkdownTableLine(line);
+  return (
+    cells.length >= 2 &&
+    cells.every((cell) => /^:?-{2,}:?$/.test(cell.replace(/\s+/g, "")))
+  );
+}
+
+export function parseMarkdownVocabulary(text: string): ParsedVocabularyFile {
+  const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
+  const tableLines: string[] = [];
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) {
+      if (tableLines.length > 0) break;
+      continue;
+    }
+    if (trimmed.includes("|")) {
+      tableLines.push(trimmed);
+    } else if (tableLines.length > 0) {
+      break;
+    }
+  }
+
+  if (tableLines.length < 2) {
+    throw new Error("Markdown table must contain a header row and at least one data row.");
+  }
+
+  const matrix: string[][] = [];
+  for (const line of tableLines) {
+    if (isMarkdownSeparatorLine(line)) continue;
+    matrix.push(splitMarkdownTableLine(line));
+  }
+
+  if (matrix.length === 0) {
+    throw new Error("Markdown table contains no readable rows.");
+  }
+
+  return {
+    format: "markdown",
+    rows: rowsFromMatrix(matrix, undefined, { allowHeaderless: true }),
+  };
+}
+
+/**
+ * Extracts content from an outer fenced code block (common when pasting from
+ * ChatGPT, Claude, or Gemini) if one is present.
+ */
+function stripCodeFence(raw: string): { content: string; fenceLang: string | null } {
+  const trimmed = raw.replace(/^\uFEFF/, "").trim();
+  const match = /^```([a-zA-Z0-9_-]*)\r?\n([\s\S]*?)\r?\n```$/m.exec(trimmed);
+  if (match) {
+    return {
+      fenceLang: match[1].trim().toLowerCase() || null,
+      content: match[2].trim(),
+    };
+  }
+  // Also handle AI replies with short prose above/below a single fenced block.
+  const embedded = /```([a-zA-Z0-9_-]*)\r?\n([\s\S]*?)\r?\n```/.exec(trimmed);
+  if (embedded) {
+    return {
+      fenceLang: embedded[1].trim().toLowerCase() || null,
+      content: embedded[2].trim(),
+    };
+  }
+  return { content: trimmed, fenceLang: null };
+}
+
+/**
+ * Auto-detects and parses direct pasted vocabulary data from external AI
+ * assistants, Excel/Google Sheets (TSV), CSV, Markdown tables, or JSON.
+ */
+export function parseVocabularyText(rawText: string): ParsedVocabularyFile {
+  const { content, fenceLang } = stripCodeFence(rawText);
+  if (!content) {
+    throw new Error("Dữ liệu dán trống. Vui lòng dán danh sách từ vựng hoặc tải tệp lên.");
+  }
+
+  // 1. JSON
+  if (
+    fenceLang === "json" ||
+    content.startsWith("[") ||
+    content.startsWith("{")
+  ) {
+    return parseJsonVocabulary(content);
+  }
+
+  // 2. Markdown pipe table
+  const nonEmptyLines = content
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const hasMarkdownSeparator = nonEmptyLines.some((line) => isMarkdownSeparatorLine(line));
+  if (
+    hasMarkdownSeparator ||
+    (fenceLang === "md" || fenceLang === "markdown") &&
+      nonEmptyLines.filter((l) => l.includes("|")).length >= 2
+  ) {
+    return parseMarkdownVocabulary(content);
+  }
+
+  // 3. TSV / Excel clipboard paste
+  const firstLine = nonEmptyLines[0] ?? "";
+  if (
+    fenceLang === "tsv" ||
+    firstLine.includes("\t") ||
+    nonEmptyLines.slice(0, 5).some((l) => l.includes("\t"))
+  ) {
+    return parseTsvVocabulary(content, { allowHeaderless: true });
+  }
+
+  // 4. Pipe-delimited without separator row (e.g. simple AI markdown table)
+  if (nonEmptyLines.length >= 2 && nonEmptyLines.every((l) => l.includes("|"))) {
+    return parseMarkdownVocabulary(content);
+  }
+
+  // 5. CSV fallback
+  return parseCsvVocabulary(content, { allowHeaderless: true });
 }
 
 function decodeXmlEntities(raw: string): string {
@@ -538,10 +774,14 @@ export function parseVocabularyBuffer(
   }
   const format = detectVocabularyFormat(fileName);
   if (!format) {
-    throw new Error(`Unsupported file format for "${fileName}". Use .csv, .xlsx, or .json.`);
+    throw new Error(
+      `Unsupported file format for "${fileName}". Use .csv, .tsv, .txt, .md, .xlsx, or .json.`,
+    );
   }
   if (format === "xlsx") return parseXlsxVocabulary(buffer);
   const text = buffer.toString("utf8");
   if (format === "json") return parseJsonVocabulary(text);
+  if (format === "markdown") return parseMarkdownVocabulary(text);
+  if (format === "tsv") return parseTsvVocabulary(text, { allowHeaderless: true });
   return parseCsvVocabulary(text);
 }
