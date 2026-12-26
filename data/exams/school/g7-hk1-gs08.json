@@ -1,0 +1,546 @@
+{
+  "id": "g7-hk1-gs08",
+  "level": "school",
+  "category": "school",
+  "grade": 7,
+  "semester": 1,
+  "title": "Global Success 7 - HK1 - Practice Test 08",
+  "durationMin": 60,
+  "status": "draft",
+  "parts": [
+    {
+      "id": "part-1-pronunciation",
+      "title": "Part 1: Pronunciation",
+      "instruction": "Choose the word whose bracketed part is pronounced differently from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs08-q01",
+          "number": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "[v]iolin" },
+            { "id": "B", "text": "[v]isit" },
+            { "id": "C", "text": "a[v]oid" },
+            { "id": "D", "text": "[f]ever" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk1-gs08-q02",
+          "number": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "sp[or]t" },
+            { "id": "B", "text": "w[a]ter" },
+            { "id": "C", "text": "m[or]ning" },
+            { "id": "D", "text": "d[o]ctor" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-2-word-stress",
+      "title": "Part 2: Word Stress",
+      "instruction": "Choose the word that has a different primary stress pattern from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs08-q03",
+          "number": 3,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "garlic" },
+            { "id": "B", "text": "flower" },
+            { "id": "C", "text": "bottle" },
+            { "id": "D", "text": "invite" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk1-gs08-q04",
+          "number": 4,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "favourite" },
+            { "id": "B", "text": "energy" },
+            { "id": "C", "text": "history" },
+            { "id": "D", "text": "computer" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-3-vocab-grammar",
+      "title": "Part 3: Vocabulary and Grammar",
+      "instruction": "Choose the best option (A, B, C, or D) to complete each sentence or short exchange.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs08-q05",
+          "number": 5,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Doing ____ is a calm hobby that teaches children how to care for plants.",
+          "options": [
+            { "id": "A", "text": "gardening" },
+            { "id": "B", "text": "skating" },
+            { "id": "C", "text": "singing" },
+            { "id": "D", "text": "jogging" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs08-q06",
+          "number": 6,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Tofu and boiled fish are rich in ____ and good for growing teenagers.",
+          "options": [
+            { "id": "A", "text": "dust" },
+            { "id": "B", "text": "protein" },
+            { "id": "C", "text": "acne" },
+            { "id": "D", "text": "litter" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs08-q07",
+          "number": 7,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Our volunteer team collected empty glass jars to ____ them into pencil holders.",
+          "options": [
+            { "id": "A", "text": "recycle" },
+            { "id": "B", "text": "throw" },
+            { "id": "C", "text": "break" },
+            { "id": "D", "text": "lose" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs08-q08",
+          "number": 8,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "The audience stood up and applauded loudly at the end of the ____.",
+          "options": [
+            { "id": "A", "text": "menu" },
+            { "id": "B", "text": "concert" },
+            { "id": "C", "text": "canteen" },
+            { "id": "D", "text": "recipe" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs08-q09",
+          "number": 9,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Our school invites ____ students to take part in the city science competition.",
+          "options": [
+            { "id": "A", "text": "gifted" },
+            { "id": "B", "text": "salty" },
+            { "id": "C", "text": "chapped" },
+            { "id": "D", "text": "bitter" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs08-q10",
+          "number": 10,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Does your sister like ____ comic books in her bedroom?",
+          "options": [
+            { "id": "A", "text": "read" },
+            { "id": "B", "text": "reads" },
+            { "id": "C", "text": "reading" },
+            { "id": "D", "text": "to reading" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs08-q11",
+          "number": 11,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Last Saturday, my friends and I ____ a lot of fun at the school music show.",
+          "options": [
+            { "id": "A", "text": "have" },
+            { "id": "B", "text": "has" },
+            { "id": "C", "text": "had" },
+            { "id": "D", "text": "having" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs08-q12",
+          "number": 12,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "This homemade lemonade tastes ____ the one at my favourite cafe.",
+          "options": [
+            { "id": "A", "text": "different" },
+            { "id": "B", "text": "like" },
+            { "id": "C", "text": "as" },
+            { "id": "D", "text": "from" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs08-q13",
+          "number": 13,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "How ____ slices of bread would you like for breakfast?",
+          "options": [
+            { "id": "A", "text": "much" },
+            { "id": "B", "text": "many" },
+            { "id": "C", "text": "some" },
+            { "id": "D", "text": "a little" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs08-q14",
+          "number": 14,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Our chess club meets ____ Room 204 after school.",
+          "options": [
+            { "id": "A", "text": "in" },
+            { "id": "B", "text": "on" },
+            { "id": "C", "text": "between" },
+            { "id": "D", "text": "under" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs08-q15",
+          "number": 15,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Quynh: \"What did your class do for Community Service Day?\"\nPhat: \"____\"",
+          "options": [
+            { "id": "A", "text": "We cleaned the local park and planted flowers." },
+            { "id": "B", "text": "It is at half past seven." },
+            { "id": "C", "text": "Yes, I prefer tea to coffee." },
+            { "id": "D", "text": "My favourite subject is art." }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs08-q16",
+          "number": 16,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Doctor: \"You shouldn't eat too many sweets before going to bed.\"\nBoy: \"____\"",
+          "options": [
+            { "id": "A", "text": "Thank you, Doctor. I'll remember that." },
+            { "id": "B", "text": "The music room is upstairs." },
+            { "id": "C", "text": "I went to a concert last night." },
+            { "id": "D", "text": "There are three eggs in the bowl." }
+          ],
+          "answer": "A"
+        }
+      ]
+    },
+    {
+      "id": "part-4-verb-forms",
+      "title": "Part 4: Verb Forms",
+      "instruction": "Write the correct form of the verb in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs08-q17",
+          "number": 17,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "My brother loves (build) ____ miniature airplanes from balsa wood.",
+          "acceptedAnswers": ["building"]
+        },
+        {
+          "id": "g7-hk1-gs08-q18",
+          "number": 18,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Last Sunday, my sister (make) ____ a colourful poster for the charity fair.",
+          "acceptedAnswers": ["made"]
+        },
+        {
+          "id": "g7-hk1-gs08-q19",
+          "number": 19,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Minh (not / like) ____ playing video games for too many hours.",
+          "acceptedAnswers": ["does not like", "doesn't like"]
+        }
+      ]
+    },
+    {
+      "id": "part-5-word-forms",
+      "title": "Part 5: Word Forms",
+      "instruction": "Write the correct form of the word in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs08-q20",
+          "number": 20,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Our city has many (wonder) ____ art museums for tourists to visit.",
+          "acceptedAnswers": ["wonderful"]
+        },
+        {
+          "id": "g7-hk1-gs08-q21",
+          "number": 21,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "My aunt is a very (care) ____ cook; she always washes vegetables twice.",
+          "acceptedAnswers": ["careful"]
+        },
+        {
+          "id": "g7-hk1-gs08-q22",
+          "number": 22,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Taking part in outdoor sports is (benefit) ____ to teenagers' health.",
+          "acceptedAnswers": ["beneficial"]
+        }
+      ]
+    },
+    {
+      "id": "part-6-cloze-reading",
+      "title": "Part 6: Cloze Reading",
+      "instruction": "Read the passage and fill in each numbered blank with one suitable word from the word box. There are two extra words.",
+      "layout": "question_list",
+      "passage": "Word box: lunchbox - rice - protein - carrots - sweet - guitar - playground\n\nPacking a balanced school (23) ____ is an easy way for students to stay energetic throughout the afternoon. A good meal usually includes steamed (24) ____ or wholemeal bread for steady energy. Next, add a portion of boiled chicken, eggs, or tofu to give your body enough (25) ____. Fresh vegetables like steamed broccoli and sliced (26) ____ provide important vitamins. Instead of packing oily snacks or (27) ____ biscuits, bring a ripe banana or a few slices of apple for dessert. Drinking plain water alongside your meal completes a healthy lunch.",
+      "questions": [
+        {
+          "id": "g7-hk1-gs08-q23",
+          "number": 23,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (23): Choose a word from the box.",
+          "acceptedAnswers": ["lunchbox"]
+        },
+        {
+          "id": "g7-hk1-gs08-q24",
+          "number": 24,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (24): Choose a word from the box.",
+          "acceptedAnswers": ["rice"]
+        },
+        {
+          "id": "g7-hk1-gs08-q25",
+          "number": 25,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (25): Choose a word from the box.",
+          "acceptedAnswers": ["protein"]
+        },
+        {
+          "id": "g7-hk1-gs08-q26",
+          "number": 26,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (26): Choose a word from the box.",
+          "acceptedAnswers": ["carrots"]
+        },
+        {
+          "id": "g7-hk1-gs08-q27",
+          "number": 27,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (27): Choose a word from the box.",
+          "acceptedAnswers": ["sweet"]
+        }
+      ]
+    },
+    {
+      "id": "part-7-reading-comprehension",
+      "title": "Part 7: Reading Comprehension",
+      "instruction": "Read the passage carefully and answer questions 28 to 32.",
+      "layout": "question_list",
+      "passage": "Dong Ho Village in Bac Ninh Province is famous across Viet Nam for its traditional folk woodblock paintings. Artisans there started this special craft hundreds of years ago and still keep it alive today. Unlike modern digital posters, Dong Ho paintings are printed by hand on handmade 'do' paper coated with crushed seashell powder, which gives the surface a gentle shine. The artists make natural colours from local materials: yellow from pagoda tree flowers, black from burnt bamboo leaves, and red from brick powder. Each colour requires its own carved wooden block, so finishing one painting takes careful patience and skill. Common themes include happy rural festivals, playful pigs, chickens, and wishes for good health in the new year. Today, many students visit the village on school trips to try printing their own folk pictures.",
+      "questions": [
+        {
+          "id": "g7-hk1-gs08-q28",
+          "number": 28,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Where is Dong Ho Painting Village located?",
+          "options": [
+            { "id": "A", "text": "In Hue" },
+            { "id": "B", "text": "In Bac Ninh Province" },
+            { "id": "C", "text": "In Da Nang" },
+            { "id": "D", "text": "In Ho Chi Minh City" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs08-q29",
+          "number": 29,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What gives the handmade 'do' paper a gentle shine?",
+          "options": [
+            { "id": "A", "text": "Cooking oil" },
+            { "id": "B", "text": "Burnt bamboo leaves" },
+            { "id": "C", "text": "Crushed seashell powder" },
+            { "id": "D", "text": "Brick powder" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs08-q30",
+          "number": 30,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What natural material is used to create the black colour?",
+          "options": [
+            { "id": "A", "text": "Pagoda tree flowers" },
+            { "id": "B", "text": "Seashell powder" },
+            { "id": "C", "text": "Red bricks" },
+            { "id": "D", "text": "Burnt bamboo leaves" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk1-gs08-q31",
+          "number": 31,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "Each colour in a Dong Ho painting needs its own carved wooden block.",
+          "labels": ["True", "False"],
+          "answer": "true"
+        },
+        {
+          "id": "g7-hk1-gs08-q32",
+          "number": 32,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "Dong Ho paintings are printed using modern computer printers.",
+          "labels": ["True", "False"],
+          "answer": "false"
+        }
+      ]
+    },
+    {
+      "id": "part-8-rearrangement",
+      "title": "Part 8: Sentence Rearrangement",
+      "instruction": "Rearrange the given words or phrases to make a complete, correct sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs08-q33",
+          "number": 33,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "enjoys / My mother / listening / in the evening / to classical music / .",
+          "acceptedAnswers": [
+            "My mother enjoys listening to classical music in the evening.",
+            "My mother enjoys listening to classical music in the evening"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs08-q34",
+          "number": 34,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "needs / This recipe / two / of / tablespoons / cooking oil / .",
+          "acceptedAnswers": [
+            "This recipe needs two tablespoons of cooking oil.",
+            "This recipe needs two tablespoons of cooking oil"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs08-q35",
+          "number": 35,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "helped / The students / elderly neighbours / with / their gardening / .",
+          "acceptedAnswers": [
+            "The students helped elderly neighbours with their gardening.",
+            "The students helped elderly neighbours with their gardening"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs08-q36",
+          "number": 36,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "is / Our school canteen / behind / the sports field / .",
+          "acceptedAnswers": [
+            "Our school canteen is behind the sports field.",
+            "Our school canteen is behind the sports field"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-9-transformation",
+      "title": "Part 9: Sentence Transformation",
+      "instruction": "Complete the second sentence so that it has the same meaning as the first one. Write only the missing part.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs08-q37",
+          "number": 37,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "My cousin hates eating oily snacks.\n-> My cousin doesn't like ____",
+          "acceptedAnswers": [
+            "eating oily snacks.",
+            "eating oily snacks"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs08-q38",
+          "number": 38,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "This watercolour painting is beautiful. That oil painting is beautiful too.\n-> This watercolour painting is as ____",
+          "acceptedAnswers": [
+            "beautiful as that oil painting.",
+            "beautiful as that oil painting"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs08-q39",
+          "number": 39,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "There is a little salt in the jar.\n-> How much ____",
+          "acceptedAnswers": [
+            "salt is there in the jar?",
+            "salt is there in the jar"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs08-q40",
+          "number": 40,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Students read books in the library. Students do homework in the library.\n-> Students read books and ____",
+          "acceptedAnswers": [
+            "do homework in the library.",
+            "do homework in the library"
+          ]
+        }
+      ]
+    }
+  ]
+}

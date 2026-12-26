@@ -1,0 +1,546 @@
+{
+  "id": "g7-hk1-gs10",
+  "level": "school",
+  "category": "school",
+  "grade": 7,
+  "semester": 1,
+  "title": "Global Success 7 - HK1 - Practice Test 10",
+  "durationMin": 60,
+  "status": "draft",
+  "parts": [
+    {
+      "id": "part-1-pronunciation",
+      "title": "Part 1: Pronunciation",
+      "instruction": "Choose the word whose bracketed part is pronounced differently from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs10-q01",
+          "number": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "clev[er]" },
+            { "id": "B", "text": "pict[ure]" },
+            { "id": "C", "text": "bann[er]" },
+            { "id": "D", "text": "th[ir]sty" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk1-gs10-q02",
+          "number": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed -ed ending is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "start[ed]" },
+            { "id": "B", "text": "plant[ed]" },
+            { "id": "C", "text": "donat[ed]" },
+            { "id": "D", "text": "wash[ed]" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-2-word-stress",
+      "title": "Part 2: Word Stress",
+      "instruction": "Choose the word that has a different primary stress pattern from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs10-q03",
+          "number": 3,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "onion" },
+            { "id": "B", "text": "carrot" },
+            { "id": "C", "text": "omelette" },
+            { "id": "D", "text": "arrive" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk1-gs10-q04",
+          "number": 4,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "discover" },
+            { "id": "B", "text": "remember" },
+            { "id": "C", "text": "recycle" },
+            { "id": "D", "text": "cinema" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-3-vocab-grammar",
+      "title": "Part 3: Vocabulary and Grammar",
+      "instruction": "Choose the best option (A, B, C, or D) to complete each sentence or short exchange.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs10-q05",
+          "number": 5,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Collecting old ____ from around the world helps me learn geography.",
+          "options": [
+            { "id": "A", "text": "stamps" },
+            { "id": "B", "text": "fevers" },
+            { "id": "C", "text": "onions" },
+            { "id": "D", "text": "brooms" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs10-q06",
+          "number": 6,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "To stay healthy, you should limit ____ food and eat more fresh salad.",
+          "options": [
+            { "id": "A", "text": "fried" },
+            { "id": "B", "text": "clean" },
+            { "id": "C", "text": "quiet" },
+            { "id": "D", "text": "modern" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs10-q07",
+          "number": 7,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Many students join ____ service projects to make their hometown greener.",
+          "options": [
+            { "id": "A", "text": "community" },
+            { "id": "B", "text": "gallery" },
+            { "id": "C", "text": "orchestra" },
+            { "id": "D", "text": "bakery" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs10-q08",
+          "number": 8,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "The dan bau is a traditional Vietnamese musical ____ with only one string.",
+          "options": [
+            { "id": "A", "text": "portrait" },
+            { "id": "B", "text": "instrument" },
+            { "id": "C", "text": "ingredient" },
+            { "id": "D", "text": "facility" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs10-q09",
+          "number": 9,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "During the break, students buy sandwiches and fresh milk at the school ____.",
+          "options": [
+            { "id": "A", "text": "canteen" },
+            { "id": "B", "text": "laboratory" },
+            { "id": "C", "text": "theatre" },
+            { "id": "D", "text": "stage" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs10-q10",
+          "number": 10,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "My brother ____ doing martial arts twice a week at the sports club.",
+          "options": [
+            { "id": "A", "text": "enjoy" },
+            { "id": "B", "text": "enjoys" },
+            { "id": "C", "text": "enjoying" },
+            { "id": "D", "text": "to enjoy" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs10-q11",
+          "number": 11,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Last weekend, my family ____ to a traditional puppet theatre in the city centre.",
+          "options": [
+            { "id": "A", "text": "go" },
+            { "id": "B", "text": "goes" },
+            { "id": "C", "text": "went" },
+            { "id": "D", "text": "going" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs10-q12",
+          "number": 12,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Country music is very different ____ hip-hop music.",
+          "options": [
+            { "id": "A", "text": "as" },
+            { "id": "B", "text": "like" },
+            { "id": "C", "text": "from" },
+            { "id": "D", "text": "with" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs10-q13",
+          "number": 13,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "How ____ water should a teenager drink every day?",
+          "options": [
+            { "id": "A", "text": "many" },
+            { "id": "B", "text": "much" },
+            { "id": "C", "text": "some" },
+            { "id": "D", "text": "any" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs10-q14",
+          "number": 14,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Our Grade 7 art exhibition opens ____ Saturday morning.",
+          "options": [
+            { "id": "A", "text": "in" },
+            { "id": "B", "text": "at" },
+            { "id": "C", "text": "on" },
+            { "id": "D", "text": "under" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs10-q15",
+          "number": 15,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Thanh: \"How do you spend your Sunday mornings?\"\nPhuong: \"____\"",
+          "options": [
+            { "id": "A", "text": "I usually help my mum water the garden and read books." },
+            { "id": "B", "text": "There are two cartons of milk." },
+            { "id": "C", "text": "It is on the first floor." },
+            { "id": "D", "text": "Yes, I had a sore throat yesterday." }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs10-q16",
+          "number": 16,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Visitor: \"Could you show me the way to the school library?\"\nStudent: \"____\"",
+          "options": [
+            { "id": "A", "text": "I like eating spring rolls." },
+            { "id": "B", "text": "Of course! Go straight and turn left at the science block." },
+            { "id": "C", "text": "We planted fifteen trees last Sunday." },
+            { "id": "D", "text": "My favourite singer is My Tam." }
+          ],
+          "answer": "B"
+        }
+      ]
+    },
+    {
+      "id": "part-4-verb-forms",
+      "title": "Part 4: Verb Forms",
+      "instruction": "Write the correct form of the verb in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs10-q17",
+          "number": 17,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "My classmates like (play) ____ table tennis in the school gym.",
+          "acceptedAnswers": ["playing"]
+        },
+        {
+          "id": "g7-hk1-gs10-q18",
+          "number": 18,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Yesterday morning, we (bring) ____ warm clothes to the charity collection point.",
+          "acceptedAnswers": ["brought"]
+        },
+        {
+          "id": "g7-hk1-gs10-q19",
+          "number": 19,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "My father (not / drink) ____ sugary soft drinks at home.",
+          "acceptedAnswers": ["does not drink", "doesn't drink"]
+        }
+      ]
+    },
+    {
+      "id": "part-5-word-forms",
+      "title": "Part 5: Word Forms",
+      "instruction": "Write the correct form of the word in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs10-q20",
+          "number": 20,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "My cousin is very (art) ____; she paints and makes handmade clay figures.",
+          "acceptedAnswers": ["artistic"]
+        },
+        {
+          "id": "g7-hk1-gs10-q21",
+          "number": 21,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Fresh orange juice is a (nutrition) ____ drink for breakfast.",
+          "acceptedAnswers": ["nutritious"]
+        },
+        {
+          "id": "g7-hk1-gs10-q22",
+          "number": 22,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "We had a very (enjoy) ____ day visiting the history museum with our teacher.",
+          "acceptedAnswers": ["enjoyable"]
+        }
+      ]
+    },
+    {
+      "id": "part-6-cloze-reading",
+      "title": "Part 6: Cloze Reading",
+      "instruction": "Read the passage and fill in each numbered blank with one suitable word from the word box. There are two extra words.",
+      "layout": "question_list",
+      "passage": "Word box: campus - classrooms - science - playground - clubs - tofu - sunburn\n\nWelcome to Sao Mai Lower Secondary School! Our green (23) ____ covers a quiet area near the city park. In the main three-storey building, there are thirty bright (24) ____ with large windows and modern projectors. Next to the library stands the (25) ____ block, where students enjoy doing fun biology and chemistry experiments. Behind the buildings lies a wide outdoor (26) ____ for football, badminton, and morning exercise. After afternoon lessons, students stay to join their favourite (27) ____ such as chess, painting, and music.",
+      "questions": [
+        {
+          "id": "g7-hk1-gs10-q23",
+          "number": 23,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (23): Choose a word from the box.",
+          "acceptedAnswers": ["campus"]
+        },
+        {
+          "id": "g7-hk1-gs10-q24",
+          "number": 24,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (24): Choose a word from the box.",
+          "acceptedAnswers": ["classrooms"]
+        },
+        {
+          "id": "g7-hk1-gs10-q25",
+          "number": 25,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (25): Choose a word from the box.",
+          "acceptedAnswers": ["science"]
+        },
+        {
+          "id": "g7-hk1-gs10-q26",
+          "number": 26,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (26): Choose a word from the box.",
+          "acceptedAnswers": ["playground"]
+        },
+        {
+          "id": "g7-hk1-gs10-q27",
+          "number": 27,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (27): Choose a word from the box.",
+          "acceptedAnswers": ["clubs"]
+        }
+      ]
+    },
+    {
+      "id": "part-7-reading-comprehension",
+      "title": "Part 7: Reading Comprehension",
+      "instruction": "Read the passage carefully and answer questions 28 to 32.",
+      "layout": "question_list",
+      "passage": "Last Sunday evening, five lower secondary schools in Da Nang joined together to organise the Youth Music for Community Festival at the city cultural centre. More than three hundred students, parents, and teachers attended the outdoor event. Young musicians performed both modern pop songs and traditional Vietnamese pieces using guitars, keyboards, drums, and bamboo flutes. Between musical acts, student volunteers hosted a small art corner where visitors could buy handmade greeting cards and watercolour paintings drawn by Grade 7 pupils. Entrance to the concert was free, but guests could donate money or new notebooks at the front gate. By nine o'clock, the organisers collected over two hundred notebooks and enough funds to build a new bookshelf for a rural primary school. Everyone agreed that music is a wonderful way to bring people together and help the community.",
+      "questions": [
+        {
+          "id": "g7-hk1-gs10-q28",
+          "number": 28,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "How many lower secondary schools organised the Youth Music for Community Festival?",
+          "options": [
+            { "id": "A", "text": "Three" },
+            { "id": "B", "text": "Five" },
+            { "id": "C", "text": "Seven" },
+            { "id": "D", "text": "Nine" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs10-q29",
+          "number": 29,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What could visitors buy at the small art corner?",
+          "options": [
+            { "id": "A", "text": "Handmade greeting cards and watercolour paintings" },
+            { "id": "B", "text": "Traditional drums and bamboo flutes" },
+            { "id": "C", "text": "Fresh fruit and soft drinks" },
+            { "id": "D", "text": "School uniforms and sports shoes" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs10-q30",
+          "number": 30,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What did the organisers plan to build for a rural primary school with the funds?",
+          "options": [
+            { "id": "A", "text": "A new sports field" },
+            { "id": "B", "text": "A new canteen" },
+            { "id": "C", "text": "A new bookshelf" },
+            { "id": "D", "text": "A new music room" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs10-q31",
+          "number": 31,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "Visitors had to buy expensive tickets to enter the festival.",
+          "labels": ["True", "False"],
+          "answer": "false"
+        },
+        {
+          "id": "g7-hk1-gs10-q32",
+          "number": 32,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "The organisers collected more than two hundred notebooks by nine o'clock.",
+          "labels": ["True", "False"],
+          "answer": "true"
+        }
+      ]
+    },
+    {
+      "id": "part-8-rearrangement",
+      "title": "Part 8: Sentence Rearrangement",
+      "instruction": "Rearrange the given words or phrases to make a complete, correct sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs10-q33",
+          "number": 33,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "loves / My grandfather / listening / to traditional opera / on the radio / .",
+          "acceptedAnswers": [
+            "My grandfather loves listening to traditional opera on the radio.",
+            "My grandfather loves listening to traditional opera on the radio"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs10-q34",
+          "number": 34,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "need / We / some fresh herbs / for / the beef noodle soup / .",
+          "acceptedAnswers": [
+            "We need some fresh herbs for the beef noodle soup.",
+            "We need some fresh herbs for the beef noodle soup"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs10-q35",
+          "number": 35,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "painted / The volunteers / the classroom walls / last Saturday / .",
+          "acceptedAnswers": [
+            "The volunteers painted the classroom walls last Saturday.",
+            "The volunteers painted the classroom walls last Saturday"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs10-q36",
+          "number": 36,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "is / Our music room / opposite / the school library / .",
+          "acceptedAnswers": [
+            "Our music room is opposite the school library.",
+            "Our music room is opposite the school library"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-9-transformation",
+      "title": "Part 9: Sentence Transformation",
+      "instruction": "Complete the second sentence so that it has the same meaning as the first one. Write only the missing part.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs10-q37",
+          "number": 37,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Tuan likes making wooden models.\n-> Tuan is interested in ____",
+          "acceptedAnswers": [
+            "making wooden models.",
+            "making wooden models"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs10-q38",
+          "number": 38,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "This folk song is not the same as that pop song.\n-> This folk song is different ____",
+          "acceptedAnswers": [
+            "from that pop song.",
+            "from that pop song"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs10-q39",
+          "number": 39,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "There are five bowls of noodles on the table.\n-> How many ____",
+          "acceptedAnswers": [
+            "bowls of noodles are there on the table?",
+            "bowls of noodles are there on the table"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs10-q40",
+          "number": 40,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "We drink clean water. We eat fresh vegetables.\n-> We drink clean water and ____",
+          "acceptedAnswers": [
+            "eat fresh vegetables.",
+            "eat fresh vegetables"
+          ]
+        }
+      ]
+    }
+  ]
+}

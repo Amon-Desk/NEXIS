@@ -1,0 +1,548 @@
+{
+  "id": "g7-hk1-gs09",
+  "level": "school",
+  "category": "school",
+  "grade": 7,
+  "semester": 1,
+  "title": "Global Success 7 - HK1 - Practice Test 09",
+  "durationMin": 60,
+  "status": "draft",
+  "parts": [
+    {
+      "id": "part-1-pronunciation",
+      "title": "Part 1: Pronunciation",
+      "instruction": "Choose the word whose bracketed part is pronounced differently from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs09-q01",
+          "number": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "[sh]irt" },
+            { "id": "B", "text": "di[sh]" },
+            { "id": "C", "text": "ma[ch]ine" },
+            { "id": "D", "text": "lei[s]ure" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk1-gs09-q02",
+          "number": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "[ch]alk" },
+            { "id": "B", "text": "tea[ch]er" },
+            { "id": "C", "text": "lun[ch]" },
+            { "id": "D", "text": "[j]ogging" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-2-word-stress",
+      "title": "Part 2: Word Stress",
+      "instruction": "Choose the word that has a different primary stress pattern from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs09-q03",
+          "number": 3,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "become" },
+            { "id": "B", "text": "receive" },
+            { "id": "C", "text": "begin" },
+            { "id": "D", "text": "finish" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk1-gs09-q04",
+          "number": 4,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "beautiful" },
+            { "id": "B", "text": "different" },
+            { "id": "C", "text": "tradition" },
+            { "id": "D", "text": "animal" }
+          ],
+          "answer": "C"
+        }
+      ]
+    },
+    {
+      "id": "part-3-vocab-grammar",
+      "title": "Part 3: Vocabulary and Grammar",
+      "instruction": "Choose the best option (A, B, C, or D) to complete each sentence or short exchange.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs09-q05",
+          "number": 5,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "My cousin spends hours ____ origami cranes out of colourful square paper.",
+          "options": [
+            { "id": "A", "text": "folding" },
+            { "id": "B", "text": "jogging" },
+            { "id": "C", "text": "frying" },
+            { "id": "D", "text": "boil" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs09-q06",
+          "number": 6,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "People who stay outdoors in strong midday sunlight without a hat easily get ____.",
+          "options": [
+            { "id": "A", "text": "sunburn" },
+            { "id": "B", "text": "toothache" },
+            { "id": "C", "text": "earache" },
+            { "id": "D", "text": "flu" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs09-q07",
+          "number": 7,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "The art museum is hosting a free ____ of traditional Vietnamese lacquerware.",
+          "options": [
+            { "id": "A", "text": "exhibition" },
+            { "id": "B", "text": "timetable" },
+            { "id": "C", "text": "ingredient" },
+            { "id": "D", "text": "playground" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs09-q08",
+          "number": 8,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Please beat three eggs with a pinch of salt before pouring them into the frying ____.",
+          "options": [
+            { "id": "A", "text": "cup" },
+            { "id": "B", "text": "pan" },
+            { "id": "C", "text": "glass" },
+            { "id": "D", "text": "carton" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs09-q09",
+          "number": 9,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Every student must wear a neat ____ with the school badge on Mondays.",
+          "options": [
+            { "id": "A", "text": "instrument" },
+            { "id": "B", "text": "uniform" },
+            { "id": "C", "text": "recipe" },
+            { "id": "D", "text": "poster" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs09-q10",
+          "number": 10,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "My grandparents ____ walking in the neighbourhood park every morning.",
+          "options": [
+            { "id": "A", "text": "loves" },
+            { "id": "B", "text": "love" },
+            { "id": "C", "text": "loving" },
+            { "id": "D", "text": "to love" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs09-q11",
+          "number": 11,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Three days ago, our class ____ twenty young mango trees around the campus.",
+          "options": [
+            { "id": "A", "text": "plant" },
+            { "id": "B", "text": "plants" },
+            { "id": "C", "text": "planted" },
+            { "id": "D", "text": "planting" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs09-q12",
+          "number": 12,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Learning the violin is not ____ learning the recorder.",
+          "options": [
+            { "id": "A", "text": "as easy as" },
+            { "id": "B", "text": "easy as" },
+            { "id": "C", "text": "as easy like" },
+            { "id": "D", "text": "so easy from" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs09-q13",
+          "number": 13,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Would you like ____ green tea after lunch?",
+          "options": [
+            { "id": "A", "text": "many" },
+            { "id": "B", "text": "some" },
+            { "id": "C", "text": "a few" },
+            { "id": "D", "text": "several" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs09-q14",
+          "number": 14,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "We usually have our final semester exam ____ December.",
+          "options": [
+            { "id": "A", "text": "at" },
+            { "id": "B", "text": "on" },
+            { "id": "C", "text": "in" },
+            { "id": "D", "text": "behind" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs09-q15",
+          "number": 15,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Vy: \"What is your favourite Vietnamese dish?\"\nBen: \"____\"",
+          "options": [
+            { "id": "A", "text": "I love bun cha because the grilled pork is tasty." },
+            { "id": "B", "text": "The library opens at seven." },
+            { "id": "C", "text": "We donated old books yesterday." },
+            { "id": "D", "text": "Yes, I play the flute." }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs09-q16",
+          "number": 16,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Dat: \"I'd like to become a volunteer at the local shelter this weekend.\"\nHanh: \"____\"",
+          "options": [
+            { "id": "A", "text": "That's wonderful! Can I come with you?" },
+            { "id": "B", "text": "It costs forty thousand dong." },
+            { "id": "C", "text": "You should wear suncream." },
+            { "id": "D", "text": "There isn't any pepper left." }
+          ],
+          "answer": "A"
+        }
+      ]
+    },
+    {
+      "id": "part-4-verb-forms",
+      "title": "Part 4: Verb Forms",
+      "instruction": "Write the correct form of the verb in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs09-q17",
+          "number": 17,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "My brother enjoys (jog) ____ around Hoan Kiem Lake early on Sundays.",
+          "acceptedAnswers": ["jogging"]
+        },
+        {
+          "id": "g7-hk1-gs09-q18",
+          "number": 18,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Last Friday, our school choir (sing) ____ two traditional songs at the hall.",
+          "acceptedAnswers": ["sang"]
+        },
+        {
+          "id": "g7-hk1-gs09-q19",
+          "number": 19,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "She always (wash) ____ fresh fruit carefully before eating it.",
+          "acceptedAnswers": ["washes"]
+        }
+      ]
+    },
+    {
+      "id": "part-5-word-forms",
+      "title": "Part 5: Word Forms",
+      "instruction": "Write the correct form of the word in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs09-q20",
+          "number": 20,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "My sister is a keen (photograph) ____ who loves capturing sunrise scenes.",
+          "acceptedAnswers": ["photographer"]
+        },
+        {
+          "id": "g7-hk1-gs09-q21",
+          "number": 21,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "The school yard becomes very (noise) ____ during break time.",
+          "acceptedAnswers": ["noisy"]
+        },
+        {
+          "id": "g7-hk1-gs09-q22",
+          "number": 22,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Our school library is a (peace) ____ place for students to read books.",
+          "acceptedAnswers": ["peaceful"]
+        }
+      ]
+    },
+    {
+      "id": "part-6-cloze-reading",
+      "title": "Part 6: Cloze Reading",
+      "instruction": "Read the passage and fill in each numbered blank with one suitable word from the word box. There are two extra words.",
+      "layout": "question_list",
+      "passage": "Word box: charity - stalls - handmade - blankets - money - garlic - flute\n\nEvery October, our lower secondary school holds an Autumn (23) ____ Day on the playground. Students from all classes set up colourful (24) ____ to sell snacks, potted plants, and small bookmarks. My class spent two weeks making (25) ____ paper lanterns and greeting cards after school. Parents and neighbours visited the fair and happily bought our crafts. By the end of the afternoon, the whole school raised enough (26) ____ to buy warm (27) ____ and schoolbags for children in a mountain village. Everyone went home tired but joyful.",
+      "questions": [
+        {
+          "id": "g7-hk1-gs09-q23",
+          "number": 23,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (23): Choose a word from the box.",
+          "acceptedAnswers": ["charity"]
+        },
+        {
+          "id": "g7-hk1-gs09-q24",
+          "number": 24,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (24): Choose a word from the box.",
+          "acceptedAnswers": ["stalls"]
+        },
+        {
+          "id": "g7-hk1-gs09-q25",
+          "number": 25,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (25): Choose a word from the box.",
+          "acceptedAnswers": ["handmade"]
+        },
+        {
+          "id": "g7-hk1-gs09-q26",
+          "number": 26,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (26): Choose a word from the box.",
+          "acceptedAnswers": ["money"]
+        },
+        {
+          "id": "g7-hk1-gs09-q27",
+          "number": 27,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (27): Choose a word from the box.",
+          "acceptedAnswers": ["blankets"]
+        }
+      ]
+    },
+    {
+      "id": "part-7-reading-comprehension",
+      "title": "Part 7: Reading Comprehension",
+      "instruction": "Read the passage carefully and answer questions 28 to 32.",
+      "layout": "question_list",
+      "passage": "Fruit yogurt is a simple, nutritious snack that Grade 7 students can easily prepare at home. To make two bowls, you only need two small cups of plain yogurt, one ripe mango, a handful of washed strawberries, and one teaspoon of honey. First, peel the mango carefully and cut the sweet yellow flesh into bite-sized cubes. Next, slice the strawberries into thin pieces. Spoon the cold plain yogurt into two clean glass bowls, then arrange the colourful fruit cubes neatly on top. Finally, drizzle a little honey over the fruit for gentle natural sweetness. Unlike fried snacks or sugary soft drinks, fruit yogurt gives you calcium, vitamins, and helpful energy for afternoon homework. Many teenagers also add a spoonful of toasted oats to make the snack even crunchier.",
+      "questions": [
+        {
+          "id": "g7-hk1-gs09-q28",
+          "number": 28,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "How many cups of plain yogurt are needed to make two bowls?",
+          "options": [
+            { "id": "A", "text": "One cup" },
+            { "id": "B", "text": "Two small cups" },
+            { "id": "C", "text": "Three large cups" },
+            { "id": "D", "text": "Four small cups" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs09-q29",
+          "number": 29,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What is drizzled over the fruit for gentle natural sweetness?",
+          "options": [
+            { "id": "A", "text": "Fish sauce" },
+            { "id": "B", "text": "Warm milk" },
+            { "id": "C", "text": "A little honey" },
+            { "id": "D", "text": "Lime juice" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs09-q30",
+          "number": 30,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Why do many teenagers add toasted oats to their fruit yogurt?",
+          "options": [
+            { "id": "A", "text": "To make it saltier" },
+            { "id": "B", "text": "To make it warmer" },
+            { "id": "C", "text": "To change its colour" },
+            { "id": "D", "text": "To make the snack crunchier" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk1-gs09-q31",
+          "number": 31,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "Fruit yogurt provides calcium and vitamins for afternoon homework.",
+          "labels": ["True", "False"],
+          "answer": "true"
+        },
+        {
+          "id": "g7-hk1-gs09-q32",
+          "number": 32,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "You need to fry the mango cubes in oil before putting them on the yogurt.",
+          "labels": ["True", "False"],
+          "answer": "false"
+        }
+      ]
+    },
+    {
+      "id": "part-8-rearrangement",
+      "title": "Part 8: Sentence Rearrangement",
+      "instruction": "Rearrange the given words or phrases to make a complete, correct sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs09-q33",
+          "number": 33,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "dislikes / My sister / drinking / cold / soft drinks / .",
+          "acceptedAnswers": [
+            "My sister dislikes drinking cold soft drinks.",
+            "My sister dislikes drinking cold soft drinks"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs09-q34",
+          "number": 34,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "tutored / We / five primary pupils / at the community centre / .",
+          "acceptedAnswers": [
+            "We tutored five primary pupils at the community centre.",
+            "We tutored five primary pupils at the community centre",
+            "We tutored five primary pupils at the community center.",
+            "We tutored five primary pupils at the community center"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs09-q35",
+          "number": 35,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "is / This art gallery / different / from / that museum / .",
+          "acceptedAnswers": [
+            "This art gallery is different from that museum.",
+            "This art gallery is different from that museum"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs09-q36",
+          "number": 36,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "have / We / on Monday mornings / an English lesson / .",
+          "acceptedAnswers": [
+            "We have an English lesson on Monday mornings.",
+            "We have an English lesson on Monday mornings"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-9-transformation",
+      "title": "Part 9: Sentence Transformation",
+      "instruction": "Complete the second sentence so that it has the same meaning as the first one. Write only the missing part.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs09-q37",
+          "number": 37,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Hoa likes drawing cartoon animals.\n-> Hoa is fond of ____",
+          "acceptedAnswers": [
+            "drawing cartoon animals.",
+            "drawing cartoon animals"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs09-q38",
+          "number": 38,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "This school library is quiet. That reading room is quiet too.\n-> This school library is as ____",
+          "acceptedAnswers": [
+            "quiet as that reading room.",
+            "quiet as that reading room"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs09-q39",
+          "number": 39,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "There are ten pears in the kitchen basket.\n-> How many ____",
+          "acceptedAnswers": [
+            "pears are there in the kitchen basket?",
+            "pears are there in the kitchen basket"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs09-q40",
+          "number": 40,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Minh plays the guitar. Minh sings folk songs.\n-> Minh plays the guitar and ____",
+          "acceptedAnswers": [
+            "sings folk songs.",
+            "sings folk songs"
+          ]
+        }
+      ]
+    }
+  ]
+}

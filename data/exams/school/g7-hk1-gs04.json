@@ -1,0 +1,550 @@
+{
+  "id": "g7-hk1-gs04",
+  "level": "school",
+  "category": "school",
+  "grade": 7,
+  "semester": 1,
+  "title": "Global Success 7 - HK1 - Practice Test 04",
+  "durationMin": 60,
+  "status": "draft",
+  "parts": [
+    {
+      "id": "part-1-pronunciation",
+      "title": "Part 1: Pronunciation",
+      "instruction": "Choose the word whose bracketed part is pronounced differently from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs04-q01",
+          "number": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "[a]way" },
+            { "id": "B", "text": "[a]bout" },
+            { "id": "C", "text": "doct[or]" },
+            { "id": "D", "text": "n[ur]se" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk1-gs04-q02",
+          "number": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed -ed ending is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "want[ed]" },
+            { "id": "B", "text": "need[ed]" },
+            { "id": "C", "text": "visit[ed]" },
+            { "id": "D", "text": "clean[ed]" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-2-word-stress",
+      "title": "Part 2: Word Stress",
+      "instruction": "Choose the word that has a different primary stress pattern from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs04-q03",
+          "number": 3,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "music" },
+            { "id": "B", "text": "ticket" },
+            { "id": "C", "text": "perform" },
+            { "id": "D", "text": "pepper" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs04-q04",
+          "number": 4,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "delicious" },
+            { "id": "B", "text": "expensive" },
+            { "id": "C", "text": "creative" },
+            { "id": "D", "text": "popular" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-3-vocab-grammar",
+      "title": "Part 3: Vocabulary and Grammar",
+      "instruction": "Choose the best option (A, B, C, or D) to complete each sentence or short exchange.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs04-q05",
+          "number": 5,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "My uncle enjoys ____ portraits of landscapes and old houses.",
+          "options": [
+            { "id": "A", "text": "painting" },
+            { "id": "B", "text": "cycling" },
+            { "id": "C", "text": "jogging" },
+            { "id": "D", "text": "cooking" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs04-q06",
+          "number": 6,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Eating too much oily food can make you ____ weight.",
+          "options": [
+            { "id": "A", "text": "put on" },
+            { "id": "B", "text": "take off" },
+            { "id": "C", "text": "turn on" },
+            { "id": "D", "text": "look up" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs04-q07",
+          "number": 7,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Our club organised a charity fair to raise money for ____ children.",
+          "options": [
+            { "id": "A", "text": "noisy" },
+            { "id": "B", "text": "homeless" },
+            { "id": "C", "text": "bitter" },
+            { "id": "D", "text": "modern" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs04-q08",
+          "number": 8,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Add half a ____ of pepper to the broth to make it fragrant.",
+          "options": [
+            { "id": "A", "text": "carton" },
+            { "id": "B", "text": "loaf" },
+            { "id": "C", "text": "teaspoon" },
+            { "id": "D", "text": "bar" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs04-q09",
+          "number": 9,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Our school has a very ____ computer room with forty new laptops.",
+          "options": [
+            { "id": "A", "text": "well-equipped" },
+            { "id": "B", "text": "salty" },
+            { "id": "C", "text": "chapped" },
+            { "id": "D", "text": "sleepy" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs04-q10",
+          "number": 10,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "My parents ____ drinking green tea after dinner every evening.",
+          "options": [
+            { "id": "A", "text": "enjoys" },
+            { "id": "B", "text": "enjoy" },
+            { "id": "C", "text": "enjoying" },
+            { "id": "D", "text": "to enjoy" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs04-q11",
+          "number": 11,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Two weeks ago, my class ____ a visit to the Vietnam National Museum of Fine Arts.",
+          "options": [
+            { "id": "A", "text": "make" },
+            { "id": "B", "text": "makes" },
+            { "id": "C", "text": "made" },
+            { "id": "D", "text": "making" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs04-q12",
+          "number": 12,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "The new concert hall is ____ the old theatre downtown.",
+          "options": [
+            { "id": "A", "text": "as large as" },
+            { "id": "B", "text": "large as" },
+            { "id": "C", "text": "as large like" },
+            { "id": "D", "text": "so large from" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs04-q13",
+          "number": 13,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "How ____ bananas do we need to make this fruit smoothie?",
+          "options": [
+            { "id": "A", "text": "much" },
+            { "id": "B", "text": "many" },
+            { "id": "C", "text": "some" },
+            { "id": "D", "text": "any" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs04-q14",
+          "number": 14,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "The midterm English test takes place ____ November 12th.",
+          "options": [
+            { "id": "A", "text": "in" },
+            { "id": "B", "text": "at" },
+            { "id": "C", "text": "on" },
+            { "id": "D", "text": "behind" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs04-q15",
+          "number": 15,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Phuc: \"I have a headache after looking at the computer screen all afternoon.\"\nAn: \"____\"",
+          "options": [
+            { "id": "A", "text": "Turn off the screen and rest your eyes." },
+            { "id": "B", "text": "I love playing the violin too." },
+            { "id": "C", "text": "There are five classrooms upstairs." },
+            { "id": "D", "text": "We donated old coats last week." }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs04-q16",
+          "number": 16,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Nga: \"Shall we join the school volunteer club this semester?\"\nBinh: \"____\"",
+          "options": [
+            { "id": "A", "text": "No, I don't like sweet soup." },
+            { "id": "B", "text": "Yes, I'd love to! Let's sign up." },
+            { "id": "C", "text": "It's on the first floor." },
+            { "id": "D", "text": "He bought a new camera yesterday." }
+          ],
+          "answer": "B"
+        }
+      ]
+    },
+    {
+      "id": "part-4-verb-forms",
+      "title": "Part 4: Verb Forms",
+      "instruction": "Write the correct form of the verb in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs04-q17",
+          "number": 17,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Does your brother enjoy (play) ____ the acoustic guitar?",
+          "acceptedAnswers": ["playing"]
+        },
+        {
+          "id": "g7-hk1-gs04-q18",
+          "number": 18,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Last Saturday, we (meet) ____ at the school yard before going to the orphanage.",
+          "acceptedAnswers": ["met"]
+        },
+        {
+          "id": "g7-hk1-gs04-q19",
+          "number": 19,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "My mother (cook) ____ dinner for the whole family every evening.",
+          "acceptedAnswers": ["cooks"]
+        }
+      ]
+    },
+    {
+      "id": "part-5-word-forms",
+      "title": "Part 5: Word Forms",
+      "instruction": "Write the correct form of the word in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs04-q20",
+          "number": 20,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "The local art gallery has a large (exhibit) ____ of modern sculptures.",
+          "acceptedAnswers": ["exhibition"]
+        },
+        {
+          "id": "g7-hk1-gs04-q21",
+          "number": 21,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Our school is famous for its friendly and (help) ____ teachers.",
+          "acceptedAnswers": ["helpful"]
+        },
+        {
+          "id": "g7-hk1-gs04-q22",
+          "number": 22,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Too much salt makes the soup overly (salt) ____.",
+          "acceptedAnswers": ["salty"]
+        }
+      ]
+    },
+    {
+      "id": "part-6-cloze-reading",
+      "title": "Part 6: Cloze Reading",
+      "instruction": "Read the passage and fill in each numbered blank with one suitable word from the word box. There are two extra words.",
+      "layout": "question_list",
+      "passage": "Word box: camera - photos - morning - nature - album - flu - canteen\n\nTaking pictures is my favourite hobby. Two years ago, my father gave me a small digital (23) ____ on my eleventh birthday. Now, I love walking outside on sunny weekends to take (24) ____ of flowers, birds, and quiet village streets. I usually wake up early in the (25) ____ because the soft sunlight makes every colour look clear and natural. Photography helps me notice small details in (26) ____ around me. At the end of each month, I print my best pictures and keep them neatly in a handmade (27) ____.",
+      "questions": [
+        {
+          "id": "g7-hk1-gs04-q23",
+          "number": 23,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (23): Choose a word from the box.",
+          "acceptedAnswers": ["camera"]
+        },
+        {
+          "id": "g7-hk1-gs04-q24",
+          "number": 24,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (24): Choose a word from the box.",
+          "acceptedAnswers": ["photos"]
+        },
+        {
+          "id": "g7-hk1-gs04-q25",
+          "number": 25,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (25): Choose a word from the box.",
+          "acceptedAnswers": ["morning"]
+        },
+        {
+          "id": "g7-hk1-gs04-q26",
+          "number": 26,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (26): Choose a word from the box.",
+          "acceptedAnswers": ["nature"]
+        },
+        {
+          "id": "g7-hk1-gs04-q27",
+          "number": 27,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (27): Choose a word from the box.",
+          "acceptedAnswers": ["album"]
+        }
+      ]
+    },
+    {
+      "id": "part-7-reading-comprehension",
+      "title": "Part 7: Reading Comprehension",
+      "instruction": "Read the passage carefully and answer questions 28 to 32.",
+      "layout": "question_list",
+      "passage": "Quoc Hoc - Hue High School for the Gifted is one of the oldest and most famous schools in Viet Nam. Founded in 1896 on the bank of the Perfume River, the school is well known for its historic deep-red buildings and tall shade trees. Many famous Vietnamese leaders, writers, and scientists studied there in the past. Today, students from across Thua Thien Hue Province take a competitive entrance exam to join the school. Inside the campus, there are spacious classrooms, science laboratories, a large library, and a busy sports field. Besides studying academic subjects, students also take part in active clubs such as music, debate, and community volunteering. Visitors who walk through the school gate often admire its peaceful beauty and long tradition of learning.",
+      "questions": [
+        {
+          "id": "g7-hk1-gs04-q28",
+          "number": 28,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "When was Quoc Hoc - Hue High School founded?",
+          "options": [
+            { "id": "A", "text": "In 1886" },
+            { "id": "B", "text": "In 1896" },
+            { "id": "C", "text": "In 1906" },
+            { "id": "D", "text": "In 1996" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs04-q29",
+          "number": 29,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What colour are the historic buildings of the school?",
+          "options": [
+            { "id": "A", "text": "Bright yellow" },
+            { "id": "B", "text": "Dark green" },
+            { "id": "C", "text": "Deep red" },
+            { "id": "D", "text": "Light blue" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs04-q30",
+          "number": 30,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What must students do to join Quoc Hoc - Hue High School?",
+          "options": [
+            { "id": "A", "text": "Join a sports team" },
+            { "id": "B", "text": "Win a painting contest" },
+            { "id": "C", "text": "Donate books to the library" },
+            { "id": "D", "text": "Take a competitive entrance exam" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk1-gs04-q31",
+          "number": 31,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "The school is located on the bank of the Perfume River.",
+          "labels": ["True", "False"],
+          "answer": "true"
+        },
+        {
+          "id": "g7-hk1-gs04-q32",
+          "number": 32,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "Students at the school only focus on academic subjects and have no clubs.",
+          "labels": ["True", "False"],
+          "answer": "false"
+        }
+      ]
+    },
+    {
+      "id": "part-8-rearrangement",
+      "title": "Part 8: Sentence Rearrangement",
+      "instruction": "Rearrange the given words or phrases to make a complete, correct sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs04-q33",
+          "number": 33,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "hate / I / staying / indoors / on sunny days / .",
+          "acceptedAnswers": [
+            "I hate staying indoors on sunny days.",
+            "I hate staying indoors on sunny days"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs04-q34",
+          "number": 34,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "There / is / a lot of / in the bottle / orange juice / .",
+          "acceptedAnswers": [
+            "There is a lot of orange juice in the bottle.",
+            "There is a lot of orange juice in the bottle"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs04-q35",
+          "number": 35,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "donated / Our school / fifty / to the charity / winter coats / .",
+          "acceptedAnswers": [
+            "Our school donated fifty winter coats to the charity.",
+            "Our school donated fifty winter coats to the charity"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs04-q36",
+          "number": 36,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "in / The art room / is / the main building / .",
+          "acceptedAnswers": [
+            "The art room is in the main building.",
+            "The art room is in the main building"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-9-transformation",
+      "title": "Part 9: Sentence Transformation",
+      "instruction": "Complete the second sentence so that it has the same meaning as the first one. Write only the missing part.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs04-q37",
+          "number": 37,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "She doesn't like waking up late.\n-> She hates ____",
+          "acceptedAnswers": [
+            "waking up late.",
+            "waking up late"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs04-q38",
+          "number": 38,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "My hobby is gardening. My grandmother's hobby is gardening too.\n-> My hobby is like ____",
+          "acceptedAnswers": [
+            "my grandmother's hobby.",
+            "my grandmother's hobby",
+            "my grandmother's.",
+            "my grandmother's"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs04-q39",
+          "number": 39,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "We don't have any apples in the fridge.\n-> There are no ____",
+          "acceptedAnswers": [
+            "apples in the fridge.",
+            "apples in the fridge"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs04-q40",
+          "number": 40,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Our class visits the library on Tuesday. Our class visits the library on Friday.\n-> Our class visits the library on Tuesday and ____",
+          "acceptedAnswers": [
+            "Friday.",
+            "Friday",
+            "on Friday.",
+            "on Friday"
+          ]
+        }
+      ]
+    }
+  ]
+}

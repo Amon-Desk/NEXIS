@@ -1,0 +1,546 @@
+{
+  "id": "g7-hk1-gs03",
+  "level": "school",
+  "category": "school",
+  "grade": 7,
+  "semester": 1,
+  "title": "Global Success 7 - HK1 - Practice Test 03",
+  "durationMin": 60,
+  "status": "draft",
+  "parts": [
+    {
+      "id": "part-1-pronunciation",
+      "title": "Part 1: Pronunciation",
+      "instruction": "Choose the word whose bracketed part is pronounced differently from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs03-q01",
+          "number": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "p[o]t" },
+            { "id": "B", "text": "h[o]t" },
+            { "id": "C", "text": "b[o]ttle" },
+            { "id": "D", "text": "p[or]k" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk1-gs03-q02",
+          "number": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "[ch]ess" },
+            { "id": "B", "text": "[ch]icken" },
+            { "id": "C", "text": "[j]acket" },
+            { "id": "D", "text": "[ch]ildren" }
+          ],
+          "answer": "C"
+        }
+      ]
+    },
+    {
+      "id": "part-2-word-stress",
+      "title": "Part 2: Word Stress",
+      "instruction": "Choose the word that has a different primary stress pattern from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs03-q03",
+          "number": 3,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "collect" },
+            { "id": "B", "text": "enjoy" },
+            { "id": "C", "text": "donate" },
+            { "id": "D", "text": "healthy" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk1-gs03-q04",
+          "number": 4,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "engineer" },
+            { "id": "B", "text": "volunteer" },
+            { "id": "C", "text": "lemonade" },
+            { "id": "D", "text": "uniform" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-3-vocab-grammar",
+      "title": "Part 3: Vocabulary and Grammar",
+      "instruction": "Choose the best option (A, B, C, or D) to complete each sentence or short exchange.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs03-q05",
+          "number": 5,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Doing ____ every morning helps me stay calm and flexible.",
+          "options": [
+            { "id": "A", "text": "yoga" },
+            { "id": "B", "text": "chess" },
+            { "id": "C", "text": "coins" },
+            { "id": "D", "text": "stamps" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs03-q06",
+          "number": 6,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Wash your face gently twice a day to prevent ____.",
+          "options": [
+            { "id": "A", "text": "backache" },
+            { "id": "B", "text": "acne" },
+            { "id": "C", "text": "fever" },
+            { "id": "D", "text": "cough" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs03-q07",
+          "number": 7,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Our students ____ primary school children with English every Saturday.",
+          "options": [
+            { "id": "A", "text": "tutor" },
+            { "id": "B", "text": "plant" },
+            { "id": "C", "text": "paint" },
+            { "id": "D", "text": "water" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs03-q08",
+          "number": 8,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "My mother uses fresh ____ such as beef, herbs, and rice noodles to cook pho.",
+          "options": [
+            { "id": "A", "text": "recipes" },
+            { "id": "B", "text": "menus" },
+            { "id": "C", "text": "ingredients" },
+            { "id": "D", "text": "tablespoons" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs03-q09",
+          "number": 9,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "All students are proud of the modern sports ____ at our school.",
+          "options": [
+            { "id": "A", "text": "subjects" },
+            { "id": "B", "text": "facilities" },
+            { "id": "C", "text": "lessons" },
+            { "id": "D", "text": "terms" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs03-q10",
+          "number": 10,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Do you ____ going to the art exhibition with me this Sunday?",
+          "options": [
+            { "id": "A", "text": "like" },
+            { "id": "B", "text": "likes" },
+            { "id": "C", "text": "liked" },
+            { "id": "D", "text": "liking" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs03-q11",
+          "number": 11,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "We ____ not go to the beach yesterday because it rained heavily.",
+          "options": [
+            { "id": "A", "text": "do" },
+            { "id": "B", "text": "does" },
+            { "id": "C", "text": "did" },
+            { "id": "D", "text": "were" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs03-q12",
+          "number": 12,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Her singing voice sounds ____ a professional singer's.",
+          "options": [
+            { "id": "A", "text": "from" },
+            { "id": "B", "text": "like" },
+            { "id": "C", "text": "as" },
+            { "id": "D", "text": "different" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs03-q13",
+          "number": 13,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "We need ____ flour to bake a large birthday cake for Grandma.",
+          "options": [
+            { "id": "A", "text": "many" },
+            { "id": "B", "text": "a lot of" },
+            { "id": "C", "text": "any" },
+            { "id": "D", "text": "a few" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs03-q14",
+          "number": 14,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "The school library is closed ____ Sundays.",
+          "options": [
+            { "id": "A", "text": "on" },
+            { "id": "B", "text": "in" },
+            { "id": "C", "text": "at" },
+            { "id": "D", "text": "into" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs03-q15",
+          "number": 15,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Vy: \"What do you usually do in your free time?\"\nDuc: \"____\"",
+          "options": [
+            { "id": "A", "text": "I like cycling around the lake." },
+            { "id": "B", "text": "It is fifty thousand dong." },
+            { "id": "C", "text": "Yes, I drank two glasses." },
+            { "id": "D", "text": "We had a test on Monday." }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs03-q16",
+          "number": 16,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Customer: \"How much is a bowl of chicken noodle soup?\"\nSeller: \"____\"",
+          "options": [
+            { "id": "A", "text": "There are three bowls on the table." },
+            { "id": "B", "text": "It's thirty-five thousand dong." },
+            { "id": "C", "text": "You should eat more vegetables." },
+            { "id": "D", "text": "I cooked it yesterday evening." }
+          ],
+          "answer": "B"
+        }
+      ]
+    },
+    {
+      "id": "part-4-verb-forms",
+      "title": "Part 4: Verb Forms",
+      "instruction": "Write the correct form of the verb in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs03-q17",
+          "number": 17,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "My classmates love (draw) ____ comic characters during break time.",
+          "acceptedAnswers": ["drawing"]
+        },
+        {
+          "id": "g7-hk1-gs03-q18",
+          "number": 18,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Yesterday afternoon, Hung (write) ____ a short letter to his pen pal.",
+          "acceptedAnswers": ["wrote"]
+        },
+        {
+          "id": "g7-hk1-gs03-q19",
+          "number": 19,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Our science teacher always (explain) ____ the lab rules before each lesson.",
+          "acceptedAnswers": ["explains"]
+        }
+      ]
+    },
+    {
+      "id": "part-5-word-forms",
+      "title": "Part 5: Word Forms",
+      "instruction": "Write the correct form of the word in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs03-q20",
+          "number": 20,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Stamp (collect) ____ is an interesting hobby for patient people.",
+          "acceptedAnswers": ["collecting", "collection"]
+        },
+        {
+          "id": "g7-hk1-gs03-q21",
+          "number": 21,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "The students felt proud of their (help) ____ work at the local shelter.",
+          "acceptedAnswers": ["helpful"]
+        },
+        {
+          "id": "g7-hk1-gs03-q22",
+          "number": 22,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Water puppetry is a (tradition) ____ art form of Viet Nam.",
+          "acceptedAnswers": ["traditional"]
+        }
+      ]
+    },
+    {
+      "id": "part-6-cloze-reading",
+      "title": "Part 6: Cloze Reading",
+      "instruction": "Read the passage and fill in each numbered blank with one suitable word from the word box. There are two extra words.",
+      "layout": "question_list",
+      "passage": "Word box: trees - clean - plastic - watered - proud - piano - butter\n\nLast Sunday, forty students from our school joined the Green Park project. We arrived early at the park gate with gloves, small shovels, and big rubbish bags. First, half of our team walked around the paths to pick up (23) ____ bottles and paper cups so the grass looked (24) ____ again. Meanwhile, the other students dug small holes and planted twenty young (25) ____ along the playground. After planting, we carefully (26) ____ every new sapling. Everyone was tired at midday, but we all felt very (27) ____ of our teamwork.",
+      "questions": [
+        {
+          "id": "g7-hk1-gs03-q23",
+          "number": 23,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (23): Choose a word from the box.",
+          "acceptedAnswers": ["plastic"]
+        },
+        {
+          "id": "g7-hk1-gs03-q24",
+          "number": 24,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (24): Choose a word from the box.",
+          "acceptedAnswers": ["clean"]
+        },
+        {
+          "id": "g7-hk1-gs03-q25",
+          "number": 25,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (25): Choose a word from the box.",
+          "acceptedAnswers": ["trees"]
+        },
+        {
+          "id": "g7-hk1-gs03-q26",
+          "number": 26,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (26): Choose a word from the box.",
+          "acceptedAnswers": ["watered"]
+        },
+        {
+          "id": "g7-hk1-gs03-q27",
+          "number": 27,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (27): Choose a word from the box.",
+          "acceptedAnswers": ["proud"]
+        }
+      ]
+    },
+    {
+      "id": "part-7-reading-comprehension",
+      "title": "Part 7: Reading Comprehension",
+      "instruction": "Read the passage carefully and answer questions 28 to 32.",
+      "layout": "question_list",
+      "passage": "Every weekend, Thao helps her grandmother make traditional Vietnamese spring rolls for family lunch. Before cooking, they check the kitchen table to make sure all the ingredients are ready. They use lean minced pork, finely chopped carrots, mushrooms, glass noodles, and two fresh eggs. Thao's grandmother always says that adding plenty of vegetables makes the dish lighter and healthier. Thao washes the carrots and mixes the filling carefully in a large bowl, while her grandmother softens thin rice paper sheets with a little warm water. Together, they roll each spring roll neatly before frying them until they turn golden brown. The family eats the crispy rolls with fresh lettuce, herbs, and a small bowl of sweet and sour fish sauce. Thao loves these weekends because cooking together brings her whole family closer.",
+      "questions": [
+        {
+          "id": "g7-hk1-gs03-q28",
+          "number": 28,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "When does Thao help her grandmother make spring rolls?",
+          "options": [
+            { "id": "A", "text": "Every Monday morning" },
+            { "id": "B", "text": "Every Friday night" },
+            { "id": "C", "text": "Every weekend" },
+            { "id": "D", "text": "Only at Tet" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs03-q29",
+          "number": 29,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Why does Thao's grandmother add plenty of vegetables to the filling?",
+          "options": [
+            { "id": "A", "text": "To make the dish lighter and healthier" },
+            { "id": "B", "text": "To save time when frying" },
+            { "id": "C", "text": "Because pork is unavailable" },
+            { "id": "D", "text": "To make the rolls softer" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs03-q30",
+          "number": 30,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What does Thao's grandmother use to soften the rice paper sheets?",
+          "options": [
+            { "id": "A", "text": "Cold fish sauce" },
+            { "id": "B", "text": "A little warm water" },
+            { "id": "C", "text": "Fresh orange juice" },
+            { "id": "D", "text": "Cooking oil" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs03-q31",
+          "number": 31,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "They use two fresh eggs in the spring roll filling.",
+          "labels": ["True", "False"],
+          "answer": "true"
+        },
+        {
+          "id": "g7-hk1-gs03-q32",
+          "number": 32,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "Thao's family eats the spring rolls without any lettuce or herbs.",
+          "labels": ["True", "False"],
+          "answer": "false"
+        }
+      ]
+    },
+    {
+      "id": "part-8-rearrangement",
+      "title": "Part 8: Sentence Rearrangement",
+      "instruction": "Rearrange the given words or phrases to make a complete, correct sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs03-q33",
+          "number": 33,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "enjoys / My sister / making / paper flowers / after school / .",
+          "acceptedAnswers": [
+            "My sister enjoys making paper flowers after school.",
+            "My sister enjoys making paper flowers after school"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs03-q34",
+          "number": 34,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "doesn't / Quang / eat / much / fast food / .",
+          "acceptedAnswers": [
+            "Quang doesn't eat much fast food.",
+            "Quang doesn't eat much fast food"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs03-q35",
+          "number": 35,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "visited / Our class / a nursing home / last Sunday / .",
+          "acceptedAnswers": [
+            "Our class visited a nursing home last Sunday.",
+            "Our class visited a nursing home last Sunday"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs03-q36",
+          "number": 36,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "starts / The music lesson / at / nine o'clock / .",
+          "acceptedAnswers": [
+            "The music lesson starts at nine o'clock.",
+            "The music lesson starts at nine o'clock"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-9-transformation",
+      "title": "Part 9: Sentence Transformation",
+      "instruction": "Complete the second sentence so that it has the same meaning as the first one. Write only the missing part.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs03-q37",
+          "number": 37,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Nam likes playing chess in his free time.\n-> Nam enjoys ____",
+          "acceptedAnswers": [
+            "playing chess in his free time.",
+            "playing chess in his free time"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs03-q38",
+          "number": 38,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Pop music is not as quiet as folk music.\n-> Folk music is different ____",
+          "acceptedAnswers": [
+            "from pop music.",
+            "from pop music"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs03-q39",
+          "number": 39,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "We have six oranges in the basket.\n-> How many ____",
+          "acceptedAnswers": [
+            "oranges do we have in the basket?",
+            "oranges do we have in the basket"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs03-q40",
+          "number": 40,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "My brother collects old coins. I collect old coins too.\n-> My brother and I ____",
+          "acceptedAnswers": [
+            "collect old coins.",
+            "collect old coins"
+          ]
+        }
+      ]
+    }
+  ]
+}

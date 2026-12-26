@@ -1,0 +1,548 @@
+{
+  "id": "g7-hk1-gs06",
+  "level": "school",
+  "category": "school",
+  "grade": 7,
+  "semester": 1,
+  "title": "Global Success 7 - HK1 - Practice Test 06",
+  "durationMin": 60,
+  "status": "draft",
+  "parts": [
+    {
+      "id": "part-1-pronunciation",
+      "title": "Part 1: Pronunciation",
+      "instruction": "Choose the word whose bracketed part is pronounced differently from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs06-q01",
+          "number": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "[sh]are" },
+            { "id": "B", "text": "na[t]ion" },
+            { "id": "C", "text": "trea[s]ure" },
+            { "id": "D", "text": "fa[sh]ion" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs06-q02",
+          "number": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "[j]am" },
+            { "id": "B", "text": "[j]uice" },
+            { "id": "C", "text": "[g]ym" },
+            { "id": "D", "text": "[ch]eese" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-2-word-stress",
+      "title": "Part 2: Word Stress",
+      "instruction": "Choose the word that has a different primary stress pattern from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs06-q03",
+          "number": 3,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "avoid" },
+            { "id": "B", "text": "decide" },
+            { "id": "C", "text": "attend" },
+            { "id": "D", "text": "campus" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk1-gs06-q04",
+          "number": 4,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "character" },
+            { "id": "B", "text": "instrument" },
+            { "id": "C", "text": "exercise" },
+            { "id": "D", "text": "umbrella" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-3-vocab-grammar",
+      "title": "Part 3: Vocabulary and Grammar",
+      "instruction": "Choose the best option (A, B, C, or D) to complete each sentence or short exchange.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs06-q05",
+          "number": 5,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "My brother built a tiny ____ out of cardboard and colourful paper.",
+          "options": [
+            { "id": "A", "text": "dollhouse" },
+            { "id": "B", "text": "toothache" },
+            { "id": "C", "text": "omelette" },
+            { "id": "D", "text": "timetable" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs06-q06",
+          "number": 6,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Remember to wash your hands with soap to stop the spread of ____.",
+          "options": [
+            { "id": "A", "text": "puppets" },
+            { "id": "B", "text": "viruses" },
+            { "id": "C", "text": "stamps" },
+            { "id": "D", "text": "portraits" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs06-q07",
+          "number": 7,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Many high school students ____ to help clean the neighbourhood park.",
+          "options": [
+            { "id": "A", "text": "volunteer" },
+            { "id": "B", "text": "complain" },
+            { "id": "C", "text": "borrow" },
+            { "id": "D", "text": "skip" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs06-q08",
+          "number": 8,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "We need a pinch of salt and two tablespoons of cooking ____ for this omelette.",
+          "options": [
+            { "id": "A", "text": "oil" },
+            { "id": "B", "text": "bread" },
+            { "id": "C", "text": "noodle" },
+            { "id": "D", "text": "apple" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs06-q09",
+          "number": 9,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Every Monday morning, all students gather in the school ____ for the flag ceremony.",
+          "options": [
+            { "id": "A", "text": "kitchen" },
+            { "id": "B", "text": "yard" },
+            { "id": "C", "text": "theatre" },
+            { "id": "D", "text": "gallery" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs06-q10",
+          "number": 10,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "My father dislikes ____ in noisy, crowded shopping centres.",
+          "options": [
+            { "id": "A", "text": "shop" },
+            { "id": "B", "text": "shops" },
+            { "id": "C", "text": "shopping" },
+            { "id": "D", "text": "shopped" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs06-q11",
+          "number": 11,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Yesterday evening, we ____ a wonderful concert at the city opera house.",
+          "options": [
+            { "id": "A", "text": "saw" },
+            { "id": "B", "text": "see" },
+            { "id": "C", "text": "sees" },
+            { "id": "D", "text": "seeing" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs06-q12",
+          "number": 12,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "My brother's taste in music is very different ____ mine.",
+          "options": [
+            { "id": "A", "text": "as" },
+            { "id": "B", "text": "from" },
+            { "id": "C", "text": "like" },
+            { "id": "D", "text": "to" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs06-q13",
+          "number": 13,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "There isn't ____ honey left in the jar, so I'll buy a new one.",
+          "options": [
+            { "id": "A", "text": "many" },
+            { "id": "B", "text": "some" },
+            { "id": "C", "text": "any" },
+            { "id": "D", "text": "a few" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs06-q14",
+          "number": 14,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "The teacher's desk is ____ the front of the classroom.",
+          "options": [
+            { "id": "A", "text": "at" },
+            { "id": "B", "text": "on" },
+            { "id": "C", "text": "under" },
+            { "id": "D", "text": "between" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs06-q15",
+          "number": 15,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Tuan: \"How often do you go cycling with your dad?\"\nKien: \"____\"",
+          "options": [
+            { "id": "A", "text": "About three times a week." },
+            { "id": "B", "text": "Yes, I like orange juice." },
+            { "id": "C", "text": "It is on the third floor." },
+            { "id": "D", "text": "Two kilos of beef, please." }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs06-q16",
+          "number": 16,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Mai: \"My eyes feel dry and tired from studying all evening.\"\nMom: \"____\"",
+          "options": [
+            { "id": "A", "text": "You should use eye drops and get some sleep." },
+            { "id": "B", "text": "The music festival starts in April." },
+            { "id": "C", "text": "She enjoys making pottery." },
+            { "id": "D", "text": "No, there aren't any carrots." }
+          ],
+          "answer": "A"
+        }
+      ]
+    },
+    {
+      "id": "part-4-verb-forms",
+      "title": "Part 4: Verb Forms",
+      "instruction": "Write the correct form of the verb in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs06-q17",
+          "number": 17,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "My friends enjoy (cycle) ____ along the quiet lake path on Sundays.",
+          "acceptedAnswers": ["cycling"]
+        },
+        {
+          "id": "g7-hk1-gs06-q18",
+          "number": 18,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Last Tuesday, our class (teach) ____ younger children how to fold origami birds.",
+          "acceptedAnswers": ["taught"]
+        },
+        {
+          "id": "g7-hk1-gs06-q19",
+          "number": 19,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Hoa (not / drink) ____ coffee because it keeps her awake at night.",
+          "acceptedAnswers": ["does not drink", "doesn't drink"]
+        }
+      ]
+    },
+    {
+      "id": "part-5-word-forms",
+      "title": "Part 5: Word Forms",
+      "instruction": "Write the correct form of the word in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs06-q20",
+          "number": 20,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "My sister is a talented young (music) ____ who plays both piano and violin.",
+          "acceptedAnswers": ["musician"]
+        },
+        {
+          "id": "g7-hk1-gs06-q21",
+          "number": 21,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Many students took part in (volunteer) ____ activities during the summer holiday.",
+          "acceptedAnswers": ["voluntary", "volunteer"]
+        },
+        {
+          "id": "g7-hk1-gs06-q22",
+          "number": 22,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "This noodle soup has a (colour) ____ topping of green onions and red chillies.",
+          "acceptedAnswers": ["colourful", "colorful"]
+        }
+      ]
+    },
+    {
+      "id": "part-6-cloze-reading",
+      "title": "Part 6: Cloze Reading",
+      "instruction": "Read the passage and fill in each numbered blank with one suitable word from the word box. There are two extra words.",
+      "layout": "question_list",
+      "passage": "Word box: books - exchange - yard - comics - library - cough - pepper\n\nLast Saturday morning, our school organised a lively Book Swap Fair in the main (23) ____. Students brought their used storybooks, science magazines, and favourite (24) ____ from home to share with friends. Every student received one ticket for each book they brought and used it to (25) ____ for a different title. By ten o'clock, hundreds of colourful (26) ____ covered five long tables under the trees. At the end of the fair, the organisers donated all the remaining items to our school (27) ____ so every student could borrow them freely.",
+      "questions": [
+        {
+          "id": "g7-hk1-gs06-q23",
+          "number": 23,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (23): Choose a word from the box.",
+          "acceptedAnswers": ["yard"]
+        },
+        {
+          "id": "g7-hk1-gs06-q24",
+          "number": 24,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (24): Choose a word from the box.",
+          "acceptedAnswers": ["comics"]
+        },
+        {
+          "id": "g7-hk1-gs06-q25",
+          "number": 25,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (25): Choose a word from the box.",
+          "acceptedAnswers": ["exchange"]
+        },
+        {
+          "id": "g7-hk1-gs06-q26",
+          "number": 26,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (26): Choose a word from the box.",
+          "acceptedAnswers": ["books"]
+        },
+        {
+          "id": "g7-hk1-gs06-q27",
+          "number": 27,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (27): Choose a word from the box.",
+          "acceptedAnswers": ["library"]
+        }
+      ]
+    },
+    {
+      "id": "part-7-reading-comprehension",
+      "title": "Part 7: Reading Comprehension",
+      "instruction": "Read the passage carefully and answer questions 28 to 32.",
+      "layout": "question_list",
+      "passage": "My grandfather is seventy-two years old, and his favourite hobby is growing bonsai trees on our rooftop terrace. He started this peaceful hobby nearly twenty years ago after retiring from his job as a history teacher. Today, he takes care of more than fifteen miniature trees in ceramic pots. Every morning at six o'clock, he waters the soil gently, trims tiny branches with special scissors, and removes dry leaves. He says gardening keeps his hands busy and helps him stay calm and healthy. On Sunday mornings, I often sit beside him on the terrace to learn the names of each tree and help mix fresh soil. My grandfather believes that caring for a bonsai tree teaches young people patience because a small tree takes many years to grow into a beautiful shape.",
+      "questions": [
+        {
+          "id": "g7-hk1-gs06-q28",
+          "number": 28,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What was the grandfather's job before he retired?",
+          "options": [
+            { "id": "A", "text": "A gardener" },
+            { "id": "B", "text": "A history teacher" },
+            { "id": "C", "text": "A doctor" },
+            { "id": "D", "text": "A painter" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs06-q29",
+          "number": 29,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "How many miniature trees does he take care of today?",
+          "options": [
+            { "id": "A", "text": "Fewer than ten" },
+            { "id": "B", "text": "Exactly twelve" },
+            { "id": "C", "text": "More than fifteen" },
+            { "id": "D", "text": "Nearly seventy" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs06-q30",
+          "number": 30,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What lesson does the grandfather think bonsai gardening teaches young people?",
+          "options": [
+            { "id": "A", "text": "How to run faster" },
+            { "id": "B", "text": "How to paint ceramic pots" },
+            { "id": "C", "text": "How to earn money quickly" },
+            { "id": "D", "text": "Patience" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk1-gs06-q31",
+          "number": 31,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "The grandfather waters his bonsai trees at six o'clock every morning.",
+          "labels": ["True", "False"],
+          "answer": "true"
+        },
+        {
+          "id": "g7-hk1-gs06-q32",
+          "number": 32,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "The writer never helps the grandfather on the rooftop terrace.",
+          "labels": ["True", "False"],
+          "answer": "false"
+        }
+      ]
+    },
+    {
+      "id": "part-8-rearrangement",
+      "title": "Part 8: Sentence Rearrangement",
+      "instruction": "Rearrange the given words or phrases to make a complete, correct sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs06-q33",
+          "number": 33,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "plays / My cousin / the violin / very well / .",
+          "acceptedAnswers": [
+            "My cousin plays the violin very well.",
+            "My cousin plays the violin very well"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs06-q34",
+          "number": 34,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "shouldn't / You / read / in dim light / .",
+          "acceptedAnswers": [
+            "You shouldn't read in dim light.",
+            "You shouldn't read in dim light"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs06-q35",
+          "number": 35,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "How much / does / a kilo of beef / cost / ?",
+          "acceptedAnswers": [
+            "How much does a kilo of beef cost?",
+            "How much does a kilo of beef cost"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs06-q36",
+          "number": 36,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "opened / Our school / its new library / in 2015 / .",
+          "acceptedAnswers": [
+            "Our school opened its new library in 2015.",
+            "Our school opened its new library in 2015"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-9-transformation",
+      "title": "Part 9: Sentence Transformation",
+      "instruction": "Complete the second sentence so that it has the same meaning as the first one. Write only the missing part.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs06-q37",
+          "number": 37,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Minh loves taking photos of nature.\n-> Minh is interested in ____",
+          "acceptedAnswers": [
+            "taking photos of nature.",
+            "taking photos of nature"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs06-q38",
+          "number": 38,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "This film is funny. That cartoon is funny too.\n-> This film is as ____",
+          "acceptedAnswers": [
+            "funny as that cartoon.",
+            "funny as that cartoon"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs06-q39",
+          "number": 39,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "There are three bottles of water in my bag.\n-> How many ____",
+          "acceptedAnswers": [
+            "bottles of water are there in your bag?",
+            "bottles of water are there in your bag",
+            "bottles of water are there in my bag?",
+            "bottles of water are there in my bag"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs06-q40",
+          "number": 40,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "We planted flowers. We watered the trees.\n-> We planted flowers and ____",
+          "acceptedAnswers": [
+            "watered the trees.",
+            "watered the trees"
+          ]
+        }
+      ]
+    }
+  ]
+}

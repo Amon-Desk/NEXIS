@@ -1,0 +1,548 @@
+{
+  "id": "g7-hk1-gs02",
+  "level": "school",
+  "category": "school",
+  "grade": 7,
+  "semester": 1,
+  "title": "Global Success 7 - HK1 - Practice Test 02",
+  "durationMin": 60,
+  "status": "draft",
+  "parts": [
+    {
+      "id": "part-1-pronunciation",
+      "title": "Part 1: Pronunciation",
+      "instruction": "Choose the word whose bracketed part is pronounced differently from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs02-q01",
+          "number": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "[f]lu" },
+            { "id": "B", "text": "lau[gh]" },
+            { "id": "C", "text": "cou[gh]" },
+            { "id": "D", "text": "[v]itamin" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk1-gs02-q02",
+          "number": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "[sh]ow" },
+            { "id": "B", "text": "mu[s]ician" },
+            { "id": "C", "text": "vi[s]ion" },
+            { "id": "D", "text": "spe[c]ial" }
+          ],
+          "answer": "C"
+        }
+      ]
+    },
+    {
+      "id": "part-2-word-stress",
+      "title": "Part 2: Word Stress",
+      "instruction": "Choose the word that has a different primary stress pattern from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs02-q03",
+          "number": 3,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "artist" },
+            { "id": "B", "text": "puppet" },
+            { "id": "C", "text": "prefer" },
+            { "id": "D", "text": "noodle" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs02-q04",
+          "number": 4,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "violin" },
+            { "id": "B", "text": "camera" },
+            { "id": "C", "text": "cinema" },
+            { "id": "D", "text": "chocolate" }
+          ],
+          "answer": "A"
+        }
+      ]
+    },
+    {
+      "id": "part-3-vocab-grammar",
+      "title": "Part 3: Vocabulary and Grammar",
+      "instruction": "Choose the best option (A, B, C, or D) to complete each sentence or short exchange.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs02-q05",
+          "number": 5,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "My aunt loves ____ flowers in vases to decorate her living room.",
+          "options": [
+            { "id": "A", "text": "arranging" },
+            { "id": "B", "text": "collecting" },
+            { "id": "C", "text": "carving" },
+            { "id": "D", "text": "drawing" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs02-q06",
+          "number": 6,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "If you read books in ____ light, your eyes will become weak quickly.",
+          "options": [
+            { "id": "A", "text": "bright" },
+            { "id": "B", "text": "dim" },
+            { "id": "C", "text": "clean" },
+            { "id": "D", "text": "fresh" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs02-q07",
+          "number": 7,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "We spent Sunday morning picking up ____ along the river bank.",
+          "options": [
+            { "id": "A", "text": "tutoring" },
+            { "id": "B", "text": "posters" },
+            { "id": "C", "text": "shelters" },
+            { "id": "D", "text": "litter" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk1-gs02-q08",
+          "number": 8,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Could you buy two ____ of mineral water for our picnic?",
+          "options": [
+            { "id": "A", "text": "slices" },
+            { "id": "B", "text": "bottles" },
+            { "id": "C", "text": "bowls" },
+            { "id": "D", "text": "teaspoons" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs02-q09",
+          "number": 9,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "To enter that gifted school, students have to pass an ____ examination.",
+          "options": [
+            { "id": "A", "text": "outdoor" },
+            { "id": "B", "text": "modern" },
+            { "id": "C", "text": "entrance" },
+            { "id": "D", "text": "extra" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs02-q10",
+          "number": 10,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "My classmates hate ____ up early on cold winter Sundays.",
+          "options": [
+            { "id": "A", "text": "getting" },
+            { "id": "B", "text": "get" },
+            { "id": "C", "text": "got" },
+            { "id": "D", "text": "gets" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs02-q11",
+          "number": 11,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Did your sister ____ the community art fair last weekend?",
+          "options": [
+            { "id": "A", "text": "attended" },
+            { "id": "B", "text": "attends" },
+            { "id": "C", "text": "attending" },
+            { "id": "D", "text": "attend" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk1-gs02-q12",
+          "number": 12,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Classical music is quite different ____ rock music.",
+          "options": [
+            { "id": "A", "text": "as" },
+            { "id": "B", "text": "from" },
+            { "id": "C", "text": "like" },
+            { "id": "D", "text": "with" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs02-q13",
+          "number": 13,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "There aren't ____ tomatoes left in the kitchen, so let's buy some.",
+          "options": [
+            { "id": "A", "text": "some" },
+            { "id": "B", "text": "much" },
+            { "id": "C", "text": "any" },
+            { "id": "D", "text": "a lot" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs02-q14",
+          "number": 14,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Our English club meets ____ 3:30 p.m. every Thursday.",
+          "options": [
+            { "id": "A", "text": "at" },
+            { "id": "B", "text": "in" },
+            { "id": "C", "text": "on" },
+            { "id": "D", "text": "under" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs02-q15",
+          "number": 15,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Khanh: \"Let's visit the fine arts museum this Saturday morning.\"\nTrang: \"____\"",
+          "options": [
+            { "id": "A", "text": "I have a sore throat." },
+            { "id": "B", "text": "That sounds like a great idea!" },
+            { "id": "C", "text": "No, there is a little salt." },
+            { "id": "D", "text": "She goes to school by bus." }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs02-q16",
+          "number": 16,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Student: \"Excuse me, where is the school gym?\"\nGuard: \"____\"",
+          "options": [
+            { "id": "A", "text": "It is at 8 o'clock." },
+            { "id": "B", "text": "I like playing chess there." },
+            { "id": "C", "text": "Two bowls of noodles, please." },
+            { "id": "D", "text": "It is right behind the library building." }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-4-verb-forms",
+      "title": "Part 4: Verb Forms",
+      "instruction": "Write the correct form of the verb in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs02-q17",
+          "number": 17,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "My little brother dislikes (eat) ____ bitter melon soup.",
+          "acceptedAnswers": ["eating"]
+        },
+        {
+          "id": "g7-hk1-gs02-q18",
+          "number": 18,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Last month, our school (give) ____ thirty warm blankets to poor families.",
+          "acceptedAnswers": ["gave"]
+        },
+        {
+          "id": "g7-hk1-gs02-q19",
+          "number": 19,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "The school bus always (arrive) ____ at the front gate at 6:45 a.m.",
+          "acceptedAnswers": ["arrives"]
+        }
+      ]
+    },
+    {
+      "id": "part-5-word-forms",
+      "title": "Part 5: Word Forms",
+      "instruction": "Write the correct form of the word in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs02-q20",
+          "number": 20,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Regular outdoor exercise keeps our bodies strong and (act) ____.",
+          "acceptedAnswers": ["active"]
+        },
+        {
+          "id": "g7-hk1-gs02-q21",
+          "number": 21,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "The pupils enjoyed a wonderful musical (perform) ____ at the school hall.",
+          "acceptedAnswers": ["performance"]
+        },
+        {
+          "id": "g7-hk1-gs02-q22",
+          "number": 22,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Drinking too many sweet soft drinks is (harm) ____ to your teeth.",
+          "acceptedAnswers": ["harmful"]
+        }
+      ]
+    },
+    {
+      "id": "part-6-cloze-reading",
+      "title": "Part 6: Cloze Reading",
+      "instruction": "Read the passage and fill in each numbered blank with one suitable word from the word box. There are two extra words.",
+      "layout": "question_list",
+      "passage": "Word box: breakfast - exercise - water - sleep - fruit - stage - stamps\n\nKeeping a healthy morning routine helps Grade 7 students stay focused at school. First, it is important to get enough (23) ____ every night so you wake up feeling fresh. After getting out of bed, spend ten minutes doing light (24) ____ near an open window. Next, never skip (25) ____ because your brain needs energy for morning lessons. A simple meal with boiled eggs, wholemeal bread, and some fresh (26) ____ is an excellent choice. Finally, remember to carry a bottle of clean (27) ____ in your backpack instead of buying sugary drinks.",
+      "questions": [
+        {
+          "id": "g7-hk1-gs02-q23",
+          "number": 23,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (23): Choose a word from the box.",
+          "acceptedAnswers": ["sleep"]
+        },
+        {
+          "id": "g7-hk1-gs02-q24",
+          "number": 24,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (24): Choose a word from the box.",
+          "acceptedAnswers": ["exercise"]
+        },
+        {
+          "id": "g7-hk1-gs02-q25",
+          "number": 25,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (25): Choose a word from the box.",
+          "acceptedAnswers": ["breakfast"]
+        },
+        {
+          "id": "g7-hk1-gs02-q26",
+          "number": 26,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (26): Choose a word from the box.",
+          "acceptedAnswers": ["fruit"]
+        },
+        {
+          "id": "g7-hk1-gs02-q27",
+          "number": 27,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (27): Choose a word from the box.",
+          "acceptedAnswers": ["water"]
+        }
+      ]
+    },
+    {
+      "id": "part-7-reading-comprehension",
+      "title": "Part 7: Reading Comprehension",
+      "instruction": "Read the passage carefully and answer questions 28 to 32.",
+      "layout": "question_list",
+      "passage": "Water puppetry is one of the oldest and most unique performing arts in Viet Nam. It began about one thousand years ago in the villages of the Red River Delta. Farmers created the shows to entertain their neighbours after the rice harvest. Today, audiences can watch these performances in special theatres in Ha Noi. The stage is a large pool of water, and the puppets are carefully carved from light wood and painted in bright colours. Behind a bamboo screen, skilled artists stand in waist-deep water and move the puppets with long poles and strings. A small traditional orchestra sits beside the pool, playing drums, wooden bells, and bamboo flutes. The lively stories often show everyday rural scenes such as fishing, farming, and dragon dances.",
+      "questions": [
+        {
+          "id": "g7-hk1-gs02-q28",
+          "number": 28,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Who first created water puppetry shows in the Red River Delta?",
+          "options": [
+            { "id": "A", "text": "School teachers" },
+            { "id": "B", "text": "Village farmers" },
+            { "id": "C", "text": "Theatre actors" },
+            { "id": "D", "text": "City painters" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs02-q29",
+          "number": 29,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What are the water puppets made of?",
+          "options": [
+            { "id": "A", "text": "Bamboo screens" },
+            { "id": "B", "text": "Soft clay" },
+            { "id": "C", "text": "Light wood" },
+            { "id": "D", "text": "Thin plastic" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs02-q30",
+          "number": 30,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Where do the artists stand during a performance?",
+          "options": [
+            { "id": "A", "text": "In front of the orchestra" },
+            { "id": "B", "text": "Next to the audience" },
+            { "id": "C", "text": "On a dry wooden bridge" },
+            { "id": "D", "text": "Behind a bamboo screen in the water" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk1-gs02-q31",
+          "number": 31,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "A traditional orchestra plays instruments such as drums and bamboo flutes during the show.",
+          "labels": ["True", "False"],
+          "answer": "true"
+        },
+        {
+          "id": "g7-hk1-gs02-q32",
+          "number": 32,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "Water puppetry stories are mainly about modern city traffic.",
+          "labels": ["True", "False"],
+          "answer": "false"
+        }
+      ]
+    },
+    {
+      "id": "part-8-rearrangement",
+      "title": "Part 8: Sentence Rearrangement",
+      "instruction": "Rearrange the given words or phrases to make a complete, correct sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs02-q33",
+          "number": 33,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "usually / My father / jogs / in the park / before work / .",
+          "acceptedAnswers": [
+            "My father usually jogs in the park before work.",
+            "My father usually jogs in the park before work"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs02-q34",
+          "number": 34,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "cleaned / The volunteers / the village playground / yesterday morning / .",
+          "acceptedAnswers": [
+            "The volunteers cleaned the village playground yesterday morning.",
+            "The volunteers cleaned the village playground yesterday morning"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs02-q35",
+          "number": 35,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "How many / do / cartons of milk / we / need / ?",
+          "acceptedAnswers": [
+            "How many cartons of milk do we need?",
+            "How many cartons of milk do we need"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs02-q36",
+          "number": 36,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "is / This portrait / as / nice / as / that one / .",
+          "acceptedAnswers": [
+            "This portrait is as nice as that one.",
+            "This portrait is as nice as that one"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-9-transformation",
+      "title": "Part 9: Sentence Transformation",
+      "instruction": "Complete the second sentence so that it has the same meaning as the first one. Write only the missing part.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs02-q37",
+          "number": 37,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "My brother enjoys building dollhouses.\n-> My brother is fond of ____",
+          "acceptedAnswers": [
+            "building dollhouses.",
+            "building dollhouses"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs02-q38",
+          "number": 38,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "This guitar is 2 million dong. That guitar is 2 million dong too.\n-> This guitar is as ____",
+          "acceptedAnswers": [
+            "expensive as that guitar.",
+            "expensive as that guitar",
+            "expensive as that one.",
+            "expensive as that one"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs02-q39",
+          "number": 39,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "There is a little butter in the bowl.\n-> How much ____",
+          "acceptedAnswers": [
+            "butter is there in the bowl?",
+            "butter is there in the bowl"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs02-q40",
+          "number": 40,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "You should avoid fast food. You should avoid soft drinks.\n-> You should avoid fast food and ____",
+          "acceptedAnswers": [
+            "soft drinks.",
+            "soft drinks"
+          ]
+        }
+      ]
+    }
+  ]
+}

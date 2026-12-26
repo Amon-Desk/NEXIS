@@ -1,0 +1,546 @@
+{
+  "id": "g7-hk1-gs01",
+  "level": "school",
+  "category": "school",
+  "grade": 7,
+  "semester": 1,
+  "title": "Global Success 7 - HK1 - Practice Test 01",
+  "durationMin": 60,
+  "status": "draft",
+  "parts": [
+    {
+      "id": "part-1-pronunciation",
+      "title": "Part 1: Pronunciation",
+      "instruction": "Choose the word whose bracketed part is pronounced differently from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs01-q01",
+          "number": 1,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed part is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "teach[er]" },
+            { "id": "B", "text": "b[ir]d" },
+            { "id": "C", "text": "s[ur]f" },
+            { "id": "D", "text": "w[or]k" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs01-q02",
+          "number": 2,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word whose bracketed -ed ending is pronounced differently.",
+          "options": [
+            { "id": "A", "text": "help[ed]" },
+            { "id": "B", "text": "watch[ed]" },
+            { "id": "C", "text": "wash[ed]" },
+            { "id": "D", "text": "play[ed]" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-2-word-stress",
+      "title": "Part 2: Word Stress",
+      "instruction": "Choose the word that has a different primary stress pattern from the others.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs01-q03",
+          "number": 3,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "hobby" },
+            { "id": "B", "text": "guitar" },
+            { "id": "C", "text": "concert" },
+            { "id": "D", "text": "garden" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs01-q04",
+          "number": 4,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Choose the word with a different stress pattern.",
+          "options": [
+            { "id": "A", "text": "badminton" },
+            { "id": "B", "text": "festival" },
+            { "id": "C", "text": "library" },
+            { "id": "D", "text": "museum" }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-3-vocab-grammar",
+      "title": "Part 3: Vocabulary and Grammar",
+      "instruction": "Choose the best option (A, B, C, or D) to complete each sentence or short exchange.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs01-q05",
+          "number": 5,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Nam spends his Sunday afternoons ____ wooden models of small ships.",
+          "options": [
+            { "id": "A", "text": "doing" },
+            { "id": "B", "text": "making" },
+            { "id": "C", "text": "taking" },
+            { "id": "D", "text": "having" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs01-q06",
+          "number": 6,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "My sister has ____ in winter, so she uses lip balm every night.",
+          "options": [
+            { "id": "A", "text": "sunburn" },
+            { "id": "B", "text": "flu" },
+            { "id": "C", "text": "chapped lips" },
+            { "id": "D", "text": "earache" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs01-q07",
+          "number": 7,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Our youth club decided to ____ old textbooks to children in rural villages.",
+          "options": [
+            { "id": "A", "text": "donate" },
+            { "id": "B", "text": "borrow" },
+            { "id": "C", "text": "exchange" },
+            { "id": "D", "text": "recycle" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs01-q08",
+          "number": 8,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "The ____ played a traditional folk melody on the bamboo flute.",
+          "options": [
+            { "id": "A", "text": "painter" },
+            { "id": "B", "text": "dancer" },
+            { "id": "C", "text": "actor" },
+            { "id": "D", "text": "musician" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk1-gs01-q09",
+          "number": 9,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Students usually do science experiments in the school ____.",
+          "options": [
+            { "id": "A", "text": "playground" },
+            { "id": "B", "text": "laboratory" },
+            { "id": "C", "text": "canteen" },
+            { "id": "D", "text": "hallway" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs01-q10",
+          "number": 10,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Linh ____ playing badminton with her neighbours every Tuesday afternoon.",
+          "options": [
+            { "id": "A", "text": "love" },
+            { "id": "B", "text": "loving" },
+            { "id": "C", "text": "loves" },
+            { "id": "D", "text": "to love" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs01-q11",
+          "number": 11,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Last summer, our class ____ fifty boxes of notebooks to a highland primary school.",
+          "options": [
+            { "id": "A", "text": "sent" },
+            { "id": "B", "text": "send" },
+            { "id": "C", "text": "sends" },
+            { "id": "D", "text": "sending" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs01-q12",
+          "number": 12,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "This landscape painting is not ____ the one we saw at the art gallery.",
+          "options": [
+            { "id": "A", "text": "colourful as" },
+            { "id": "B", "text": "so colourful like" },
+            { "id": "C", "text": "as colourful like" },
+            { "id": "D", "text": "as colourful as" }
+          ],
+          "answer": "D"
+        },
+        {
+          "id": "g7-hk1-gs01-q13",
+          "number": 13,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "How ____ sugar do we need to make this pitcher of lemon tea?",
+          "options": [
+            { "id": "A", "text": "many" },
+            { "id": "B", "text": "much" },
+            { "id": "C", "text": "some" },
+            { "id": "D", "text": "any" }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs01-q14",
+          "number": 14,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Our school holds its annual music festival ____ October.",
+          "options": [
+            { "id": "A", "text": "at" },
+            { "id": "B", "text": "on" },
+            { "id": "C", "text": "in" },
+            { "id": "D", "text": "between" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs01-q15",
+          "number": 15,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Minh: \"I feel very tired because I stayed up late last night.\"\nHoa: \"____\"",
+          "options": [
+            { "id": "A", "text": "You should go to bed earlier tonight." },
+            { "id": "B", "text": "Congratulations on your new hobby!" },
+            { "id": "C", "text": "Yes, I like eating noodles too." },
+            { "id": "D", "text": "The library is on the second floor." }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs01-q16",
+          "number": 16,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Waiter: \"Would you like anything to drink with your meal?\"\nCustomer: \"____\"",
+          "options": [
+            { "id": "A", "text": "I went there yesterday." },
+            { "id": "B", "text": "It is opposite the school gate." },
+            { "id": "C", "text": "My favourite instrument is the piano." },
+            { "id": "D", "text": "Yes, a glass of orange juice, please." }
+          ],
+          "answer": "D"
+        }
+      ]
+    },
+    {
+      "id": "part-4-verb-forms",
+      "title": "Part 4: Verb Forms",
+      "instruction": "Write the correct form of the verb in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs01-q17",
+          "number": 17,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "My grandfather enjoys (garden) ____ in the small yard behind our house.",
+          "acceptedAnswers": ["gardening"]
+        },
+        {
+          "id": "g7-hk1-gs01-q18",
+          "number": 18,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Two days ago, Tuan (buy) ____ some fresh apples for his grandmother.",
+          "acceptedAnswers": ["bought"]
+        },
+        {
+          "id": "g7-hk1-gs01-q19",
+          "number": 19,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Phong (not / watch) ____ cartoons on weekday mornings.",
+          "acceptedAnswers": ["does not watch", "doesn't watch"]
+        }
+      ]
+    },
+    {
+      "id": "part-5-word-forms",
+      "title": "Part 5: Word Forms",
+      "instruction": "Write the correct form of the word in brackets to complete each sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs01-q20",
+          "number": 20,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Eating plenty of green vegetables is very (health) ____ for teenagers.",
+          "acceptedAnswers": ["healthy"]
+        },
+        {
+          "id": "g7-hk1-gs01-q21",
+          "number": 21,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "My cousin wants to become a famous (paint) ____ when she grows up.",
+          "acceptedAnswers": ["painter"]
+        },
+        {
+          "id": "g7-hk1-gs01-q22",
+          "number": 22,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "This traditional beef noodle soup is really (taste) ____.",
+          "acceptedAnswers": ["tasty"]
+        }
+      ]
+    },
+    {
+      "id": "part-6-cloze-reading",
+      "title": "Part 6: Cloze Reading",
+      "instruction": "Read the passage and fill in each numbered blank with one suitable word from the word box. There are two extra words.",
+      "layout": "question_list",
+      "passage": "Word box: volunteer - fresh - cook - soup - elderly - donate - gym\n\nEvery Saturday morning, Mai joins a local (23) ____ group near her neighbourhood. Early in the day, the members go to the market to buy (24) ____ vegetables, tofu, and rice. After returning to the community kitchen, they wash the ingredients and (25) ____ simple, nutritious meals together. Their most popular dish is warm vegetable (26) ____ with soft noodles. At noon, Mai and her friends pack the lunch boxes neatly and deliver them to (27) ____ people who live alone. Everyone feels happy when they see the warm smiles on their neighbours' faces.",
+      "questions": [
+        {
+          "id": "g7-hk1-gs01-q23",
+          "number": 23,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (23): Choose a word from the box.",
+          "acceptedAnswers": ["volunteer"]
+        },
+        {
+          "id": "g7-hk1-gs01-q24",
+          "number": 24,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (24): Choose a word from the box.",
+          "acceptedAnswers": ["fresh"]
+        },
+        {
+          "id": "g7-hk1-gs01-q25",
+          "number": 25,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (25): Choose a word from the box.",
+          "acceptedAnswers": ["cook"]
+        },
+        {
+          "id": "g7-hk1-gs01-q26",
+          "number": 26,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (26): Choose a word from the box.",
+          "acceptedAnswers": ["soup"]
+        },
+        {
+          "id": "g7-hk1-gs01-q27",
+          "number": 27,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Gap (27): Choose a word from the box.",
+          "acceptedAnswers": ["elderly"]
+        }
+      ]
+    },
+    {
+      "id": "part-7-reading-comprehension",
+      "title": "Part 7: Reading Comprehension",
+      "instruction": "Read the passage carefully and answer questions 28 to 32.",
+      "layout": "question_list",
+      "passage": "Last Friday, Grade 7 students at Binh Minh Lower Secondary School held their first Arts and School Tour Day. In the morning, visitors walked around the green campus and saw the newly built library, the music room, and the large outdoor playground. The library has over five thousand books and bright reading tables near the windows. In the afternoon, the school hall became a lively stage. Students from class 7A performed a traditional folk dance, while class 7B played a short concert with guitars and a keyboard. Outside the hall, an exhibition displayed thirty watercolour paintings of daily village life made by the school art club. Parents and teachers praised the students for their creativity and teamwork. Many students said the event helped them feel prouder of their school.",
+      "questions": [
+        {
+          "id": "g7-hk1-gs01-q28",
+          "number": 28,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "When did Binh Minh Lower Secondary School hold Arts and School Tour Day?",
+          "options": [
+            { "id": "A", "text": "Last Monday" },
+            { "id": "B", "text": "Last Wednesday" },
+            { "id": "C", "text": "Last Friday" },
+            { "id": "D", "text": "Last Sunday" }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "g7-hk1-gs01-q29",
+          "number": 29,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "What did class 7B do in the afternoon?",
+          "options": [
+            { "id": "A", "text": "They performed a traditional folk dance." },
+            { "id": "B", "text": "They played a short concert with guitars and a keyboard." },
+            { "id": "C", "text": "They painted thirty watercolour pictures." },
+            { "id": "D", "text": "They guided visitors around the library." }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "g7-hk1-gs01-q30",
+          "number": 30,
+          "type": "mcq",
+          "points": 1,
+          "prompt": "Where was the exhibition of watercolour paintings displayed?",
+          "options": [
+            { "id": "A", "text": "Outside the school hall" },
+            { "id": "B", "text": "Inside the music room" },
+            { "id": "C", "text": "On the outdoor playground" },
+            { "id": "D", "text": "Near the library windows" }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "g7-hk1-gs01-q31",
+          "number": 31,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "The school library has more than five thousand books.",
+          "labels": ["True", "False"],
+          "answer": "true"
+        },
+        {
+          "id": "g7-hk1-gs01-q32",
+          "number": 32,
+          "type": "true_false",
+          "points": 1,
+          "prompt": "Only teachers visited the school on Arts and School Tour Day.",
+          "labels": ["True", "False"],
+          "answer": "false"
+        }
+      ]
+    },
+    {
+      "id": "part-8-rearrangement",
+      "title": "Part 8: Sentence Rearrangement",
+      "instruction": "Rearrange the given words or phrases to make a complete, correct sentence.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs01-q33",
+          "number": 33,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "likes / My cousin / riding a horse / at weekends / .",
+          "acceptedAnswers": [
+            "My cousin likes riding a horse at weekends.",
+            "My cousin likes riding a horse at weekends"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs01-q34",
+          "number": 34,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "should / You / drink / more water / every day / .",
+          "acceptedAnswers": [
+            "You should drink more water every day.",
+            "You should drink more water every day"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs01-q35",
+          "number": 35,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "there / Is / any milk / in / the fridge / ?",
+          "acceptedAnswers": [
+            "Is there any milk in the fridge?",
+            "Is there any milk in the fridge"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs01-q36",
+          "number": 36,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "The computer room / is / on / the second floor / .",
+          "acceptedAnswers": [
+            "The computer room is on the second floor.",
+            "The computer room is on the second floor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-9-transformation",
+      "title": "Part 9: Sentence Transformation",
+      "instruction": "Complete the second sentence so that it has the same meaning as the first one. Write only the missing part.",
+      "layout": "question_list",
+      "questions": [
+        {
+          "id": "g7-hk1-gs01-q37",
+          "number": 37,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "Lan likes collecting glass bottles.\n-> Lan is interested in ____",
+          "acceptedAnswers": [
+            "collecting glass bottles.",
+            "collecting glass bottles"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs01-q38",
+          "number": 38,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "My school uniform is not the same as yours.\n-> My school uniform is different ____",
+          "acceptedAnswers": [
+            "from yours.",
+            "from yours"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs01-q39",
+          "number": 39,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "There are four eggs in the basket.\n-> How many ____",
+          "acceptedAnswers": [
+            "eggs are there in the basket?",
+            "eggs are there in the basket"
+          ]
+        },
+        {
+          "id": "g7-hk1-gs01-q40",
+          "number": 40,
+          "type": "fill_blank",
+          "points": 1,
+          "prompt": "We eat fresh fruit. We eat green vegetables.\n-> We eat fresh fruit and ____",
+          "acceptedAnswers": [
+            "green vegetables.",
+            "green vegetables"
+          ]
+        }
+      ]
+    }
+  ]
+}
