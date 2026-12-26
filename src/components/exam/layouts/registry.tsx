@@ -258,8 +258,9 @@ function PairedScenesLayout({
 }
 
 /**
- * Interactive parts own the full part width: their input draws the shared
- * split grid itself, so the picture column lines up with every other part.
+ * Interactive visual tasks (`image_pin_matching`, `image_color_drop`):
+ * viewport-fitted stage on desktop (zero vertical scroll needed at 100% zoom)
+ * and upper-scene / lower-controls layout on mobile and tablet.
  */
 function InteractiveCanvasLayout({
   part,
@@ -268,31 +269,50 @@ function InteractiveCanvasLayout({
   onAnswerChange,
   footer,
 }: PartLayoutProps) {
+  const singleInteractive = items.length === 1;
+
   return (
-    <section data-answer-sheet="" className="space-y-3">
-      <PartInstructionBar part={part} />
+    <section
+      data-answer-sheet=""
+      className={
+        singleInteractive
+          ? "flex flex-col gap-2 lg:min-h-0 lg:flex-1"
+          : "space-y-3"
+      }
+    >
+      <PartInstructionBar part={part} className="shrink-0" />
       {studentText(part.passage) !== "" && (
         <div
-          className={`${cardClass} p-3 text-sm whitespace-pre-line text-zinc-200 sm:p-4`}
+          className={`${cardClass} shrink-0 p-3 text-sm whitespace-pre-line text-zinc-200 sm:p-4`}
         >
           {studentText(part.passage)}
         </div>
       )}
-      <ul className="space-y-3">
+      <ul
+        className={
+          singleInteractive
+            ? "flex flex-col lg:min-h-0 lg:flex-1"
+            : "space-y-3"
+        }
+      >
         {items.map(({ question, ordinal }) => (
-          <li key={question.id}>
+          <li
+            key={question.id}
+            className={singleInteractive ? "flex flex-col lg:min-h-0 lg:flex-1" : undefined}
+          >
             <QuestionCard
               question={question}
               ordinal={ordinal}
               value={answers[question.id]}
               onChange={(value) => onAnswerChange(question.id, value)}
               fallbackImagePath={part.imagePath}
+              fallbackImageSize={part.imageSize}
               flush
             />
           </li>
         ))}
       </ul>
-      {footer && <div className="pt-1">{footer}</div>}
+      {footer && <div className="shrink-0 pt-1">{footer}</div>}
     </section>
   );
 }

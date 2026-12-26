@@ -28,9 +28,23 @@ import type {
   PartModuleRecord,
   QuestionBankRecord,
 } from "@/lib/modular/types";
-import type { ExamData } from "@/types/exam";
+import type {
+  CertificateLevelId,
+  ExamCategory,
+  ExamData,
+  SchoolGrade,
+  SchoolSemester,
+} from "@/types/exam";
+import StudioDropProfilePanel from "./StudioDropProfilePanel";
 
-type Subview = "questions" | "modules" | "blueprints";
+type Subview = "questions" | "modules" | "blueprints" | "drop-profile";
+
+interface StudioQuestionBankPanelProps {
+  category: ExamCategory;
+  certificateLevel: CertificateLevelId;
+  grade: SchoolGrade;
+  semester: SchoolSemester;
+}
 
 interface QuestionRow extends QuestionBankRecord {
   examTitle: string;
@@ -92,8 +106,13 @@ function statusLabel(status: MetadataAuditStatus): string {
   }
 }
 
-/** Studio "Ngân hàng câu hỏi" workspace: Questions, Part Modules, and Blueprints. */
-export default function StudioQuestionBankPanel() {
+/** Studio "Ngân hàng câu hỏi" workspace: Questions, Part Modules, Blueprints, and Phạm vi sinh đề. */
+export default function StudioQuestionBankPanel({
+  category,
+  certificateLevel,
+  grade,
+  semester,
+}: StudioQuestionBankPanelProps) {
   const [subview, setSubview] = useState<Subview>("questions");
   const [data, setData] = useState<QuestionBankPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -322,6 +341,7 @@ export default function StudioQuestionBankPanel() {
               { id: "questions", label: `Questions (${data.questions.length})` },
               { id: "modules", label: `Part Modules (${data.modules.length})` },
               { id: "blueprints", label: `Blueprints (${data.blueprints.length})` },
+              { id: "drop-profile", label: "Phạm vi sinh đề" },
             ] as const
           ).map((tab) => {
             const active = subview === tab.id;
@@ -875,6 +895,16 @@ export default function StudioQuestionBankPanel() {
             )}
           </div>
         </div>
+      )}
+
+      {/* SUBVIEW 4: TEACHER DROP PROFILE (Phạm vi sinh đề) */}
+      {subview === "drop-profile" && (
+        <StudioDropProfilePanel
+          category={category}
+          certificateLevel={certificateLevel}
+          grade={grade}
+          semester={semester}
+        />
       )}
     </div>
   );

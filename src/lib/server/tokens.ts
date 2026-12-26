@@ -35,6 +35,17 @@ export interface RankedSessionTokenPayload {
   exp: number;
 }
 
+export interface AnonymousSimulationTokenPayload {
+  generatedId: string;
+  blueprintId: string;
+  blueprintVersion: number;
+  sessionMode: "practice";
+  compositionMode: "generated";
+  startedAt: string;
+  /** Expiry as a Unix timestamp in seconds. */
+  exp: number;
+}
+
 /** Hashes a PIN as `${saltHex}:${hashHex}` with scrypt and a random salt. */
 export function hashPin(pin: string): string {
   const salt = crypto.randomBytes(SALT_BYTES);
@@ -264,6 +275,83 @@ export function verifyRankedSessionToken(
       studentName: p.studentName,
       studentClass: p.studentClass,
       sessionMode: "test",
+      compositionMode: "generated",
+      startedAt: p.startedAt,
+      exp: p.exp,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Creates an HMAC-signed token locking an anonymous Exam Simulation session
+ * (`sessionMode: "practice"`, `compositionMode: "generated"`) to its immutable
+ * generated exam instance without any teacher association.
+ */
+export function createAnonymousSimulationToken(
+  input: Omit<AnonymousSimulationTokenPayload, "exp">,
+  nowMs: number = Date.now(),
+): string {
+  const payload: AnonymousSimulationTokenPayload = {
+    ...input,
+    exp: Math.floor(nowMs / 1000) + SUBMISSION_TOKEN_TTL_SECONDS,
+  };
+  const segment = Buffer.from(JSON.stringify(payload), "utf8").toString(
+    "base64url",
+  );
+  return `${segment}.${signPayload(`sim-anon:${segment}`)}`;
+}
+
+/** Verifies a signed anonymous Exam Simulation token; null if invalid, tampered, or expired. */
+export function verifyAnonymousSimulationToken(
+  token: string | null | undefined,
+  nowMs: number = Date.now(),
+): AnonymousSimulationTokenPayload | null {
+  if (!token) return null;
+
+  const [segment, signature] = token.split(".");
+  if (!segment || !signature) return null;
+
+  const given = Buffer.from(signature, "utf8");
+  const expected = Buffer.from(signPayload(`sim-anon:${segment}`), "utf8");
+  if (
+    given.length !== expected.length ||
+    !crypto.timingSafeEqual(given, expected)
+  ) {
+    return null;
+  }
+
+  try {
+    const parsed: unknown = JSON.parse(
+      Buffer.from(segment, "base64url").toString("utf8"),
+    );
+    if (typeof parsed !== "object" || parsed === null) return null;
+
+    const p = parsed as Partial<AnonymousSimulationTokenPayload>;
+    if (typeof p.generatedId !== "string" || !p.generatedId.startsWith("gen-")) {
+      return null;
+    }
+    if (typeof p.blueprintId !== "string" || !p.blueprintId) return null;
+    if (
+      typeof p.blueprintVersion !== "number" ||
+      !Number.isInteger(p.blueprintVersion)
+    ) {
+      return null;
+    }
+    if (p.sessionMode !== "practice" || p.compositionMode !== "generated") {
+      return null;
+    }
+    if (typeof p.startedAt !== "string" || !Number.isFinite(Date.parse(p.startedAt))) {
+      return null;
+    }
+    if (typeof p.exp !== "number" || p.exp * 1000 <= nowMs) return null;
+
+    return {
+      generatedId: p.generatedId,
+      blueprintId: p.blueprintId,
+      blueprintVersion: p.blueprintVersion,
+      sessionMode: "practice",
       compositionMode: "generated",
       startedAt: p.startedAt,
       exp: p.exp,

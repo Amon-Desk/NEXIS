@@ -526,7 +526,12 @@ export default function StudioDashboard() {
             aria-labelledby="studio-tab-question-bank"
             className="studio-panel-in"
           >
-            <StudioQuestionBankPanel />
+            <StudioQuestionBankPanel
+              category={category}
+              certificateLevel={certificateLevel}
+              grade={grade}
+              semester={semester}
+            />
           </div>
         ) : activeTab === "coords" ? (
           <div

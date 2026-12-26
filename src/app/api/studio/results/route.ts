@@ -8,7 +8,7 @@ import type { ExamResultRow } from "@/lib/types/studio";
 
 /** Every `exam_results` column, shared by the list and delete responses. */
 const RESULT_COLUMNS =
-  "id,teacher_id,client_submission_id,exam_id,exam_title,student_name,student_class,score,total_questions,percentage,duration_seconds,answers_json,submitted_at";
+  "id,teacher_id,client_submission_id,exam_id,exam_title,student_name,student_class,score,total_questions,percentage,duration_seconds,answers_json,submitted_at,session_mode,composition_mode,is_ranked,server_graded,generated_exam_id,blueprint_id,blueprint_version,grading_status,objective_score,objective_total,manual_score,manual_total,pending_manual_count,manual_grades_json,grading_history_json,graded_at,graded_by,sheets_synced_at,sheets_sync_count";
 
 function badRequest(error: string): Response {
   return Response.json({ error }, { status: 400 });

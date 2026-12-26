@@ -15,6 +15,8 @@ import type {
   PartModuleRecord,
   QuestionBankRecord,
   RegistrySnapshot,
+  SourceWeight,
+  TeacherDropProfileConfig,
 } from "./types";
 
 /**
@@ -42,6 +44,17 @@ export interface CompileOptions {
    * the randomized pool (enforced for official randomized pools).
    */
   requireVerifiedOnly?: boolean;
+  /**
+   * Optional Teacher Drop Profile restricting excluded sources (weight 0) and
+   * applying source-level selection weights (1 = Normal, 2 = Preferred).
+   * Never overrides Blueprint structure, verification, or dependency rules.
+   */
+  dropProfile?: TeacherDropProfileConfig | null;
+  /**
+   * Optional list of recently used source exam IDs (soft anti-repeat preference
+   * applied only when sufficient alternative sources exist).
+   */
+  recentSourceExamIds?: readonly string[];
 }
 
 export type CompileOutcome =
@@ -94,37 +107,171 @@ function cloneJson<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
+/**
+ * Resolves the effective Teacher Drop Profile weight (0, 1, or 2) for a source
+ * examination. Unlisted sources default to 1 (Normal).
+ */
+export function resolveSourceWeight(
+  source: { level: string; examId: string },
+  dropProfile?: TeacherDropProfileConfig | null,
+): SourceWeight {
+  if (!dropProfile) return 1;
+  const sourceKey = `${source.level}:${source.examId}`;
+  const raw =
+    dropProfile.sourceWeights[sourceKey] ??
+    dropProfile.sourceWeights[source.examId];
+  if (raw === 0 || raw === 1 || raw === 2) return raw;
+  return 1;
+}
+
+/**
+ * Selects one item using source-level weighted random sampling:
+ * 1. Groups eligible candidates by canonical `sourceKey` (`${level}:${examId}`).
+ * 2. Assigns each source its configured weight (1 = Normal, 2 = Preferred),
+ *    normalized per source so a source with more modules/questions never gets
+ *    unintentionally multiplied probability.
+ * 3. Applies a gentle anti-repeat factor (0.5x) to recently used sources ONLY
+ *    when non-recent eligible sources also exist.
+ * 4. Draws one source proportional to its weight, then uniformly draws one
+ *    candidate from that source.
+ */
+function pickWeightedBySource<T>(
+  candidates: readonly T[],
+  getSource: (item: T) => { level: string; examId: string },
+  dropProfile: TeacherDropProfileConfig | null | undefined,
+  rng: () => number,
+  recentSourceExamIds?: ReadonlySet<string>,
+): T {
+  const bySource = new Map<
+    string,
+    { source: { level: string; examId: string }; items: T[] }
+  >();
+  for (const item of candidates) {
+    const src = getSource(item);
+    const key = `${src.level}:${src.examId}`;
+    const bucket = bySource.get(key);
+    if (bucket) {
+      bucket.items.push(item);
+    } else {
+      bySource.set(key, { source: src, items: [item] });
+    }
+  }
+
+  const groups = [...bySource.values()];
+  const hasNonRecent =
+    Boolean(recentSourceExamIds && recentSourceExamIds.size > 0) &&
+    groups.some((g) => !recentSourceExamIds!.has(g.source.examId));
+
+  let totalWeight = 0;
+  const weightedGroups = groups.map((group) => {
+    const baseWeight = resolveSourceWeight(group.source, dropProfile);
+    const antiRepeatFactor =
+      hasNonRecent && recentSourceExamIds?.has(group.source.examId) ? 0.5 : 1;
+    const effectiveWeight = Math.max(0, baseWeight * antiRepeatFactor);
+    totalWeight += effectiveWeight;
+    return { group, effectiveWeight };
+  });
+
+  if (totalWeight <= 0) {
+    const fallbackGroup = groups[Math.floor(rng() * groups.length)];
+    return fallbackGroup.items[Math.floor(rng() * fallbackGroup.items.length)];
+  }
+
+  let cursor = rng() * totalWeight;
+  let chosenGroup = weightedGroups[weightedGroups.length - 1].group;
+  for (const entry of weightedGroups) {
+    cursor -= entry.effectiveWeight;
+    if (cursor < 0) {
+      chosenGroup = entry.group;
+      break;
+    }
+  }
+
+  const itemIndex = Math.floor(rng() * chosenGroup.items.length);
+  return chosenGroup.items[itemIndex];
+}
+
 function selectComposableWithDifficulty(
   candidates: readonly QuestionBankRecord[],
   count: number,
   difficultyMix: Partial<Record<EditorialDifficulty, number>> | undefined,
   rng: () => number,
+  dropProfile?: TeacherDropProfileConfig | null,
+  recentSourceExamIds?: ReadonlySet<string>,
 ): QuestionBankRecord[] {
-  const shuffled = shuffleWithRng(candidates, rng);
-  if (!difficultyMix) return shuffled.slice(0, count);
+  const hasWeightsOrAntiRepeat =
+    Boolean(dropProfile && Object.keys(dropProfile.sourceWeights).length > 0) ||
+    Boolean(recentSourceExamIds && recentSourceExamIds.size > 0);
 
+  if (!hasWeightsOrAntiRepeat) {
+    const shuffled = shuffleWithRng(candidates, rng);
+    if (!difficultyMix) return shuffled.slice(0, count);
+
+    const selected: QuestionBankRecord[] = [];
+    const used = new Set<string>();
+
+    for (const [diff, weight] of Object.entries(difficultyMix) as Array<
+      [EditorialDifficulty, number]
+    >) {
+      if (!weight || weight <= 0) continue;
+      const target = Math.min(count - selected.length, Math.round(count * weight));
+      for (const candidate of shuffled) {
+        if (selected.length >= count || used.has(candidate.bankId)) continue;
+        if (candidate.difficulty !== diff) continue;
+        selected.push(candidate);
+        used.add(candidate.bankId);
+        if (selected.filter((s) => s.difficulty === diff).length >= target) break;
+      }
+    }
+
+    for (const candidate of shuffled) {
+      if (selected.length >= count) break;
+      if (used.has(candidate.bankId)) continue;
+      selected.push(candidate);
+      used.add(candidate.bankId);
+    }
+
+    return selected;
+  }
+
+  // Source-normalized weighted sampling without replacement:
+  // Each draw picks a source proportional to its configured weight (1 or 2)
+  // rather than its raw question count, then selects uniformly within that source.
   const selected: QuestionBankRecord[] = [];
   const used = new Set<string>();
 
-  for (const [diff, weight] of Object.entries(difficultyMix) as Array<
-    [EditorialDifficulty, number]
-  >) {
-    if (!weight || weight <= 0) continue;
-    const target = Math.min(count - selected.length, Math.round(count * weight));
-    for (const candidate of shuffled) {
-      if (selected.length >= count || used.has(candidate.bankId)) continue;
-      if (candidate.difficulty !== diff) continue;
-      selected.push(candidate);
-      used.add(candidate.bankId);
-      if (selected.filter((s) => s.difficulty === diff).length >= target) break;
+  const drawFromPool = (pool: readonly QuestionBankRecord[], targetAdds: number) => {
+    let added = 0;
+    while (added < targetAdds && selected.length < count) {
+      const remaining = pool.filter((q) => !used.has(q.bankId));
+      if (remaining.length === 0) break;
+      const picked = pickWeightedBySource(
+        remaining,
+        (q) => q.source,
+        dropProfile,
+        rng,
+        recentSourceExamIds,
+      );
+      used.add(picked.bankId);
+      selected.push(picked);
+      added += 1;
+    }
+  };
+
+  if (difficultyMix) {
+    for (const [diff, weight] of Object.entries(difficultyMix) as Array<
+      [EditorialDifficulty, number]
+    >) {
+      if (!weight || weight <= 0) continue;
+      const target = Math.min(count - selected.length, Math.round(count * weight));
+      if (target <= 0) continue;
+      const bucket = candidates.filter((c) => c.difficulty === diff);
+      drawFromPool(bucket, target);
     }
   }
 
-  for (const candidate of shuffled) {
-    if (selected.length >= count) break;
-    if (used.has(candidate.bankId)) continue;
-    selected.push(candidate);
-    used.add(candidate.bankId);
+  if (selected.length < count) {
+    drawFromPool(candidates, count - selected.length);
   }
 
   return selected;
@@ -141,6 +288,7 @@ function filterEligiblePaperModules(
   registry: RegistrySnapshot,
   usedPaperModuleIds: Set<string>,
   requireVerifiedOnly: boolean,
+  dropProfile?: TeacherDropProfileConfig | null,
 ): PaperModuleRecord[] {
   return registry.paperModules.filter((paper) => {
     if (usedPaperModuleIds.has(paper.paperModuleId)) return false;
@@ -149,6 +297,7 @@ function filterEligiblePaperModules(
     if (paper.level !== blueprint.level) return false;
     if (paper.mediaDependencies.audioDependencyType === "uncertain") return false;
     if (paper.partIds.length === 0) return false;
+    if (resolveSourceWeight(paper.source, dropProfile) === 0) return false;
 
     if (rule.canonicalPaperTypes && rule.canonicalPaperTypes.length > 0) {
       if (!rule.canonicalPaperTypes.includes(paper.canonicalPaperType)) {
@@ -194,6 +343,7 @@ function filterEligibleAtomicModules(
   registry: RegistrySnapshot,
   usedModuleIds: Set<string>,
   requireVerifiedOnly: boolean,
+  dropProfile?: TeacherDropProfileConfig | null,
 ): PartModuleRecord[] {
   return registry.modules.filter((mod) => {
     if (usedModuleIds.has(mod.moduleId)) return false;
@@ -212,6 +362,7 @@ function filterEligibleAtomicModules(
     if (blueprint.grade !== undefined && mod.grade !== blueprint.grade) return false;
     if (blueprint.semester !== undefined && mod.semester !== blueprint.semester) return false;
     if (mod.compositionMode !== "atomic") return false;
+    if (resolveSourceWeight(mod.source, dropProfile) === 0) return false;
 
     if (rule.canonicalPartTypes && rule.canonicalPartTypes.length > 0) {
       const canonical =
@@ -241,6 +392,7 @@ function filterEligibleComposableQuestions(
   registry: RegistrySnapshot,
   usedQuestionIds: Set<string>,
   requireVerifiedOnly: boolean,
+  dropProfile?: TeacherDropProfileConfig | null,
 ): QuestionBankRecord[] {
   return registry.questions.filter((q) => {
     if (usedQuestionIds.has(q.bankId)) return false;
@@ -251,6 +403,7 @@ function filterEligibleComposableQuestions(
     if (blueprint.grade !== undefined && q.grade !== blueprint.grade) return false;
     if (blueprint.semester !== undefined && q.semester !== blueprint.semester) return false;
     if (q.compositionMode !== "composable") return false;
+    if (resolveSourceWeight(q.source, dropProfile) === 0) return false;
 
     if (rule.compatibilityKeys && rule.compatibilityKeys.length > 0) {
       if (!q.compatibilityKey || !rule.compatibilityKeys.includes(q.compatibilityKey)) {
@@ -273,6 +426,7 @@ function filterEligibleComposableQuestions(
 export function evaluateBlueprintFeasibility(
   blueprint: ExamBlueprint,
   registry: RegistrySnapshot,
+  dropProfile?: TeacherDropProfileConfig | null,
 ): BlueprintFeasibilityReport {
   const parts: BlueprintPartFeasibility[] = [];
   const missingRequirements: string[] = [];
@@ -287,17 +441,17 @@ export function evaluateBlueprintFeasibility(
 
     const availableCount =
       scope === "paper"
-        ? filterEligiblePaperModules(blueprint, rule, registry, emptySet, false).length
+        ? filterEligiblePaperModules(blueprint, rule, registry, emptySet, false, dropProfile).length
         : rule.compositionMode === "atomic"
-          ? filterEligibleAtomicModules(blueprint, rule, registry, emptySet, false).length
-          : filterEligibleComposableQuestions(blueprint, rule, registry, emptySet, false).length;
+          ? filterEligibleAtomicModules(blueprint, rule, registry, emptySet, false, dropProfile).length
+          : filterEligibleComposableQuestions(blueprint, rule, registry, emptySet, false, dropProfile).length;
 
     const verifiedAvailableCount =
       scope === "paper"
-        ? filterEligiblePaperModules(blueprint, rule, registry, emptySet, true).length
+        ? filterEligiblePaperModules(blueprint, rule, registry, emptySet, true, dropProfile).length
         : rule.compositionMode === "atomic"
-          ? filterEligibleAtomicModules(blueprint, rule, registry, emptySet, true).length
-          : filterEligibleComposableQuestions(blueprint, rule, registry, emptySet, true).length;
+          ? filterEligibleAtomicModules(blueprint, rule, registry, emptySet, true, dropProfile).length
+          : filterEligibleComposableQuestions(blueprint, rule, registry, emptySet, true, dropProfile).length;
 
     const feasible = availableCount >= requiredCount;
     const verifiedFeasible = verifiedAvailableCount >= requiredCount;
@@ -308,7 +462,7 @@ export function evaluateBlueprintFeasibility(
           ? "atomic module(s)"
           : "composable question(s)";
     const missingReason = !feasible
-      ? `Part "${rule.title}" requires ${requiredCount} ${unitLabel}, found ${availableCount}.`
+      ? `Part "${rule.title}" requires ${requiredCount} ${unitLabel}, found ${availableCount}${dropProfile ? " after applying teacher source exclusions" : ""}.`
       : null;
 
     if (missingReason) missingRequirements.push(missingReason);
@@ -415,6 +569,8 @@ function resolvePaperRule(
   usedPaperModuleIds: Set<string>,
   requireVerifiedOnly: boolean,
   rng: () => number,
+  dropProfile?: TeacherDropProfileConfig | null,
+  recentSourceExamIds?: ReadonlySet<string>,
 ):
   | {
       parts: ExamPart[];
@@ -429,15 +585,22 @@ function resolvePaperRule(
     registry,
     usedPaperModuleIds,
     requireVerifiedOnly,
+    dropProfile,
   );
 
   if (eligible.length === 0) {
     return {
-      error: `Blueprint "${blueprint.blueprintId}" rule "${rule.id}": no eligible ${requireVerifiedOnly ? "verified " : ""}paper bundle found.`,
+      error: `Blueprint "${blueprint.blueprintId}" rule "${rule.id}": no eligible ${requireVerifiedOnly ? "verified " : ""}paper bundle found${dropProfile ? " after applying teacher source exclusions" : ""}.`,
     };
   }
 
-  const chosen = shuffleWithRng(eligible, rng)[0];
+  const chosen = pickWeightedBySource(
+    eligible,
+    (paper) => paper.source,
+    dropProfile,
+    rng,
+    recentSourceExamIds,
+  );
   const sourceKey = `${chosen.source.level}:${chosen.source.examId}`;
   const sourceEntry = registry.sourceExams.get(sourceKey);
   if (!sourceEntry) {
@@ -648,6 +811,8 @@ function resolveAtomicRule(
   usedModuleIds: Set<string>,
   requireVerifiedOnly: boolean,
   rng: () => number,
+  dropProfile?: TeacherDropProfileConfig | null,
+  recentSourceExamIds?: ReadonlySet<string>,
 ): { part: ExamPart; module: PartModuleRecord; questionBankIds: string[] } | { error: string } {
   const eligible = filterEligibleAtomicModules(
     blueprint,
@@ -655,15 +820,22 @@ function resolveAtomicRule(
     registry,
     usedModuleIds,
     requireVerifiedOnly,
+    dropProfile,
   );
 
   if (eligible.length === 0) {
     return {
-      error: `Blueprint "${blueprint.blueprintId}" part "${rule.id}": no eligible ${requireVerifiedOnly ? "verified " : ""}atomic module found.`,
+      error: `Blueprint "${blueprint.blueprintId}" part "${rule.id}": no eligible ${requireVerifiedOnly ? "verified " : ""}atomic module found${dropProfile ? " after applying teacher source exclusions" : ""}.`,
     };
   }
 
-  const chosen = shuffleWithRng(eligible, rng)[0];
+  const chosen = pickWeightedBySource(
+    eligible,
+    (mod) => mod.source,
+    dropProfile,
+    rng,
+    recentSourceExamIds,
+  );
   const sourceKey = `${chosen.source.level}:${chosen.source.examId}`;
   const sourceEntry = registry.sourceExams.get(sourceKey);
   const sourcePart = sourceEntry?.exam.parts.find(
@@ -708,6 +880,8 @@ function resolveComposableRule(
   usedQuestionIds: Set<string>,
   requireVerifiedOnly: boolean,
   rng: () => number,
+  dropProfile?: TeacherDropProfileConfig | null,
+  recentSourceExamIds?: ReadonlySet<string>,
 ): { part: ExamPart; questions: QuestionBankRecord[] } | { error: string } {
   const eligible = filterEligibleComposableQuestions(
     blueprint,
@@ -715,11 +889,12 @@ function resolveComposableRule(
     registry,
     usedQuestionIds,
     requireVerifiedOnly,
+    dropProfile,
   );
 
   if (eligible.length < rule.count) {
     return {
-      error: `Blueprint "${blueprint.blueprintId}" part "${rule.id}": required ${rule.count} ${requireVerifiedOnly ? "verified " : ""}composable questions, found only ${eligible.length}.`,
+      error: `Blueprint "${blueprint.blueprintId}" part "${rule.id}": required ${rule.count} ${requireVerifiedOnly ? "verified " : ""}composable questions, found only ${eligible.length}${dropProfile ? " after applying teacher source exclusions" : ""}.`,
     };
   }
 
@@ -728,6 +903,8 @@ function resolveComposableRule(
     rule.count,
     rule.difficultyMix,
     rng,
+    dropProfile,
+    recentSourceExamIds,
   );
 
   const resolvedQuestions: Question[] = [];
@@ -783,6 +960,11 @@ export function compileExamFromBlueprint(
 ): CompileOutcome {
   const seed = options.seed ?? crypto.randomBytes(6).toString("hex");
   const requireVerifiedOnly = options.requireVerifiedOnly ?? false;
+  const dropProfile = options.dropProfile ?? null;
+  const recentSourceSet =
+    options.recentSourceExamIds && options.recentSourceExamIds.length > 0
+      ? new Set(options.recentSourceExamIds)
+      : undefined;
   const rng = createSeededRng(`${blueprint.blueprintId}:${blueprint.version}:${seed}`);
   const generatedId =
     options.generatedId ??
@@ -810,6 +992,8 @@ export function compileExamFromBlueprint(
         usedPaperModuleIds,
         requireVerifiedOnly,
         rng,
+        dropProfile,
+        recentSourceSet,
       );
       if ("error" in res) {
         errors.push(res.error);
@@ -835,6 +1019,8 @@ export function compileExamFromBlueprint(
         usedModuleIds,
         requireVerifiedOnly,
         rng,
+        dropProfile,
+        recentSourceSet,
       );
       if ("error" in res) {
         errors.push(res.error);
@@ -853,6 +1039,8 @@ export function compileExamFromBlueprint(
         usedQuestionIds,
         requireVerifiedOnly,
         rng,
+        dropProfile,
+        recentSourceSet,
       );
       if ("error" in res) {
         errors.push(res.error);
@@ -933,6 +1121,15 @@ export function compileExamFromBlueprint(
         sourcePaperModuleIds: [...sourcePaperModuleIds],
         sourceModuleIds: [...sourceModuleIds],
         sourceQuestionBankIds,
+        ...(dropProfile
+          ? {
+              dropProfile: {
+                scopeKey: dropProfile.scopeKey,
+                version: dropProfile.version,
+                sourceWeights: { ...dropProfile.sourceWeights },
+              },
+            }
+          : {}),
       },
       resolvedExam,
     },

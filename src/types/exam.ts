@@ -301,8 +301,10 @@ export interface ExamDraft {
   compositionMode?: "fixed" | "generated";
   /** Immutable resolved ExamData snapshot when resuming a generated exam session. */
   generatedExam?: ExamData;
-  /** Signed ranked session token binding a generated Ranked Test to its persisted instance. */
+  /** Signed ranked session token binding a teacher-associated Exam Simulation to its persisted instance. */
   rankedSessionToken?: string;
+  /** Signed session token binding an anonymous Exam Simulation to its persisted instance. */
+  anonymousSimulationToken?: string;
 }
 
 export interface SubmitPayload {
@@ -318,4 +320,14 @@ export interface SubmitPayload {
   wrongQuestions: string;
   /** Optional target worksheet/tab name configured by the teacher. */
   sheetName?: string;
+  /** Optional stable submission identifier for idempotent Google Sheets sync. */
+  clientSubmissionId?: string;
+  /** Optional grading lifecycle status for finalized / manual grading sync. */
+  gradingStatus?: "finalized" | "pending_manual";
+  /** Optional separate manual/writing score summary (e.g. IELTS Writing). */
+  manualScore?: number | null;
+  /** Optional separate manual/writing total points when applicable. */
+  manualTotal?: number | null;
+  /** Optional action hint for Apps Script webhooks supporting idempotent updates. */
+  action?: "upsert_result";
 }

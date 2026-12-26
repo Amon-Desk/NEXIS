@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { QuestionReview } from "@/lib/review";
 import type { RankedAvailabilityResponse } from "@/lib/types/hub";
 import type {
   ExamData,
@@ -10,7 +11,9 @@ import type {
   UserAnswersMap,
 } from "@/types/exam";
 import ActiveExamView from "./ActiveExamView";
-import RankedResultScreen from "./RankedResultScreen";
+import RankedResultScreen, {
+  type AnonymousSimulationResult,
+} from "./RankedResultScreen";
 import RankedStartScreen, {
   type RankedStartPayload,
 } from "./RankedStartScreen";
@@ -27,11 +30,13 @@ interface RankedExamShellProps {
 }
 
 /**
- * Dedicated Ranked Test room shell:
- * - Enforces Test Mode + Generated Composition (`isPracticeMode = false`).
- * - Persists the generated Exam Instance + signed session token in local draft
- *   so refresh/resume never regenerates questions.
- * - Submits answers to server-side grading against the persisted instance.
+ * Dedicated Exam Simulation ("Thi mô phỏng") room shell:
+ * - Supports independent Anonymous Simulation (`practice` + `generated`) and
+ *   Teacher-Associated Simulation (`test` + `generated`) without silently
+ *   switching between them.
+ * - Persists the generated Exam Instance + session token in local draft so
+ *   refresh/resume never regenerates questions.
+ * - Never reveals answers or explanations during an active examination.
  */
 export default function RankedExamShell({
   scope,
@@ -45,8 +50,12 @@ export default function RankedExamShell({
       : `ranked-cert-${scope.level}`;
 
   const [phase, setPhase] = useState<Phase>("start");
+  const [simulationMode, setSimulationMode] = useState<"anonymous" | "teacher">(
+    "teacher",
+  );
   const [activeExam, setActiveExam] = useState<ExamData | null>(null);
   const [rankedSessionToken, setRankedSessionToken] = useState("");
+  const [anonymousSimulationToken, setAnonymousSimulationToken] = useState("");
   const [studentName, setStudentName] = useState("");
   const [className, setClassName] = useState("");
   const [teacherName, setTeacherName] = useState("");
@@ -56,19 +65,86 @@ export default function RankedExamShell({
   const [currentPartIndex, setCurrentPartIndex] = useState(0);
   const [flaggedQuestionIds, setFlaggedQuestionIds] = useState<string[]>([]);
 
+  // Anonymous simulation grading state
+  const [anonLoading, setAnonLoading] = useState(false);
+  const [anonError, setAnonError] = useState<string | null>(null);
+  const [anonResult, setAnonResult] = useState<AnonymousSimulationResult | null>(
+    null,
+  );
+
   const deadlineRef = useRef<number | null>(null);
   const submittedRef = useRef(false);
 
   const { savedDraft, discardDraft, saveCurrentDraft, clearSavedDraft } =
     useExamDraft(draftLevel, draftKey, phase === "start");
-  const { submitStatus, submitMessage, verifiedResult, send, retry } =
+  const { submitStatus, submitMessage, verifiedResult, send, retry, reset } =
     useSubmission();
 
   const partCount = activeExam?.parts.length ?? 0;
   const currentPart = activeExam?.parts[currentPartIndex];
 
+  const finishAnonymous = useCallback(
+    async (token: string, currentAnswers: UserAnswersMap) => {
+      setAnonLoading(true);
+      setAnonError(null);
+      try {
+        const res = await fetch("/api/ranked/finish-anonymous", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            anonymousSimulationToken: token,
+            answers: currentAnswers,
+          }),
+        });
+        const json = (await res.json().catch(() => null)) as {
+          ok?: boolean;
+          error?: string;
+          result?: {
+            generatedId: string;
+            blueprintId: string;
+            blueprintVersion: number;
+            score: number;
+            total: number;
+            percentage: number;
+            durationSec: number;
+            wrongQuestions: string;
+            subjectiveCount: number;
+            review: QuestionReview[];
+          };
+        } | null;
+
+        if (!res.ok || !json?.ok || !json.result) {
+          setAnonError(
+            json?.error ?? "Không thể chấm bài thi mô phỏng. Vui lòng thử lại.",
+          );
+          return;
+        }
+        setAnonResult(json.result);
+        clearSavedDraft();
+      } catch {
+        setAnonError("Mất kết nối khi chấm bài thi mô phỏng. Vui lòng thử lại.");
+      } finally {
+        setAnonLoading(false);
+      }
+    },
+    [clearSavedDraft],
+  );
+
   const finishExam = useCallback(() => {
-    if (submittedRef.current || !activeExam || !target || !rankedSessionToken) {
+    if (submittedRef.current || !activeExam) {
+      return;
+    }
+
+    if (simulationMode === "anonymous") {
+      if (!anonymousSimulationToken) return;
+      submittedRef.current = true;
+      deadlineRef.current = null;
+      setPhase("submitted");
+      void finishAnonymous(anonymousSimulationToken, answers);
+      return;
+    }
+
+    if (!target || !rankedSessionToken) {
       return;
     }
     submittedRef.current = true;
@@ -96,11 +172,23 @@ export default function RankedExamShell({
         clientSubmissionId: `ranked-${activeExam.id}`,
       },
     });
-  }, [activeExam, target, rankedSessionToken, studentName, className, answers, send]);
+  }, [
+    activeExam,
+    simulationMode,
+    anonymousSimulationToken,
+    finishAnonymous,
+    target,
+    rankedSessionToken,
+    studentName,
+    className,
+    answers,
+    send,
+  ]);
 
-  // Clear local draft only after backend confirms persistence.
+  // Clear local draft only after backend confirms persistence (teacher mode).
   useEffect(() => {
     if (
+      simulationMode === "teacher" &&
       verifiedResult &&
       (submitStatus === "saved-with-sheets" ||
         submitStatus === "saved-no-sheets" ||
@@ -108,7 +196,7 @@ export default function RankedExamShell({
     ) {
       clearSavedDraft();
     }
-  }, [verifiedResult, submitStatus, clearSavedDraft]);
+  }, [simulationMode, verifiedResult, submitStatus, clearSavedDraft]);
 
   const finishRef = useRef(finishExam);
   useEffect(() => {
@@ -131,14 +219,19 @@ export default function RankedExamShell({
 
   // Persist immutable exam snapshot + token + answers so refresh/resume never regenerates.
   useEffect(() => {
-    if (phase !== "active" || !activeExam || !target || !rankedSessionToken) {
+    if (phase !== "active" || !activeExam) return;
+    if (simulationMode === "teacher" && (!target || !rankedSessionToken)) {
       return;
     }
+    if (simulationMode === "anonymous" && !anonymousSimulationToken) {
+      return;
+    }
+
     saveCurrentDraft({
       studentName,
       className,
       teacherName,
-      mode: "official",
+      mode: simulationMode === "teacher" ? "official" : "mock",
       target,
       answers,
       remainingSec,
@@ -146,13 +239,17 @@ export default function RankedExamShell({
       flaggedQuestionIds,
       compositionMode: "generated",
       generatedExam: activeExam,
-      rankedSessionToken,
+      ...(simulationMode === "teacher"
+        ? { rankedSessionToken }
+        : { anonymousSimulationToken }),
     });
   }, [
     phase,
+    simulationMode,
     activeExam,
     target,
     rankedSessionToken,
+    anonymousSimulationToken,
     saveCurrentDraft,
     studentName,
     className,
@@ -172,8 +269,14 @@ export default function RankedExamShell({
     );
 
     submittedRef.current = false;
+    reset();
+    setAnonResult(null);
+    setAnonError(null);
+    setAnonLoading(false);
+    setSimulationMode(payload.simulationMode);
     setActiveExam(payload.exam);
     setRankedSessionToken(payload.rankedSessionToken);
+    setAnonymousSimulationToken(payload.anonymousSimulationToken);
     setStudentName(payload.studentName);
     setClassName(payload.className);
     setTeacherName(payload.teacherName);
@@ -191,7 +294,9 @@ export default function RankedExamShell({
   }
 
   function goToPart(index: number) {
-    setCurrentPartIndex(Math.min(Math.max(0, index), Math.max(0, partCount - 1)));
+    setCurrentPartIndex(
+      Math.min(Math.max(0, index), Math.max(0, partCount - 1)),
+    );
   }
 
   function toggleFlag(questionId: string) {
@@ -217,6 +322,7 @@ export default function RankedExamShell({
         />
       ) : phase === "submitted" ? (
         <RankedResultScreen
+          simulationMode={simulationMode}
           exam={activeExam}
           studentName={studentName}
           className={className}
@@ -224,7 +330,14 @@ export default function RankedExamShell({
           submitStatus={submitStatus}
           submitMessage={submitMessage}
           verifiedResult={verifiedResult}
-          onRetrySubmit={retry}
+          anonymousResult={anonResult}
+          anonymousLoading={anonLoading}
+          anonymousError={anonError}
+          onRetrySubmit={
+            simulationMode === "anonymous"
+              ? () => void finishAnonymous(anonymousSimulationToken, answers)
+              : retry
+          }
         />
       ) : (
         <ActiveExamView
@@ -234,7 +347,7 @@ export default function RankedExamShell({
           answers={answers}
           remainingSec={remainingSec}
           flaggedQuestionIds={flaggedQuestionIds}
-          isPracticeMode={false}
+          isPracticeMode={simulationMode === "anonymous"}
           onSubmit={finishExam}
           onAnswerChange={updateAnswer}
           onGoToPart={goToPart}

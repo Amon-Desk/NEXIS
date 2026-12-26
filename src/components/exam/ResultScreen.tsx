@@ -84,7 +84,9 @@ export default function ResultScreen({
 }: ResultScreenProps) {
   const isPractice = mode === "mock";
   const grade = gradeExam(exam, answers);
-  const review = SHOW_CORRECT_ANSWERS ? buildAnswerReview(exam, answers) : [];
+  const review = SHOW_CORRECT_ANSWERS
+    ? buildAnswerReview(exam, answers, { isAnonymous: isPractice })
+    : [];
 
   // Mirrors the graded score into this device's Hub best-score record.
   // Wrong Answer Review is strictly Practice-only.
@@ -185,7 +187,11 @@ export default function ResultScreen({
             >
               {grade.wrongQuestions
                 ? `Các câu làm sai: ${grade.wrongQuestions}`
-                : "Xuất sắc! Bạn làm đúng tất cả các câu."}
+                : grade.hasPendingManual
+                  ? isPractice
+                    ? "Đã hoàn thành phần chấm tự động. Phần tự luận không chấm tự động."
+                    : `Đã hoàn thành phần chấm tự động. Còn ${grade.pendingManualCount} bài tự luận chờ giáo viên chấm.`
+                  : "Xuất sắc! Bạn làm đúng tất cả các câu."}
             </p>
           </div>
 

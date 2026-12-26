@@ -1,4 +1,14 @@
-import { isQuestionCorrect } from "@/lib/grading";
+import {
+  countWords,
+  getQuestionGradingStatus,
+  getSubjectiveScoringConfig,
+  isQuestionCorrect,
+  isSubjectiveQuestion,
+  type ManualGradesMap,
+  type ManualQuestionGrade,
+  type QuestionGradingStatus,
+  type SubjectiveScoringFormat,
+} from "@/lib/grading";
 import { isPinAnswerMap } from "@/lib/imageScoring";
 import { buildColorReview, buildPinReview } from "@/lib/reviewImage";
 import type {
@@ -18,6 +28,17 @@ export interface QuestionReview {
   partId?: string;
   partTitle?: string;
   isCorrect: boolean;
+  /** Explicit grading lifecycle state (`correct`, `incorrect`, `unanswered`, `pending`, `graded`, `ungraded`). */
+  status: QuestionGradingStatus;
+  /** True when the question is a subjective/manual writing task. */
+  isSubjective?: boolean;
+  /** Word count for subjective writing responses. */
+  wordCount?: number;
+  /** Teacher manual grade when already evaluated. */
+  manualGrade?: ManualQuestionGrade;
+  /** Supported scoring format & bounds when `isSubjective` is true. */
+  scoringFormat?: SubjectiveScoringFormat;
+  maxManualScore?: number;
   /** The student's answer rendered as readable text. */
   userAnswer: string;
   /** The grading key rendered as readable text. */
@@ -33,9 +54,9 @@ export interface QuestionReview {
 }
 
 /**
- * Post-submission review item for Ranked Test Mode.
+ * Post-submission review item for Teacher-Associated Exam Simulation.
  * Strictly omits correct answers, accepted alternatives, and explanations
- * per the ranked examination review policy.
+ * per the examination reporting policy.
  */
 export interface RankedQuestionReview {
   id: string;
@@ -43,6 +64,9 @@ export interface RankedQuestionReview {
   partId?: string;
   partTitle?: string;
   isCorrect: boolean;
+  status: QuestionGradingStatus;
+  isSubjective?: boolean;
+  wordCount?: number;
   userAnswer: string;
 }
 
@@ -115,6 +139,10 @@ function describeUserAnswer(
 }
 
 export function describeCorrectAnswer(question: Question): string {
+  if (isSubjectiveQuestion(question)) {
+    return "Chấm thủ công bởi giáo viên";
+  }
+
   switch (question.type) {
     case "mcq":
       return describeOption(question, question.answer);
@@ -146,6 +174,10 @@ export function describeCorrectAnswer(question: Question): string {
 export interface AnswerReviewOptions {
   /** Shows teacher-only zone notes; off for the student result screen. */
   showZoneNotes?: boolean;
+  /** Manual grades saved by a teacher for subjective tasks. */
+  manualGrades?: ManualGradesMap;
+  /** True for anonymous Practice or Anonymous Simulation (marks subjective answers as ungraded rather than pending). */
+  isAnonymous?: boolean;
 }
 
 /** Returns a trimmed verified explanation only when source content provides one. */
@@ -155,7 +187,7 @@ function verifiedExplanation(question: Question): string | undefined {
   return trimmed.length > 0 ? trimmed : undefined;
 }
 
-/** Builds a per-question review of the student's answers for the result screen. */
+/** Builds a per-question review of the student's answers for the result screen or Studio detail. */
 export function buildAnswerReview(
   exam: ExamData,
   answers: UserAnswersMap,
@@ -171,6 +203,11 @@ export function buildAnswerReview(
         review.push(
           ...buildPinReview(question, answer).map((item) => ({
             ...item,
+            status: (item.userAnswer === NOT_ANSWERED
+              ? "unanswered"
+              : item.isCorrect
+                ? "correct"
+                : "incorrect") as QuestionGradingStatus,
             partId: part.id,
             partTitle: part.title,
             ...(explanation ? { explanation } : {}),
@@ -182,6 +219,11 @@ export function buildAnswerReview(
         review.push(
           ...buildColorReview(question, answer, options).map((item) => ({
             ...item,
+            status: (item.userAnswer === NOT_ANSWERED
+              ? "unanswered"
+              : item.isCorrect
+                ? "correct"
+                : "incorrect") as QuestionGradingStatus,
             partId: part.id,
             partTitle: part.title,
             ...(explanation ? { explanation } : {}),
@@ -189,20 +231,47 @@ export function buildAnswerReview(
         );
         continue;
       }
+
+      const subjective = isSubjectiveQuestion(question, part);
+      const status = getQuestionGradingStatus(question, answer, {
+        part,
+        manualGrades: options.manualGrades,
+        isAnonymous: options.isAnonymous,
+      });
+      const userAnswerText = describeUserAnswer(question, answer);
+      const rawText = typeof answer === "string" ? answer : "";
+      const scoringConfig = subjective
+        ? getSubjectiveScoringConfig(exam, question)
+        : null;
+      const manualGrade = subjective
+        ? options.manualGrades?.[question.id]
+        : undefined;
+
       const acceptedAnswers =
-        question.type === "fill_blank"
+        !subjective && question.type === "fill_blank"
           ? question.acceptedAnswers
               .map((entry) => entry.trim())
               .filter((entry) => entry.length > 0)
           : undefined;
+
       review.push({
         id: question.id,
         number: question.number,
         partId: part.id,
         partTitle: part.title,
-        isCorrect: isQuestionCorrect(question, answer),
-        userAnswer: describeUserAnswer(question, answer),
-        correctAnswer: describeCorrectAnswer(question),
+        isCorrect: !subjective && isQuestionCorrect(question, answer, part),
+        status,
+        ...(subjective
+          ? {
+              isSubjective: true,
+              wordCount: countWords(rawText),
+              scoringFormat: scoringConfig?.scoringFormat,
+              maxManualScore: scoringConfig?.max,
+              ...(manualGrade ? { manualGrade } : {}),
+            }
+          : {}),
+        userAnswer: userAnswerText,
+        correctAnswer: subjective ? "" : describeCorrectAnswer(question),
         ...(acceptedAnswers && acceptedAnswers.length > 1
           ? { acceptedAnswers }
           : {}),
@@ -218,20 +287,28 @@ export function buildAnswerReview(
 }
 
 /**
- * Builds a post-submission review for Ranked Test Mode from the authoritative
- * exam on the server. Intentionally omits expected answers, accepted
- * alternatives, and educational explanations per ranked review policy.
+ * Builds a post-submission review for Teacher-Associated Exam Simulation from
+ * the authoritative exam on the server. Intentionally omits expected answers,
+ * accepted alternatives, and educational explanations per reporting policy.
  */
 export function buildRankedAnswerReview(
   exam: ExamData,
   answers: UserAnswersMap,
+  manualGrades?: ManualGradesMap,
 ): RankedQuestionReview[] {
-  return buildAnswerReview(exam, answers).map((item) => ({
+  return buildAnswerReview(exam, answers, {
+    manualGrades,
+    isAnonymous: false,
+  }).map((item) => ({
     id: item.id,
     number: item.number,
     ...(item.partId ? { partId: item.partId } : {}),
     ...(item.partTitle ? { partTitle: item.partTitle } : {}),
     isCorrect: item.isCorrect,
+    status: item.status,
+    ...(item.isSubjective
+      ? { isSubjective: true, wordCount: item.wordCount }
+      : {}),
     userAnswer: item.userAnswer,
   }));
 }

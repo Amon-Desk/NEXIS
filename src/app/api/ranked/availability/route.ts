@@ -33,7 +33,7 @@ export async function GET(request: Request) {
 
   if (!scope) {
     return Response.json(
-      { error: "Phạm vi thi xếp hạng không hợp lệ." },
+      { error: "Phạm vi thi mô phỏng không hợp lệ." },
       { status: 400 },
     );
   }
@@ -46,7 +46,7 @@ export async function GET(request: Request) {
     return Response.json(
       {
         available: false,
-        reason: "Không thể kiểm tra trạng thái thi xếp hạng lúc này.",
+        reason: "Không thể kiểm tra trạng thái thi mô phỏng lúc này.",
         scopeLabel: "",
         blueprint: null,
       },

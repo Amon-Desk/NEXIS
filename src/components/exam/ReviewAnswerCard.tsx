@@ -6,8 +6,14 @@ import {
   swissMonoClass,
   swissPanelClass,
   swissTagDangerClass,
+  swissTagMutedClass,
   swissTagSuccessClass,
+  swissTagWarnClass,
 } from "@/components/ui/swissStyles";
+import {
+  GRADING_STATUS_LABELS,
+  type QuestionGradingStatus,
+} from "@/lib/grading";
 import type { QuestionReview } from "@/lib/review";
 import { BookThumb } from "./BookMedia";
 
@@ -36,11 +42,17 @@ export default function ReviewAnswerCard({
   showExplanation = false,
 }: ReviewAnswerCardProps) {
   const [clicks, setClicks] = useState(0);
-  const revealed = revealImmediately || item.isCorrect || clicks >= REVEAL_CLICKS;
+  const status: QuestionGradingStatus =
+    item.status ?? (item.isCorrect ? "correct" : "incorrect");
+  const isSubjective = Boolean(item.isSubjective);
+  const revealed =
+    isSubjective || revealImmediately || item.isCorrect || clicks >= REVEAL_CLICKS;
   const clicksLeft = REVEAL_CLICKS - clicks;
   const hasThumb = showImage && Boolean(item.imagePath);
   const hasAlternatives =
-    Array.isArray(item.acceptedAnswers) && item.acceptedAnswers.length > 1;
+    !isSubjective &&
+    Array.isArray(item.acceptedAnswers) &&
+    item.acceptedAnswers.length > 1;
   const primaryAnswer = hasAlternatives
     ? item.acceptedAnswers![0]
     : item.correctAnswer;
@@ -48,9 +60,26 @@ export default function ReviewAnswerCard({
     ? item.acceptedAnswers!.slice(1)
     : [];
   const explanationText =
-    showExplanation && !item.isCorrect && item.explanation
+    showExplanation && !item.isCorrect && !isSubjective && item.explanation
       ? item.explanation
       : null;
+
+  const badgeClass =
+    status === "correct" || status === "graded"
+      ? swissTagSuccessClass
+      : status === "incorrect"
+        ? swissTagDangerClass
+        : status === "pending"
+          ? swissTagWarnClass
+          : swissTagMutedClass;
+  const barClass =
+    status === "correct" || status === "graded"
+      ? "bg-emerald-400"
+      : status === "incorrect"
+        ? "bg-rose-500"
+        : status === "pending"
+          ? "bg-amber-400"
+          : "bg-hub-border";
 
   function handleReveal() {
     if (revealed) return;
@@ -66,9 +95,7 @@ export default function ReviewAnswerCard({
     >
       <span
         aria-hidden="true"
-        className={`absolute inset-y-0 left-0 w-[2px] ${
-          item.isCorrect ? "bg-emerald-400" : "bg-rose-500"
-        }`}
+        className={`absolute inset-y-0 left-0 w-[2px] ${barClass}`}
       />
       <div className={hasThumb ? "flex items-start gap-3" : ""}>
         {hasThumb && item.imagePath && (
@@ -98,12 +125,8 @@ export default function ReviewAnswerCard({
                 Câu {item.number}
               </span>
             </div>
-            <span
-              className={
-                item.isCorrect ? swissTagSuccessClass : swissTagDangerClass
-              }
-            >
-              {item.isCorrect ? "Đúng" : "Sai"}
+            <span className={badgeClass}>
+              {GRADING_STATUS_LABELS[status]}
             </span>
           </div>
 
@@ -120,7 +143,20 @@ export default function ReviewAnswerCard({
             )}
           </div>
 
-          {revealed ? (
+          {isSubjective ? (
+            <p className="mt-2 border-t border-hub-border/70 pt-2 text-xs text-hub-muted">
+              {status === "pending"
+                ? "Bài viết sẽ được giáo viên chấm thủ công."
+                : status === "ungraded"
+                  ? "Chế độ tự luyện ẩn danh — bài viết không chấm tự động."
+                  : "Chưa có nội dung trả lời."}
+              {typeof item.wordCount === "number" && item.wordCount > 0 && (
+                <span className="ml-2 font-mono text-[11px] text-hub-muted">
+                  · {item.wordCount} từ
+                </span>
+              )}
+            </p>
+          ) : revealed ? (
             <div className="mt-1 space-y-1">
               <p className="text-xs text-hub-muted">
                 Đáp án đúng:{" "}

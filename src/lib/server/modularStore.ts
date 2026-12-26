@@ -6,6 +6,8 @@ import {
   type GeneratedExamInstance,
   type MetadataAuditStatus,
   type RegistrySnapshot,
+  type SourceWeight,
+  type TeacherDropProfileConfig,
 } from "@/lib/modular/types";
 import {
   isSupabaseConfigured,
@@ -371,12 +373,13 @@ export async function updateQuestionMetadataInSupabase(input: {
 }
 
 export interface GeneratedExamSessionLock {
-  sessionMode: "test";
+  sessionMode: "practice" | "test";
   compositionMode: "generated";
-  teacherId: string;
-  studentName: string;
-  studentClass: string;
+  teacherId: string | null;
+  studentName: string | null;
+  studentClass: string | null;
   startedAt: string;
+  dropProfile?: TeacherDropProfileConfig | null;
 }
 
 export interface PersistedGeneratedExamRecord {
@@ -494,6 +497,12 @@ export async function saveGeneratedExamToSupabase(
               student_name: sessionLock.studentName,
               student_class: sessionLock.studentClass,
               started_at: sessionLock.startedAt,
+              ...(sessionLock.dropProfile
+                ? {
+                    drop_profile_version: sessionLock.dropProfile.version,
+                    drop_profile_snapshot: sessionLock.dropProfile,
+                  }
+                : {}),
             }
           : {}),
       },
@@ -599,5 +608,176 @@ export async function readGeneratedExamFromSupabase(
       `[supabase] Failed to load generated exam "${level}/${generatedId}": ${describeError(error)}`,
     );
     return null;
+  }
+}
+
+export interface PersistedTeacherDropProfileRow {
+  id: string;
+  teacher_id: string;
+  scope_key: string;
+  category: "certificate" | "school";
+  level: string;
+  grade: number | null;
+  semester: number | null;
+  source_weights: Record<string, SourceWeight>;
+  version: number;
+  updated_at: string;
+}
+
+function sanitizeSourceWeights(
+  raw: unknown,
+): Record<string, SourceWeight> {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+    return {};
+  }
+  const out: Record<string, SourceWeight> = {};
+  for (const [key, val] of Object.entries(raw as Record<string, unknown>)) {
+    if (val === 0 || val === 1 || val === 2) {
+      out[key] = val;
+    }
+  }
+  return out;
+}
+
+/**
+ * Reads a teacher's Drop Profile for a specific examination scope.
+ * Returns null if Supabase is unconfigured or the teacher has no custom profile
+ * (in which case the default pool with weight 1 applies).
+ */
+export async function readTeacherDropProfileFromSupabase(
+  teacherId: string,
+  scopeKey: string,
+): Promise<TeacherDropProfileConfig | null> {
+  if (!isSupabaseConfigured() || !teacherId || !scopeKey) return null;
+
+  try {
+    const rows = await supabaseRequest<Array<Record<string, unknown>>>({
+      method: "GET",
+      path: `teacher_drop_profiles?select=scope_key,version,source_weights&teacher_id=eq.${encodeURIComponent(teacherId)}&scope_key=eq.${encodeURIComponent(scopeKey)}&limit=1`,
+    });
+    const row = rows?.[0];
+    if (!row) return null;
+    return {
+      scopeKey: String(row.scope_key),
+      version: Number(row.version) || 1,
+      sourceWeights: sanitizeSourceWeights(row.source_weights),
+    };
+  } catch (error) {
+    console.warn(
+      `[supabase] Could not read teacher drop profile (${teacherId}, ${scopeKey}): ${describeError(error)}`,
+    );
+    return null;
+  }
+}
+
+/** Upserts a teacher's Drop Profile for a scope, incrementing its version on update. */
+export async function saveTeacherDropProfileToSupabase(input: {
+  teacherId: string;
+  scopeKey: string;
+  category: "certificate" | "school";
+  level: string;
+  grade: number | null;
+  semester: number | null;
+  sourceWeights: Record<string, SourceWeight>;
+}): Promise<{ ok: true; profile: TeacherDropProfileConfig } | { ok: false; detail: string }> {
+  if (!isSupabaseConfigured()) {
+    return { ok: false, detail: "Supabase chưa được cấu hình." };
+  }
+
+  try {
+    const existing = await readTeacherDropProfileFromSupabase(
+      input.teacherId,
+      input.scopeKey,
+    );
+    const nextVersion = existing ? existing.version + 1 : 1;
+    const cleaned = sanitizeSourceWeights(input.sourceWeights);
+    const now = new Date().toISOString();
+
+    await supabaseRequest({
+      method: "POST",
+      path: "teacher_drop_profiles?on_conflict=teacher_id,scope_key",
+      prefer: "resolution=merge-duplicates,return=minimal",
+      body: {
+        teacher_id: input.teacherId,
+        scope_key: input.scopeKey,
+        category: input.category,
+        level: input.level,
+        grade: input.grade,
+        semester: input.semester,
+        source_weights: cleaned,
+        version: nextVersion,
+        updated_at: now,
+      },
+    });
+
+    return {
+      ok: true,
+      profile: {
+        scopeKey: input.scopeKey,
+        version: nextVersion,
+        sourceWeights: cleaned,
+      },
+    };
+  } catch (error) {
+    return { ok: false, detail: describeError(error) };
+  }
+}
+
+/** Deletes a teacher's custom Drop Profile for a scope (resets to default weight 1). */
+export async function resetTeacherDropProfileInSupabase(
+  teacherId: string,
+  scopeKey: string,
+): Promise<PersistenceOutcome> {
+  if (!isSupabaseConfigured()) {
+    return { status: "unconfigured", detail: "Supabase chưa được cấu hình." };
+  }
+
+  try {
+    await supabaseRequest({
+      method: "DELETE",
+      path: `teacher_drop_profiles?teacher_id=eq.${encodeURIComponent(teacherId)}&scope_key=eq.${encodeURIComponent(scopeKey)}`,
+      prefer: "return=minimal",
+    });
+    return { status: "saved" };
+  } catch (error) {
+    return { status: "failed", detail: describeError(error) };
+  }
+}
+
+/**
+ * Fetches source exam IDs from the most recent generated exam instances for a
+ * blueprint (and optional teacher) so the compiler can softly avoid repeating
+ * the exact same composition when sufficient pool diversity exists.
+ */
+export async function fetchRecentGeneratedSourceExamIds(
+  blueprintId: string,
+  teacherId: string | null,
+  limit = 3,
+): Promise<string[]> {
+  if (!isSupabaseConfigured() || !blueprintId) return [];
+  try {
+    const filters = [
+      "select=provenance",
+      `blueprint_id=eq.${encodeURIComponent(blueprintId)}`,
+      ...(teacherId ? [`teacher_id=eq.${encodeURIComponent(teacherId)}`] : []),
+      "order=created_at.desc",
+      `limit=${limit}`,
+    ];
+    const rows = await supabaseRequest<Array<{ provenance?: unknown }>>({
+      method: "GET",
+      path: `generated_exam_instances?${filters.join("&")}`,
+    });
+    const ids = new Set<string>();
+    for (const row of rows ?? []) {
+      const prov = row.provenance as { sourceExamIds?: unknown } | null;
+      if (Array.isArray(prov?.sourceExamIds)) {
+        for (const id of prov.sourceExamIds) {
+          if (typeof id === "string" && id) ids.add(id);
+        }
+      }
+    }
+    return [...ids];
+  } catch {
+    return [];
   }
 }

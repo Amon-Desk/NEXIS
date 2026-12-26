@@ -12,7 +12,7 @@ import { isLongFormWritingQuestion } from "@/lib/partLayout";
 import { studentText } from "@/lib/questionText";
 import MediaImage from "@/components/ui/MediaImage";
 import { swissMonoClass, swissTagAccentClass } from "@/components/ui/swissStyles";
-import type { Question, UserAnswer } from "@/types/exam";
+import type { ImageSize, Question, UserAnswer } from "@/types/exam";
 import { useOptionalExamSession } from "./ExamSessionContext";
 import ImageColorDropInput from "./ImageColorDropInput";
 import ImagePinMatchingInput from "./ImagePinMatchingInput";
@@ -33,6 +33,8 @@ interface QuestionCardProps {
   onChange: (value: UserAnswer) => void;
   /** Part-level image used by image questions without their own `imagePath`. */
   fallbackImagePath?: string;
+  /** Part-level natural image size used to pre-size viewport-fitted stages. */
+  fallbackImageSize?: ImageSize;
   /**
    * Full-bleed card for interactive picture tasks: drops the card border and
    * padding so the widget's own split grid lines up with the shared exam columns.
@@ -51,6 +53,7 @@ export default function QuestionCard({
   value,
   onChange,
   fallbackImagePath,
+  fallbackImageSize,
   flush = false,
   allowInstantCheck,
   hideFlag = false,
@@ -59,6 +62,7 @@ export default function QuestionCard({
   const session = useOptionalExamSession();
   const isImageType = isImageQuestion(question);
   const imagePath = question.imagePath ?? (isImageType ? fallbackImagePath : undefined);
+  const imageSize = question.imageSize ?? (isImageType ? fallbackImageSize : undefined);
   const stringValue = typeof value === "string" ? value : "";
   const answered = isAnswerFilled(value);
   const flagged = session ? session.flaggedQuestionIds.includes(question.id) : false;
@@ -68,7 +72,7 @@ export default function QuestionCard({
   const instantCheckEnabled = !session && Boolean(allowInstantCheck);
   const numberLabel = `Question ${formatLocalNumber(ordinal, questionPointCount(question))}`;
   const surfaceClass = flush
-    ? "space-y-3"
+    ? "flex flex-col gap-2 lg:min-h-0 lg:flex-1"
     : `space-y-3 rounded-none border p-3.5 transition-colors sm:p-4 ${
         answered
           ? "border-hub-accent/50 bg-hub-surface"
@@ -135,6 +139,7 @@ export default function QuestionCard({
         <ImagePinMatchingInput
           question={question}
           imagePath={imagePath}
+          imageSize={imageSize}
           value={isPinAnswerMap(value) ? value : {}}
           onChange={onChange}
         />
@@ -143,6 +148,7 @@ export default function QuestionCard({
         <ImageColorDropInput
           question={question}
           imagePath={imagePath}
+          imageSize={imageSize}
           value={isColorDropAnswer(value) ? value : {}}
           onChange={onChange}
         />

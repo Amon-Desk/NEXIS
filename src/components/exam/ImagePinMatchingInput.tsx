@@ -1,16 +1,22 @@
 "use client";
 
 import { useState, type DragEvent } from "react";
-import MediaImage from "@/components/ui/MediaImage";
 import { focusRingClass } from "@/components/ui/styles";
 import { swissActiveGlowClass } from "@/components/ui/swissStyles";
 import { scorablePinLabels, targetLetter } from "@/lib/imageScoring";
-import type { ImagePinMatchingQuestion, ImagePinTarget } from "@/types/exam";
+import type {
+  ImagePinMatchingQuestion,
+  ImagePinTarget,
+  ImageSize,
+} from "@/types/exam";
+import ViewportFittedStage from "./ViewportFittedStage";
 
 interface ImagePinMatchingInputProps {
   question: ImagePinMatchingQuestion;
   /** Storage key or resolved URL of the picture; resolved by `MediaImage`. */
   imagePath: string | undefined;
+  /** Optional natural pixel size of the picture. */
+  imageSize?: ImageSize;
   value: Record<string, string>;
   onChange: (value: Record<string, string>) => void;
 }
@@ -126,6 +132,7 @@ function PinTarget({
 export default function ImagePinMatchingInput({
   question,
   imagePath,
+  imageSize,
   value,
   onChange,
 }: ImagePinMatchingInputProps) {
@@ -220,52 +227,48 @@ export default function ImagePinMatchingInput({
   }
 
   return (
-    <div className="exam-split-grid">
-      {/* Left column: the picture with its pins. The overlay shares the exact
-          picture box (no padding, no offset), so percent pins stay true. */}
-      <div className="relative w-full rounded-lg border border-zinc-800 bg-zinc-950">
-        <MediaImage
-          path={imagePath}
-          alt="Picture for this question"
-          draggable={false}
-          className="block h-auto w-full rounded-lg select-none"
-        />
+    <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,var(--exam-left-col))_minmax(var(--exam-right-min),var(--exam-right-col))] lg:items-stretch lg:gap-4">
+      {/* Upper panel (mobile/tablet) / Left column (desktop): viewport-fitted
+          picture with exact image-bounds pin overlay and optional zoom. */}
+      <ViewportFittedStage
+        imagePath={imagePath}
+        naturalSize={imageSize}
+        alt="Picture for this question"
+        className="h-[46dvh] min-h-[260px] max-h-[54dvh] sm:h-[52dvh] lg:h-full lg:max-h-none lg:min-h-0"
+      >
+        {question.targets.map((target, index) => {
+          const exampleText = exampleByTarget.get(target.id);
+          const studentLabelId = labelIdByTarget.get(target.id);
+          const studentLabel = studentLabelId
+            ? chips.find((label) => label.id === studentLabelId)
+            : undefined;
+          const occupiedText = exampleText ?? studentLabel?.text;
 
-        <div className="absolute inset-0">
-          {question.targets.map((target, index) => {
-            const exampleText = exampleByTarget.get(target.id);
-            const studentLabelId = labelIdByTarget.get(target.id);
-            const studentLabel = studentLabelId
-              ? chips.find((label) => label.id === studentLabelId)
-              : undefined;
-            const occupiedText = exampleText ?? studentLabel?.text;
+          return (
+            <PinTarget
+              key={target.id}
+              target={target}
+              index={index}
+              exampleText={exampleText}
+              occupiedText={occupiedText}
+              hovered={dragOverTargetId === target.id}
+              awaitingLabel={Boolean(selectedLabelId) && !occupiedText}
+              onActivate={() => handleTargetClick(target.id)}
+              onDragOver={() => setDragOverTargetId(target.id)}
+              onDragLeave={() =>
+                setDragOverTargetId((current) =>
+                  current === target.id ? null : current,
+                )
+              }
+              onDrop={(event) => handleDrop(event, target.id)}
+            />
+          );
+        })}
+      </ViewportFittedStage>
 
-            return (
-              <PinTarget
-                key={target.id}
-                target={target}
-                index={index}
-                exampleText={exampleText}
-                occupiedText={occupiedText}
-                hovered={dragOverTargetId === target.id}
-                awaitingLabel={Boolean(selectedLabelId) && !occupiedText}
-                onActivate={() => handleTargetClick(target.id)}
-                onDragOver={() => setDragOverTargetId(target.id)}
-                onDragLeave={() =>
-                  setDragOverTargetId((current) =>
-                    current === target.id ? null : current,
-                  )
-                }
-                onDrop={(event) => handleDrop(event, target.id)}
-              />
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Right column: instructions, progress and the name bank, sticky so a
-          tall picture can be scrolled while every name stays reachable. */}
-      <div className="exam-panel min-w-0 space-y-3 lg:sticky lg:top-4">
+      {/* Lower panel (mobile/tablet) / Right column (desktop): name bank and
+          controls, independently scrollable when needed without scrolling the scene. */}
+      <div className="exam-panel min-w-0 space-y-3 border border-hub-border bg-hub-surface lg:h-full lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
         <p className="text-sm text-zinc-400">
           Drag a name onto a pin on the picture, or tap a name and then tap a
           pin. Tap a name or a placed pin again to take it back.

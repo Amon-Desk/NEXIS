@@ -14,9 +14,9 @@ import {
 } from "@/lib/server/modularRuntime";
 
 export const metadata: Metadata = {
-  title: "Thi xếp hạng",
+  title: "Thi mô phỏng",
   description:
-    "Phòng thi xếp hạng NEXIS — đề thi được tổ hợp từ ngân hàng câu hỏi và chấm điểm trên máy chủ.",
+    "Phòng thi mô phỏng NEXIS — đề thi được tổ hợp từ ngân hàng câu hỏi, hỗ trợ tự luyện ẩn danh hoặc nộp bài cho giáo viên.",
 };
 
 type SearchParamsRecord = Record<string, string | string[] | undefined>;
@@ -56,8 +56,8 @@ async function RankedRoom({
   if (!scope) {
     return (
       <RankedUnavailable
-        title="Phạm vi thi xếp hạng không hợp lệ"
-        reason="Vui lòng chọn chứng chỉ hoặc khối lớp từ trang chủ NEXIS trước khi bắt đầu thi xếp hạng."
+        title="Phạm vi thi mô phỏng không hợp lệ"
+        reason="Vui lòng chọn chứng chỉ hoặc khối lớp từ trang chủ NEXIS trước khi bắt đầu thi mô phỏng."
       />
     );
   }
@@ -70,7 +70,7 @@ async function RankedRoom({
         scopeLabel={availability.scopeLabel}
         reason={
           availability.reason ??
-          "Phạm vi này hiện chưa mở thi xếp hạng. Bạn vẫn có thể luyện tập với kho đề cố định."
+          "Phạm vi này hiện chưa mở thi mô phỏng. Bạn vẫn có thể luyện tập với kho đề cố định."
         }
         category={scope.category}
       />
@@ -102,7 +102,7 @@ function RankedUnavailable({
         <p
           className={`${swissMonoClass} text-[11px] font-semibold tracking-[0.18em] text-hub-accent`}
         >
-          THI XẾP HẠNG {scopeLabel ? `· ${scopeLabel}` : ""}
+          THI MÔ PHỎNG {scopeLabel ? `· ${scopeLabel}` : ""}
         </p>
         <h1 className="text-2xl font-bold tracking-tight text-hub-text">
           {title}
@@ -119,7 +119,7 @@ function RankedUnavailable({
 function RankedLoading() {
   return (
     <p className="mx-auto w-full max-w-lg px-4 py-10 text-sm text-zinc-400 sm:px-6">
-      Đang tải phòng thi xếp hạng...
+      Đang tải phòng thi mô phỏng...
     </p>
   );
 }

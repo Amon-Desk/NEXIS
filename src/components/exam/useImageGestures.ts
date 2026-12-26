@@ -35,6 +35,12 @@ export interface ImageGestureHandlers {
   onTap?: (target: EventTarget | null) => void;
   /** Two quick taps in the same spot. */
   onDoubleTap?: (clientX: number, clientY: number) => void;
+  /**
+   * When false, single-pointer panning and mouse pointer capture are skipped
+   * so clicks and HTML5 drag-and-drop on child interactive controls stay
+   * interference-free at 100% fit scale. Defaults to true.
+   */
+  canPan?: () => boolean;
 }
 
 interface TapStart {
@@ -139,7 +145,13 @@ export function useImageGestures(
     const handleTouchMove = (event: TouchEvent) => {
       // Keep pinch and pan gestures isolated to the image viewport so mobile
       // browsers do not hijack them into page-level visual-viewport zoom.
-      if (event.touches.length >= 2 || pointersRef.current.size > 0) {
+      // When single-pointer pan is inactive (e.g. fit-to-viewport at 100%),
+      // let single-finger touch scroll pass through normally.
+      const panEnabled = handlersRef.current.canPan?.() ?? true;
+      if (
+        event.touches.length >= 2 ||
+        (panEnabled && pointersRef.current.size > 0)
+      ) {
         if (event.cancelable) event.preventDefault();
       }
     };
@@ -220,12 +232,22 @@ export function useImageGestures(
 
   function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    const panEnabled = handlersRef.current.canPan?.() ?? true;
+    const targetEl = event.target instanceof Element ? event.target : null;
+    const isInteractiveChild = Boolean(
+      targetEl?.closest("button, [role='button'], [draggable='true'], input, a"),
+    );
+
+    // At 100% fit scale, never intercept mouse clicks or HTML5 drags on pins/zones.
+    if (event.pointerType === "mouse" && !panEnabled && isInteractiveChild) {
+      return;
+    }
+
     const pointers = pointersRef.current;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
 
-    // Only capture mouse pointers so dragging outside the viewport continues;
-    // touch pointers are natively routed per-target and never need capture.
-    if (event.pointerType === "mouse") {
+    // Only capture mouse pointers when panning is active (and not dragging a child).
+    if (event.pointerType === "mouse" && panEnabled && !isInteractiveChild) {
       try {
         event.currentTarget.setPointerCapture(event.pointerId);
       } catch {
@@ -270,6 +292,7 @@ export function useImageGestures(
       return;
     }
     if (!tap?.moved) return;
+    if (!(handlersRef.current.canPan?.() ?? true)) return;
     handlersRef.current.onPan?.(
       event.clientX - previous.x,
       event.clientY - previous.y,

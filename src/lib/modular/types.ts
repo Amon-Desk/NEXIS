@@ -294,6 +294,30 @@ export interface ClassificationCoverageReport {
   staleQuestions: number;
 }
 
+/** Teacher Drop Profile weight per source examination: 0=Excluded, 1=Normal, 2=Preferred. */
+export type SourceWeight = 0 | 1 | 2;
+
+/** Resolved teacher-scoped source weight configuration for a single examination scope. */
+export interface TeacherDropProfileConfig {
+  scopeKey: string;
+  version: number;
+  /** Map of `${level}:${examId}` -> 0 | 1 | 2. Unlisted sources default to 1 (Normal). */
+  sourceWeights: Record<string, SourceWeight>;
+}
+
+/** Builds the canonical scope key for Teacher Drop Profile storage and lookup. */
+export function buildDropProfileScopeKey(scope: {
+  category: ExamCategory;
+  level: string;
+  grade?: number | null;
+  semester?: number | null;
+}): string {
+  if (scope.category === "school") {
+    return `school:g${scope.grade ?? 0}:s${scope.semester ?? 0}`;
+  }
+  return `certificate:${scope.level}`;
+}
+
 export interface GeneratedExamProvenance {
   blueprintId: string;
   blueprintVersion: number;
@@ -303,6 +327,8 @@ export interface GeneratedExamProvenance {
   sourcePaperModuleIds: string[];
   sourceModuleIds: string[];
   sourceQuestionBankIds: string[];
+  /** Applied Teacher Drop Profile snapshot when compiled for a teacher-associated simulation. */
+  dropProfile?: TeacherDropProfileConfig | null;
 }
 
 /** Immutable generated exam snapshot compatible with the existing Exam Engine. */

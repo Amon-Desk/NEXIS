@@ -183,7 +183,7 @@ export async function evaluateRankedAvailability(
   if (!blueprint) {
     return {
       available: false,
-      reason: "Chưa có khung đề thi xếp hạng cho phạm vi này.",
+      reason: "Chưa có khung đề thi mô phỏng cho phạm vi này.",
       scopeLabel,
       blueprint: null,
     };
@@ -216,7 +216,7 @@ export async function evaluateRankedAvailability(
   if (!blueprint.enabledForGeneration) {
     return {
       available: false,
-      reason: "Khung đề thi xếp hạng cho phạm vi này chưa được mở.",
+      reason: "Khung đề thi mô phỏng cho phạm vi này chưa được mở.",
       scopeLabel,
       blueprint: blueprintSummary,
     };
@@ -225,7 +225,7 @@ export async function evaluateRankedAvailability(
   if (!persistenceAvailable) {
     return {
       available: false,
-      reason: "Hệ thống lưu trữ đề thi xếp hạng chưa sẵn sàng.",
+      reason: "Hệ thống lưu trữ đề thi mô phỏng chưa sẵn sàng.",
       scopeLabel,
       blueprint: blueprintSummary,
     };

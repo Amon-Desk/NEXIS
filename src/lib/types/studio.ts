@@ -1,3 +1,4 @@
+import type { ManualGradeHistoryEntry, ManualGradesMap } from "@/lib/grading";
 import type { RankedQuestionReview } from "@/lib/review";
 import type {
   CertificateLevelId,
@@ -74,6 +75,18 @@ export interface ExamResultRow {
   blueprint_id?: string | null;
   blueprint_version?: number | null;
   provenance?: unknown;
+  grading_status?: "finalized" | "pending_manual";
+  objective_score?: number | null;
+  objective_total?: number | null;
+  manual_score?: number | null;
+  manual_total?: number | null;
+  pending_manual_count?: number;
+  manual_grades_json?: ManualGradesMap | null;
+  grading_history_json?: ManualGradeHistoryEntry[] | null;
+  graded_at?: string | null;
+  graded_by?: string | null;
+  sheets_synced_at?: string | null;
+  sheets_sync_count?: number;
 }
 
 /** Response of the studio auth and profile endpoints. */
@@ -114,18 +127,22 @@ export interface ExamSubmissionResult extends SubmitPayload {
   clientSubmissionId?: string;
 }
 
-/** Server-verified grading summary returned after a Ranked Test submission. */
+/** Server-verified grading summary returned after a teacher-associated Exam Simulation submission. */
 export interface VerifiedRankedResult {
   generatedId: string;
   blueprintId: string;
   blueprintVersion: number;
   score: number;
   total: number;
+  objectiveScore?: number;
+  objectiveTotal?: number;
+  pendingManualCount?: number;
+  gradingStatus?: "finalized" | "pending_manual";
   percentage: number;
   durationSec: number;
   submittedAt: string;
   rankedEligible: boolean;
-  /** Policy-filtered per-question review (student response + correct/incorrect status only). */
+  /** Policy-filtered per-question review (student response + status only; no keys/explanations). */
   review?: RankedQuestionReview[];
 }
 

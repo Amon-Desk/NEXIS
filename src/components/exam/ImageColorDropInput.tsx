@@ -7,7 +7,6 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
-import MediaImage from "@/components/ui/MediaImage";
 import {
   focusRingClass,
   inputClass,
@@ -21,13 +20,17 @@ import type {
   ColorZoneAnswer,
   ImageColorDropQuestion,
   ImageColorZone,
+  ImageSize,
 } from "@/types/exam";
 import { ExamTextInput } from "./AnswerSheet";
+import ViewportFittedStage from "./ViewportFittedStage";
 
 interface ImageColorDropInputProps {
   question: ImageColorDropQuestion;
   /** Storage key or resolved URL of the picture; resolved by `MediaImage`. */
   imagePath: string | undefined;
+  /** Optional natural pixel size of the picture. */
+  imageSize?: ImageSize;
   value: ColorDropAnswer;
   onChange: (value: ColorDropAnswer) => void;
 }
@@ -507,6 +510,7 @@ function ColorTextEditor({
 export default function ImageColorDropInput({
   question,
   imagePath,
+  imageSize,
   value,
   onChange,
 }: ImageColorDropInputProps) {
@@ -665,56 +669,54 @@ export default function ImageColorDropInput({
   }
 
   return (
-    <div className="exam-split-grid">
-      <div className="order-2 min-w-0 space-y-3 lg:order-1">
-        <div className="relative w-full border border-hub-border bg-hub-bg">
-          <MediaImage
-            path={imagePath}
-            alt="Picture for this question"
-            draggable={false}
-            className="block h-auto w-full select-none"
-          />
+    <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,var(--exam-left-col))_minmax(var(--exam-right-min),var(--exam-right-col))] lg:items-stretch lg:gap-4">
+      {/* Upper panel (mobile/tablet) / Left column (desktop): viewport-fitted
+          scene with exact image-bounds colour/text zones and optional zoom. */}
+      <div className="flex min-h-0 min-w-0 flex-col gap-2">
+        <ViewportFittedStage
+          imagePath={imagePath}
+          naturalSize={imageSize}
+          alt="Picture for this question"
+          className="h-[46dvh] min-h-[260px] max-h-[54dvh] sm:h-[52dvh] lg:h-auto lg:max-h-none lg:min-h-0 lg:flex-1"
+        >
+          {question.zones.map((zone, index) => {
+            const answer = answerFor(zone);
+            return (
+              <ColorZoneItem
+                key={zone.id}
+                zone={zone}
+                index={index}
+                label={zoneLabel(index)}
+                colorHex={
+                  (answer.color
+                    ? paletteById.get(answer.color)?.hex
+                    : undefined) ?? null
+                }
+                text={(answer.text ?? "").trim()}
+                hovered={dragOverZoneId === zone.id}
+                onActivate={handleZoneClick}
+                onOpenEditor={openEditor}
+                onClearZone={(item) => emitZone(item.id, {})}
+                onDragStartZoneText={(item, txt) =>
+                  setDragPayload({
+                    kind: "text",
+                    text: txt,
+                    sourceZoneId: item.id,
+                  })
+                }
+                onDragEnd={() => {
+                  setDragPayload(null);
+                  setDragOverZoneId(null);
+                }}
+                onDragOverZone={(item) => setDragOverZoneId(item.id)}
+                onDragLeaveZone={handleDragLeave}
+                onDropZone={handleDrop}
+              />
+            );
+          })}
+        </ViewportFittedStage>
 
-          <div className="absolute inset-0">
-            {question.zones.map((zone, index) => {
-              const answer = answerFor(zone);
-              return (
-                <ColorZoneItem
-                  key={zone.id}
-                  zone={zone}
-                  index={index}
-                  label={zoneLabel(index)}
-                  colorHex={
-                    (answer.color
-                      ? paletteById.get(answer.color)?.hex
-                      : undefined) ?? null
-                  }
-                  text={(answer.text ?? "").trim()}
-                  hovered={dragOverZoneId === zone.id}
-                  onActivate={handleZoneClick}
-                  onOpenEditor={openEditor}
-                  onClearZone={(item) => emitZone(item.id, {})}
-                  onDragStartZoneText={(item, txt) =>
-                    setDragPayload({
-                      kind: "text",
-                      text: txt,
-                      sourceZoneId: item.id,
-                    })
-                  }
-                  onDragEnd={() => {
-                    setDragPayload(null);
-                    setDragOverZoneId(null);
-                  }}
-                  onDragOverZone={(item) => setDragOverZoneId(item.id)}
-                  onDragLeaveZone={handleDragLeave}
-                  onDropZone={handleDrop}
-                />
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
           <p className="font-mono text-xs font-medium text-hub-muted">
             Filled {filledCount}/{scorableTotal} targets
           </p>
@@ -735,7 +737,9 @@ export default function ImageColorDropInput({
         </div>
       </div>
 
-      <aside className="exam-panel order-1 min-w-0 space-y-4 border border-hub-border bg-hub-surface lg:sticky lg:top-4 lg:order-2">
+      {/* Lower panel (mobile/tablet) / Right column (desktop): colour palette,
+          text cards and inline target editor. */}
+      <aside className="exam-panel min-w-0 space-y-4 border border-hub-border bg-hub-surface lg:h-full lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
         <p className="text-xs leading-5 text-hub-muted">
           Drag a colour or text card onto a target, or click to select and click
           a target to place it.

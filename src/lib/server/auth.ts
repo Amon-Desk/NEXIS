@@ -7,14 +7,17 @@ import {
 } from "@/lib/server/tokens";
 
 export {
+  createAnonymousSimulationToken,
   createRankedSessionToken,
   createSessionToken,
   createSubmissionToken,
   hashPin,
+  verifyAnonymousSimulationToken,
   verifyPin,
   verifyRankedSessionToken,
   verifySessionToken,
   verifySubmissionToken,
+  type AnonymousSimulationTokenPayload,
   type RankedSessionTokenPayload,
   type SessionPayload,
   type SubmissionTokenPayload,

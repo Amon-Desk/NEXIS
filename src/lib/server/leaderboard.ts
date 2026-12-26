@@ -213,6 +213,8 @@ export async function fetchLeaderboard(
     "is_ranked=eq.true",
     "server_graded=eq.true",
     "composition_mode=eq.generated",
+    "grading_status=eq.finalized",
+    "pending_manual_count=eq.0",
     `blueprint_id=eq.${encodeURIComponent(blueprint.blueprintId)}`,
     `blueprint_version=eq.${blueprint.version}`,
     "order=percentage.desc.nullslast,submitted_at.asc",

@@ -34,6 +34,16 @@ interface PinchAnchor extends GestureSpan, ViewState {}
 export interface UseImageZoomOptions {
   /** Called when the empty backdrop (not the picture) is tapped. */
   onBackdropTap?: () => void;
+  /**
+   * When true, single-pointer pan is disabled at 100% scale so child pins,
+   * zones and drag-and-drop targets remain interference-free until zoomed.
+   */
+  panOnlyWhenZoomed?: boolean;
+  /**
+   * When true, wheel events zoom only with Ctrl/Cmd (trackpad pinch) so
+   * ordinary scrolling is never hijacked on embedded interactive stages.
+   */
+  wheelRequiresModifier?: boolean;
 }
 
 export interface ImageZoomControls {
@@ -73,6 +83,8 @@ function zoomAround(view: ViewState, scale: number, offset: ZoomPoint): ViewStat
  */
 export function useImageZoom({
   onBackdropTap,
+  panOnlyWhenZoomed = false,
+  wheelRequiresModifier = false,
 }: UseImageZoomOptions = {}): ImageZoomControls {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -130,6 +142,8 @@ export function useImageZoom({
   }
 
   const pointerHandlers = useImageGestures(viewportRef, {
+    canPan: () =>
+      !panOnlyWhenZoomed || viewRef.current.scale > MIN_SCALE + SCALE_EPSILON,
     onPan: (dx, dy) => {
       const current = viewRef.current;
       commitView({ scale: current.scale, x: current.x + dx, y: current.y + dy });
@@ -165,6 +179,7 @@ export function useImageZoom({
     if (!viewport) return;
     // React's onWheel is passive, so a native listener is needed to block scrolling.
     const handleWheel = (event: WheelEvent) => {
+      if (wheelRequiresModifier && !event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
       const rect = viewport.getBoundingClientRect();
       const current = viewRef.current;
@@ -178,7 +193,7 @@ export function useImageZoom({
     };
     viewport.addEventListener("wheel", handleWheel, { passive: false });
     return () => viewport.removeEventListener("wheel", handleWheel);
-  }, [commitView]);
+  }, [commitView, wheelRequiresModifier]);
 
   useEffect(() => {
     const handleViewportResize = () => {

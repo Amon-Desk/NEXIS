@@ -67,7 +67,7 @@ export default function RankedTestPanel({
 
   return (
     <section
-      aria-label="Thi xếp hạng"
+      aria-label="Thi mô phỏng"
       className={`${hubPanelClass} relative flex flex-col border-hub-accent/45 p-4 sm:p-5`}
     >
       {CORNER_MARKS.map((position) => (
@@ -86,7 +86,7 @@ export default function RankedTestPanel({
           <h2
             className={`${hubMonoClass} text-[11px] font-semibold tracking-[0.18em] text-hub-accent`}
           >
-            THI XẾP HẠNG
+            THI MÔ PHỎNG
           </h2>
         </div>
 
@@ -115,7 +115,8 @@ export default function RankedTestPanel({
         </div>
 
         <p className="text-xs leading-relaxed text-hub-muted">
-          Đề thi được tổ hợp từ ngân hàng câu hỏi.
+          Đề thi mô phỏng được tổ hợp từ ngân hàng câu hỏi. Hỗ trợ tự luyện ẩn
+          danh hoặc nộp bài cho giáo viên.
         </p>
       </div>
 
@@ -128,7 +129,7 @@ export default function RankedTestPanel({
             arrow="right"
             className="w-full"
           >
-            BẮT ĐẦU THI
+            BẮT ĐẦU THI MÔ PHỎNG
           </SlideButton>
         ) : (
           <SlideButton

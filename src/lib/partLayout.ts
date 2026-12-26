@@ -238,6 +238,19 @@ export function resolvePartLayout(part: ExamPart): SectionLayout {
 }
 
 /**
+ * True when the section renders a single-scene interactive visual task
+ * (`image_pin_matching`, `image_color_drop`) that should fit completely inside
+ * the remaining viewport height on desktop rather than scrolling vertically.
+ */
+export function isViewportFittedVisualLayout(
+  layout: SectionLayout,
+  part?: ExamPart,
+): boolean {
+  if (layout === "interactive_canvas") return true;
+  return Boolean(part?.questions.some(isImageQuestion));
+}
+
+/**
  * True when the section renders a persistent two-pane layout (left/right on
  * desktop & landscape, upper/lower on mobile portrait) with independent pane
  * scrolling and no competing document-level scrollbar.

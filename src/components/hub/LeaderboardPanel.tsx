@@ -16,8 +16,8 @@ const RANGES: readonly { id: LeaderboardRange; label: string }[] = [
 const SKELETON_ROWS = 5;
 
 const EMPTY_COPY: Record<LeaderboardRange, string> = {
-  week: "Chưa có lượt thi xếp hạng nào trong 7 ngày qua.",
-  all: "Chưa có lượt thi xếp hạng nào được ghi nhận.",
+  week: "Chưa có lượt thi mô phỏng nào trong 7 ngày qua.",
+  all: "Chưa có lượt thi mô phỏng nào được ghi nhận.",
 };
 
 interface LeaderboardPanelProps {
@@ -132,7 +132,7 @@ export default function LeaderboardPanel({
       </div>
 
       <p className="border-b border-hub-border px-4 py-2 font-mono text-[11px] leading-none text-hub-muted">
-        Thi xếp hạng · Top 10 · {scopeLabel}
+        Thi mô phỏng · Top 10 · {scopeLabel}
       </p>
 
       {status === "loading" && <SkeletonRows />}
@@ -157,7 +157,7 @@ export default function LeaderboardPanel({
         <div className="px-4 py-6">
           <p className="text-sm text-hub-muted">{EMPTY_COPY[range]}</p>
           <p className="mt-2 text-xs text-hub-muted/70">
-            Hoàn thành bài Thi xếp hạng để ghi tên vào bảng.
+            Hoàn thành bài Thi mô phỏng (có mã giáo viên) để ghi nhận kết quả.
           </p>
         </div>
       )}

@@ -7,7 +7,11 @@ import { useExamSession } from "@/components/exam/ExamSessionContext";
 import { examBodyClass } from "@/components/exam/PartContent";
 import { PartTabs } from "@/components/exam/PartNav";
 import QuestionNavigator from "@/components/exam/QuestionNavigator";
-import { isDualPaneLayout, resolvePartLayout } from "@/lib/partLayout";
+import {
+  isDualPaneLayout,
+  isViewportFittedVisualLayout,
+  resolvePartLayout,
+} from "@/lib/partLayout";
 
 /**
  * Exam Chrome Registry
@@ -92,7 +96,11 @@ function DefaultExamChrome({ children, footer }: ExamChromeProps) {
     onRequestSubmit,
   } = useExamSession();
   const [navOpen, setNavOpen] = useState(false);
-  const dualPane = part ? isDualPaneLayout(resolvePartLayout(part), part) : false;
+  const layout = part ? resolvePartLayout(part) : "question_list";
+  const dualPane = part ? isDualPaneLayout(layout, part) : false;
+  const fittedVisual = part
+    ? isViewportFittedVisualLayout(layout, part)
+    : false;
 
   return (
     <>
@@ -134,26 +142,35 @@ function DefaultExamChrome({ children, footer }: ExamChromeProps) {
         />
       )}
 
-      {/* Dual-pane sections own independent pane scrolling so the outer body
-          stays locked to the remaining viewport height with no competing scroll. */}
+      {/* Dual-pane sections own independent pane scrolling; interactive visual
+          tasks lock to the remaining viewport height on desktop so the entire
+          picture fits without vertical scrolling while mobile flows cleanly. */}
       <div
         className={
           dualPane
             ? "min-h-0 flex-1 overflow-hidden pb-[env(safe-area-inset-bottom)]"
-            : examBodyClass
+            : fittedVisual
+              ? "min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)] lg:overflow-hidden"
+              : examBodyClass
         }
       >
         <div
           className={
             dualPane
               ? "exam-container flex h-full min-h-0 flex-col px-2.5 py-2 sm:px-6 sm:py-3"
-              : bookFirst
-                ? "exam-container flex flex-col px-3 py-3 sm:px-6 sm:py-4 lg:h-full lg:min-h-0"
-                : "exam-container px-3 py-3 sm:px-6 sm:py-4"
+              : fittedVisual
+                ? "exam-container flex flex-col px-2.5 py-2 sm:px-6 sm:py-3 lg:h-full lg:min-h-0"
+                : bookFirst
+                  ? "exam-container flex flex-col px-3 py-3 sm:px-6 sm:py-4 lg:h-full lg:min-h-0"
+                  : "exam-container px-3 py-3 sm:px-6 sm:py-4"
           }
         >
           {children}
-          {!bookFirst && footer ? <div className="mt-4">{footer}</div> : null}
+          {!bookFirst && footer ? (
+            <div className={fittedVisual ? "mt-2 shrink-0" : "mt-4"}>
+              {footer}
+            </div>
+          ) : null}
         </div>
       </div>
     </>
