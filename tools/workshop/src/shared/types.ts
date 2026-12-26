@@ -1,5 +1,56 @@
 export type ExamCategory = "certificate" | "school";
 
+export type ProjectKind = "exam" | "vocabulary";
+
+export interface VocabularyBatchMeta {
+  setTitle: string;
+  description?: string;
+  curriculum?: string;
+  unit?: string;
+  topic?: string;
+  subtopic?: string;
+}
+
+export interface VocabRowDiagnostic {
+  rowNumber: number;
+  field: string;
+  problem: string;
+  guidance: string;
+}
+
+export interface VocabProposedSet {
+  setKey: string;
+  slug: string;
+  title: string;
+  category: ExamCategory;
+  certificateLevel: string | null;
+  topic: string | null;
+  subtopic: string | null;
+  grade: number | null;
+  curriculum: string | null;
+  semester: number | null;
+  unit: string | null;
+  itemCount: number;
+}
+
+export interface VocabDryRunReport {
+  generatedAt: string;
+  sourceFile: string;
+  format: "csv" | "xlsx" | "json";
+  totalRows: number;
+  emptyRowsSkipped: number;
+  validRows: number;
+  invalidRows: number;
+  newEntriesCount: number;
+  existingMatchesCount: number;
+  alreadyInSetCount: number;
+  newAssociationsCount: number;
+  potentialDuplicatesCount: number;
+  conflictCount: number;
+  proposedSets: VocabProposedSet[];
+  rowDiagnostics: VocabRowDiagnostic[];
+}
+
 export type CertificateLevel =
   | "starters"
   | "movers"
@@ -36,7 +87,8 @@ export type FileBucket =
   | "extracted"
   | "media"
   | "aiPacks"
-  | "authored";
+  | "authored"
+  | "vocabSources";
 
 export interface ProjectFileEntry {
   id: string;
@@ -132,6 +184,7 @@ export interface ConsoleLogEntry {
 
 export interface ProjectManifest {
   schemaVersion: 1;
+  projectKind?: ProjectKind;
   id: string;
   name: string;
   status: ProjectStatus;
@@ -146,6 +199,8 @@ export interface ProjectManifest {
   bookAdapter: BookAdapterId;
   r2Bucket: string;
   notes: string;
+  vocabMeta?: VocabularyBatchMeta;
+  vocabReport?: VocabDryRunReport;
   files: Record<FileBucket, ProjectFileEntry[]>;
   stages: PipelineStageState[];
   textFirstReport?: TextFirstReport;
@@ -155,6 +210,7 @@ export interface ProjectManifest {
 
 export interface CreateProjectInput {
   name: string;
+  projectKind?: ProjectKind;
   category: ExamCategory;
   level: ProjectLevel;
   qualification: string;
@@ -164,6 +220,7 @@ export interface CreateProjectInput {
   bookAdapter: BookAdapterId;
   r2Bucket?: string;
   notes?: string;
+  vocabMeta?: VocabularyBatchMeta;
 }
 
 export interface WorkshopSettings {
@@ -289,7 +346,7 @@ export interface WorkshopApi {
 
   addSourceFiles: (
     projectId: string,
-    bucket: "pdfs" | "audio" | "keys" | "manifests",
+    bucket: "pdfs" | "audio" | "keys" | "manifests" | "vocabSources",
     sourcePaths: string[],
   ) => Promise<ProjectManifest>;
   removeProjectFile: (

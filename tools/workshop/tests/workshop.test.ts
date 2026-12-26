@@ -320,3 +320,70 @@ describe("NEXIS Workshop — Certificate Preparation Workflow", () => {
     }
   });
 });
+
+describe("NEXIS Workshop — Vocabulary Bulk Import Pipeline", () => {
+  it("stages CSV source, runs dry-run validation with zero DB writes, persists vocabReport, and gates draft ingestion behind confirmation", async () => {
+    const workspace = makeTempDir("nexis-vocab-ws-");
+    try {
+      const store = new ProjectStore(workspace);
+      const project = store.createProject({
+        name: "PET Travel Vocab Batch",
+        projectKind: "vocabulary",
+        category: "certificate",
+        level: "pet",
+        qualification: "Cambridge B1 Preliminary (PET)",
+        sourceExamIds: [],
+        bookAdapter: "external_ai_authoring",
+        vocabMeta: {
+          setTitle: "Public Transport",
+          topic: "Travel and Transport",
+        },
+      });
+
+      assert.equal(project.projectKind, "vocabulary");
+      assert.deepEqual(
+        project.stages.map((s) => s.id),
+        ["vocab_intake", "vocab_dry_run", "vocab_draft_import"],
+      );
+
+      const sampleCsv = path.join(
+        NEXIS_REPO,
+        "tests",
+        "fixtures",
+        "vocabulary-sample.csv",
+      );
+      const staged = store.addSourceFiles(project.id, "vocabSources", [sampleCsv]);
+      assert.equal(staged.files.vocabSources.length, 1);
+      assert.equal(
+        staged.stages.find((s) => s.id === "vocab_intake")?.status,
+        "completed",
+      );
+
+      const runner = new PipelineRunner(store, {
+        onLog: () => {},
+        onProjectUpdated: () => {},
+        onOperationState: () => {},
+      });
+      const dryRunRes = await runner.runStage(
+        project.id,
+        "vocab_dry_run",
+        NEXIS_REPO,
+      );
+      assert.equal(dryRunRes.ok, true, dryRunRes.message);
+      assert.equal(dryRunRes.project.vocabReport?.format, "csv");
+      assert.equal(dryRunRes.project.vocabReport?.validRows, 5);
+      assert.equal(dryRunRes.project.vocabReport?.invalidRows, 0);
+
+      // Confirmation gate MUST block draft ingestion without explicit confirmation
+      const blocked = await runner.runStage(
+        project.id,
+        "vocab_draft_import",
+        NEXIS_REPO,
+      );
+      assert.equal(blocked.ok, false);
+      assert.equal(blocked.requiresConfirmation, true);
+    } finally {
+      fs.rmSync(workspace, { recursive: true, force: true });
+    }
+  });
+});

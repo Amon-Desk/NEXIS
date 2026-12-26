@@ -1,24 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale } from "@/components/shared/LocaleContext";
 import SlideButton from "@/components/ui/SlideButton";
 import SlidingTabs from "@/components/ui/SlidingTabs";
-import { examCode, formatClock, formatDay, pad2 } from "@/lib/hubFormat";
+import { examCode, formatClock, pad2 } from "@/lib/hubFormat";
+import { formatLocaleShortDay } from "@/lib/i18n";
 import type { LeaderboardEntry, LeaderboardRange } from "@/lib/types/hub";
 import { hubMonoClass, hubPanelClass } from "./hubStyles";
 import { useLeaderboard, type LeaderboardTarget } from "./useLeaderboard";
 
-const RANGES: readonly { id: LeaderboardRange; label: string }[] = [
-  { id: "week", label: "Tuần này" },
-  { id: "all", label: "Tất cả" },
-];
-
 const SKELETON_ROWS = 5;
-
-const EMPTY_COPY: Record<LeaderboardRange, string> = {
-  week: "Chưa có lượt thi mô phỏng nào trong 7 ngày qua.",
-  all: "Chưa có lượt thi mô phỏng nào được ghi nhận.",
-};
 
 interface LeaderboardPanelProps {
   target: LeaderboardTarget;
@@ -43,13 +35,12 @@ function RankBadge({ rank }: { rank: number }) {
 }
 
 function BoardRow({ entry }: { entry: LeaderboardEntry }) {
+  const { locale } = useLocale();
   const top = entry.rank === 1;
-  // Privacy-safe metadata: never display class, teacher email, submission code,
-  // or private account identifiers. Elapsed time is informational metadata only.
   const meta = [
     examCode(entry.examId),
     formatClock(entry.durationSeconds),
-    formatDay(entry.submittedAt),
+    formatLocaleShortDay(entry.submittedAt, locale),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -105,26 +96,32 @@ export default function LeaderboardPanel({
   target,
   scopeLabel,
 }: LeaderboardPanelProps) {
-  // "Tất cả" opens first so the panel shows scores as soon as any exist; the
-  // weekly window is one click away.
+  const { t } = useLocale();
   const [range, setRange] = useState<LeaderboardRange>("all");
   const { status, entries, reload } = useLeaderboard(target, range);
 
+  const ranges: readonly { id: LeaderboardRange; label: string }[] = [
+    { id: "week", label: t.leaderboard.thisWeek },
+    { id: "all", label: t.leaderboard.allTime },
+  ];
+
   return (
     <section
-      aria-label="Bảng xếp hạng"
+      aria-label={t.leaderboard.title}
       className={`${hubPanelClass} flex flex-col`}
     >
       <div className="flex items-center justify-between gap-3 border-b border-hub-border px-4 py-3">
-        <h2 className={`${hubMonoClass} text-[11px] tracking-[0.16em] text-hub-text`}>
-          Bảng xếp hạng
+        <h2
+          className={`${hubMonoClass} text-[11px] tracking-[0.16em] text-hub-text`}
+        >
+          {t.leaderboard.title}
         </h2>
 
         <SlidingTabs
-          items={RANGES}
+          items={ranges}
           value={range}
           onChange={setRange}
-          ariaLabel="Phạm vi bảng xếp hạng"
+          ariaLabel={t.leaderboard.rangeAria}
           role="toggle"
           size="sm"
           bleed={false}
@@ -132,32 +129,34 @@ export default function LeaderboardPanel({
       </div>
 
       <p className="border-b border-hub-border px-4 py-2 font-mono text-[11px] leading-none text-hub-muted">
-        SIMULACRUM · Giáo viên · Top 10 · {scopeLabel}
+        {t.leaderboard.subhead(scopeLabel)}
       </p>
 
       {status === "loading" && <SkeletonRows />}
 
       {status === "error" && (
         <div className="flex flex-col items-start gap-3 px-4 py-6">
-          <p className="text-sm text-hub-muted">
-            Không tải được bảng xếp hạng. Vui lòng thử lại.
-          </p>
+          <p className="text-sm text-hub-muted">{t.leaderboard.loadError}</p>
           <SlideButton
             variant="secondary"
             size="sm"
             arrow="none"
             onClick={reload}
           >
-            Thử lại
+            {t.leaderboard.retry}
           </SlideButton>
         </div>
       )}
 
       {status === "ready" && entries.length === 0 && (
         <div className="px-4 py-6">
-          <p className="text-sm text-hub-muted">{EMPTY_COPY[range]}</p>
+          <p className="text-sm text-hub-muted">
+            {range === "week"
+              ? t.leaderboard.emptyWeek
+              : t.leaderboard.emptyAll}
+          </p>
           <p className="mt-2 text-xs text-hub-muted/70">
-            Hoàn thành bài Thi mô phỏng (có mã giáo viên) để ghi nhận kết quả.
+            {t.leaderboard.emptyHint}
           </p>
         </div>
       )}

@@ -1,25 +1,23 @@
 "use client";
 
+import { useLocale } from "@/components/shared/LocaleContext";
 import SlideActionButton from "@/components/SlideActionButton";
 
 interface ResultRetakeSlideProps {
-  /** Starts a fresh Practice attempt of the exact same fixed exam. */
   onRetake: () => void;
 }
 
-/**
- * Practice-only "KÉO ĐỂ LÀM LẠI" (Slide to Retake) control placed beside the
- * "NEXIS // KẾT QUẢ" header on the Practice result screen.
- */
 export default function ResultRetakeSlide({
   onRetake,
 }: ResultRetakeSlideProps) {
+  const { t } = useLocale();
+
   return (
     <SlideActionButton
-      label="KÉO ĐỂ LÀM LẠI"
-      groupLabel="Kéo để làm lại / Slide to retake"
-      thumbLabel="Kéo sang phải hoặc nhấn Enter để làm lại đề này / Slide to retake"
-      thumbTitle="KÉO ĐỂ LÀM LẠI / SLIDE TO RETAKE"
+      label={t.examChrome.retakeSlideLabel}
+      groupLabel={t.examChrome.retakeSlideGroup}
+      thumbLabel={t.examChrome.retakeSlideThumb}
+      thumbTitle={t.examChrome.retakeSlideLabel}
       widthClass="w-44"
       direction="ltr"
       tone="swiss"

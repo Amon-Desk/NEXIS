@@ -11,6 +11,7 @@ import { ConfirmModal, type ConfirmDialogState } from "./ConfirmModal.tsx";
 import { FolderIcon, PackageIcon, PlayIcon } from "./Icons.tsx";
 import { OutputConsole } from "./OutputConsole.tsx";
 import { ValidationPanel } from "./ValidationPanel.tsx";
+import { VocabPreviewPanel } from "./VocabPreviewPanel.tsx";
 
 interface Props {
   project: ProjectManifest;
@@ -51,19 +52,21 @@ export function WorkspaceView({
   const [previewModal, setPreviewModal] = useState<ArtifactPreview | null>(null);
 
   const isRunning = activeOp.running;
+  const isVocab = project.projectKind === "vocabulary";
 
   const flash = (tone: "ok" | "warn" | "error", text: string) => {
     setNotice({ tone, text });
   };
 
   const handleAddFiles = async (
-    bucket: "pdfs" | "audio" | "keys" | "manifests",
+    bucket: "pdfs" | "audio" | "keys" | "manifests" | "vocabSources",
   ) => {
     const filterMap = {
       pdfs: [{ name: "PDF Documents", extensions: ["pdf"] }],
       audio: [{ name: "Audio Files", extensions: ["mp3", "m4a", "wav", "ogg"] }],
       keys: [{ name: "Answer Keys", extensions: ["pdf", "txt", "md", "json"] }],
       manifests: [{ name: "Media Manifests", extensions: ["json"] }],
+      vocabSources: [{ name: "Vocabulary Lists", extensions: ["csv", "xlsx", "json"] }],
     };
     const paths = await window.workshop.pickFiles({
       title: `Select ${bucket.toUpperCase()} files`,
@@ -126,11 +129,18 @@ export function WorkspaceView({
     const keys: string[] = [];
     const manifests: string[] = [];
     const authoredOrZip: string[] = [];
+    const vocabSources: string[] = [];
 
     for (const f of droppedFiles) {
       const fullPath = window.workshop.getPathForFile(f);
       if (!fullPath) continue;
       const lower = f.name.toLowerCase();
+      if (isVocab) {
+        if (/\.(csv|xlsx|json)$/i.test(lower)) {
+          vocabSources.push(fullPath);
+        }
+        continue;
+      }
       if (lower.endsWith(".manifest.json")) {
         manifests.push(fullPath);
       } else if (lower.endsWith(".json") || lower.endsWith(".zip")) {
@@ -146,6 +156,14 @@ export function WorkspaceView({
     }
 
     let latest = project;
+    if (vocabSources.length) {
+      latest = await window.workshop.addSourceFiles(
+        project.id,
+        "vocabSources",
+        vocabSources,
+      );
+      setCenterTab("validation");
+    }
     if (pdfs.length) latest = await window.workshop.addSourceFiles(project.id, "pdfs", pdfs);
     if (audio.length) latest = await window.workshop.addSourceFiles(project.id, "audio", audio);
     if (keys.length) latest = await window.workshop.addSourceFiles(project.id, "keys", keys);
@@ -204,6 +222,7 @@ export function WorkspaceView({
   };
 
   const allArtifacts = [
+    ...project.files.vocabSources,
     ...project.files.aiPacks,
     ...project.files.extracted,
     ...project.files.media,
@@ -251,32 +270,45 @@ export function WorkspaceView({
                 ? `SCHOOL · G${project.grade ?? "?"} HK${project.semester ?? "?"}`
                 : `CERTIFICATE · ${project.level.toUpperCase()}`}
             </span>
+            {isVocab && <span className="badge badge-warn">VOCABULARY</span>}
           </div>
           <div className="view-subtitle">
-            {project.qualification} · adapter: {project.bookAdapter}
-            {project.sourceExamIds.length > 0
-              ? ` · IDs: ${project.sourceExamIds.join(", ")}`
-              : ""}
+            {isVocab
+              ? `Set: ${project.vocabMeta?.setTitle || project.name}${project.vocabMeta?.unit ? ` · ${project.vocabMeta.unit}` : ""}${project.vocabMeta?.topic ? ` · ${project.vocabMeta.topic}` : ""}`
+              : `${project.qualification} · adapter: ${project.bookAdapter}${project.sourceExamIds.length > 0 ? ` · IDs: ${project.sourceExamIds.join(", ")}` : ""}`}
           </div>
         </div>
 
         <div className="row">
-          <button
-            type="button"
-            className="btn btn-outline-accent"
-            disabled={isRunning}
-            onClick={() => void handleExportAiPack()}
-          >
-            <PackageIcon /> EXPORT AI PACK
-          </button>
-          <button
-            type="button"
-            className="btn btn-accent"
-            disabled={isRunning}
-            onClick={() => void handleImportAuthored()}
-          >
-            IMPORT AUTHORED JSON
-          </button>
+          {isVocab ? (
+            <button
+              type="button"
+              className="btn btn-accent"
+              disabled={isRunning}
+              onClick={() => void handleAddFiles("vocabSources")}
+            >
+              + ADD VOCAB FILE
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="btn btn-outline-accent"
+                disabled={isRunning}
+                onClick={() => void handleExportAiPack()}
+              >
+                <PackageIcon /> EXPORT AI PACK
+              </button>
+              <button
+                type="button"
+                className="btn btn-accent"
+                disabled={isRunning}
+                onClick={() => void handleImportAuthored()}
+              >
+                IMPORT AUTHORED JSON
+              </button>
+            </>
+          )}
           <button
             type="button"
             className="btn"
@@ -340,13 +372,86 @@ export function WorkspaceView({
                   DROP FILES HERE
                 </div>
                 <div className="muted" style={{ fontSize: 11, marginTop: 3 }}>
-                  {project.category === "school"
-                    ? "ExamData .json, .meta.json, or .zip packages"
-                    : "PDFs, audio, answer keys, .manifest.json, or authored .json/.zip"}
+                  {isVocab
+                    ? "Vocabulary .csv, .xlsx, or .json spreadsheets"
+                    : project.category === "school"
+                      ? "ExamData .json, .meta.json, or .zip packages"
+                      : "PDFs, audio, answer keys, .manifest.json, or authored .json/.zip"}
                 </div>
               </div>
             </div>
 
+            {isVocab ? (
+              <div style={{ borderBottom: "1px solid var(--border)", padding: "8px 12px" }}>
+                <div className="row-between" style={{ marginBottom: 6 }}>
+                  <span className="panel-title">
+                    Vocabulary Sources ({project.files.vocabSources.length})
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    disabled={isRunning}
+                    onClick={() => void handleAddFiles("vocabSources")}
+                  >
+                    + Add
+                  </button>
+                </div>
+                {project.files.vocabSources.length === 0 ? (
+                  <div className="muted" style={{ fontSize: 11 }}>
+                    No CSV / XLSX / JSON files attached yet
+                  </div>
+                ) : (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                    {project.files.vocabSources.map((f) => (
+                      <div
+                        key={f.id}
+                        className="row-between"
+                        style={{
+                          fontSize: 11.5,
+                          padding: "3px 6px",
+                          background: "var(--bg)",
+                          border: "1px solid var(--border)",
+                        }}
+                      >
+                        <button
+                          type="button"
+                          className="mono"
+                          style={{
+                            background: "none",
+                            border: "none",
+                            color: "var(--text)",
+                            cursor: "pointer",
+                            textAlign: "left",
+                            padding: 0,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                          onClick={() => void handleOpenPreview(f.relativePath)}
+                        >
+                          {f.name}
+                        </button>
+                        <div className="row" style={{ gap: 4 }}>
+                          <span className="mono muted" style={{ fontSize: 10 }}>
+                            {formatBytes(f.sizeBytes)}
+                          </span>
+                          <button
+                            type="button"
+                            className="btn btn-sm"
+                            style={{ padding: "1px 5px", fontSize: 10 }}
+                            disabled={isRunning}
+                            onClick={() => void handleRemoveFile("vocabSources", f.id)}
+                          >
+                            ×
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <>
             {project.category === "certificate" && (
               <div>
                 {sourceBuckets.map((b) => {
@@ -543,6 +648,8 @@ export function WorkspaceView({
                 </div>
               )}
             </div>
+              </>
+            )}
           </aside>
 
           {/* Center Column: Tabs (Pipeline Stages / Validation & Preview / Artifacts) */}
@@ -562,7 +669,10 @@ export function WorkspaceView({
                 onClick={() => setCenterTab("validation")}
               >
                 Validation &amp; Preview (
-                {project.validation?.totalFiles ?? project.files.authored.length})
+                {isVocab
+                  ? (project.vocabReport?.totalRows ?? project.files.vocabSources.length)
+                  : (project.validation?.totalFiles ?? project.files.authored.length)}
+                )
               </button>
               <button
                 type="button"
@@ -732,21 +842,31 @@ export function WorkspaceView({
                 </div>
               )}
 
-              {centerTab === "validation" && (
-                <ValidationPanel
-                  report={project.validation}
-                  running={isRunning}
-                  onRefreshValidation={async (runRepoDryRun) => {
-                    const updated = await window.workshop.validateProjectAuthored(
-                      project.id,
-                      runRepoDryRun,
-                    );
-                    onProjectChange(updated);
-                  }}
-                  onReplaceFile={(fileName) => handleImportAuthored(fileName)}
-                  onPreviewArtifact={handleOpenPreview}
-                />
-              )}
+              {centerTab === "validation" &&
+                (isVocab ? (
+                  <VocabPreviewPanel
+                    report={project.vocabReport}
+                    running={isRunning}
+                    onRunDryRun={() => {
+                      const stage = project.stages.find((s) => s.id === "vocab_dry_run");
+                      if (stage) void executeStage(stage, { dryRunOnly: true });
+                    }}
+                  />
+                ) : (
+                  <ValidationPanel
+                    report={project.validation}
+                    running={isRunning}
+                    onRefreshValidation={async (runRepoDryRun) => {
+                      const updated = await window.workshop.validateProjectAuthored(
+                        project.id,
+                        runRepoDryRun,
+                      );
+                      onProjectChange(updated);
+                    }}
+                    onReplaceFile={(fileName) => handleImportAuthored(fileName)}
+                    onPreviewArtifact={handleOpenPreview}
+                  />
+                ))}
 
               {centerTab === "artifacts" && (
                 <div style={{ padding: 14 }}>

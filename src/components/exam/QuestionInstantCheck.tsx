@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale } from "@/components/shared/LocaleContext";
 import { focusRingClass } from "@/components/ui/styles";
 import { isAnswerFilled } from "@/lib/answers";
 import { isQuestionCorrect } from "@/lib/grading";
@@ -12,17 +13,12 @@ import type { Question, UserAnswer } from "@/types/exam";
 interface QuestionInstantCheckProps {
   question: Question;
   value: UserAnswer | undefined;
-  /** Strictly true only in standalone post-exam Wrong Answer Review. */
   enabled: boolean;
   onResult?: (correct: boolean) => void;
   onRetry?: () => void;
   compact?: boolean;
 }
 
-/**
- * Post-exam Wrong Answer Review immediate check control.
- * Never rendered during an active exam (Practice Mode or Test/Ranked Mode).
- */
 export default function QuestionInstantCheck({
   question,
   value,
@@ -31,12 +27,14 @@ export default function QuestionInstantCheck({
   onRetry,
   compact = false,
 }: QuestionInstantCheckProps) {
+  const { t } = useLocale();
   const [checkedSnapshot, setCheckedSnapshot] = useState<string | null>(null);
 
   if (!enabled) return null;
 
   const currentSnapshot = JSON.stringify(value ?? null);
-  const isChecked = checkedSnapshot !== null && checkedSnapshot === currentSnapshot;
+  const isChecked =
+    checkedSnapshot !== null && checkedSnapshot === currentSnapshot;
   const filled = isAnswerFilled(value);
 
   function handleCheck() {
@@ -92,7 +90,7 @@ export default function QuestionInstantCheck({
               : "cursor-not-allowed border-hub-border/60 bg-hub-bg/40 text-hub-muted/50"
           }`}
         >
-          Kiểm tra / Check
+          {t.examChrome.instantCheckButton}
         </button>
       ) : (
         <div
@@ -105,7 +103,9 @@ export default function QuestionInstantCheck({
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-mono text-[11px] font-semibold tracking-wider uppercase">
-              {isCorrect ? "Chính xác · Correct" : "Chưa đúng · Incorrect"}
+              {isCorrect
+                ? t.examChrome.instantCheckCorrect
+                : t.examChrome.instantCheckIncorrect}
               {imageScore ? ` (${imageScore.earned}/${imageScore.total})` : ""}
             </span>
             <button
@@ -113,14 +113,14 @@ export default function QuestionInstantCheck({
               onClick={handleRetry}
               className={`rounded-none border border-current/30 px-2 py-0.5 font-mono text-[10px] font-medium transition-colors hover:bg-white/5 ${focusRingClass}`}
             >
-              Thử lại / Retry
+              {t.examChrome.instantCheckRetry}
             </button>
           </div>
 
           {expectedSummary && (
             <p className="text-xs text-hub-text">
               <span className="font-mono text-[11px] text-hub-muted">
-                Đáp án đúng:{" "}
+                {t.examChrome.instantCheckCorrectAnswer}
               </span>
               <span className="font-medium text-emerald-300">
                 {expectedSummary}
@@ -131,7 +131,7 @@ export default function QuestionInstantCheck({
           {explanation && (
             <p className="border-t border-current/20 pt-1.5 text-xs leading-relaxed text-hub-text">
               <span className="font-mono text-[11px] text-hub-muted">
-                Giải thích:{" "}
+                {t.examChrome.instantCheckExplanation}
               </span>
               {explanation}
             </p>

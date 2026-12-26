@@ -1,11 +1,13 @@
+"use client";
+
 import Link from "next/link";
+import { useLocale } from "@/components/shared/LocaleContext";
 import {
-  formatSchoolScope,
   isSchoolGrade,
   isSchoolSemester,
   resolveExamCategory,
 } from "@/lib/category";
-import { examCode, pad2 } from "@/lib/hubFormat";
+import { examCode } from "@/lib/hubFormat";
 import type { LocalBestAttempt } from "@/lib/types/hub";
 import type { CatalogItem } from "@/types/exam";
 import { hubFocusRing, hubMonoClass, hubPanelClass } from "./hubStyles";
@@ -59,19 +61,20 @@ function SkillTags({ tags }: { tags: string[] }) {
   );
 }
 
-/** Single exam entry in the hub grid. */
+/** Single exam entry in the hub grid. Official exam title and tags remain untranslated. */
 export default function ExamCard({ exam, best }: ExamCardProps) {
+  const { t } = useLocale();
   const isSchool = resolveExamCategory(exam) === "school";
   const headerCode =
     isSchool && isSchoolGrade(exam.grade) && isSchoolSemester(exam.semester)
-      ? formatSchoolScope(exam.grade, exam.semester)
+      ? t.academic.schoolScope(exam.grade, exam.semester)
       : examCode(exam.id);
 
   const tags =
     exam.tags && exam.tags.length > 0
       ? exam.tags
       : exam.hasAudio
-        ? ["Có nghe"]
+        ? [t.catalog.cardAudioTag]
         : [];
 
   return (
@@ -85,7 +88,7 @@ export default function ExamCard({ exam, best }: ExamCardProps) {
       >
         <span className="text-hub-text">{headerCode}</span>
         <span className="shrink-0">
-          {exam.durationMin} phút · {pad2(exam.questionCount)} câu
+          {t.catalog.cardDurationQuestions(exam.durationMin, exam.questionCount)}
         </span>
       </div>
 
@@ -97,8 +100,10 @@ export default function ExamCard({ exam, best }: ExamCardProps) {
         <div className="flex min-w-0 flex-col gap-2">
           {tags.length > 0 && <SkillTags tags={tags} />}
           {best && (
-            <p className={`${hubMonoClass} text-[11px] tracking-[0.12em] text-hub-muted`}>
-              Tốt nhất{" "}
+            <p
+              className={`${hubMonoClass} text-[11px] tracking-[0.12em] text-hub-muted`}
+            >
+              {t.catalog.cardBest}{" "}
               <span className="text-hub-accent">
                 {best.score}/{best.total}
               </span>
@@ -108,10 +113,10 @@ export default function ExamCard({ exam, best }: ExamCardProps) {
 
         <Link
           href={`/exam/${exam.level}/${exam.id}`}
-          aria-label={`Luyện tập đề ${exam.title}`}
+          aria-label={t.catalog.cardActionAria(exam.title)}
           className={`${hubFocusRing} inline-flex items-center text-[13px] font-medium whitespace-nowrap text-hub-muted transition-colors duration-150 after:absolute after:inset-0 after:content-[''] group-hover:text-hub-accent`}
         >
-          Luyện tập
+          {t.catalog.cardAction}
           <span aria-hidden="true" className="ml-1.5">
             →
           </span>
@@ -120,4 +125,3 @@ export default function ExamCard({ exam, best }: ExamCardProps) {
     </article>
   );
 }
-

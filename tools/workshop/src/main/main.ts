@@ -234,11 +234,13 @@ function registerIpcHandlers(): void {
     (
       _event,
       projectId: string,
-      bucket: "pdfs" | "audio" | "keys" | "manifests",
+      bucket: "pdfs" | "audio" | "keys" | "manifests" | "vocabSources",
       sourcePaths: string[],
     ) => {
       assertSafeId(projectId, "projectId");
-      if (!["pdfs", "audio", "keys", "manifests"].includes(bucket)) {
+      if (
+        !["pdfs", "audio", "keys", "manifests", "vocabSources"].includes(bucket)
+      ) {
         throw new Error(`Invalid source bucket: ${String(bucket)}`);
       }
       const updated = projectStore.addSourceFiles(projectId, bucket, sourcePaths);

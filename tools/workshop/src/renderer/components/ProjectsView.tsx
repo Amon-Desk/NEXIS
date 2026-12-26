@@ -4,6 +4,7 @@ import type {
   CertificateLevel,
   CreateProjectInput,
   ExamCategory,
+  ProjectKind,
   ProjectManifest,
 } from "../../shared/types.ts";
 
@@ -77,6 +78,7 @@ export function ProjectsView({
   const [showNewModal, setShowNewModal] = useState(false);
 
   // New project form state
+  const [projectKind, setProjectKind] = useState<ProjectKind>("exam");
   const [name, setName] = useState("");
   const [category, setCategory] = useState<ExamCategory>("certificate");
   const [level, setLevel] = useState<CertificateLevel>("movers");
@@ -85,6 +87,11 @@ export function ProjectsView({
   const [semester, setSemester] = useState<1 | 2>(1);
   const [sourceIdsRaw, setSourceIdsRaw] = useState("");
   const [bookAdapter, setBookAdapter] = useState<BookAdapterId>("auto_pdf_prep");
+  const [vocabSetTitle, setVocabSetTitle] = useState("");
+  const [vocabTopic, setVocabTopic] = useState("");
+  const [vocabSubtopic, setVocabSubtopic] = useState("");
+  const [vocabCurriculum, setVocabCurriculum] = useState("Global Success");
+  const [vocabUnit, setVocabUnit] = useState("");
   const [notes, setNotes] = useState("");
   const [creating, setCreating] = useState(false);
 
@@ -130,23 +137,46 @@ export function ProjectsView({
     if (!name.trim()) return;
     setCreating(true);
     try {
+      const isVocab = projectKind === "vocabulary";
       await onCreateProject({
         name: name.trim(),
+        projectKind,
         category,
         level: category === "school" ? "school" : level,
         qualification: qualification.trim(),
         grade: category === "school" ? grade : undefined,
         semester: category === "school" ? semester : undefined,
-        sourceExamIds: sourceIdsRaw
-          .split(/[,\n]/)
-          .map((s) => s.trim())
-          .filter(Boolean),
-        bookAdapter: category === "school" ? "external_ai_authoring" : bookAdapter,
+        sourceExamIds: isVocab
+          ? []
+          : sourceIdsRaw
+              .split(/[,\n]/)
+              .map((s) => s.trim())
+              .filter(Boolean),
+        bookAdapter:
+          category === "school" || isVocab ? "external_ai_authoring" : bookAdapter,
         notes: notes.trim(),
+        ...(isVocab
+          ? {
+              vocabMeta: {
+                setTitle: vocabSetTitle.trim() || name.trim(),
+                curriculum:
+                  category === "school" ? vocabCurriculum.trim() || undefined : undefined,
+                unit: category === "school" ? vocabUnit.trim() || undefined : undefined,
+                topic: vocabTopic.trim() || undefined,
+                subtopic:
+                  category === "certificate" ? vocabSubtopic.trim() || undefined : undefined,
+              },
+            }
+          : {}),
       });
       setShowNewModal(false);
+      setProjectKind("exam");
       setName("");
       setSourceIdsRaw("");
+      setVocabSetTitle("");
+      setVocabTopic("");
+      setVocabSubtopic("");
+      setVocabUnit("");
       setNotes("");
     } finally {
       setCreating(false);
@@ -243,6 +273,9 @@ export function ProjectsView({
                       <td>
                         <div className="row">
                           <span style={{ fontWeight: 700 }}>{p.name}</span>
+                          {p.projectKind === "vocabulary" && (
+                            <span className="badge badge-warn">VOCABULARY</span>
+                          )}
                           {isCurrent && (
                             <span className="badge badge-ok">ACTIVE</span>
                           )}
@@ -295,8 +328,9 @@ export function ProjectsView({
                         )}
                       </td>
                       <td className="mono muted" style={{ fontSize: 11 }}>
-                        PDF:{p.files.pdfs.length} · AUD:{p.files.audio.length} · JSON:
-                        {p.files.authored.length}
+                        {p.projectKind === "vocabulary"
+                          ? `VOCAB:${p.files.vocabSources?.length ?? 0}`
+                          : `PDF:${p.files.pdfs.length} · AUD:${p.files.audio.length} · JSON:${p.files.authored.length}`}
                       </td>
                       <td className="mono muted" style={{ fontSize: 11 }}>
                         {p.updatedAt.slice(0, 16).replace("T", " ")}
@@ -357,13 +391,37 @@ export function ProjectsView({
             </div>
             <div className="modal-body">
               <div className="field">
+                <label className="field-label">Project Type</label>
+                <div className="row" style={{ gap: 6 }}>
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${projectKind === "exam" ? "btn-outline-accent" : ""}`}
+                    onClick={() => setProjectKind("exam")}
+                  >
+                    Examination Pipeline
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${projectKind === "vocabulary" ? "btn-outline-accent" : ""}`}
+                    onClick={() => setProjectKind("vocabulary")}
+                  >
+                    Vocabulary Bulk Import
+                  </button>
+                </div>
+              </div>
+
+              <div className="field">
                 <label className="field-label">Project Name</label>
                 <input
                   className="input"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g., Global Success 7 HK1 Batch 04 or Movers 2 Tests 1-3"
+                  placeholder={
+                    projectKind === "vocabulary"
+                      ? "e.g., Grade 8 Unit 3 Teenagers Vocabulary"
+                      : "e.g., Global Success 7 HK1 Batch 04 or Movers 2 Tests 1-3"
+                  }
                 />
               </div>
 
@@ -444,40 +502,105 @@ export function ProjectsView({
                 />
               </div>
 
-              {category === "certificate" && (
-                <div className="field">
-                  <label className="field-label">Pipeline Adapter Mode</label>
-                  <select
-                    className="select"
-                    value={bookAdapter}
-                    onChange={(e) =>
-                      setBookAdapter(e.target.value as BookAdapterId)
-                    }
-                  >
-                    {availableAdapters.map((opt) => (
-                      <option key={opt.id} value={opt.id}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
+              {projectKind === "exam" ? (
+                <>
+                  {category === "certificate" && (
+                    <div className="field">
+                      <label className="field-label">Pipeline Adapter Mode</label>
+                      <select
+                        className="select"
+                        value={bookAdapter}
+                        onChange={(e) =>
+                          setBookAdapter(e.target.value as BookAdapterId)
+                        }
+                      >
+                        {availableAdapters.map((opt) => (
+                          <option key={opt.id} value={opt.id}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
 
-              <div className="field">
-                <label className="field-label">
-                  Source Examination IDs (comma-separated, optional)
-                </label>
-                <input
-                  className="input input-mono"
-                  value={sourceIdsRaw}
-                  onChange={(e) => setSourceIdsRaw(e.target.value)}
-                  placeholder={
-                    category === "school"
-                      ? "g7-hk1-gs11, g7-hk1-gs12"
-                      : "mv2-01, mv2-02, mv2-03"
-                  }
-                />
-              </div>
+                  <div className="field">
+                    <label className="field-label">
+                      Source Examination IDs (comma-separated, optional)
+                    </label>
+                    <input
+                      className="input input-mono"
+                      value={sourceIdsRaw}
+                      onChange={(e) => setSourceIdsRaw(e.target.value)}
+                      placeholder={
+                        category === "school"
+                          ? "g7-hk1-gs11, g7-hk1-gs12"
+                          : "mv2-01, mv2-02, mv2-03"
+                      }
+                    />
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="field">
+                    <label className="field-label">
+                      Default Draft Set Title (batch-level)
+                    </label>
+                    <input
+                      className="input"
+                      value={vocabSetTitle}
+                      onChange={(e) => setVocabSetTitle(e.target.value)}
+                      placeholder={
+                        category === "school"
+                          ? "e.g., Teenagers"
+                          : "e.g., Public Transport"
+                      }
+                    />
+                  </div>
+                  {category === "school" ? (
+                    <div className="grid-2">
+                      <div className="field">
+                        <label className="field-label">Curriculum / Textbook</label>
+                        <input
+                          className="input"
+                          value={vocabCurriculum}
+                          onChange={(e) => setVocabCurriculum(e.target.value)}
+                          placeholder="Global Success"
+                        />
+                      </div>
+                      <div className="field">
+                        <label className="field-label">Unit (optional override per row)</label>
+                        <input
+                          className="input"
+                          value={vocabUnit}
+                          onChange={(e) => setVocabUnit(e.target.value)}
+                          placeholder="Unit 3"
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid-2">
+                      <div className="field">
+                        <label className="field-label">Topic (optional)</label>
+                        <input
+                          className="input"
+                          value={vocabTopic}
+                          onChange={(e) => setVocabTopic(e.target.value)}
+                          placeholder="Travel and Transport"
+                        />
+                      </div>
+                      <div className="field">
+                        <label className="field-label">Subtopic (optional)</label>
+                        <input
+                          className="input"
+                          value={vocabSubtopic}
+                          onChange={(e) => setVocabSubtopic(e.target.value)}
+                          placeholder="Air & Rail"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
 
               <div className="field">
                 <label className="field-label">Notes (included in AI Pack instructions)</label>

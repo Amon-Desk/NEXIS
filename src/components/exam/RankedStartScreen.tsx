@@ -1,18 +1,21 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useLocale } from "@/components/shared/LocaleContext";
 import SlideButton from "@/components/ui/SlideButton";
 import { cardClass, inputClass, labelClass } from "@/components/ui/styles";
 import { swissMonoClass } from "@/components/ui/swissStyles";
-import { LOBBY_FEEDBACK } from "@/lib/examLobby";
 import { pad2 } from "@/lib/hubFormat";
 import type { SkillScope } from "@/lib/modular/types";
+import type { SimulacrumActiveAttempt } from "@/lib/simulacrumAttempt";
 import type { RankedAvailabilityResponse } from "@/lib/types/hub";
 import type { PublicTeacher } from "@/lib/types/studio";
 import type { ExamData, ExamDraft, ExamTarget } from "@/types/exam";
 import { useExamLobby } from "./useExamLobby";
 
 export interface RankedStartPayload {
+  resumedAttemptId?: string;
+  resumedDeadlineMs?: number;
   simulationMode: "anonymous" | "teacher";
   exam: ExamData;
   rankedSessionToken: string;
@@ -33,7 +36,7 @@ interface RankedStartScreenProps {
     | { category: "school"; grade: number; semester: number };
   skillScope?: SkillScope;
   availability: RankedAvailabilityResponse;
-  savedDraft: ExamDraft | null;
+  unfinishedAttempt: SimulacrumActiveAttempt | null;
   onStart: (payload: RankedStartPayload) => void;
   onDiscardDraft: () => void;
 }
@@ -42,10 +45,11 @@ export default function RankedStartScreen({
   scope,
   skillScope = "full",
   availability,
-  savedDraft,
+  unfinishedAttempt,
   onStart,
   onDiscardDraft,
 }: RankedStartScreenProps) {
+  const { t } = useLocale();
   const lobby = useExamLobby();
   const { evaluation } = lobby;
   const [starting, setStarting] = useState(false);
@@ -60,15 +64,7 @@ export default function RankedStartScreen({
     evaluation.canStart &&
     !starting;
 
-  const hasResumableDraft = Boolean(
-    savedDraft &&
-      savedDraft.compositionMode === "generated" &&
-      savedDraft.generatedExam &&
-      ((savedDraft.mode === "official" &&
-        savedDraft.rankedSessionToken &&
-        savedDraft.target) ||
-        (savedDraft.mode === "mock" && savedDraft.anonymousSimulationToken)),
-  );
+  const hasResumableDraft = Boolean(unfinishedAttempt);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -111,8 +107,7 @@ export default function RankedStartScreen({
             ? ` (${data.details[0]})`
             : "";
         setStartError(
-          (data?.error ??
-            "Không thể khởi tạo đề thi mô phỏng lúc này. Vui lòng thử lại.") +
+          (data?.error ?? t.examChrome.rankedResultSubmitFailedFallback) +
             detailLine,
         );
         return;
@@ -163,73 +158,61 @@ export default function RankedStartScreen({
         return;
       }
 
-      setStartError(
-        "Phản hồi khởi tạo đề thi mô phỏng không đầy đủ. Vui lòng thử lại.",
-      );
+      setStartError(t.examChrome.rankedResultSubmitFailedFallback);
     } catch {
-      setStartError(
-        "Mất kết nối khi khởi tạo đề thi mô phỏng. Vui lòng thử lại.",
-      );
+      setStartError(t.examChrome.rankedResultSubmitFailedFallback);
     } finally {
       setStarting(false);
     }
   }
 
   function handleResume() {
-    if (!savedDraft || !savedDraft.generatedExam) return;
+    if (!unfinishedAttempt) return;
 
-    if (
-      savedDraft.mode === "official" &&
-      savedDraft.rankedSessionToken &&
-      savedDraft.target
-    ) {
-      onStart({
-        simulationMode: "teacher",
-        exam: savedDraft.generatedExam,
-        rankedSessionToken: savedDraft.rankedSessionToken,
-        anonymousSimulationToken: "",
-        studentName: savedDraft.studentName,
-        className: savedDraft.className,
-        teacherName: savedDraft.teacherName,
-        target: savedDraft.target,
-        answers: savedDraft.answers,
-        remainingSec: savedDraft.remainingSec,
-        currentPartIndex: savedDraft.currentPartIndex,
-        flaggedQuestionIds: savedDraft.flaggedQuestionIds ?? [],
-      });
-      return;
-    }
-
-    if (savedDraft.mode === "mock" && savedDraft.anonymousSimulationToken) {
-      onStart({
-        simulationMode: "anonymous",
-        exam: savedDraft.generatedExam,
-        rankedSessionToken: "",
-        anonymousSimulationToken: savedDraft.anonymousSimulationToken,
-        studentName: "",
-        className: "",
-        teacherName: "",
-        target: null,
-        answers: savedDraft.answers,
-        remainingSec: savedDraft.remainingSec,
-        currentPartIndex: savedDraft.currentPartIndex,
-        flaggedQuestionIds: savedDraft.flaggedQuestionIds ?? [],
-      });
-    }
+    const liveRemaining = Math.max(
+      1,
+      Math.ceil((unfinishedAttempt.deadlineMs - Date.now()) / 1000),
+    );
+    onStart({
+      resumedAttemptId: unfinishedAttempt.attemptId,
+      resumedDeadlineMs: unfinishedAttempt.deadlineMs,
+      simulationMode: unfinishedAttempt.simulationMode,
+      exam: unfinishedAttempt.exam,
+      rankedSessionToken: unfinishedAttempt.rankedSessionToken,
+      anonymousSimulationToken: unfinishedAttempt.anonymousSimulationToken,
+      studentName: unfinishedAttempt.studentName,
+      className: unfinishedAttempt.className,
+      teacherName: unfinishedAttempt.teacherName,
+      target: unfinishedAttempt.target,
+      answers: unfinishedAttempt.answers,
+      remainingSec: liveRemaining,
+      currentPartIndex: unfinishedAttempt.currentPartIndex,
+      flaggedQuestionIds: unfinishedAttempt.flaggedQuestionIds ?? [],
+    });
   }
 
   const displayScope =
     scope.category === "school" && blueprint?.curriculum
-      ? `${blueprint.curriculum} · ${availability.scopeLabel}`
-      : availability.scopeLabel;
+      ? `${blueprint.curriculum} · ${t.academic.schoolScope(
+          scope.grade as Parameters<typeof t.academic.schoolScope>[0],
+          scope.semester as Parameters<typeof t.academic.schoolScope>[1],
+        )}`
+      : scope.category === "school"
+        ? t.academic.schoolScope(
+            scope.grade as Parameters<typeof t.academic.schoolScope>[0],
+            scope.semester as Parameters<typeof t.academic.schoolScope>[1],
+          )
+        : skillScope !== "full"
+          ? `${availability.scopeLabel} · ${t.simulacrum.scopes[skillScope]}`
+          : availability.scopeLabel;
 
   const submitButtonText = starting
-    ? "Đang khởi tạo đề thi mô phỏng..."
+    ? t.examChrome.rankedStartStarting
     : isTeacherIntent
-      ? "BẮT ĐẦU THI MÔ PHỎNG (NỘP GIÁO VIÊN)"
+      ? t.examChrome.rankedStartTeacher
       : isAnonymousIntent
-        ? "BẮT ĐẦU THI MÔ PHỎNG (TỰ LUYỆN)"
-        : "BẮT ĐẦU THI MÔ PHỎNG";
+        ? t.examChrome.rankedStartAnon
+        : t.examChrome.rankedStartDefault;
 
   return (
     <section className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-4 py-8 sm:px-6 sm:py-12">
@@ -238,32 +221,32 @@ export default function RankedStartScreen({
           <p
             className={`${swissMonoClass} text-[11px] font-semibold tracking-[0.2em] text-hub-accent`}
           >
-            THI MÔ PHỎNG · EXAM SIMULATION
+            {t.examChrome.rankedStartBadge}
           </p>
           <h1 className="text-2xl font-bold tracking-tight text-hub-text">
             {displayScope}
           </h1>
           {blueprint && (
             <p className="font-mono text-xs text-hub-muted">
-              {blueprint.durationMin} phút
+              {t.examChrome.startDurationMinutes(blueprint.durationMin)}
               <span aria-hidden="true" className="mx-1.5">
                 ·
               </span>
-              {pad2(blueprint.questionCount)} câu hỏi
+              {t.examChrome.startQuestionsCount(Number(pad2(blueprint.questionCount)))}
             </p>
           )}
         </header>
 
-        {hasResumableDraft && savedDraft && (
+        {hasResumableDraft && unfinishedAttempt && (
           <div className="space-y-3 rounded-none border border-amber-500/40 bg-amber-500/10 p-4">
             <div className="space-y-1">
               <p className="text-sm font-semibold text-amber-200">
-                Đang có bài thi mô phỏng chưa nộp
+                {t.examChrome.rankedDraftFound}
               </p>
               <p className="text-xs text-amber-200/80">
-                {savedDraft.mode === "official"
-                  ? `${savedDraft.studentName}${savedDraft.className ? ` · ${savedDraft.className}` : ""}`
-                  : "Chế độ tự luyện ẩn danh"}
+                {unfinishedAttempt.simulationMode === "teacher"
+                  ? `${unfinishedAttempt.studentName}${unfinishedAttempt.className ? ` · ${unfinishedAttempt.className}` : ""}`
+                  : t.examChrome.rankedAnonDraft}
               </p>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row">
@@ -275,7 +258,7 @@ export default function RankedStartScreen({
                 onClick={handleResume}
                 className="flex-1"
               >
-                Tiếp tục bài thi
+                {t.examChrome.startResume}
               </SlideButton>
               <SlideButton
                 type="button"
@@ -285,7 +268,7 @@ export default function RankedStartScreen({
                 onClick={onDiscardDraft}
                 className="flex-1"
               >
-                Bỏ bài dở
+                {t.examChrome.rankedDiscardDraft}
               </SlideButton>
             </div>
           </div>
@@ -295,23 +278,17 @@ export default function RankedStartScreen({
           <p
             className={`${swissMonoClass} text-[10px] font-semibold tracking-[0.14em] text-hub-accent`}
           >
-            Thi mô phỏng / Exam Simulation
+            {t.examChrome.rankedModeBoxTitle}
           </p>
           <p className="text-xs leading-relaxed text-hub-text">
-            Đề thi được tổ hợp ngẫu nhiên từ ngân hàng câu hỏi đã xác minh. Bỏ
-            trống cả 3 ô để tự luyện ẩn danh, hoặc điền đầy đủ cả 3 thông tin để
-            áp dụng phạm vi sinh đề và nộp bài cho giáo viên.
-          </p>
-          <p className="text-xs leading-relaxed text-hub-muted">
-            Leave all three fields blank for an anonymous Exam Simulation, or
-            complete all three fields to submit to your teacher.
+            {t.examChrome.rankedModeBoxBody}
           </p>
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div className="space-y-1.5">
             <label htmlFor="ranked-student-name" className={labelClass}>
-              Họ và tên / Full name
+              {t.examChrome.fieldFullName}
             </label>
             <input
               id="ranked-student-name"
@@ -329,7 +306,7 @@ export default function RankedStartScreen({
 
           <div className="space-y-1.5">
             <label htmlFor="ranked-class-name" className={labelClass}>
-              Lớp / Class
+              {t.examChrome.fieldClass}
             </label>
             <input
               id="ranked-class-name"
@@ -347,7 +324,7 @@ export default function RankedStartScreen({
 
           <div className="space-y-1.5">
             <label htmlFor="ranked-submission-code" className={labelClass}>
-              Mã nộp bài / Submission code
+              {t.examChrome.fieldCode}
             </label>
             <input
               id="ranked-submission-code"
@@ -358,7 +335,7 @@ export default function RankedStartScreen({
               autoCapitalize="characters"
               spellCheck={false}
               maxLength={16}
-              placeholder="VD: AB12C"
+              placeholder={t.examChrome.fieldCodePlaceholder}
               value={lobby.submissionCode}
               onChange={(event) => {
                 lobby.setSubmissionCode(event.target.value);
@@ -370,7 +347,7 @@ export default function RankedStartScreen({
 
             {evaluation.isCheckingCode && (
               <p role="status" className="text-xs text-hub-muted">
-                Đang kiểm tra mã... / Checking code...
+                {t.examChrome.checkingCode}
               </p>
             )}
 
@@ -379,7 +356,7 @@ export default function RankedStartScreen({
                 role="status"
                 className="border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-medium text-emerald-300"
               >
-                {LOBBY_FEEDBACK.teacherPrefix}{" "}
+                {t.examChrome.teacherPrefix}{" "}
                 <span className="font-semibold text-emerald-200">
                   {evaluation.resolvedTeacherName}
                 </span>
@@ -387,26 +364,22 @@ export default function RankedStartScreen({
             )}
 
             {evaluation.isCodeInvalid && !lobby.serverError && (
-              <div
+              <p
                 role="alert"
-                className="space-y-0.5 border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+                className="border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-300"
               >
-                <p className="font-medium">{LOBBY_FEEDBACK.invalidCodeVi}</p>
-                <p className="text-rose-300/90">
-                  {LOBBY_FEEDBACK.invalidCodeEn}
-                </p>
-              </div>
+                {t.examChrome.invalidCode}
+              </p>
             )}
           </div>
 
           {evaluation.isFormIncomplete && (
-            <div
+            <p
               role="status"
-              className="space-y-0.5 border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-xs text-amber-200"
+              className="border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-xs font-medium text-amber-200"
             >
-              <p className="font-medium">{LOBBY_FEEDBACK.incompleteVi}</p>
-              <p className="text-amber-200/80">{LOBBY_FEEDBACK.incompleteEn}</p>
-            </div>
+              {t.examChrome.incompleteFields}
+            </p>
           )}
 
           {lobby.serverError && (
@@ -443,7 +416,7 @@ export default function RankedStartScreen({
               arrow="left"
               className="w-full"
             >
-              Quay lại trang chủ
+              {t.header.backToHub}
             </SlideButton>
           </div>
         </form>

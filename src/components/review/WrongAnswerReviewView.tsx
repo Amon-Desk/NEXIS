@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import AudioPlayer from "@/components/exam/AudioPlayer";
 import QuestionCard from "@/components/exam/QuestionCard";
 import ReferenceSpread, {
   hasStaticTwoPageSpread,
 } from "@/components/exam/ReferenceSpread";
 import { useWrongAnswers } from "@/components/hub/useWrongAnswers";
+import LanguageSwitch from "@/components/hub/LanguageSwitch";
+import { useLocale } from "@/components/shared/LocaleContext";
 import MediaImage from "@/components/ui/MediaImage";
 import SlideButton from "@/components/ui/SlideButton";
 import {
@@ -19,6 +21,7 @@ import {
   swissTagWarnClass,
 } from "@/components/ui/swissStyles";
 import { CERTIFICATE_LEVELS } from "@/lib/category";
+import { formatLocaleDate } from "@/lib/i18n";
 import { isImageQuestion } from "@/lib/imageScoring";
 import { studentText } from "@/lib/questionText";
 import {
@@ -42,18 +45,6 @@ type ExamFetchState =
   | { status: "missing" }
   | { status: "ready"; exam: ExamData };
 
-function formatAttemptDate(epochMs: number): string {
-  try {
-    return new Intl.DateTimeFormat("vi-VN", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-    }).format(new Date(epochMs));
-  } catch {
-    return "";
-  }
-}
-
 function findQuestionContext(
   exam: ExamData,
   questionId: string,
@@ -70,24 +61,23 @@ function findQuestionContext(
   return null;
 }
 
-/**
- * Local Wrong Answer Review ("Luyện lại câu sai · Review mistakes").
- * Loads original question & media context without creating submissions or
- * altering leaderboard / historical scores.
- */
 export default function WrongAnswerReviewView() {
+  const { locale, t } = useLocale();
   const records = useWrongAnswers();
 
   const [categoryFilter, setCategoryFilter] = useState<"all" | ExamCategory>(
     "all",
   );
-  const [certFilter, setCertFilter] = useState<"all" | CertificateLevelId>("all");
+  const [certFilter, setCertFilter] = useState<"all" | CertificateLevelId>(
+    "all",
+  );
   const [gradeFilter, setGradeFilter] = useState<"all" | SchoolGrade>("all");
   const [confirmClear, setConfirmClear] = useState(false);
 
   const [examCache, setExamCache] = useState<Record<string, ExamFetchState>>(
     {},
   );
+  const inFlightKeysRef = useRef<Set<string>>(new Set());
   const [reviewAnswers, setReviewAnswers] = useState<
     Record<string, UserAnswer>
   >({});
@@ -141,15 +131,10 @@ export default function WrongAnswerReviewView() {
     if (missingFetchKeys.length === 0) return;
 
     let cancelled = false;
-    setExamCache((prev) => {
-      const next = { ...prev };
-      for (const item of missingFetchKeys) {
-        if (!next[item.cacheKey]) next[item.cacheKey] = { status: "loading" };
-      }
-      return next;
-    });
-
     for (const item of missingFetchKeys) {
+      if (inFlightKeysRef.current.has(item.cacheKey)) continue;
+      inFlightKeysRef.current.add(item.cacheKey);
+
       void fetch(
         `/api/exams/${encodeURIComponent(item.level)}/${encodeURIComponent(item.examId)}`,
       )
@@ -158,6 +143,7 @@ export default function WrongAnswerReviewView() {
           return (await res.json()) as ExamData;
         })
         .then((exam) => {
+          inFlightKeysRef.current.delete(item.cacheKey);
           if (cancelled) return;
           setExamCache((prev) => ({
             ...prev,
@@ -167,6 +153,7 @@ export default function WrongAnswerReviewView() {
           }));
         })
         .catch(() => {
+          inFlightKeysRef.current.delete(item.cacheKey);
           if (cancelled) return;
           setExamCache((prev) => ({
             ...prev,
@@ -189,16 +176,20 @@ export default function WrongAnswerReviewView() {
       data-category={activeThemeCategory}
     >
       <header className="border-b border-hub-border bg-hub-bg">
-        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="mx-auto flex min-h-14 w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:h-14 sm:flex-nowrap sm:gap-3 sm:px-6 sm:py-0">
           <p
             className={`${swissMonoClass} text-[12px] tracking-[0.2em] text-hub-text`}
           >
-            NEXIS <span className="text-hub-accent">{"//"}</span> LUYỆN LẠI CÂU SAI
+            NEXIS <span className="text-hub-accent">{"//"}</span>{" "}
+            {t.reviewPage.brandSuffix}
           </p>
 
-          <SlideButton href="/" variant="secondary" size="sm" arrow="left">
-            Quay lại Hub
-          </SlideButton>
+          <div className="flex items-center gap-2">
+            <LanguageSwitch />
+            <SlideButton href="/" variant="secondary" size="sm" arrow="left">
+              {t.header.backToHub}
+            </SlideButton>
+          </div>
         </div>
       </header>
 
@@ -206,16 +197,14 @@ export default function WrongAnswerReviewView() {
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-hub-border pb-5">
           <div className="space-y-1.5">
             <h1 className="text-2xl font-semibold tracking-tight text-hub-text sm:text-3xl">
-              Luyện lại câu sai
+              {t.reviewPage.heading}
             </h1>
-            <p className="text-sm text-hub-muted">
-              Review mistakes · Lưu cục bộ trên thiết bị, trả lời đúng để gỡ khỏi hàng đợi ôn tập.
-            </p>
+            <p className="text-sm text-hub-muted">{t.reviewPage.subtitle}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <span className={swissTagMutedClass}>
-              {filteredRecords.length} / {records.length} câu
+              {t.reviewPage.countRatio(filteredRecords.length, records.length)}
             </span>
 
             {records.length > 0 && !confirmClear && (
@@ -224,7 +213,7 @@ export default function WrongAnswerReviewView() {
                 onClick={() => setConfirmClear(true)}
                 className={`inline-flex h-8 items-center rounded-none border border-rose-500/40 bg-rose-500/10 px-3 font-mono text-[11px] font-medium text-rose-300 transition-colors hover:border-rose-400 hover:bg-rose-500/20 ${swissFocusRing}`}
               >
-                Xóa lịch sử
+                {t.reviewPage.clearHistory}
               </button>
             )}
           </div>
@@ -233,12 +222,10 @@ export default function WrongAnswerReviewView() {
         {confirmClear && (
           <div
             role="alertdialog"
-            aria-label="Xác nhận xóa lịch sử câu sai"
+            aria-label={t.reviewPage.confirmClearTitle}
             className="flex flex-wrap items-center justify-between gap-3 border border-rose-500/50 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
           >
-            <p>
-              Xóa toàn bộ {records.length} câu hỏi trong danh sách luyện lại? Thao tác này không thể hoàn tác.
-            </p>
+            <p>{t.reviewPage.confirmClearBody(records.length)}</p>
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -248,33 +235,33 @@ export default function WrongAnswerReviewView() {
                 }}
                 className={`h-8 border border-rose-400 bg-rose-500 px-3 font-mono text-xs font-semibold text-zinc-950 hover:bg-rose-400 ${swissFocusRing}`}
               >
-                Xác nhận xóa
+                {t.reviewPage.confirmClearButton}
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmClear(false)}
                 className={`h-8 border border-hub-border bg-hub-surface px-3 font-mono text-xs text-hub-text hover:border-hub-muted ${swissFocusRing}`}
               >
-                Hủy
+                {t.reviewPage.cancel}
               </button>
             </div>
           </div>
         )}
 
         <section
-          aria-label="Bộ lọc câu sai"
+          aria-label={t.reviewPage.filterAria}
           className={`${swissPanelClass} flex flex-wrap items-center gap-3 p-3`}
         >
           <div
             role="group"
-            aria-label="Lọc theo chương trình"
+            aria-label={t.reviewPage.filterProgramAria}
             className={swissSegmentedTrackClass}
           >
             {(
               [
-                { id: "all", label: "Tất cả" },
-                { id: "certificate", label: "Chứng chỉ" },
-                { id: "school", label: "Đề trường" },
+                { id: "all", label: t.reviewPage.filterAll },
+                { id: "certificate", label: t.reviewPage.filterCertificate },
+                { id: "school", label: t.reviewPage.filterSchool },
               ] as const
             ).map((option) => {
               const active = categoryFilter === option.id;
@@ -302,14 +289,14 @@ export default function WrongAnswerReviewView() {
 
           {categoryFilter === "certificate" && (
             <select
-              aria-label="Lọc theo cấp độ chứng chỉ"
+              aria-label={t.reviewPage.filterLevelAria}
               value={certFilter}
               onChange={(event) =>
                 setCertFilter(event.target.value as "all" | CertificateLevelId)
               }
               className={`h-8 rounded-none border border-hub-border bg-hub-bg px-2.5 font-mono text-xs text-hub-text outline-none focus:border-hub-accent ${swissFocusRing}`}
             >
-              <option value="all">Tất cả cấp độ</option>
+              <option value="all">{t.reviewPage.filterAllLevels}</option>
               {CERTIFICATE_LEVELS.map((level) => (
                 <option key={level.id} value={level.id}>
                   {level.label}
@@ -320,7 +307,7 @@ export default function WrongAnswerReviewView() {
 
           {categoryFilter === "school" && (
             <select
-              aria-label="Lọc theo khối lớp"
+              aria-label={t.reviewPage.filterGradeAria}
               value={gradeFilter}
               onChange={(event) => {
                 const val = event.target.value;
@@ -330,10 +317,10 @@ export default function WrongAnswerReviewView() {
               }}
               className={`h-8 rounded-none border border-hub-border bg-hub-bg px-2.5 font-mono text-xs text-hub-text outline-none focus:border-hub-accent ${swissFocusRing}`}
             >
-              <option value="all">Tất cả khối lớp</option>
+              <option value="all">{t.reviewPage.filterAllGrades}</option>
               {availableGrades.map((g) => (
                 <option key={g} value={g}>
-                  Lớp {g}
+                  {t.academic.gradeLabel(g)}
                 </option>
               ))}
             </select>
@@ -345,22 +332,18 @@ export default function WrongAnswerReviewView() {
             className={`${swissPanelClass} flex flex-col items-start gap-3 border-dashed px-5 py-10`}
           >
             <p className="text-sm font-medium text-hub-text">
-              Chưa có câu sai nào cần ôn tập.
+              {t.reviewPage.emptyTitle}
             </p>
-            <p className="text-xs text-hub-muted">
-              Khi bạn làm đề thi hoặc kiểm tra câu trả lời ở chế độ luyện tập, các câu trả lời sai sẽ tự động được lưu tại đây.
-            </p>
+            <p className="text-xs text-hub-muted">{t.reviewPage.emptyBody}</p>
             <SlideButton href="/" variant="secondary" size="sm" arrow="left">
-              Về trang chủ chọn đề
+              {t.reviewPage.emptyBack}
             </SlideButton>
           </div>
         ) : filteredRecords.length === 0 ? (
           <div
             className={`${swissPanelClass} flex items-center justify-between gap-3 border-dashed px-5 py-8`}
           >
-            <p className="text-sm text-hub-muted">
-              Không có câu sai nào khớp với bộ lọc hiện tại.
-            </p>
+            <p className="text-sm text-hub-muted">{t.reviewPage.noMatches}</p>
             <button
               type="button"
               onClick={() => {
@@ -370,7 +353,7 @@ export default function WrongAnswerReviewView() {
               }}
               className={`border border-hub-border bg-hub-bg px-3 py-1.5 font-mono text-xs text-hub-accent hover:border-hub-accent ${swissFocusRing}`}
             >
-              Xem tất cả
+              {t.reviewPage.showAll}
             </button>
           </div>
         ) : (
@@ -379,6 +362,7 @@ export default function WrongAnswerReviewView() {
               <WrongAnswerItem
                 key={record.key}
                 record={record}
+                locale={locale}
                 fetchState={
                   examCache[`${record.level}:${record.examId}`] ?? {
                     status: "loading",
@@ -399,6 +383,7 @@ export default function WrongAnswerReviewView() {
 
 interface WrongAnswerItemProps {
   record: WrongAnswerRecord;
+  locale: "en" | "vi";
   fetchState: ExamFetchState;
   answer: UserAnswer | undefined;
   onAnswerChange: (next: UserAnswer) => void;
@@ -406,13 +391,17 @@ interface WrongAnswerItemProps {
 
 function WrongAnswerItem({
   record,
+  locale,
   fetchState,
   answer,
   onAnswerChange,
 }: WrongAnswerItemProps) {
+  const { t } = useLocale();
   const scopeTag =
     record.category === "school" && record.grade
-      ? `Lớp ${record.grade}${record.semester ? ` · HK${record.semester}` : ""}`
+      ? record.semester
+        ? t.academic.schoolScope(record.grade, record.semester)
+        : t.academic.gradeLabel(record.grade)
       : record.level.toUpperCase();
 
   const headerMeta = (
@@ -428,16 +417,18 @@ function WrongAnswerItem({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className={swissTagWarnClass}>Sai {record.wrongCount} lần</span>
+        <span className={swissTagWarnClass}>
+          {t.reviewPage.wrongCount(record.wrongCount)}
+        </span>
         <span className={`${swissMonoClass} text-[10px] text-hub-muted`}>
-          {formatAttemptDate(record.lastAttemptedAt)}
+          {formatLocaleDate(record.lastAttemptedAt, locale)}
         </span>
         <button
           type="button"
           onClick={() => removeWrongAnswer(record.key)}
           className={`border border-hub-border bg-hub-surface px-2 py-0.5 font-mono text-[10px] text-hub-muted hover:border-hub-muted hover:text-hub-text ${swissFocusRing}`}
         >
-          Bỏ qua
+          {t.reviewPage.skip}
         </button>
       </div>
     </div>
@@ -447,7 +438,9 @@ function WrongAnswerItem({
     return (
       <li className={swissPanelClass}>
         {headerMeta}
-        <p className="p-4 text-xs text-hub-muted">Đang tải nội dung câu hỏi...</p>
+        <p className="p-4 text-xs text-hub-muted">
+          {t.reviewPage.loadingQuestion}
+        </p>
       </li>
     );
   }
@@ -458,14 +451,14 @@ function WrongAnswerItem({
         {headerMeta}
         <div className="flex flex-wrap items-center justify-between gap-3 p-4">
           <p className="text-xs text-hub-muted">
-            Đề thi gốc ({record.examId}) không còn tồn tại hoặc đã bị gỡ bỏ.
+            {t.reviewPage.missingExam(record.examId)}
           </p>
           <button
             type="button"
             onClick={() => removeWrongAnswer(record.key)}
             className={`border border-hub-border bg-hub-bg px-3 py-1 font-mono text-xs text-hub-accent hover:border-hub-accent ${swissFocusRing}`}
           >
-            Gỡ khỏi danh sách
+            {t.reviewPage.removeFromList}
           </button>
         </div>
       </li>
@@ -479,14 +472,14 @@ function WrongAnswerItem({
         {headerMeta}
         <div className="flex flex-wrap items-center justify-between gap-3 p-4">
           <p className="text-xs text-hub-muted">
-            Câu hỏi này đã được cập nhật hoặc không còn trong đề thi gốc.
+            {t.reviewPage.missingQuestion}
           </p>
           <button
             type="button"
             onClick={() => removeWrongAnswer(record.key)}
             className={`border border-hub-border bg-hub-bg px-3 py-1 font-mono text-xs text-hub-accent hover:border-hub-accent ${swissFocusRing}`}
           >
-            Gỡ khỏi danh sách
+            {t.reviewPage.removeFromList}
           </button>
         </div>
       </li>

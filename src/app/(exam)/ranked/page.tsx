@@ -9,15 +9,16 @@ import {
   parseSchoolSemester,
 } from "@/lib/category";
 import { parseSkillScope } from "@/lib/modular/skillScopes";
+import { buildSimulacrumScopeKey } from "@/lib/simulacrumAttempt";
 import {
   evaluateRankedAvailability,
   type RankedScopeInput,
 } from "@/lib/server/modularRuntime";
 
 export const metadata: Metadata = {
-  title: "Thi mô phỏng",
+  title: "SIMULACRUM",
   description:
-    "Phòng thi mô phỏng NEXIS — đề thi được tổ hợp từ ngân hàng câu hỏi, hỗ trợ tự luyện ẩn danh hoặc nộp bài cho giáo viên.",
+    "NEXIS SIMULACRUM — randomized exam simulation compiled from verified question banks.",
 };
 
 type SearchParamsRecord = Record<string, string | string[] | undefined>;
@@ -57,8 +58,8 @@ async function RankedRoom({
   if (!scope) {
     return (
       <RankedUnavailable
-        title="Phạm vi thi mô phỏng không hợp lệ"
-        reason="Vui lòng chọn chứng chỉ hoặc khối lớp từ trang chủ NEXIS trước khi bắt đầu thi mô phỏng."
+        title="Invalid SIMULACRUM scope"
+        reason="Please select a certificate level or school grade from NEXIS HUB before starting."
       />
     );
   }
@@ -71,22 +72,28 @@ async function RankedRoom({
   if (!availability.available) {
     return (
       <RankedUnavailable
-        title="Chưa mở thi"
+        title="Not available"
         scopeLabel={availability.scopeLabel}
         reason={
           availability.reason ??
-          "Phạm vi này hiện chưa mở thi mô phỏng. Bạn vẫn có thể luyện tập với kho đề cố định."
+          "SIMULACRUM is not currently open for this scope. You can still practice with the fixed exam catalog."
         }
         category={scope.category}
       />
     );
   }
 
+  const attemptIdParam = readParam(resolved, "attempt");
+  const launchParam = readParam(resolved, "launch");
+  const scopeKey = buildSimulacrumScopeKey(scope, skillScope);
+
   return (
     <RankedExamShell
+      key={`${scopeKey}:${attemptIdParam ?? launchParam ?? "lobby"}`}
       scope={scope}
       skillScope={skillScope}
       availability={availability}
+      initialAttemptId={attemptIdParam}
     />
   );
 }
@@ -113,14 +120,14 @@ function RankedUnavailable({
         <p
           className={`${swissMonoClass} text-[11px] font-semibold tracking-[0.18em] text-hub-accent`}
         >
-          THI MÔ PHỎNG {scopeLabel ? `· ${scopeLabel}` : ""}
+          SIMULACRUM {scopeLabel ? `· ${scopeLabel}` : ""}
         </p>
         <h1 className="text-2xl font-bold tracking-tight text-hub-text">
           {title}
         </h1>
         <p className="text-sm leading-relaxed text-hub-muted">{reason}</p>
         <SlideButton href="/" variant="secondary" size="md" arrow="left">
-          Quay lại trang chủ để luyện tập
+          Back to HUB
         </SlideButton>
       </section>
     </div>
@@ -130,7 +137,7 @@ function RankedUnavailable({
 function RankedLoading() {
   return (
     <p className="mx-auto w-full max-w-lg px-4 py-10 text-sm text-zinc-400 sm:px-6">
-      Đang tải phòng thi mô phỏng...
+      Loading SIMULACRUM room...
     </p>
   );
 }

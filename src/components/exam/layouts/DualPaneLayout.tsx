@@ -89,6 +89,9 @@ export default function DualPaneLayout({
   const focusTimerRef = useRef<number | null>(null);
 
   const [isHorizontal, setIsHorizontal] = useState(true);
+  const [prevInitialHorizontalRatio, setPrevInitialHorizontalRatio] = useState(
+    initialHorizontalRatio,
+  );
   const [horizontalRatio, setHorizontalRatio] = useState(
     initialHorizontalRatio,
   );
@@ -96,9 +99,10 @@ export default function DualPaneLayout({
   const [dragging, setDragging] = useState(false);
 
   // Sync default horizontal ratio if layout switches between single-page and spread.
-  useEffect(() => {
+  if (prevInitialHorizontalRatio !== initialHorizontalRatio) {
+    setPrevInitialHorizontalRatio(initialHorizontalRatio);
     setHorizontalRatio(initialHorizontalRatio);
-  }, [initialHorizontalRatio]);
+  }
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;

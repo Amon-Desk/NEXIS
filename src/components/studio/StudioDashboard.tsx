@@ -21,6 +21,7 @@ import StudioQuestionBankPanel from "@/components/studio/StudioQuestionBankPanel
 import StudioResultsTable from "@/components/studio/StudioResultsTable";
 import StudioTabs, { type StudioTab } from "@/components/studio/StudioTabs";
 import StudioTopBar from "@/components/studio/StudioTopBar";
+import StudioVocabularyPanel from "@/components/studio/StudioVocabularyPanel";
 import SlideButton from "@/components/ui/SlideButton";
 import {
   swissFocusRing,
@@ -524,6 +525,20 @@ export default function StudioDashboard() {
               activeGrade={grade}
               activeSemester={semester}
               onRefresh={() => void refreshExams()}
+            />
+          </div>
+        ) : activeTab === "vocabulary" ? (
+          <div
+            role="tabpanel"
+            id="studio-tabpanel-vocabulary"
+            aria-labelledby="studio-tab-vocabulary"
+            className="studio-panel-in"
+          >
+            <StudioVocabularyPanel
+              category={category}
+              certificateLevel={certificateLevel}
+              grade={grade}
+              semester={semester}
             />
           </div>
         ) : activeTab === "question-bank" ? (

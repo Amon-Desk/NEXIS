@@ -434,6 +434,181 @@ export class PipelineRunner {
       return { exe: pyExe, prefix: pyPrefix };
     };
 
+    // 0. Vocabulary bulk import stages
+    if (stageId === "vocab_intake") {
+      this.store.syncAllBuckets(project);
+      const count = project.files.vocabSources.length;
+      if (count === 0) {
+        return {
+          status: "failed",
+          summary: "No vocabulary list files attached yet.",
+          errorMessage:
+            "Attach a .csv, .xlsx, or .json vocabulary spreadsheet in Vocabulary Sources first.",
+          artifactPaths: [],
+        };
+      }
+      const supported = project.files.vocabSources.filter((f) =>
+        /\.(csv|xlsx|json)$/i.test(f.name),
+      );
+      if (supported.length === 0) {
+        return {
+          status: "failed",
+          summary: "Unsupported vocabulary source format.",
+          errorMessage: "Supported formats: .csv, .xlsx, and .json.",
+          artifactPaths: [],
+        };
+      }
+      return {
+        status: "completed",
+        summary: `${supported.length} vocabulary source file(s) staged and ready for dry-run validation.`,
+        artifactPaths: supported.map((f) => f.relativePath),
+      };
+    }
+
+    if (stageId === "vocab_dry_run" || stageId === "vocab_draft_import") {
+      const node = requireNode();
+      this.store.syncAllBuckets(project);
+      const vocabFiles = project.files.vocabSources.filter((f) =>
+        /\.(csv|xlsx|json)$/i.test(f.name),
+      );
+      if (vocabFiles.length === 0) {
+        return {
+          status: "failed",
+          summary: "No vocabulary source files to process.",
+          errorMessage: "Attach a .csv, .xlsx, or .json file before running this stage.",
+          artifactPaths: [],
+        };
+      }
+
+      const isConfirm = stageId === "vocab_draft_import" && !options.dryRunOnly;
+      const reportsDir = path.join(projectDir, "reports");
+      fs.mkdirSync(reportsDir, { recursive: true });
+      const artifactPaths: string[] = [];
+      let totalValid = 0;
+      let totalInvalid = 0;
+      let totalConflicts = 0;
+      let lastReport: ProjectManifest["vocabReport"] | undefined;
+
+      for (let i = 0; i < vocabFiles.length; i++) {
+        const fileEntry = vocabFiles[i];
+        const absSource = path.join(projectDir, fileEntry.relativePath);
+        const reportFileName =
+          vocabFiles.length === 1
+            ? "vocab-dry-run.json"
+            : `vocab-dry-run-${i + 1}.json`;
+        const absReport = path.join(reportsDir, reportFileName);
+
+        const defaultTitle =
+          project.vocabMeta?.setTitle?.trim() ||
+          path.basename(fileEntry.name, path.extname(fileEntry.name)).replace(/[-_]+/g, " ");
+        const cliArgs = [
+          "--env-file-if-exists=.env.local",
+          "--import",
+          "./tests/register-paths.mjs",
+          "scripts/import-vocab.ts",
+          absSource,
+          `--category=${project.category}`,
+          `--set-title=${defaultTitle}`,
+          `--report-out=${absReport}`,
+          isConfirm ? "--confirm" : "--dry-run",
+        ];
+
+        if (project.category === "certificate" && project.level !== "school") {
+          cliArgs.push(`--level=${project.level}`);
+          if (project.vocabMeta?.topic?.trim()) {
+            cliArgs.push(`--topic=${project.vocabMeta.topic.trim()}`);
+          }
+          if (project.vocabMeta?.subtopic?.trim()) {
+            cliArgs.push(`--subtopic=${project.vocabMeta.subtopic.trim()}`);
+          }
+        } else {
+          if (project.grade !== undefined) cliArgs.push(`--grade=${project.grade}`);
+          if (project.semester !== undefined) cliArgs.push(`--semester=${project.semester}`);
+          const curriculum =
+            project.vocabMeta?.curriculum?.trim() || project.qualification?.trim();
+          if (curriculum) cliArgs.push(`--curriculum=${curriculum}`);
+          if (project.vocabMeta?.unit?.trim()) {
+            cliArgs.push(`--unit=${project.vocabMeta.unit.trim()}`);
+          }
+          if (project.vocabMeta?.topic?.trim()) {
+            cliArgs.push(`--topic=${project.vocabMeta.topic.trim()}`);
+          }
+        }
+        if (project.vocabMeta?.description?.trim()) {
+          cliArgs.push(`--description=${project.vocabMeta.description.trim()}`);
+        }
+
+        const res = await this.runProcess(
+          node,
+          cliArgs,
+          repoPath,
+          project,
+          isConfirm ? "import:vocab --confirm" : "import:vocab --dry-run",
+          secretNeedles,
+        );
+
+        if (fs.existsSync(absReport)) {
+          artifactPaths.push(`reports/${reportFileName}`);
+          try {
+            const parsed = JSON.parse(
+              fs.readFileSync(absReport, "utf8"),
+            ) as ProjectManifest["vocabReport"];
+            if (parsed) {
+              lastReport = parsed;
+              totalValid += parsed.validRows ?? 0;
+              totalInvalid += parsed.invalidRows ?? 0;
+              totalConflicts += parsed.conflictCount ?? 0;
+            }
+          } catch {
+            // Keep running error reporting below
+          }
+        }
+
+        if (isConfirm && res.code !== 0) {
+          if (lastReport) project.vocabReport = lastReport;
+          return {
+            status: "failed",
+            summary: `Draft vocabulary ingestion failed for "${fileEntry.name}".`,
+            errorMessage: `scripts/import-vocab.ts exited with code ${res.code}. Check Console logs and Supabase configuration.`,
+            artifactPaths,
+          };
+        }
+        if (!isConfirm && res.code !== 0 && !fs.existsSync(absReport)) {
+          return {
+            status: "failed",
+            summary: `Vocabulary dry-run failed for "${fileEntry.name}".`,
+            errorMessage: `scripts/import-vocab.ts exited with code ${res.code}.`,
+            artifactPaths,
+          };
+        }
+      }
+
+      if (lastReport) {
+        project.vocabReport = lastReport;
+      }
+
+      if (!isConfirm) {
+        if (totalInvalid > 0 || totalConflicts > 0) {
+          return {
+            status: "requires_review",
+            summary: `Dry-run complete: ${totalValid} valid, ${totalInvalid} invalid, ${totalConflicts} conflict(s). Review diagnostics in Validation & Preview before confirming draft import.`,
+            artifactPaths,
+          };
+        }
+        return {
+          status: "completed",
+          summary: `Dry-run passed: ${totalValid} valid row(s), 0 invalid, 0 conflicts. Zero DB writes made; ready for Confirm Draft Ingestion.`,
+          artifactPaths,
+        };
+      }
+
+      return {
+        status: "completed",
+        summary: `Ingested ${totalValid} valid row(s) as DRAFT into Supabase Vocabulary Bank (${totalConflicts} conflict(s) skipped). Review and publish in Teacher STUDIO.`,
+        artifactPaths,
+      };
+    }
+
     // 1. Source intake check
     if (stageId === "source_intake") {
       this.store.syncAllBuckets(project);

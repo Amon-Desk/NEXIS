@@ -113,22 +113,23 @@ export default function SlideToConfirm({
   const dragRef = useRef<{ startX: number; maxOffset: number } | null>(null);
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [prevState, setPrevState] = useState(state);
   const locked = state !== "idle" || disabled;
   const parked = state !== "idle";
 
-  // Park the handle at the end while the action runs or settles, and snap it
-  // back to the start when the slider is re-armed after an error.
+  // Adjust handle state synchronously during render when `state` changes so
+  // parked handles snap back cleanly without cascading effects.
+  if (prevState !== state) {
+    setPrevState(state);
+    setDragging(false);
+    if (state === "idle") {
+      setOffset(0);
+    }
+  }
+
+  // Clear any active pointer drag ref when the phase locks/changes.
   useEffect(() => {
     dragRef.current = null;
-    setDragging(false);
-    const track = trackRef.current;
-    if (state === "idle" || !track) {
-      setOffset(0);
-      return;
-    }
-    const travel =
-      track.getBoundingClientRect().width - HANDLE_SIZE - TRACK_PADDING * 2;
-    setOffset(Math.max(0, travel));
   }, [state]);
 
   // The handle offset lives in React state, so a bfcache restore would hand
@@ -271,8 +272,12 @@ export default function SlideToConfirm({
         onPointerUp={handlePointerEnd}
         onPointerCancel={handlePointerEnd}
         onKeyDown={handleKeyDown}
-        style={{ transform: `translateX(${offset}px)` }}
-        className={`absolute top-1 left-1 flex h-11 w-11 touch-none items-center justify-center rounded-[2px] text-base font-semibold focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-none ${
+        style={
+          parked
+            ? { right: TRACK_PADDING }
+            : { left: TRACK_PADDING, transform: `translateX(${offset}px)` }
+        }
+        className={`absolute top-1 flex h-11 w-11 touch-none items-center justify-center rounded-[2px] text-base font-semibold focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-none ${
           handleStyles[state]
         } ${
           dragging

@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useLocale } from "@/components/shared/LocaleContext";
 import SlideButton from "@/components/ui/SlideButton";
 import { formatTime } from "@/lib/time";
 import { examTopRowClass } from "./PartContent";
@@ -11,9 +12,7 @@ interface ExamTopBarProps {
   answeredCount: number;
   totalQuestions: number;
   onSubmit: () => void;
-  /** Middle slot: the inline mini audio player. */
   audio?: ReactNode;
-  /** False when the active part has no audio: the slot collapses, playback continues. */
   audioVisible?: boolean;
 }
 
@@ -43,12 +42,13 @@ export default function ExamTopBar({
   audio,
   audioVisible = false,
 }: ExamTopBarProps) {
+  const { t } = useLocale();
+
   return (
     <header className="shrink-0 border-b border-hub-border bg-hub-bg/95 backdrop-blur-sm">
       <div
         className={`exam-container flex items-center gap-1 px-2 sm:gap-2 sm:px-4 ${examTopRowClass}`}
       >
-        {/* Phones drop the title so the audio controls get the whole free width. */}
         <h1
           title={title}
           className="hidden min-w-0 max-w-[32%] flex-1 truncate text-sm font-semibold text-hub-text sm:block lg:max-w-[240px] lg:flex-none"
@@ -69,19 +69,24 @@ export default function ExamTopBar({
         )}
 
         <span
-          title={`Answered ${answeredCount}/${totalQuestions} questions`}
+          title={`${t.examChrome.answeredLabel} ${answeredCount}/${totalQuestions} ${t.examChrome.questionsUnit}`}
           className="ml-auto shrink-0 rounded-none border border-hub-border bg-hub-surface px-2 py-1 text-[11px] font-medium whitespace-nowrap text-hub-muted"
         >
-          <span className="sr-only sm:not-sr-only">Answered </span>
+          <span className="sr-only sm:not-sr-only">
+            {t.examChrome.answeredLabel}{" "}
+          </span>
           <span className="font-mono text-hub-text tabular-nums">
             {answeredCount}/{totalQuestions}
           </span>
-          <span className="sr-only sm:not-sr-only"> questions</span>
+          <span className="sr-only sm:not-sr-only">
+            {" "}
+            {t.examChrome.questionsUnit}
+          </span>
         </span>
 
         <span
           role="timer"
-          aria-label="Time remaining"
+          aria-label={t.examChrome.timeRemainingAria}
           className={`shrink-0 rounded-none border px-2 py-1 font-mono text-xs font-semibold tabular-nums sm:text-sm ${timerToneClass(remainingSec)}`}
         >
           {formatTime(remainingSec)}
@@ -95,7 +100,7 @@ export default function ExamTopBar({
           onClick={onSubmit}
           className="!min-h-0 h-8 shrink-0 px-3"
         >
-          Submit
+          {t.examChrome.submit}
         </SlideButton>
       </div>
     </header>

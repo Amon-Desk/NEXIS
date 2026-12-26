@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ComponentType, type ReactNode } from "react";
+import { createElement, useState, type ComponentType, type ReactNode } from "react";
 import AudioPlayer from "@/components/exam/AudioPlayer";
 import ExamTopBar from "@/components/exam/ExamTopBar";
 import { useExamSession } from "@/components/exam/ExamSessionContext";
@@ -54,6 +54,18 @@ export function resolveExamChrome(key?: string): ExamChromeComponent {
   return (
     requested ?? chromeRegistry.get(DEFAULT_CHROME_KEY) ?? PassthroughChrome
   );
+}
+
+/** Static wrapper component so callers never create a dynamic component tag during render. */
+export function ExamChromeRenderer({
+  chromeKey,
+  footer,
+  children,
+}: ExamChromeProps & { chromeKey?: string }) {
+  const ChromeComponent = resolveExamChrome(chromeKey) as ComponentType<
+    Omit<ExamChromeProps, "children">
+  >;
+  return createElement(ChromeComponent, { footer }, children);
 }
 
 /* -------------------------------------------------------------------------

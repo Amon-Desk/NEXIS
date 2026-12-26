@@ -15,7 +15,7 @@ import type {
   UserAnswer,
   UserAnswersMap,
 } from "@/types/exam";
-import { resolveExamChrome } from "./chrome/registry";
+import { ExamChromeRenderer } from "./chrome/registry";
 import {
   ExamSessionProvider,
   type ExamSessionValue,
@@ -140,7 +140,6 @@ export default function ActiveExamView({
   // Chrome key from the exam JSON; unknown keys fall back to the default chrome.
   const chromeKey =
     typeof exam.ui?.chrome === "string" ? exam.ui.chrome : "default";
-  const Chrome = resolveExamChrome(chromeKey);
   const pager = (
     <PartPager
       parts={exam.parts}
@@ -184,14 +183,14 @@ export default function ActiveExamView({
       data-chrome={chromeKey}
     >
       <ExamSessionProvider value={session}>
-        <Chrome footer={pager}>
+        <ExamChromeRenderer chromeKey={chromeKey} footer={pager}>
           <PartContent
             part={part}
             answers={answers}
             onAnswerChange={onAnswerChange}
             footer={bookFirst ? pager : undefined}
           />
-        </Chrome>
+        </ExamChromeRenderer>
 
         {submitOpen && (
           <SubmitCheckDialog

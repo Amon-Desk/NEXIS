@@ -3,6 +3,7 @@
 import SlidingTabs from "@/components/ui/SlidingTabs";
 import type { CertificateLevelOption } from "@/lib/category";
 import { pad2 } from "@/lib/hubFormat";
+import { getHubDictionary, type HubLocale } from "@/lib/i18n";
 import type { CertificateLevelId } from "@/types/exam";
 
 interface LevelTabsProps {
@@ -11,6 +12,8 @@ interface LevelTabsProps {
   counts: Record<CertificateLevelId, number>;
   activeLevel: CertificateLevelId;
   onSelect: (level: CertificateLevelId) => void;
+  /** Defaults to `"vi"` so STUDIO keeps its existing Vietnamese chrome unchanged. */
+  locale?: HubLocale;
 }
 
 /**
@@ -24,7 +27,9 @@ export default function LevelTabs({
   counts,
   activeLevel,
   onSelect,
+  locale = "vi",
 }: LevelTabsProps) {
+  const t = getHubDictionary(locale);
   const items = levels.map((level) => {
     const count = counts[level.id] ?? 0;
     return {
@@ -36,12 +41,12 @@ export default function LevelTabs({
   });
 
   return (
-    <nav aria-label="Chọn cấp độ">
+    <nav aria-label={t.academic.selectLevelAria}>
       <SlidingTabs
         items={items}
         value={activeLevel}
         onChange={onSelect}
-        ariaLabel="Danh sách cấp độ"
+        ariaLabel={t.academic.levelListAria}
         role="toggle"
         size="md"
       />

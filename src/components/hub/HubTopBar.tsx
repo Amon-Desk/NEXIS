@@ -1,31 +1,36 @@
 "use client";
 
+import { useLocale } from "@/components/shared/LocaleContext";
 import SlideButton from "@/components/ui/SlideButton";
 import { hubMonoClass } from "./hubStyles";
+import LanguageSwitch from "./LanguageSwitch";
 import { useWrongAnswers } from "./useWrongAnswers";
 
-/** Full-width hub bar: mono brand mark on the left, Review mistakes + Teacher Studio on the right. */
+/** Full-width hub bar: mono brand mark left, EN|VI + Retry Mistakes + STUDIO right. */
 export default function HubTopBar() {
   const wrongAnswers = useWrongAnswers();
+  const { t } = useLocale();
 
   return (
     <header className="border-b border-hub-border bg-hub-bg">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex min-h-14 w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:h-14 sm:flex-nowrap sm:gap-3 sm:px-6 sm:py-0">
         <p
-          className={`${hubMonoClass} text-[12px] tracking-[0.2em] text-hub-text`}
+          className={`${hubMonoClass} shrink-0 text-[12px] tracking-[0.2em] text-hub-text`}
         >
-          NEXIS <span className="text-hub-accent">//</span> HUB
+          NEXIS <span className="text-hub-accent">{"//"}</span> HUB
         </p>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-1.5 sm:flex-nowrap sm:gap-2">
+          <LanguageSwitch />
+
           <SlideButton
             href="/review"
             variant="secondary"
             size="sm"
             arrow="right"
-            ariaLabel="Mở Luyện lại câu sai"
+            ariaLabel={t.header.retryMistakesAria}
           >
-            <span>Luyện lại câu sai</span>
+            <span>{t.header.retryMistakes}</span>
             {wrongAnswers.length > 0 && (
               <span className="ml-1 border border-amber-400/50 bg-amber-400/15 px-1.5 py-0.5 font-mono text-[10px] leading-none text-amber-300 tabular-nums">
                 {wrongAnswers.length}
@@ -38,9 +43,9 @@ export default function HubTopBar() {
             variant="secondary"
             size="sm"
             arrow="up-right"
-            ariaLabel="Mở Teacher Studio"
+            ariaLabel={t.header.studioAria}
           >
-            Studio
+            {t.header.studio}
           </SlideButton>
         </div>
       </div>

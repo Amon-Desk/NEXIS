@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale } from "@/components/shared/LocaleContext";
 import {
   swissFocusRing,
   swissMonoClass,
@@ -10,37 +11,26 @@ import {
   swissTagSuccessClass,
   swissTagWarnClass,
 } from "@/components/ui/swissStyles";
-import {
-  GRADING_STATUS_LABELS,
-  type QuestionGradingStatus,
-} from "@/lib/grading";
+import type { QuestionGradingStatus } from "@/lib/grading";
 import type { QuestionReview } from "@/lib/review";
 import { BookThumb } from "./BookMedia";
 
-/** Clicks needed before the answer key of a wrong item is revealed. */
 const REVEAL_CLICKS = 3;
 
 interface ReviewAnswerCardProps {
   item: QuestionReview;
-  /** Renders the question's own picture inline as a compact thumbnail. */
   showImage?: boolean;
-  /** Shows expected answers immediately without the 3-click reveal gate (Practice Mode). */
   revealImmediately?: boolean;
-  /** Displays verified explanations on incorrect answers when source content provides them (Practice Mode only). */
   showExplanation?: boolean;
 }
 
-/**
- * One card in the "Xem lại đáp án" grid. In Practice Mode, expected answers,
- * accepted alternatives, and verified explanations for incorrect answers are
- * shown directly after submission.
- */
 export default function ReviewAnswerCard({
   item,
   showImage = false,
   revealImmediately = false,
   showExplanation = false,
 }: ReviewAnswerCardProps) {
+  const { t } = useLocale();
   const [clicks, setClicks] = useState(0);
   const status: QuestionGradingStatus =
     item.status ?? (item.isCorrect ? "correct" : "incorrect");
@@ -122,16 +112,16 @@ export default function ReviewAnswerCard({
                 </p>
               )}
               <span className="block font-mono text-sm font-semibold text-hub-text">
-                Câu {item.number}
+                {t.examChrome.reviewQuestionPrefix(item.number)}
               </span>
             </div>
             <span className={badgeClass}>
-              {GRADING_STATUS_LABELS[status]}
+              {t.examChrome.reviewStatusLabels[status]}
             </span>
           </div>
 
           <div className="mt-3 text-xs text-hub-muted">
-            <span>Trả lời của bạn: </span>
+            <span>{t.examChrome.reviewYourAnswer}</span>
             {item.userAnswer.includes("\n") ? (
               <div className="mt-1.5 border border-hub-border bg-hub-bg p-2.5 text-sm leading-6 font-normal whitespace-pre-wrap break-words text-hub-text">
                 {item.userAnswer}
@@ -146,27 +136,27 @@ export default function ReviewAnswerCard({
           {isSubjective ? (
             <p className="mt-2 border-t border-hub-border/70 pt-2 text-xs text-hub-muted">
               {status === "pending"
-                ? "Bài viết sẽ được giáo viên chấm thủ công."
+                ? t.examChrome.reviewPendingTeacherNote
                 : status === "ungraded"
-                  ? "Chế độ tự luyện ẩn danh — bài viết không chấm tự động."
-                  : "Chưa có nội dung trả lời."}
+                  ? t.examChrome.reviewAnonSubjectiveNote
+                  : t.examChrome.reviewNoResponseNote}
               {typeof item.wordCount === "number" && item.wordCount > 0 && (
                 <span className="ml-2 font-mono text-[11px] text-hub-muted">
-                  · {item.wordCount} từ
+                  · {t.examChrome.reviewWordCount(item.wordCount)}
                 </span>
               )}
             </p>
           ) : revealed ? (
             <div className="mt-1 space-y-1">
               <p className="text-xs text-hub-muted">
-                Đáp án đúng:{" "}
+                {t.examChrome.reviewCorrectAnswer}
                 <span className="text-sm font-medium text-hub-accent">
                   {primaryAnswer}
                 </span>
               </p>
               {alternativeAnswers.length > 0 && (
                 <p className="text-xs text-hub-muted">
-                  Đáp án chấp nhận khác:{" "}
+                  {t.examChrome.reviewAltAnswers}
                   <span className="font-medium text-hub-text">
                     {alternativeAnswers.join(" · ")}
                   </span>
@@ -175,7 +165,7 @@ export default function ReviewAnswerCard({
               {explanationText && (
                 <p className="mt-2 border-t border-hub-border/70 pt-2 text-xs leading-relaxed text-hub-text">
                   <span className="font-mono text-[11px] text-hub-muted">
-                    Giải thích:{" "}
+                    {t.examChrome.reviewExplanation}
                   </span>
                   {explanationText}
                 </p>
@@ -189,8 +179,8 @@ export default function ReviewAnswerCard({
             >
               <span>
                 {clicksLeft === REVEAL_CLICKS
-                  ? "Nhấn 3 lần để xem đáp án"
-                  : `Nhấn thêm ${clicksLeft} lần để xem đáp án`}
+                  ? t.examChrome.reviewRevealFirst
+                  : t.examChrome.reviewRevealMore(clicksLeft)}
               </span>
               <span aria-hidden="true" className="tabular-nums">
                 {clicksLeft}/3

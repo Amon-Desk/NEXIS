@@ -32,16 +32,25 @@ export default function StudioDeleteAccountPanel({
   onConfirm,
   onCancel,
 }: StudioDeleteAccountPanelProps) {
-  const [flash, setFlash] = useState<"none" | "error">("none");
+  const [prevError, setPrevError] = useState<string | null>(error);
+  const [flash, setFlash] = useState<"none" | "error">(() =>
+    error ? "error" : "none",
+  );
+
+  if (prevError !== error) {
+    setPrevError(error);
+    if (error) {
+      setFlash("error");
+    }
+  }
 
   // Blink the error track for a moment whenever a fresh failure lands, then
   // fall back to `idle` so the handle returns to the start and can be retried.
   useEffect(() => {
-    if (!error) return;
-    setFlash("error");
+    if (!error || flash !== "error") return;
     const timer = window.setTimeout(() => setFlash("none"), ERROR_HOLD_MS);
     return () => window.clearTimeout(timer);
-  }, [error]);
+  }, [error, flash]);
 
   const state: SlideToConfirmState = deleting
     ? "saving"

@@ -11,6 +11,7 @@ import type {
   FileBucket,
   PipelineStageState,
   ProjectFileEntry,
+  ProjectKind,
   ProjectLevel,
   ProjectManifest,
 } from "../shared/types.ts";
@@ -26,6 +27,7 @@ const PROJECT_SUBDIRS = [
   "sources/audio",
   "sources/keys",
   "sources/manifests",
+  "sources/vocab",
   "extracted",
   "media",
   "ai-packs",
@@ -39,6 +41,7 @@ const BUCKET_TO_DIR: Record<FileBucket, string> = {
   audio: "sources/audio",
   keys: "sources/keys",
   manifests: "sources/manifests",
+  vocabSources: "sources/vocab",
   extracted: "extracted",
   media: "media",
   aiPacks: "ai-packs",
@@ -61,7 +64,40 @@ export function buildInitialStages(
   category: ExamCategory,
   level: ProjectLevel,
   bookAdapter: BookAdapterId,
+  projectKind: ProjectKind = "exam",
 ): PipelineStageState[] {
+  if (projectKind === "vocabulary") {
+    return [
+      {
+        id: "vocab_intake",
+        label: "Vocabulary Spreadsheet / JSON Intake",
+        description:
+          "Attach CSV, XLSX, or JSON vocabulary list files. Only word and meaning_vi columns are required; all other fields are optional.",
+        status: "ready",
+        artifactPaths: [],
+      },
+      {
+        id: "vocab_dry_run",
+        label: "Dry-Run Validation & Duplicate Preview",
+        description:
+          "Detect format, normalize Unicode, validate rows, detect duplicates/conflicts against the Vocabulary Bank, and generate a preview report (zero DB writes).",
+        status: "waiting",
+        artifactPaths: [],
+      },
+      {
+        id: "vocab_draft_import",
+        label: "Confirm Draft Ingestion",
+        description:
+          "Ingest validated entries and draft set(s) into Supabase Vocabulary Bank via scripts/import-vocab.ts --confirm. Review and publish later in Teacher STUDIO.",
+        status: "waiting",
+        requiresConfirmation: true,
+        confirmationWarning:
+          "This creates draft vocabulary set(s) and non-conflicting entries in Supabase. Imported sets remain unpublished (draft) until approved in STUDIO.",
+        artifactPaths: [],
+      },
+    ];
+  }
+
   if (category === "school") {
     return [
       {
@@ -268,6 +304,8 @@ export class ProjectStore {
           fs.readFileSync(manifestPath, "utf8"),
         ) as ProjectManifest;
         if (parsed && parsed.id) {
+          if (!parsed.projectKind) parsed.projectKind = "exam";
+          if (!parsed.files.vocabSources) parsed.files.vocabSources = [];
           // Recover any stage left in "running" state from an unexpected crash/close
           let recovered = false;
           for (const stage of parsed.stages ?? []) {
@@ -297,6 +335,10 @@ export class ProjectStore {
       const parsed = JSON.parse(
         fs.readFileSync(manifestPath, "utf8"),
       ) as ProjectManifest;
+      if (parsed && !parsed.projectKind) parsed.projectKind = "exam";
+      if (parsed && parsed.files && !parsed.files.vocabSources) {
+        parsed.files.vocabSources = [];
+      }
       return parsed;
     } catch {
       return null;
@@ -320,6 +362,7 @@ export class ProjectStore {
     const id = slugifyProjectId(name);
     this.ensureProjectDirectories(id);
 
+    const projectKind: ProjectKind = input.projectKind ?? "exam";
     const level: ProjectLevel =
       input.category === "school" ? "school" : input.level;
     const bookAdapter: BookAdapterId =
@@ -330,6 +373,7 @@ export class ProjectStore {
     const now = new Date().toISOString();
     const manifest: ProjectManifest = {
       schemaVersion: 1,
+      projectKind,
       id,
       name,
       status: "active",
@@ -346,6 +390,7 @@ export class ProjectStore {
       bookAdapter,
       r2Bucket: (input.r2Bucket || "nexis-media").trim(),
       notes: (input.notes || "").trim(),
+      ...(input.vocabMeta ? { vocabMeta: input.vocabMeta } : {}),
       files: {
         pdfs: [],
         audio: [],
@@ -355,8 +400,9 @@ export class ProjectStore {
         media: [],
         aiPacks: [],
         authored: [],
+        vocabSources: [],
       },
-      stages: buildInitialStages(input.category, level, bookAdapter),
+      stages: buildInitialStages(input.category, level, bookAdapter, projectKind),
       consoleHistory: [],
     };
 
@@ -455,7 +501,7 @@ export class ProjectStore {
    */
   addSourceFiles(
     projectId: string,
-    bucket: "pdfs" | "audio" | "keys" | "manifests",
+    bucket: "pdfs" | "audio" | "keys" | "manifests" | "vocabSources",
     sourcePaths: string[],
   ): ProjectManifest {
     const project = this.getProject(projectId);
@@ -504,7 +550,9 @@ export class ProjectStore {
         fs.unlinkSync(absTarget);
       }
       this.syncBucketEntries(project, projectDir, bucket);
-      if (bucket === "authored" || bucket === "pdfs" || bucket === "keys" || bucket === "manifests") {
+      if (bucket === "vocabSources") {
+        this.invalidateDownstreamStages(project, "vocab_dry_run");
+      } else if (bucket === "authored" || bucket === "pdfs" || bucket === "keys" || bucket === "manifests") {
         this.invalidateDownstreamStages(project, bucket === "authored" ? "dry_run_validate" : "pdf_prep_extract");
       }
       return this.writeManifestAtomic(project);
@@ -556,6 +604,7 @@ export class ProjectStore {
       "audio",
       "keys",
       "manifests",
+      "vocabSources",
       "extracted",
       "media",
       "aiPacks",
@@ -570,6 +619,17 @@ export class ProjectStore {
     project: ProjectManifest,
     changedBucket: FileBucket,
   ): void {
+    if (project.projectKind === "vocabulary") {
+      const intake = project.stages.find((s) => s.id === "vocab_intake");
+      if (intake && project.files.vocabSources.length > 0) {
+        intake.status = "completed";
+        intake.lastRunAt = new Date().toISOString();
+        intake.summary = `${project.files.vocabSources.length} vocabulary source file(s) staged.`;
+      }
+      this.invalidateDownstreamStages(project, "vocab_dry_run");
+      return;
+    }
+
     const intake = project.stages.find((s) => s.id === "source_intake");
     const totalSources =
       project.files.pdfs.length +

@@ -41,7 +41,11 @@ test("Retroactive Listening dependency audit registers complete paper bundles an
     assert.equal(paper.dependencyScope, "paper");
     assert.equal(paper.paper, "listening");
     assert.ok(paper.partIds.length >= 4);
-    assert.ok(paper.sharedAudioPath);
+    assert.ok(
+      paper.sharedAudioPath ||
+        paper.mediaDependencies.audioPaths.length === paper.partIds.length,
+      `Paper ${paper.paperModuleId} must have shared audio or complete per-part audio tracks`,
+    );
   }
 });
 

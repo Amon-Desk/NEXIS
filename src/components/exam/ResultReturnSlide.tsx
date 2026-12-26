@@ -2,15 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback } from "react";
+import { useLocale } from "@/components/shared/LocaleContext";
 import SlideActionButton from "@/components/SlideActionButton";
 
-/**
- * "Quay lại trang chủ" control for the top of the result screen. The thumb
- * starts on the right edge and is dragged leftwards past 80% of the track (or
- * activated with Enter / Space / End) to navigate to the home page.
- */
 export default function ResultReturnSlide() {
   const router = useRouter();
+  const { t } = useLocale();
 
   const goHome = useCallback(() => {
     router.push("/");
@@ -18,10 +15,10 @@ export default function ResultReturnSlide() {
 
   return (
     <SlideActionButton
-      label="Quay lại trang chủ"
-      groupLabel="Quay lại trang chủ"
-      thumbLabel="Kéo sang trái hoặc nhấn Enter để quay lại trang chủ"
-      thumbTitle="Kéo sang trái để quay lại trang chủ"
+      label={t.examChrome.returnHomeSlideLabel}
+      groupLabel={t.examChrome.returnHomeSlideGroup}
+      thumbLabel={t.examChrome.returnHomeSlideThumb}
+      thumbTitle={t.examChrome.returnHomeSlideThumb}
       widthClass="w-48"
       direction="rtl"
       tone="swiss"

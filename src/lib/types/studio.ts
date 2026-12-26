@@ -1,5 +1,6 @@
 import type { ManualGradeHistoryEntry, ManualGradesMap } from "@/lib/grading";
 import type { RankedQuestionReview } from "@/lib/review";
+import type { SkillScope } from "@/lib/modular/types";
 import type {
   CertificateLevelId,
   ExamCategory,
@@ -134,6 +135,8 @@ export interface VerifiedRankedResult {
   generatedId: string;
   blueprintId: string;
   blueprintVersion: number;
+  /** Authoritative skill scope resolved from the submitted attempt's provenance. */
+  skillScope?: SkillScope;
   score: number;
   total: number;
   objectiveScore?: number;

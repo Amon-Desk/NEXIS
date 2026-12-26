@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/shared/LocaleContext";
 import SlideButton from "@/components/ui/SlideButton";
 import {
   swissLabelClass,
@@ -11,13 +12,9 @@ import {
   swissTagSuccessClass,
   swissTagWarnClass,
 } from "@/components/ui/swissStyles";
-import {
-  formatScore,
-  GRADING_STATUS_LABELS,
-  type QuestionGradingStatus,
-} from "@/lib/grading";
+import { formatScore, type QuestionGradingStatus } from "@/lib/grading";
 import { examCode } from "@/lib/hubFormat";
-import { SKILL_SCOPE_LABELS } from "@/lib/modular/skillScopes";
+import { isSkillScope } from "@/lib/modular/skillScopes";
 import type { SkillScope } from "@/lib/modular/types";
 import type { QuestionReview } from "@/lib/review";
 import type { SubmitStatus } from "@/lib/submit";
@@ -31,6 +28,7 @@ export interface AnonymousSimulationResult {
   generatedId: string;
   blueprintId: string;
   blueprintVersion: number;
+  skillScope?: SkillScope;
   score: number;
   total: number;
   percentage: number;
@@ -93,14 +91,6 @@ function statusBorderClass(status: QuestionGradingStatus): string {
   }
 }
 
-/**
- * Exam Simulation ("Thi mô phỏng") Result Screen:
- * - Anonymous Simulation: shows objective score, full answer review with
- *   verified explanations, and marks subjective tasks as ungraded (no teacher).
- * - Teacher-Associated Simulation: shows server-verified objective results,
- *   indicates pending manual evaluation when applicable, and strictly omits
- *   correct answer keys and educational explanations.
- */
 export default function RankedResultScreen({
   simulationMode,
   skillScope = "full",
@@ -116,6 +106,7 @@ export default function RankedResultScreen({
   anonymousError = null,
   onRetrySubmit,
 }: RankedResultScreenProps) {
+  const { t } = useLocale();
   const isAnonymous = simulationMode === "anonymous";
 
   const isConfirmed = isAnonymous
@@ -136,37 +127,82 @@ export default function RankedResultScreen({
   const pendingManualCount = verifiedResult?.pendingManualCount ?? 0;
   const hasPendingManual = !isAnonymous && pendingManualCount > 0;
 
-  const skillLabel = SKILL_SCOPE_LABELS[skillScope];
+  // Derive skill scope strictly from the submitted attempt's provenance.
+  const attemptSkillScope: SkillScope = isAnonymous
+    ? isSkillScope(anonymousResult?.skillScope)
+      ? anonymousResult.skillScope
+      : isSkillScope(exam.ui?.skillScope)
+        ? exam.ui.skillScope
+        : skillScope
+    : isSkillScope(verifiedResult?.skillScope)
+      ? verifiedResult.skillScope
+      : isSkillScope(exam.ui?.skillScope)
+        ? exam.ui.skillScope
+        : skillScope;
+
+  const skillLabel = t.simulacrum.scopes[attemptSkillScope];
   const infoItems = isAnonymous
     ? [
-        { label: "Chế độ", value: "SIMULACRUM · Tự luyện", mono: false },
-        ...(skillScope !== "full"
-          ? [{ label: "Phạm vi kỹ năng", value: skillLabel, mono: false }]
-          : []),
-        { label: "Báo cáo giáo viên", value: "Không gửi", mono: false },
         {
-          label: "Thời gian làm bài",
+          label: t.examChrome.rankedResultHeader,
+          value: t.examChrome.rankedResultModeAnon,
+          mono: false,
+        },
+        ...(attemptSkillScope !== "full"
+          ? [
+              {
+                label: t.examChrome.rankedResultSkillScope,
+                value: skillLabel,
+                mono: false,
+              },
+            ]
+          : []),
+        {
+          label: t.examChrome.rankedResultTeacherReport,
+          value: t.examChrome.rankedResultNotSent,
+          mono: false,
+        },
+        {
+          label: t.examChrome.resultInfoDuration,
           value: anonymousResult
             ? formatTime(anonymousResult.durationSec)
             : "—",
           mono: true,
         },
         {
-          label: "Mã lượt thi",
+          label: t.examChrome.rankedResultAttemptCode,
           value: anonymousResult?.generatedId ?? exam.id,
           mono: true,
         },
       ]
     : [
-        { label: "Chế độ", value: "SIMULACRUM · Giáo viên", mono: false },
-        ...(skillScope !== "full"
-          ? [{ label: "Phạm vi kỹ năng", value: skillLabel, mono: false }]
-          : []),
-        { label: "Học sinh", value: studentName, mono: false },
-        { label: "Lớp", value: className, mono: false },
-        { label: "Giáo viên", value: teacherName, mono: false },
         {
-          label: "Thời gian làm bài",
+          label: t.examChrome.rankedResultHeader,
+          value: t.examChrome.rankedResultModeTeacher,
+          mono: false,
+        },
+        ...(attemptSkillScope !== "full"
+          ? [
+              {
+                label: t.examChrome.rankedResultSkillScope,
+                value: skillLabel,
+                mono: false,
+              },
+            ]
+          : []),
+        {
+          label: t.examChrome.resultInfoStudent,
+          value: studentName,
+          mono: false,
+        },
+        { label: t.examChrome.resultInfoClass, value: className, mono: false },
+        {
+          label: t.examChrome.resultInfoTeacher,
+          value: teacherName,
+          mono: false,
+        },
+        {
+          label: t.examChrome.resultInfoDuration,
           value: verifiedResult ? formatTime(verifiedResult.durationSec) : "—",
           mono: true,
         },
@@ -179,7 +215,8 @@ export default function RankedResultScreen({
           <p
             className={`${swissMonoClass} text-[12px] tracking-[0.2em] text-hub-text`}
           >
-            NEXIS <span className="text-hub-accent">{"//"}</span> THI MÔ PHỎNG
+            NEXIS <span className="text-hub-accent">{"//"}</span>{" "}
+            {t.examChrome.rankedResultHeader}
           </p>
           <ResultReturnSlide />
         </div>
@@ -191,14 +228,14 @@ export default function RankedResultScreen({
             <p
               className={`${swissMonoClass} text-[11px] tracking-[0.18em] text-hub-accent`}
             >
-              Thi mô phỏng · {examCode(exam.id)}
+              {t.simulacrum.badgeTitle} · {examCode(exam.id)}
             </p>
             <h1 className="text-2xl font-semibold tracking-tight text-hub-text sm:text-3xl">
               {isConfirmed
-                ? "Kết quả thi mô phỏng"
+                ? t.examChrome.rankedResultTitleConfirmed
                 : isFailed
-                  ? "Chưa thể xác nhận nộp bài"
-                  : "Đang chấm điểm trên máy chủ..."}
+                  ? t.examChrome.rankedResultTitleFailed
+                  : t.examChrome.rankedResultTitleGrading}
             </h1>
             <p className="text-sm text-hub-muted">{exam.title}</p>
           </div>
@@ -212,12 +249,12 @@ export default function RankedResultScreen({
             }
           >
             {isAnonymous
-              ? "Tự luyện ẩn danh"
+              ? t.examChrome.rankedResultBadgeAnon
               : hasPendingManual
-                ? `Chờ chấm (${pendingManualCount} bài tự luận)`
+                ? t.examChrome.rankedResultBadgePending(pendingManualCount)
                 : isConfirmed
-                  ? "Đã hoàn tất"
-                  : "Thi mô phỏng"}
+                  ? t.examChrome.rankedResultBadgeDone
+                  : t.examChrome.rankedResultBadgeDefault}
           </span>
         </div>
 
@@ -229,11 +266,10 @@ export default function RankedResultScreen({
             <p
               className={`${swissMonoClass} text-xs tracking-[0.16em] text-hub-accent`}
             >
-              ĐANG XÁC MINH & CHẤM ĐIỂM
+              {t.examChrome.rankedResultGradingTitle}
             </p>
             <p className="text-sm text-hub-muted">
-              Hệ thống đang chấm phần câu hỏi tự động trên máy chủ. Vui lòng
-              không đóng trang.
+              {t.examChrome.rankedResultGradingBody}
             </p>
           </div>
         )}
@@ -245,11 +281,11 @@ export default function RankedResultScreen({
           >
             <div className="space-y-1">
               <p className="font-semibold text-rose-100">
-                Nộp bài chưa thành công
+                {t.examChrome.rankedResultSubmitFailedTitle}
               </p>
               <p className="text-xs leading-relaxed text-rose-200/90">
                 {(isAnonymous ? anonymousError : submitMessage) ||
-                  "Không thể kết nối máy chủ để chấm điểm. Bài làm của bạn vẫn được giữ nguyên để thử gửi lại."}
+                  t.examChrome.rankedResultSubmitFailedFallback}
               </p>
             </div>
             {(isAnonymous || submitStatus === "error") && (
@@ -260,7 +296,7 @@ export default function RankedResultScreen({
                   arrow="none"
                   onClick={onRetrySubmit}
                 >
-                  Thử gửi lại
+                  {t.examChrome.resultRetrySubmit}
                 </SlideButton>
               </div>
             )}
@@ -284,18 +320,21 @@ export default function RankedResultScreen({
               <p
                 className={`${swissMonoClass} text-[10px] tracking-[0.18em] text-hub-muted`}
               >
-                Điểm phần trắc nghiệm / tự động
+                {t.examChrome.rankedResultObjectiveScore}
               </p>
               <p className="mt-2.5 font-mono text-5xl font-bold tracking-tight text-hub-accent tabular-nums">
                 {Math.round(anonymousResult.percentage * 10) / 10}%
               </p>
               <p className="mt-2 font-mono text-base text-hub-text tabular-nums">
                 {formatScore(anonymousResult.score)} /{" "}
-                {formatScore(anonymousResult.total)} điểm
+                {formatScore(anonymousResult.total)}{" "}
+                {t.examChrome.rankedResultPointsUnit}
               </p>
               {anonymousResult.subjectiveCount > 0 && (
                 <p className="mt-3 border border-hub-border bg-hub-bg px-3 py-1 font-mono text-[11px] text-hub-muted">
-                  {anonymousResult.subjectiveCount} câu tự luận · Chưa chấm điểm
+                  {t.examChrome.rankedResultSubjectiveUngraded(
+                    anonymousResult.subjectiveCount,
+                  )}
                 </p>
               )}
             </div>
@@ -323,8 +362,7 @@ export default function RankedResultScreen({
                 role="status"
                 className="border border-hub-border bg-hub-surface px-4 py-3 text-xs leading-relaxed text-hub-muted"
               >
-                Chế độ Thi mô phỏng tự luyện ẩn danh: kết quả không gửi tới giáo
-                viên và không ghi vào bảng xếp hạng.
+                {t.examChrome.rankedResultAnonNotice}
               </div>
             </div>
           </div>
@@ -348,23 +386,26 @@ export default function RankedResultScreen({
                 className={`${swissMonoClass} text-[10px] tracking-[0.18em] text-hub-muted`}
               >
                 {hasPendingManual
-                  ? "Điểm phần chấm tự động"
-                  : "Điểm xác minh trên máy chủ"}
+                  ? t.examChrome.rankedResultAutoScore
+                  : t.examChrome.rankedResultVerifiedScore}
               </p>
               <p className="mt-2.5 font-mono text-5xl font-bold tracking-tight text-hub-accent tabular-nums">
                 {Math.round(verifiedResult.percentage * 10) / 10}%
               </p>
               <p className="mt-2 font-mono text-base text-hub-text tabular-nums">
                 {formatScore(verifiedResult.score)} /{" "}
-                {formatScore(verifiedResult.total)} điểm
+                {formatScore(verifiedResult.total)}{" "}
+                {t.examChrome.rankedResultPointsUnit}
               </p>
               {hasPendingManual ? (
                 <p className="mt-3 border border-amber-400/50 bg-amber-400/10 px-3 py-1 font-mono text-[11px] text-amber-300">
-                  Còn {pendingManualCount} phần tự luận chờ giáo viên chấm
+                  {t.examChrome.rankedResultPendingManualBanner(
+                    pendingManualCount,
+                  )}
                 </p>
               ) : (
                 <p className="mt-3 border border-hub-accent/40 bg-hub-accent/10 px-3 py-1 font-mono text-[11px] text-hub-accent">
-                  Đã xác nhận kết quả thi mô phỏng
+                  {t.examChrome.rankedResultConfirmedBanner}
                 </p>
               )}
             </div>
@@ -397,23 +438,25 @@ export default function RankedResultScreen({
                 }`}
               >
                 {hasPendingManual
-                  ? "Đã lưu bài làm vào Studio của giáo viên. Các bài viết/tự luận đang ở trạng thái Chờ chấm và sẽ được cập nhật khi giáo viên chấm xong."
+                  ? t.examChrome.rankedResultSavedPending
                   : submitStatus === "saved-with-sheets"
-                    ? "Đã lưu kết quả xác minh vào Studio và gửi sang Google Sheets."
+                    ? t.examChrome.rankedResultSavedSheets
                     : submitStatus === "sheets-failed"
-                      ? "Đã lưu kết quả xác minh vào Studio (gửi Google Sheets thất bại)."
-                      : "Đã lưu kết quả xác minh vào Studio của giáo viên."}
+                      ? t.examChrome.rankedResultSavedSheetsFailed
+                      : t.examChrome.rankedResultSavedStudio}
               </div>
 
               <p className="font-mono text-[11px] text-hub-muted">
-                Mã đề: {verifiedResult.generatedId} · Blueprint{" "}
-                {verifiedResult.blueprintId} v{verifiedResult.blueprintVersion}
+                {t.examChrome.rankedResultBlueprintMeta(
+                  verifiedResult.generatedId,
+                  verifiedResult.blueprintId,
+                  verifiedResult.blueprintVersion,
+                )}
               </p>
             </div>
           </div>
         )}
 
-        {/* Anonymous Simulation Review: full answer review + verified explanations + ungraded subjective */}
         {isConfirmed &&
           isAnonymous &&
           anonymousResult &&
@@ -421,13 +464,15 @@ export default function RankedResultScreen({
             <section className="space-y-6 pt-2">
               <div className="flex items-center justify-between gap-3 border-b border-hub-border pb-3">
                 <h2 className="text-lg font-semibold tracking-tight text-hub-text">
-                  Xem lại đáp án
+                  {t.examChrome.rankedResultReviewAnswers}
                 </h2>
                 <span className={swissTagMutedClass}>
-                  {anonymousResult.review.filter((i) => i.status === "correct").length}
-                  /
-                  {anonymousResult.review.filter((i) => !i.isSubjective).length}{" "}
-                  câu đúng
+                  {t.examChrome.resultCorrectCount(
+                    anonymousResult.review.filter((i) => i.status === "correct")
+                      .length,
+                    anonymousResult.review.filter((i) => !i.isSubjective)
+                      .length,
+                  )}
                 </span>
               </div>
 
@@ -462,7 +507,6 @@ export default function RankedResultScreen({
             </section>
           )}
 
-        {/* Teacher-Associated Simulation Review: status + student answer only (no answer keys/explanations) */}
         {isConfirmed &&
           !isAnonymous &&
           verifiedResult?.review &&
@@ -470,20 +514,16 @@ export default function RankedResultScreen({
             <section className="space-y-6 pt-2">
               <div className="flex items-center justify-between gap-3 border-b border-hub-border pb-3">
                 <h2 className="text-lg font-semibold tracking-tight text-hub-text">
-                  Xem lại bài làm
+                  {t.examChrome.rankedResultReviewWork}
                 </h2>
                 <span className={swissTagMutedClass}>
-                  {
+                  {t.examChrome.resultCorrectCount(
                     verifiedResult.review.filter(
                       (item) => item.status === "correct",
-                    ).length
-                  }
-                  /
-                  {
+                    ).length,
                     verifiedResult.review.filter((item) => !item.isSubjective)
-                      .length
-                  }{" "}
-                  câu đúng
+                      .length,
+                  )}
                 </span>
               </div>
 
@@ -527,16 +567,18 @@ export default function RankedResultScreen({
                                   </p>
                                 )}
                                 <span className="block font-mono text-sm font-semibold text-hub-text">
-                                  Câu {item.number}
+                                  {t.examChrome.reviewQuestionPrefix(
+                                    item.number,
+                                  )}
                                 </span>
                               </div>
                               <span className={statusTagClass(status)}>
-                                {GRADING_STATUS_LABELS[status]}
+                                {t.examChrome.reviewStatusLabels[status]}
                               </span>
                             </div>
 
                             <div className="mt-3 text-xs text-hub-muted">
-                              <span>Trả lời của bạn: </span>
+                              <span>{t.examChrome.reviewYourAnswer}</span>
                               {item.userAnswer.includes("\n") ? (
                                 <div className="mt-1.5 border border-hub-border bg-hub-bg p-2.5 text-sm leading-6 font-normal whitespace-pre-wrap break-words text-hub-text">
                                   {item.userAnswer}
@@ -564,7 +606,7 @@ export default function RankedResultScreen({
             arrow="left"
             className="w-full sm:w-auto"
           >
-            Về trang chủ
+            {t.header.backToHub}
           </SlideButton>
         </div>
       </section>

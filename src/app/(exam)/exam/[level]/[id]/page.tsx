@@ -6,7 +6,7 @@ import { isLevelId } from "@/lib/category";
 import { getExamById } from "@/lib/exams";
 
 export const metadata: Metadata = {
-  title: "Phòng thi",
+  title: "Exam Room",
 };
 
 /** Awaits `params` inside <Suspense> so the static shell can still prerender. */
@@ -31,13 +31,13 @@ function ExamNotFound() {
   return (
     <section className="exam-shell mx-auto flex w-full max-w-2xl flex-1 flex-col items-start gap-4 px-4 py-10 sm:px-6">
       <h1 className="text-2xl font-bold tracking-tight text-hub-text">
-        Không tìm thấy đề thi này.
+        Exam not found.
       </h1>
       <p className="text-sm text-hub-muted">
-        Đề thi có thể đã bị xoá hoặc đường dẫn không đúng.
+        This exam may have been removed or the URL is invalid.
       </p>
       <SlideButton href="/" variant="secondary" size="md" arrow="left">
-        Quay lại trang chủ
+        Back to HUB
       </SlideButton>
     </section>
   );
@@ -46,7 +46,7 @@ function ExamNotFound() {
 function ExamLoading() {
   return (
     <p className="mx-auto w-full max-w-2xl px-4 py-10 text-sm text-zinc-400 sm:px-6">
-      Đang tải đề thi...
+      Loading exam...
     </p>
   );
 }

@@ -3,9 +3,9 @@ import HubView from "@/components/hub/HubView";
 import { LEVELS, getAllCatalogs, getSchoolCatalog } from "@/lib/catalog";
 
 export const metadata: Metadata = {
-  title: { absolute: "Luyện thi tiếng Anh" },
+  title: { absolute: "NEXIS HUB — English Practice" },
   description:
-    "Chọn chứng chỉ Starters, Movers, Flyers, KET, PET, IELTS hoặc ôn thi ở trường lớp 1–12 và làm đề thi thử.",
+    "Practice exams and build your vocabulary across Starters, Movers, Flyers, KET, PET, IELTS, and School grades 1–12.",
 };
 
 export default async function HubPage() {

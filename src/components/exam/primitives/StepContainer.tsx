@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 
 /**
  * Step Container
@@ -49,13 +49,8 @@ export default function StepContainer({
   const [rawIndex, setRawIndex] = useState(() =>
     clampStep(initialIndex, safeTotal),
   );
-  // Render always uses a valid index, even before the effect below runs.
+  // Render always uses a valid index, even when the caller shrinks `total`.
   const index = Math.min(rawIndex, lastIndex);
-
-  // Keep the stored index valid when the caller shrinks `total`.
-  useEffect(() => {
-    setRawIndex((previous) => Math.min(previous, lastIndex));
-  }, [lastIndex]);
 
   const goTo = useCallback(
     (next: number) => {

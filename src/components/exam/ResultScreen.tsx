@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useLocale } from "@/components/shared/LocaleContext";
 import SlideButton from "@/components/ui/SlideButton";
 import {
   swissLabelClass,
@@ -31,11 +32,9 @@ interface ResultScreenProps {
   durationSec: number;
   mode: ExamMode;
   submitStatus: SubmitStatus;
-  /** Message returned by the submission API, e.g. the mismatch explanation. */
   submitMessage: string | null;
   onRetrySubmit: () => void;
   onRestart: () => void;
-  /** Present only for Practice Mode: starts a fresh Practice attempt immediately. */
   onRetakePractice?: () => void;
 }
 
@@ -49,17 +48,6 @@ const STATUS_STYLES: Record<SubmitStatus, string> = {
   error: "border-rose-500/50 bg-rose-500/10 text-rose-300",
 };
 
-const STATUS_LABELS: Record<SubmitStatus, string> = {
-  idle: "Chưa gửi kết quả",
-  sending: "Đang gửi kết quả...",
-  "saved-with-sheets": "Đã lưu vào Studio và gửi sang Google Sheets.",
-  "saved-no-sheets": "Đã lưu vào Studio. Giáo viên chưa liên kết Google Sheets.",
-  "sheets-failed":
-    "Đã lưu vào Studio nhưng gửi sang Google Sheets thất bại. Điểm vẫn có trong Studio của giáo viên.",
-  "teacher-mismatch": "Không thể nộp bài cho giáo viên này.",
-  error: "Gửi kết quả thất bại. Vui lòng kiểm tra kết nối và thử lại.",
-};
-
 const CORNER_MARKS = [
   "-top-[6px] -left-[5px]",
   "-top-[6px] -right-[5px]",
@@ -67,7 +55,6 @@ const CORNER_MARKS = [
   "-bottom-[6px] -right-[5px]",
 ];
 
-/** Result screen: score, submission status, answer review and next actions. */
 export default function ResultScreen({
   exam,
   answers,
@@ -82,14 +69,13 @@ export default function ResultScreen({
   onRestart,
   onRetakePractice,
 }: ResultScreenProps) {
+  const { t } = useLocale();
   const isPractice = mode === "mock";
   const grade = gradeExam(exam, answers);
   const review = SHOW_CORRECT_ANSWERS
     ? buildAnswerReview(exam, answers, { isAnonymous: isPractice })
     : [];
 
-  // Mirrors the graded score into this device's Hub best-score record.
-  // Wrong Answer Review is strictly Practice-only.
   useEffect(() => {
     if (grade.total <= 0) return;
     saveLocalBest(exam.level, exam.id, {
@@ -102,15 +88,33 @@ export default function ResultScreen({
     }
   }, [exam, answers, mode, grade.score, grade.total]);
 
+  const statusLabels: Record<SubmitStatus, string> = {
+    idle: t.examChrome.resultStatusIdle,
+    sending: t.examChrome.resultStatusSending,
+    "saved-with-sheets": t.examChrome.resultStatusSavedSheets,
+    "saved-no-sheets": t.examChrome.resultStatusSavedNoSheets,
+    "sheets-failed": t.examChrome.resultStatusSheetsFailed,
+    "teacher-mismatch": t.examChrome.resultStatusMismatch,
+    error: t.examChrome.resultStatusError,
+  };
+
   const infoItems = [
     {
-      label: "Học sinh",
-      value: studentName || "Luyện tập / Practice",
+      label: t.examChrome.resultInfoStudent,
+      value: studentName || t.examChrome.startPracticeLabel,
       mono: false,
     },
-    { label: "Lớp", value: className || "—", mono: false },
-    { label: "Giáo viên", value: teacherName || "—", mono: false },
-    { label: "Thời gian làm bài", value: formatTime(durationSec), mono: true },
+    { label: t.examChrome.resultInfoClass, value: className || "—", mono: false },
+    {
+      label: t.examChrome.resultInfoTeacher,
+      value: teacherName || "—",
+      mono: false,
+    },
+    {
+      label: t.examChrome.resultInfoDuration,
+      value: formatTime(durationSec),
+      mono: true,
+    },
   ];
 
   return (
@@ -121,7 +125,8 @@ export default function ResultScreen({
             <p
               className={`${swissMonoClass} text-[12px] tracking-[0.2em] text-hub-text`}
             >
-              NEXIS <span className="text-hub-accent">{"//"}</span> KẾT QUẢ
+              NEXIS <span className="text-hub-accent">{"//"}</span>{" "}
+              {t.examChrome.resultHeader}
             </p>
             {isPractice && onRetakePractice && (
               <ResultRetakeSlide onRetake={onRetakePractice} />
@@ -137,10 +142,10 @@ export default function ResultScreen({
             <p
               className={`${swissMonoClass} text-[11px] tracking-[0.18em] text-hub-accent`}
             >
-              Hoàn thành · {examCode(exam.id)}
+              {t.examChrome.resultCompleteKicker} · {examCode(exam.id)}
             </p>
             <h1 className="text-2xl font-semibold tracking-tight text-hub-text sm:text-3xl">
-              Kết quả bài làm
+              {t.examChrome.resultTitle}
             </h1>
             <p className="text-sm text-hub-muted">{exam.title}</p>
           </div>
@@ -149,7 +154,9 @@ export default function ResultScreen({
               mode === "official" ? swissTagAccentClass : swissTagMutedClass
             }
           >
-            {mode === "official" ? "Nộp giáo viên" : "Luyện tập"}
+            {mode === "official"
+              ? t.examChrome.resultModeTeacher
+              : t.examChrome.resultModePractice}
           </span>
         </div>
 
@@ -169,7 +176,7 @@ export default function ResultScreen({
             <p
               className={`${swissMonoClass} text-[10px] tracking-[0.18em] text-hub-muted`}
             >
-              Điểm số
+              {t.examChrome.resultScoreLabel}
             </p>
             <p className="mt-2.5 font-mono text-5xl font-bold tracking-tight text-hub-accent tabular-nums">
               {formatScore(grade.score)}
@@ -186,12 +193,12 @@ export default function ResultScreen({
               }`}
             >
               {grade.wrongQuestions
-                ? `Các câu làm sai: ${grade.wrongQuestions}`
+                ? `${t.examChrome.resultWrongPrefix} ${grade.wrongQuestions}`
                 : grade.hasPendingManual
                   ? isPractice
-                    ? "Đã hoàn thành phần chấm tự động. Phần tự luận không chấm tự động."
-                    : `Đã hoàn thành phần chấm tự động. Còn ${grade.pendingManualCount} bài tự luận chờ giáo viên chấm.`
-                  : "Xuất sắc! Bạn làm đúng tất cả các câu."}
+                    ? t.examChrome.resultPendingPractice
+                    : t.examChrome.resultPendingTeacher(grade.pendingManualCount)
+                  : t.examChrome.resultAllCorrect}
             </p>
           </div>
 
@@ -219,8 +226,7 @@ export default function ResultScreen({
                 role="status"
                 className="rounded-[2px] border border-amber-400/50 bg-amber-400/10 px-4 py-3 text-xs leading-relaxed font-medium text-amber-300 sm:text-sm"
               >
-                Chế độ luyện tập: kết quả chỉ được chấm trên máy này và không
-                gửi cho giáo viên.
+                {t.examChrome.resultPracticeNotice}
               </div>
             ) : (
               <div
@@ -230,7 +236,7 @@ export default function ResultScreen({
                 <span>
                   {submitStatus === "teacher-mismatch" && submitMessage
                     ? submitMessage
-                    : STATUS_LABELS[submitStatus]}
+                    : statusLabels[submitStatus]}
                 </span>
                 {submitStatus === "error" && (
                   <SlideButton
@@ -240,7 +246,7 @@ export default function ResultScreen({
                     onClick={onRetrySubmit}
                     className="w-full sm:w-auto"
                   >
-                    Thử gửi lại
+                    {t.examChrome.resultRetrySubmit}
                   </SlideButton>
                 )}
               </div>
@@ -252,11 +258,13 @@ export default function ResultScreen({
           <section className="space-y-6 pt-2">
             <div className="flex items-center justify-between gap-3 border-b border-hub-border pb-3">
               <h2 className="text-lg font-semibold tracking-tight text-hub-text">
-                Xem lại đáp án
+                {t.examChrome.resultReviewHeading}
               </h2>
               <span className={swissTagMutedClass}>
-                {review.filter((item) => item.isCorrect).length}/{review.length}{" "}
-                câu đúng
+                {t.examChrome.resultCorrectCount(
+                  review.filter((item) => item.isCorrect).length,
+                  review.length,
+                )}
               </span>
             </div>
 
@@ -310,7 +318,10 @@ export default function ResultScreen({
                           : swissTagMutedClass
                       }
                     >
-                      {partCorrect}/{partItems.length} đúng
+                      {t.examChrome.resultPartCorrect(
+                        partCorrect,
+                        partItems.length,
+                      )}
                     </span>
                   </div>
                   {partImages.length > 0 ? (
@@ -320,7 +331,7 @@ export default function ResultScreen({
                           <BookPagePane
                             key={path}
                             path={path}
-                            alt={`Trang đề ${part.title}${partImages.length > 1 ? ` (${imgIndex + 1})` : ""}`}
+                            alt={`${part.title}${partImages.length > 1 ? ` (${imgIndex + 1})` : ""}`}
                             size={part.imageSize}
                             zoomable={part.zoomable ?? true}
                           />
@@ -366,7 +377,7 @@ export default function ResultScreen({
             onClick={onRestart}
             className="w-full sm:w-auto"
           >
-            Làm lại đề này
+            {t.examChrome.resultRetakeSameExam}
           </SlideButton>
           <SlideButton
             variant="secondary"
@@ -374,7 +385,7 @@ export default function ResultScreen({
             arrow="left"
             className="w-full sm:w-auto"
           >
-            Về trang chủ
+            {t.header.backToHub}
           </SlideButton>
         </div>
       </section>

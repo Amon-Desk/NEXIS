@@ -1,12 +1,14 @@
 "use client";
 
 import SlidingTabs from "@/components/ui/SlidingTabs";
-import { EXAM_CATEGORIES } from "@/lib/category";
+import { getHubDictionary, type HubLocale } from "@/lib/i18n";
 import type { ExamCategory } from "@/types/exam";
 
 interface CategorySwitchProps {
   value: ExamCategory;
   onChange: (category: ExamCategory) => void;
+  /** Defaults to `"vi"` so STUDIO keeps its existing Vietnamese chrome unchanged. */
+  locale?: HubLocale;
   className?: string;
 }
 
@@ -17,15 +19,22 @@ interface CategorySwitchProps {
 export default function CategorySwitch({
   value,
   onChange,
+  locale = "vi",
   className = "",
 }: CategorySwitchProps) {
+  const t = getHubDictionary(locale);
+  const items: readonly { id: ExamCategory; label: string }[] = [
+    { id: "certificate", label: t.domains.certificate },
+    { id: "school", label: t.domains.school },
+  ];
+
   return (
     <div className={className}>
       <SlidingTabs
-        items={EXAM_CATEGORIES}
+        items={items}
         value={value}
         onChange={onChange}
-        ariaLabel="Chọn danh mục đề thi"
+        ariaLabel={t.domains.ariaLabel}
         role="toggle"
         size="sm"
         bleed={false}

@@ -1,15 +1,11 @@
 "use client";
 
 import { type FormEvent } from "react";
+import { useLocale } from "@/components/shared/LocaleContext";
 import SlideButton from "@/components/ui/SlideButton";
-import {
-  cardClass,
-  inputClass,
-  labelClass,
-} from "@/components/ui/styles";
+import { cardClass, inputClass, labelClass } from "@/components/ui/styles";
 import { swissMonoClass } from "@/components/ui/swissStyles";
 import { countQuestions } from "@/lib/answers";
-import { LOBBY_FEEDBACK } from "@/lib/examLobby";
 import type { ExamCompositionMode } from "@/lib/modular/types";
 import type {
   ExamData,
@@ -20,21 +16,17 @@ import type {
 } from "@/types/exam";
 import { useExamLobby } from "./useExamLobby";
 
-/** Everything the shell needs to enter the `'active'` phase. */
 export interface StartPayload {
   studentName: string;
   className: string;
   teacherName: string;
   mode: ExamMode;
-  /** Verified teacher target; `null` for a Practice Mode session. */
   target: ExamTarget | null;
   answers: UserAnswersMap;
   remainingSec: number;
   currentPartIndex: number;
   flaggedQuestionIds: string[];
-  /** Independent exam composition mode (`fixed` or `generated`). */
   compositionMode: ExamCompositionMode;
-  /** Present when starting or resuming a generated exam instance. */
   generatedExam?: ExamData;
 }
 
@@ -45,16 +37,13 @@ interface StartScreenProps {
   onDiscardDraft: () => void;
 }
 
-/**
- * Exam Lobby: bilingual Practice/Test guidance, 3-field all-or-nothing form,
- * live submission-code teacher resolution, and draft resume.
- */
 export default function StartScreen({
   exam,
   savedDraft,
   onStart,
   onDiscardDraft,
 }: StartScreenProps) {
+  const { t } = useLocale();
   const totalQuestions = countQuestions(exam);
   const lobby = useExamLobby();
   const { evaluation } = lobby;
@@ -85,9 +74,6 @@ export default function StartScreen({
 
     if (evaluation.mode !== "test") return;
 
-    // Server-side validation and locked session token confirmation.
-    // Fixed Practice exams always preserve their original JSON content and
-    // never silently replace fixed content with generated exams.
     const teacher = await lobby.confirmTestStart();
     if (!teacher) return;
 
@@ -125,6 +111,14 @@ export default function StartScreen({
     });
   }
 
+  const buttonLabel = evaluation.isCheckingCode
+    ? t.examChrome.startVerifyingButton
+    : evaluation.mode === "practice"
+      ? t.examChrome.startPracticeButton
+      : evaluation.mode === "test"
+        ? t.examChrome.startTestButton
+        : t.examChrome.startIncompleteButton;
+
   return (
     <section className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-4 py-8 sm:px-6 sm:py-12">
       <div className={`${cardClass} space-y-6 p-5 sm:p-7`}>
@@ -132,17 +126,17 @@ export default function StartScreen({
           <p
             className={`${swissMonoClass} text-[11px] font-semibold tracking-[0.2em] text-hub-accent`}
           >
-            Phòng thi
+            {t.examChrome.startRoomBadge}
           </p>
           <h1 className="text-2xl font-bold tracking-tight text-hub-text">
             {exam.title}
           </h1>
           <p className="text-sm text-hub-muted">
-            {exam.durationMin} phút
+            {t.examChrome.startDurationMinutes(exam.durationMin)}
             <span aria-hidden="true" className="mx-1.5">
               ·
             </span>
-            {totalQuestions} câu hỏi
+            {t.examChrome.startQuestionsCount(totalQuestions)}
           </p>
         </header>
 
@@ -150,10 +144,10 @@ export default function StartScreen({
           <div className="space-y-3 rounded-none border border-amber-500/40 bg-amber-500/10 p-4">
             <div className="space-y-1">
               <p className="text-sm font-semibold text-amber-200">
-                Đã tìm thấy bài làm dở
+                {t.examChrome.startDraftFound}
               </p>
               <p className="text-xs text-amber-200/80">
-                {savedDraft.studentName || "Luyện tập / Practice"}
+                {savedDraft.studentName || t.examChrome.startPracticeLabel}
                 {savedDraft.className ? ` · ${savedDraft.className}` : ""}
               </p>
             </div>
@@ -166,7 +160,7 @@ export default function StartScreen({
                 onClick={handleResume}
                 className="flex-1"
               >
-                Tiếp tục làm
+                {t.examChrome.startResume}
               </SlideButton>
               <SlideButton
                 type="button"
@@ -176,7 +170,7 @@ export default function StartScreen({
                 onClick={onDiscardDraft}
                 className="flex-1"
               >
-                Làm lại từ đầu
+                {t.examChrome.startRestartFresh}
               </SlideButton>
             </div>
           </div>
@@ -187,26 +181,20 @@ export default function StartScreen({
             <p
               className={`${swissMonoClass} text-[10px] font-semibold tracking-[0.14em] text-hub-accent`}
             >
-              Luyện tập / Practice
+              {t.examChrome.startPracticeTitle}
             </p>
             <p className="text-xs leading-relaxed text-hub-text">
-              Bỏ trống tất cả các ô để luyện tập.
-            </p>
-            <p className="text-xs leading-relaxed text-hub-muted">
-              Leave all fields blank to practise.
+              {t.examChrome.startPracticeBody}
             </p>
           </div>
           <div className="space-y-1 border-t border-hub-border pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-3">
             <p
               className={`${swissMonoClass} text-[10px] font-semibold tracking-[0.14em] text-hub-accent`}
             >
-              Làm bài thi / Test
+              {t.examChrome.startTestTitle}
             </p>
             <p className="text-xs leading-relaxed text-hub-text">
-              Điền đầy đủ thông tin để gửi kết quả cho giáo viên.
-            </p>
-            <p className="text-xs leading-relaxed text-hub-muted">
-              Fill in all fields to send your results to your teacher.
+              {t.examChrome.startTestBody}
             </p>
           </div>
         </div>
@@ -214,7 +202,7 @@ export default function StartScreen({
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div className="space-y-1.5">
             <label htmlFor="student-name" className={labelClass}>
-              Họ và tên / Full name
+              {t.examChrome.fieldFullName}
             </label>
             <input
               id="student-name"
@@ -229,7 +217,7 @@ export default function StartScreen({
 
           <div className="space-y-1.5">
             <label htmlFor="class-name" className={labelClass}>
-              Lớp / Class
+              {t.examChrome.fieldClass}
             </label>
             <input
               id="class-name"
@@ -244,7 +232,7 @@ export default function StartScreen({
 
           <div className="space-y-1.5">
             <label htmlFor="submission-code" className={labelClass}>
-              Mã nộp bài / Submission code
+              {t.examChrome.fieldCode}
             </label>
             <input
               id="submission-code"
@@ -255,7 +243,7 @@ export default function StartScreen({
               autoCapitalize="characters"
               spellCheck={false}
               maxLength={16}
-              placeholder="VD: AB12C"
+              placeholder={t.examChrome.fieldCodePlaceholder}
               value={lobby.submissionCode}
               onChange={(event) => lobby.setSubmissionCode(event.target.value)}
               onBlur={lobby.handleSubmissionCodeBlur}
@@ -264,7 +252,7 @@ export default function StartScreen({
 
             {evaluation.isCheckingCode && (
               <p role="status" className="text-xs text-hub-muted">
-                Đang kiểm tra mã... / Checking code...
+                {t.examChrome.checkingCode}
               </p>
             )}
 
@@ -273,7 +261,7 @@ export default function StartScreen({
                 role="status"
                 className="border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-medium text-emerald-300"
               >
-                {LOBBY_FEEDBACK.teacherPrefix}{" "}
+                {t.examChrome.teacherPrefix}{" "}
                 <span className="font-semibold text-emerald-200">
                   {evaluation.resolvedTeacherName}
                 </span>
@@ -281,13 +269,12 @@ export default function StartScreen({
             )}
 
             {evaluation.isCodeInvalid && !lobby.serverError && (
-              <div
+              <p
                 role="alert"
-                className="space-y-0.5 border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+                className="border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-300"
               >
-                <p className="font-medium">{LOBBY_FEEDBACK.invalidCodeVi}</p>
-                <p className="text-rose-300/90">{LOBBY_FEEDBACK.invalidCodeEn}</p>
-              </div>
+                {t.examChrome.invalidCode}
+              </p>
             )}
           </div>
 
@@ -296,16 +283,13 @@ export default function StartScreen({
               role="alert"
               className="flex flex-col gap-2 border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-200 sm:flex-row sm:items-center sm:justify-between"
             >
-              <div className="space-y-0.5">
-                <p className="font-medium">{LOBBY_FEEDBACK.incompleteVi}</p>
-                <p className="text-amber-200/85">{LOBBY_FEEDBACK.incompleteEn}</p>
-              </div>
+              <p className="font-medium">{t.examChrome.incompleteFields}</p>
               <button
                 type="button"
                 onClick={lobby.clearAll}
                 className="shrink-0 self-start border border-amber-400/50 px-2.5 py-1 font-mono text-[10px] tracking-[0.1em] text-amber-200 uppercase transition-colors hover:border-amber-300 hover:bg-amber-400/15 sm:self-center"
               >
-                Xoá tất cả / Clear all
+                {t.examChrome.clearAll}
               </button>
             </div>
           )}
@@ -321,10 +305,10 @@ export default function StartScreen({
             variant="primary"
             size="md"
             arrow={evaluation.canStart && !lobby.starting ? "right" : "none"}
-            className="w-full whitespace-normal text-center"
+            className="w-full text-center whitespace-normal"
             disabled={!evaluation.canStart || lobby.starting}
           >
-            {evaluation.buttonLabel}
+            {buttonLabel}
           </SlideButton>
         </form>
       </div>

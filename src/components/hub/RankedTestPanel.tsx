@@ -1,17 +1,20 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type {
-  SimulacrumAvailabilityState,
-  SkillScope,
-} from "@/lib/modular/types";
+import { useLocale } from "@/components/shared/LocaleContext";
 import SlideButton from "@/components/ui/SlideButton";
 import {
   swissActiveControlClass,
   swissInsetFocusRing,
   swissSegmentedTrackClass,
 } from "@/components/ui/swissStyles";
-import { pad2 } from "@/lib/hubFormat";
+import type {
+  SimulacrumAvailabilityState,
+  SkillScope,
+} from "@/lib/modular/types";
+import { createSimulacrumLaunchNonce } from "@/lib/simulacrumAttempt";
+import type { ReadinessBlockingCode } from "@/lib/types/hub";
 import { hubMonoClass, hubPanelClass } from "./hubStyles";
 import type { LeaderboardTarget } from "./useLeaderboard";
 import {
@@ -30,18 +33,6 @@ const CORNER_MARKS = [
   "-bottom-[6px] -left-[5px]",
   "-bottom-[6px] -right-[5px]",
 ];
-
-function unavailableLabel(state?: SimulacrumAvailabilityState): string {
-  switch (state) {
-    case "INSUFFICIENT_CONTENT":
-      return "Chưa đủ nguồn đề";
-    case "INVALID_CONFIGURATION":
-      return "Tạm bảo trì";
-    case "DISABLED":
-    default:
-      return "Chưa mở thi";
-  }
-}
 
 /** Minimal geometric shuffle icon communicating modular exam generation. */
 function ShuffleIcon() {
@@ -66,16 +57,17 @@ function ShuffleIcon() {
 }
 
 /**
- * Primary SIMULACRUM ("Thi mô phỏng") call-to-action panel on the Hub.
- * - Inherits the active Hub selection (Certificate level or School grade & semester).
- * - In Certificate mode only, exposes a compact skill scope selector derived
- *   from the active blueprint (defaulting to Full Test).
- * - Hidden in School mode (Full Test only).
+ * Primary SIMULACRUM call-to-action panel on the Hub.
+ * - Inherits active Hub domain & academic scope.
+ * - In Certificate mode only, exposes blueprint-derived skill scopes (default Full Exam).
+ * - Preserves distinct readiness blocking codes in EN / VI.
  */
 export default function RankedTestPanel({
   target,
   scopeLabel,
 }: RankedTestPanelProps) {
+  const router = useRouter();
+  const { t } = useLocale();
   const targetKey =
     target.category === "school"
       ? `school:${target.grade}:${target.semester}`
@@ -107,20 +99,43 @@ export default function RankedTestPanel({
   const isAvailable = status === "ready" && readinessState === "READY";
   const isLoading = status === "loading";
   const isError = status === "error";
+
+  function resolveUnavailableBadge(
+    state: SimulacrumAvailabilityState,
+    blockingCode?: ReadinessBlockingCode,
+  ): string {
+    if (blockingCode && blockingCode in t.simulacrum.readiness) {
+      return t.simulacrum.readiness[blockingCode];
+    }
+    switch (state) {
+      case "INSUFFICIENT_CONTENT":
+        return t.simulacrum.readiness.INSUFFICIENT_CONTENT;
+      case "INVALID_CONFIGURATION":
+        return t.simulacrum.readiness.INVALID_CONFIGURATION;
+      case "DISABLED":
+      default:
+        return t.simulacrum.readiness.ADMIN_DISABLED;
+    }
+  }
+
   const statusBadgeText = isError
-    ? "Lỗi kết nối"
-    : unavailableLabel(readinessState);
+    ? t.simulacrum.statusError
+    : resolveUnavailableBadge(readinessState, data?.blockingCode);
 
   const displayScope =
     target.category === "school" && blueprint?.curriculum
       ? `${blueprint.curriculum} · ${scopeLabel}`
       : scopeLabel;
 
-  const rankedHref = `/ranked?${buildRankedParams(target, selectedSkillScope).toString()}`;
+  function handleLaunchRanked() {
+    const params = buildRankedParams(target, selectedSkillScope);
+    params.set("launch", createSimulacrumLaunchNonce());
+    router.push(`/ranked?${params.toString()}`);
+  }
 
   return (
     <section
-      aria-label="Thi mô phỏng"
+      aria-label={t.simulacrum.panelAria}
       className={`${hubPanelClass} relative flex flex-col border-hub-accent/45 p-4 sm:p-5`}
     >
       {CORNER_MARKS.map((position) => (
@@ -136,17 +151,22 @@ export default function RankedTestPanel({
       <div className="flex items-center justify-between gap-2 border-b border-hub-border pb-3">
         <div className="flex items-center gap-2">
           <ShuffleIcon />
-          <h2
-            className={`${hubMonoClass} text-[11px] font-semibold tracking-[0.18em] text-hub-accent`}
-          >
-            THI MÔ PHỎNG
-          </h2>
+          <div className="flex flex-col gap-0.5">
+            <h2
+              className={`${hubMonoClass} text-[11px] font-semibold tracking-[0.18em] text-hub-accent`}
+            >
+              {t.simulacrum.badgeTitle}
+            </h2>
+            <span className="font-mono text-[10px] leading-none text-hub-muted">
+              {t.simulacrum.subtitle}
+            </span>
+          </div>
         </div>
 
         {!isLoading && !isAvailable && (
           <span
             role="status"
-            className={`${hubMonoClass} border border-hub-border bg-hub-bg px-2 py-0.5 text-[10px] tracking-[0.12em] text-hub-muted`}
+            className={`${hubMonoClass} border border-hub-border bg-hub-bg px-2 py-0.5 text-[10px] tracking-[0.08em] text-hub-muted`}
           >
             {statusBadgeText}
           </span>
@@ -162,7 +182,10 @@ export default function RankedTestPanel({
             <p
               className={`${hubMonoClass} shrink-0 text-[11px] tracking-[0.1em] text-hub-muted`}
             >
-              {blueprint.durationMin} phút · {pad2(blueprint.questionCount)} câu
+              {t.simulacrum.metaDurationQuestions(
+                blueprint.durationMin,
+                blueprint.questionCount,
+              )}
             </p>
           )}
         </div>
@@ -170,7 +193,7 @@ export default function RankedTestPanel({
         {showSkillSelector && (
           <div
             role="group"
-            aria-label="Chọn phạm vi kỹ năng"
+            aria-label={t.simulacrum.skillScopeAria}
             className={`${swissSegmentedTrackClass} flex w-full flex-wrap`}
           >
             {supportedSkillScopes.map((option, idx) => {
@@ -183,7 +206,7 @@ export default function RankedTestPanel({
                   onClick={() =>
                     setSkillChoice({ targetKey, scope: option.id })
                   }
-                  className={`min-h-[28px] flex-1 px-2 font-mono text-[10px] tracking-[0.06em] whitespace-nowrap uppercase transition-colors ${swissInsetFocusRing} ${
+                  className={`min-h-[30px] flex-1 px-2 font-mono text-[10px] tracking-[0.06em] whitespace-nowrap uppercase transition-colors ${swissInsetFocusRing} ${
                     idx > 0 ? "border-l border-hub-border" : ""
                   } ${
                     active
@@ -191,7 +214,7 @@ export default function RankedTestPanel({
                       : "text-hub-muted hover:text-hub-text"
                   }`}
                 >
-                  {option.label}
+                  {t.simulacrum.scopes[option.id] ?? option.label}
                 </button>
               );
             })}
@@ -199,22 +222,21 @@ export default function RankedTestPanel({
         )}
 
         <p className="text-xs leading-relaxed text-hub-muted">
-          {isError
-            ? "Không thể kiểm tra trạng thái thi mô phỏng lúc này. Vui lòng thử lại."
-            : "Đề thi mô phỏng được tổ hợp từ ngân hàng câu hỏi. Hỗ trợ tự luyện ẩn danh hoặc nộp bài cho giáo viên."}
+          {isError ? t.simulacrum.connectionError : t.simulacrum.description}
         </p>
       </div>
 
       <div className="mt-4">
         {isAvailable ? (
           <SlideButton
-            href={rankedHref}
+            type="button"
             variant="primary"
             size="md"
             arrow="right"
+            onClick={handleLaunchRanked}
             className="w-full"
           >
-            BẮT ĐẦU THI MÔ PHỎNG
+            {t.simulacrum.startExam}
           </SlideButton>
         ) : isError ? (
           <SlideButton
@@ -225,7 +247,7 @@ export default function RankedTestPanel({
             onClick={retry}
             className="w-full"
           >
-            Thử lại
+            {t.simulacrum.retry}
           </SlideButton>
         ) : (
           <SlideButton
@@ -236,7 +258,7 @@ export default function RankedTestPanel({
             disabled
             className="w-full"
           >
-            {isLoading ? "Đang kiểm tra..." : statusBadgeText}
+            {isLoading ? t.simulacrum.checking : statusBadgeText}
           </SlideButton>
         )}
       </div>

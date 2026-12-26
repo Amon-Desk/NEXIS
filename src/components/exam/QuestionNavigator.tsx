@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useLocale } from "@/components/shared/LocaleContext";
 import { focusRingClass } from "@/components/ui/styles";
 import { swissActiveGlowClass } from "@/components/ui/swissStyles";
 import { isAnswerFilled } from "@/lib/answers";
@@ -27,11 +28,6 @@ interface NavItem {
   current: boolean;
 }
 
-/**
- * Collapsible compact question grid placed directly beneath PartTabs.
- * Distinguishes Unanswered, Answered, Current, and Flagged using borders,
- * fill tints, typography weight, and corner flag markers.
- */
 export default function QuestionNavigator({
   exam,
   currentPartIndex,
@@ -40,6 +36,7 @@ export default function QuestionNavigator({
   activeQuestionId,
   onJumpToQuestion,
 }: QuestionNavigatorProps) {
+  const { t } = useLocale();
   const flaggedSet = useMemo(
     () => new Set(flaggedQuestionIds),
     [flaggedQuestionIds],
@@ -77,17 +74,19 @@ export default function QuestionNavigator({
 
   return (
     <div
-      aria-label="Điều hướng nhanh câu hỏi"
+      aria-label={t.examChrome.navAria}
       className="shrink-0 border-b border-hub-border bg-hub-surface/95"
     >
       <div className="exam-container space-y-2 px-2 py-2.5 sm:px-4">
         <div className="flex flex-wrap items-center gap-1.5">
           {items.map((item) => {
             const stateTags = [
-              `Part ${item.partNumber}`,
-              item.answered ? "Đã trả lời" : "Chưa trả lời",
-              item.flagged ? "Đã đánh dấu" : "",
-              item.current ? "Đang chọn" : "",
+              t.examChrome.partLabel(item.partNumber - 1),
+              item.answered
+                ? t.examChrome.navAnswered
+                : t.examChrome.navUnanswered,
+              item.flagged ? t.examChrome.navFlagged : "",
+              item.current ? t.examChrome.navCurrent : "",
             ]
               .filter(Boolean)
               .join(" · ");
@@ -106,8 +105,8 @@ export default function QuestionNavigator({
                 type="button"
                 onClick={() => onJumpToQuestion(item.partIndex, item.questionId)}
                 aria-current={item.current ? "step" : undefined}
-                aria-label={`Câu ${item.label} (${stateTags})`}
-                title={`Câu ${item.label} · ${stateTags}`}
+                aria-label={t.examChrome.navQuestionAria(item.label, stateTags)}
+                title={t.examChrome.navQuestionAria(item.label, stateTags)}
                 className={`relative inline-flex h-7 min-w-8 items-center justify-center rounded-none px-1.5 font-mono text-[11px] tabular-nums transition-colors duration-150 ${focusRingClass} ${cellTone}`}
               >
                 <span>{item.label}</span>
@@ -115,7 +114,7 @@ export default function QuestionNavigator({
                 {item.answered && !item.current && (
                   <span
                     aria-hidden="true"
-                    className="absolute bottom-0.5 left-1 right-1 h-0.5 bg-hub-accent/70"
+                    className="absolute right-1 bottom-0.5 left-1 h-0.5 bg-hub-accent/70"
                   />
                 )}
 
@@ -135,23 +134,23 @@ export default function QuestionNavigator({
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] text-hub-muted">
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block h-2.5 w-2.5 border border-hub-border bg-hub-bg" />
-            Chưa làm
+            {t.examChrome.navUnanswered}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="relative inline-block h-2.5 w-2.5 border border-hub-accent/45 bg-hub-accent/15">
               <span className="absolute right-0 bottom-0 left-0 h-0.5 bg-hub-accent/70" />
             </span>
-            Đã làm
+            {t.examChrome.navAnswered}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block h-2.5 w-2.5 border-2 border-hub-accent bg-hub-surface" />
-            Đang chọn
+            {t.examChrome.navCurrent}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-flex h-2.5 w-2.5 items-center justify-center bg-amber-400 text-zinc-950">
               <FlagIcon filled className="h-2 w-2" />
             </span>
-            Đánh dấu
+            {t.examChrome.navFlagged}
           </span>
         </div>
       </div>

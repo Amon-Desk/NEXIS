@@ -12,7 +12,8 @@
     "build:catalog": "node scripts/build-catalog.mjs",
     "audit:question-bank": "node --env-file-if-exists=.env.local --import ./tests/register-paths.mjs scripts/audit-question-bank.ts",
     "sync:question-bank": "node --env-file-if-exists=.env.local --import ./tests/register-paths.mjs scripts/sync-question-bank.ts",
-    "import:exams": "node --env-file-if-exists=.env.local --import ./tests/register-paths.mjs scripts/import-exams.ts"
+    "import:exams": "node --env-file-if-exists=.env.local --import ./tests/register-paths.mjs scripts/import-exams.ts",
+    "import:vocab": "node --env-file-if-exists=.env.local --import ./tests/register-paths.mjs scripts/import-vocab.ts"
   },
   "dependencies": {
     "next": "16.5.3",

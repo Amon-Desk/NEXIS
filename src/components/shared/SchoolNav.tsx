@@ -7,12 +7,12 @@ import {
   swissMonoClass,
 } from "@/components/ui/swissStyles";
 import {
-  formatGradeLabel,
   SCHOOL_GRADES,
   SCHOOL_SEMESTERS,
   schoolBucketKey,
 } from "@/lib/category";
 import { pad2 } from "@/lib/hubFormat";
+import { getHubDictionary, type HubLocale } from "@/lib/i18n";
 import type { SchoolGrade, SchoolSemester } from "@/types/exam";
 
 interface SchoolNavProps {
@@ -22,12 +22,14 @@ interface SchoolNavProps {
   onSelectSemester: (semester: SchoolSemester) => void;
   /** Optional exam counts keyed by `${grade}:${semester}`. */
   bucketCounts?: Record<string, number>;
+  /** Defaults to `"vi"` so STUDIO keeps its existing Vietnamese chrome unchanged. */
+  locale?: HubLocale;
 }
 
 /**
  * Shared School mode navigation:
  * - Compact responsive Grade 1–12 selector (single row on desktop, clean grid on smaller screens)
- * - Secondary HK1 / HK2 semester selector
+ * - Secondary semester selector
  */
 export default function SchoolNav({
   grade,
@@ -35,7 +37,9 @@ export default function SchoolNav({
   onSelectGrade,
   onSelectSemester,
   bucketCounts,
+  locale = "vi",
 }: SchoolNavProps) {
+  const t = getHubDictionary(locale);
   const gradeTotals = (g: SchoolGrade): number | null => {
     if (!bucketCounts) return null;
     return (
@@ -48,7 +52,7 @@ export default function SchoolNav({
     const count = bucketCounts?.[schoolBucketKey(grade, item.id)];
     return {
       id: item.key,
-      label: item.label,
+      label: t.academic.semesterShort(item.id),
       meta: count !== undefined ? pad2(count) : undefined,
       dim: count !== undefined && count === 0,
     };
@@ -56,10 +60,10 @@ export default function SchoolNav({
 
   return (
     <div className="space-y-3">
-      <nav aria-label="Chọn khối lớp">
+      <nav aria-label={t.academic.selectGradeAria}>
         <div
           role="group"
-          aria-label="Danh sách khối lớp từ 1 đến 12"
+          aria-label={t.academic.gradeListAria}
           className="box-border grid grid-cols-4 gap-px rounded-none border border-hub-border bg-hub-border sm:grid-cols-6 xl:grid-cols-12"
         >
           {SCHOOL_GRADES.map((g) => {
@@ -80,7 +84,7 @@ export default function SchoolNav({
                 }`}
               >
                 <span className={dim ? "opacity-55" : undefined}>
-                  {formatGradeLabel(g)}
+                  {t.academic.gradeLabel(g)}
                 </span>
               </button>
             );
@@ -92,13 +96,13 @@ export default function SchoolNav({
         <span
           className={`${swissMonoClass} text-[10px] tracking-[0.14em] text-hub-muted`}
         >
-          Học kỳ
+          {t.academic.semester}
         </span>
         <SlidingTabs
           items={semesterItems}
           value={String(semester) as "1" | "2"}
           onChange={(key) => onSelectSemester(key === "2" ? 2 : 1)}
-          ariaLabel="Chọn học kỳ"
+          ariaLabel={t.academic.selectSemesterAria}
           role="toggle"
           size="sm"
           bleed={false}

@@ -1,4 +1,5 @@
 import { gradeExam } from "@/lib/grading";
+import { resolveSkillScopeFromProvenance } from "@/lib/modular/skillScopes";
 import { buildAnswerReview } from "@/lib/review";
 import { verifyAnonymousSimulationToken } from "@/lib/server/auth";
 import {
@@ -105,6 +106,9 @@ export async function POST(request: Request) {
         ? Math.round((grade.objectiveScore / grade.objectiveTotal) * 10000) / 100
         : 0;
 
+    const authoritativeSkillScope =
+      token.skillScope ?? resolveSkillScopeFromProvenance(record.provenance);
+
     // Disposable lifecycle: immediately dispose of the temporary server-side
     // exam payload once grading and session-only review construction finish.
     await disposeGeneratedExamFromSupabase(record.generated_id);
@@ -115,6 +119,7 @@ export async function POST(request: Request) {
         generatedId: record.generated_id,
         blueprintId: record.blueprint_id,
         blueprintVersion: record.blueprint_version,
+        skillScope: authoritativeSkillScope,
         score: grade.objectiveScore,
         total: grade.objectiveTotal,
         percentage,

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { createElement, type ReactNode } from "react";
 import { numberQuestions, resolvePartLayout } from "@/lib/partLayout";
 import type { ExamPart, UserAnswer, UserAnswersMap } from "@/types/exam";
 import { resolvePartLayoutRenderer } from "./layouts/registry";
@@ -58,16 +58,13 @@ export default function PartContent({
 }: PartContentProps) {
   const layout = resolvePartLayout(part);
   const items = numberQuestions(part.questions);
-  const PartLayout = resolvePartLayoutRenderer(layout);
 
-  return (
-    <PartLayout
-      part={part}
-      items={items}
-      answers={answers}
-      onAnswerChange={onAnswerChange}
-      footer={footer}
-      ui={part.ui}
-    />
-  );
+  return createElement(resolvePartLayoutRenderer(layout), {
+    part,
+    items,
+    answers,
+    onAnswerChange,
+    footer,
+    ui: part.ui,
+  });
 }

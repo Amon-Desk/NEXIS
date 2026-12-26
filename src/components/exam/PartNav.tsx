@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/shared/LocaleContext";
 import SlideButton from "@/components/ui/SlideButton";
 import { focusRingClass } from "@/components/ui/styles";
 import { swissActiveGlowClass } from "@/components/ui/swissStyles";
@@ -14,7 +15,6 @@ interface PartNavProps {
 }
 
 interface PartTabsProps extends PartNavProps {
-  /** Completion of each part, in the same order as `parts`. */
   progress: PartProgress[];
   navOpen?: boolean;
   flaggedCount?: number;
@@ -24,7 +24,6 @@ interface PartTabsProps extends PartNavProps {
 const tabBaseClass =
   "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-none border px-2 font-mono text-xs font-medium whitespace-nowrap transition-colors duration-150 active:translate-y-px sm:px-2.5";
 
-/** Active tab wins over the "answered" tone so the current part stays obvious. */
 function tabToneClass(active: boolean, complete: boolean): string {
   if (active) {
     return `border-hub-accent bg-hub-accent font-semibold text-hub-accent-fg ${swissActiveGlowClass}`;
@@ -45,9 +44,11 @@ export function PartTabs({
   flaggedCount = 0,
   onToggleNav,
 }: PartTabsProps) {
+  const { t } = useLocale();
+
   return (
     <nav
-      aria-label="Exam parts"
+      aria-label={t.examChrome.examPartsAria}
       className="shrink-0 border-b border-hub-border bg-hub-bg"
     >
       <div
@@ -69,7 +70,7 @@ export function PartTabs({
                 onClick={() => onSelect(index)}
                 className={`${tabBaseClass} ${focusRingClass} ${tabToneClass(active, complete)}`}
               >
-                <span>Part {index + 1}</span>
+                <span>{t.examChrome.partLabel(index)}</span>
                 <span
                   className={`font-mono text-[10px] tabular-nums ${
                     active
@@ -91,7 +92,7 @@ export function PartTabs({
             type="button"
             aria-expanded={navOpen}
             onClick={onToggleNav}
-            title="Bảng điều hướng câu hỏi"
+            title={t.examChrome.questionsNavTitle}
             className={`${tabBaseClass} ${focusRingClass} shrink-0 ${
               navOpen
                 ? `border-hub-accent bg-hub-accent font-semibold text-hub-accent-fg ${swissActiveGlowClass}`
@@ -99,7 +100,9 @@ export function PartTabs({
             }`}
           >
             <GridIcon />
-            <span className="hidden sm:inline">Câu hỏi</span>
+            <span className="hidden sm:inline">
+              {t.examChrome.questionsNavButton}
+            </span>
             {flaggedCount > 0 && (
               <span
                 className={`px-1 font-mono text-[10px] tabular-nums ${
@@ -133,6 +136,7 @@ function GridIcon() {
 
 /** Previous/next part controls shown below the active part. */
 export function PartPager({ parts, currentIndex, onSelect }: PartNavProps) {
+  const { t } = useLocale();
   const lastIndex = Math.max(0, parts.length - 1);
 
   return (
@@ -146,7 +150,7 @@ export function PartPager({ parts, currentIndex, onSelect }: PartNavProps) {
         disabled={currentIndex <= 0}
         onClick={() => onSelect(currentIndex - 1)}
       >
-        Previous part
+        {t.examChrome.previousPart}
       </SlideButton>
       <SlideButton
         type="button"
@@ -157,7 +161,7 @@ export function PartPager({ parts, currentIndex, onSelect }: PartNavProps) {
         disabled={currentIndex >= lastIndex}
         onClick={() => onSelect(currentIndex + 1)}
       >
-        Next part
+        {t.examChrome.nextPart}
       </SlideButton>
     </div>
   );

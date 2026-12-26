@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/shared/LocaleContext";
 import { focusRingClass } from "@/components/ui/styles";
 
 interface QuestionFlagButtonProps {
@@ -8,20 +9,23 @@ interface QuestionFlagButtonProps {
   questionLabel?: string;
 }
 
-/** Compact rectangular flag toggle placed beside a question number. */
 export default function QuestionFlagButton({
   flagged,
   onToggle,
-  questionLabel = "câu hỏi",
+  questionLabel = "question",
 }: QuestionFlagButtonProps) {
+  const { t } = useLocale();
+
   return (
     <button
       type="button"
       aria-pressed={flagged}
       aria-label={
-        flagged ? `Bỏ đánh dấu ${questionLabel}` : `Đánh dấu ${questionLabel}`
+        flagged
+          ? t.examChrome.flagRemove(questionLabel)
+          : t.examChrome.flagAdd(questionLabel)
       }
-      title={flagged ? "Bỏ đánh dấu (Flagged)" : "Đánh dấu câu phân vân"}
+      title={flagged ? t.examChrome.flagTitleRemove : t.examChrome.flagTitleAdd}
       onClick={onToggle}
       className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-none border transition-colors duration-150 ${focusRingClass} ${
         flagged

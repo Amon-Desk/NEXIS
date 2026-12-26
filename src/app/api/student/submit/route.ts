@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { gradeExam } from "@/lib/grading";
+import { resolveSkillScopeFromProvenance } from "@/lib/modular/skillScopes";
 import { buildRankedAnswerReview } from "@/lib/review";
 import {
   buildRankedReviewFromSnapshot,
@@ -187,6 +188,7 @@ interface ExistingRankedRow {
   submitted_at: string;
   blueprint_id: string | null;
   blueprint_version: number | null;
+  provenance?: unknown;
   answers_json: unknown;
   review_snapshot_json?: unknown;
   grading_status?: "finalized" | "pending_manual" | null;
@@ -228,7 +230,7 @@ async function handleRankedSubmission(
   const clientSubmissionId = `ranked-${token.generatedId}`;
   const existingRows = await supabaseRequest<ExistingRankedRow[]>({
     method: "GET",
-    path: `exam_results?select=id,score,total_questions,percentage,duration_seconds,submitted_at,blueprint_id,blueprint_version,answers_json,review_snapshot_json,grading_status,objective_score,objective_total,pending_manual_count&client_submission_id=eq.${encodeURIComponent(clientSubmissionId)}&limit=1`,
+    path: `exam_results?select=id,score,total_questions,percentage,duration_seconds,submitted_at,blueprint_id,blueprint_version,provenance,answers_json,review_snapshot_json,grading_status,objective_score,objective_total,pending_manual_count&client_submission_id=eq.${encodeURIComponent(clientSubmissionId)}&limit=1`,
   });
   const existing = existingRows?.[0];
   if (existing) {
@@ -258,10 +260,14 @@ async function handleRankedSubmission(
       }
     }
 
+    const existingSkillScope =
+      token.skillScope ?? resolveSkillScopeFromProvenance(existing.provenance);
+
     const verifiedResult: VerifiedRankedResult = {
       generatedId: token.generatedId,
       blueprintId: existing.blueprint_id ?? token.blueprintId,
       blueprintVersion: existing.blueprint_version ?? token.blueprintVersion,
+      skillScope: existingSkillScope,
       score,
       total,
       objectiveScore:
@@ -398,10 +404,14 @@ async function handleRankedSubmission(
   // (`exam_results.generated_exam_id` uses ON DELETE SET NULL; `exam_id` keeps the attempt ID.)
   await disposeGeneratedExamFromSupabase(record.generated_id);
 
+  const authoritativeSkillScope =
+    token.skillScope ?? resolveSkillScopeFromProvenance(record.provenance);
+
   const verifiedResult: VerifiedRankedResult = {
     generatedId: record.generated_id,
     blueprintId: record.blueprint_id,
     blueprintVersion: record.blueprint_version,
+    skillScope: authoritativeSkillScope,
     score: grade.score,
     total: Math.round(grade.total),
     objectiveScore: grade.objectiveScore,

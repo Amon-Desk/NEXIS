@@ -1,8 +1,29 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { isSkillScope } from "@/lib/modular/skillScopes";
 import type { SkillScope } from "@/lib/modular/types";
 import type { QuestionReview } from "@/lib/review";
+import {
+  buildSimulacrumScopeKey,
+  completeSimulacrumAttempt,
+  createSimulacrumAttemptId,
+  discardSimulacrumAttempt,
+  readActiveSimulacrumAttempt,
+  readCompletedSimulacrumSnapshot,
+  readUnfinishedAttemptForScope,
+  saveActiveSimulacrumAttempt,
+  type SimulacrumActiveAttempt,
+  type SimulacrumScope,
+} from "@/lib/simulacrumAttempt";
+import { clearDraft } from "@/lib/storage";
 import type { RankedAvailabilityResponse } from "@/lib/types/hub";
 import type {
   ExamData,
@@ -18,40 +39,88 @@ import RankedResultScreen, {
 import RankedStartScreen, {
   type RankedStartPayload,
 } from "./RankedStartScreen";
-import { useExamDraft } from "./useExamDraft";
 import { useSubmission } from "./useSubmission";
 
 type Phase = "start" | "active" | "submitted";
 
 interface RankedExamShellProps {
-  scope:
-    | { category: "certificate"; level: LevelId }
-    | { category: "school"; grade: number; semester: number };
+  scope: SimulacrumScope;
   skillScope?: SkillScope;
   availability: RankedAvailabilityResponse;
+  /** Explicit attempt ID from `?attempt=` (for F5 restore of active/completed attempt). */
+  initialAttemptId?: string | null;
+}
+
+function buildRankedUrl(
+  scope: SimulacrumScope,
+  skillScope: SkillScope,
+  attemptId?: string | null,
+): string {
+  const params = new URLSearchParams();
+  if (scope.category === "school") {
+    params.set("category", "school");
+    params.set("grade", String(scope.grade));
+    params.set("semester", String(scope.semester));
+  } else {
+    params.set("category", "certificate");
+    params.set("level", scope.level);
+    if (skillScope !== "full") {
+      params.set("skillScope", skillScope);
+    }
+  }
+  if (attemptId) {
+    params.set("attempt", attemptId);
+  }
+  return `/ranked?${params.toString()}`;
+}
+
+function legacyDraftKey(
+  scope: SimulacrumScope,
+  skillScope: SkillScope,
+): { level: LevelId; id: string } {
+  if (scope.category === "school") {
+    return {
+      level: "school",
+      id: `ranked-school-g${scope.grade}-s${scope.semester}`,
+    };
+  }
+  return {
+    level: scope.level,
+    id:
+      skillScope === "full"
+        ? `ranked-cert-${scope.level}`
+        : `ranked-cert-${scope.level}-${skillScope}`,
+  };
 }
 
 export default function RankedExamShell({
   scope,
   skillScope = "full",
   availability,
+  initialAttemptId = null,
 }: RankedExamShellProps) {
+  const router = useRouter();
   const effectiveSkillScope: SkillScope =
     scope.category === "school" ? "full" : skillScope;
-  const draftLevel: LevelId =
-    scope.category === "school" ? "school" : scope.level;
-  const draftKey =
-    scope.category === "school"
-      ? `ranked-school-g${scope.grade}-s${scope.semester}`
-      : effectiveSkillScope === "full"
-        ? `ranked-cert-${scope.level}`
-        : `ranked-cert-${scope.level}-${effectiveSkillScope}`;
+  const scopeKey = buildSimulacrumScopeKey(scope, effectiveSkillScope);
 
+  const shellRef = useRef<HTMLDivElement | null>(null);
+  const deadlineRef = useRef<number | null>(null);
+  const startedAtMsRef = useRef<number>(0);
+  const submittedRef = useRef(false);
+
+  const [restoring, setRestoring] = useState<boolean>(Boolean(initialAttemptId));
+  const [unfinishedAttempt, setUnfinishedAttempt] =
+    useState<SimulacrumActiveAttempt | null>(null);
+
+  const [attemptId, setAttemptId] = useState<string>("");
   const [phase, setPhase] = useState<Phase>("start");
   const [simulationMode, setSimulationMode] = useState<"anonymous" | "teacher">(
     "teacher",
   );
   const [activeExam, setActiveExam] = useState<ExamData | null>(null);
+  const [attemptSkillScope, setAttemptSkillScope] =
+    useState<SkillScope>(effectiveSkillScope);
   const [rankedSessionToken, setRankedSessionToken] = useState("");
   const [anonymousSimulationToken, setAnonymousSimulationToken] = useState("");
   const [studentName, setStudentName] = useState("");
@@ -69,20 +138,126 @@ export default function RankedExamShell({
   const [anonResult, setAnonResult] = useState<AnonymousSimulationResult | null>(
     null,
   );
+  // Snapshot overrides for restoring completed teacher submissions on F5
+  const [restoredTeacherResult, setRestoredTeacherResult] = useState<{
+    submitStatus: ReturnType<typeof useSubmission>["submitStatus"];
+    submitMessage: string | null;
+    verifiedResult: ReturnType<typeof useSubmission>["verifiedResult"];
+  } | null>(null);
 
-  const deadlineRef = useRef<number | null>(null);
-  const submittedRef = useRef(false);
-
-  const { savedDraft, discardDraft, saveCurrentDraft, clearSavedDraft } =
-    useExamDraft(draftLevel, draftKey, phase === "start");
   const { submitStatus, submitMessage, verifiedResult, send, retry, reset } =
     useSubmission();
 
   const partCount = activeExam?.parts.length ?? 0;
   const currentPart = activeExam?.parts[currentPartIndex];
 
+  // Pause any embedded audio when Next.js 16 `<Activity>` hides this route.
+  useLayoutEffect(() => {
+    const root = shellRef.current;
+    return () => {
+      root?.querySelectorAll("audio").forEach((el) => {
+        el.pause();
+      });
+    };
+  }, []);
+
+  // Deterministic mount-time initialization:
+  // - If `?attempt=<id>` is present: restore completed snapshot (F5 on result)
+  //   OR unfinished active attempt (F5 mid-exam). Never generate a new exam.
+  // - If absent (fresh HUB launch): start cleanly on lobby and only surface an
+  //   explicit Resume banner when an active non-expired attempt exists.
+  useEffect(() => {
+    let active = true;
+    const legacy = legacyDraftKey(scope, effectiveSkillScope);
+
+    const applyRestore = () => {
+      if (!active) return;
+
+      if (initialAttemptId) {
+        const completed = readCompletedSimulacrumSnapshot(initialAttemptId);
+        if (completed) {
+          submittedRef.current = true;
+          deadlineRef.current = null;
+          setAttemptId(completed.attemptId);
+          setAttemptSkillScope(completed.skillScope);
+          setSimulationMode(completed.simulationMode);
+          setActiveExam(completed.exam);
+          setStudentName(completed.studentName);
+          setClassName(completed.className);
+          setTeacherName(completed.teacherName);
+          setTarget(null);
+          setAnonResult(completed.anonymousResult);
+          setAnonLoading(false);
+          setAnonError(null);
+          if (completed.simulationMode === "teacher") {
+            setRestoredTeacherResult({
+              submitStatus: completed.submitStatus,
+              submitMessage: completed.submitMessage,
+              verifiedResult: completed.verifiedResult,
+            });
+          } else {
+            setRestoredTeacherResult(null);
+          }
+          setPhase("submitted");
+          setRestoring(false);
+          return;
+        }
+
+        const activeRecord = readActiveSimulacrumAttempt(initialAttemptId);
+        if (activeRecord) {
+          submittedRef.current = false;
+          deadlineRef.current = activeRecord.deadlineMs;
+          startedAtMsRef.current = activeRecord.startedAtMs;
+          setAttemptId(activeRecord.attemptId);
+          setAttemptSkillScope(activeRecord.skillScope);
+          setSimulationMode(activeRecord.simulationMode);
+          setActiveExam(activeRecord.exam);
+          setRankedSessionToken(activeRecord.rankedSessionToken);
+          setAnonymousSimulationToken(activeRecord.anonymousSimulationToken);
+          setStudentName(activeRecord.studentName);
+          setClassName(activeRecord.className);
+          setTeacherName(activeRecord.teacherName);
+          setTarget(activeRecord.target);
+          setAnswers(activeRecord.answers);
+          setRemainingSec(activeRecord.remainingSec);
+          setCurrentPartIndex(activeRecord.currentPartIndex);
+          setFlaggedQuestionIds(activeRecord.flaggedQuestionIds ?? []);
+          setPhase("active");
+          setRestoring(false);
+          return;
+        }
+
+        // Unknown/expired attempt param: return cleanly to fresh lobby URL.
+        setUnfinishedAttempt(readUnfinishedAttemptForScope(scopeKey));
+        setPhase("start");
+        setRestoring(false);
+        router.replace(buildRankedUrl(scope, effectiveSkillScope));
+        return;
+      }
+
+      // Clean up legacy drafts only if an old completed entry cannot be trusted,
+      // never restoring completed exams automatically.
+      setUnfinishedAttempt(readUnfinishedAttemptForScope(scopeKey));
+      setRestoring(false);
+      // Legacy draft key reference kept solely for discard cleanup.
+      void legacy;
+    };
+
+    const frame = window.requestAnimationFrame(applyRestore);
+    return () => {
+      active = false;
+      window.cancelAnimationFrame(frame);
+    };
+  }, [initialAttemptId, scopeKey, scope, effectiveSkillScope, router]);
+
   const finishAnonymous = useCallback(
-    async (token: string, currentAnswers: UserAnswersMap) => {
+    async (
+      currentAttemptId: string,
+      currentExam: ExamData,
+      currentScope: SkillScope,
+      token: string,
+      currentAnswers: UserAnswersMap,
+    ) => {
       setAnonLoading(true);
       setAnonError(null);
       try {
@@ -101,6 +276,7 @@ export default function RankedExamShell({
             generatedId: string;
             blueprintId: string;
             blueprintVersion: number;
+            skillScope?: SkillScope;
             score: number;
             total: number;
             percentage: number;
@@ -117,15 +293,53 @@ export default function RankedExamShell({
           );
           return;
         }
-        setAnonResult(json.result);
-        clearSavedDraft();
+
+        const resolvedSkillScope: SkillScope = isSkillScope(
+          json.result.skillScope,
+        )
+          ? json.result.skillScope
+          : currentScope;
+        const finalAnonResult: AnonymousSimulationResult = {
+          ...json.result,
+          skillScope: resolvedSkillScope,
+        };
+
+        setAnonResult(finalAnonResult);
+        setAttemptSkillScope(resolvedSkillScope);
+        setUnfinishedAttempt(null);
+
+        const legacy = legacyDraftKey(scope, effectiveSkillScope);
+        clearDraft(legacy.level, legacy.id);
+
+        if (currentAttemptId) {
+          completeSimulacrumAttempt({
+            status: "completed",
+            attemptId: currentAttemptId,
+            scope,
+            scopeKey,
+            skillScope: resolvedSkillScope,
+            simulationMode: "anonymous",
+            generatedId: finalAnonResult.generatedId,
+            blueprintId: finalAnonResult.blueprintId,
+            blueprintVersion: finalAnonResult.blueprintVersion,
+            exam: currentExam,
+            studentName: "",
+            className: "",
+            teacherName: "",
+            submitStatus: "idle",
+            submitMessage: null,
+            verifiedResult: null,
+            anonymousResult: finalAnonResult,
+            completedAtMs: Date.now(),
+          });
+        }
       } catch {
         setAnonError("Mất kết nối khi chấm bài thi mô phỏng. Vui lòng thử lại.");
       } finally {
         setAnonLoading(false);
       }
     },
-    [clearSavedDraft],
+    [scope, effectiveSkillScope, scopeKey],
   );
 
   const finishExam = useCallback(() => {
@@ -138,7 +352,13 @@ export default function RankedExamShell({
       submittedRef.current = true;
       deadlineRef.current = null;
       setPhase("submitted");
-      void finishAnonymous(anonymousSimulationToken, answers);
+      void finishAnonymous(
+        attemptId,
+        activeExam,
+        attemptSkillScope,
+        anonymousSimulationToken,
+        answers,
+      );
       return;
     }
 
@@ -172,6 +392,8 @@ export default function RankedExamShell({
     });
   }, [
     activeExam,
+    attemptId,
+    attemptSkillScope,
     simulationMode,
     anonymousSimulationToken,
     finishAnonymous,
@@ -183,18 +405,60 @@ export default function RankedExamShell({
     send,
   ]);
 
-  // Clear local draft only after backend confirms persistence (teacher mode).
+  // Persist immutable completed snapshot & clear active attempt once backend confirms teacher submission.
   useEffect(() => {
     if (
       simulationMode === "teacher" &&
+      activeExam &&
+      attemptId &&
       verifiedResult &&
       (submitStatus === "saved-with-sheets" ||
         submitStatus === "saved-no-sheets" ||
         submitStatus === "sheets-failed")
     ) {
-      clearSavedDraft();
+      const resolvedSkillScope: SkillScope = isSkillScope(
+        verifiedResult.skillScope,
+      )
+        ? verifiedResult.skillScope
+        : attemptSkillScope;
+      const legacy = legacyDraftKey(scope, effectiveSkillScope);
+      clearDraft(legacy.level, legacy.id);
+      completeSimulacrumAttempt({
+        status: "completed",
+        attemptId,
+        scope,
+        scopeKey,
+        skillScope: resolvedSkillScope,
+        simulationMode: "teacher",
+        generatedId: verifiedResult.generatedId,
+        blueprintId: verifiedResult.blueprintId,
+        blueprintVersion: verifiedResult.blueprintVersion,
+        exam: activeExam,
+        studentName,
+        className,
+        teacherName,
+        submitStatus,
+        submitMessage,
+        verifiedResult: { ...verifiedResult, skillScope: resolvedSkillScope },
+        anonymousResult: null,
+        completedAtMs: Date.now(),
+      });
     }
-  }, [simulationMode, verifiedResult, submitStatus, clearSavedDraft]);
+  }, [
+    simulationMode,
+    activeExam,
+    attemptId,
+    attemptSkillScope,
+    verifiedResult,
+    submitStatus,
+    submitMessage,
+    studentName,
+    className,
+    teacherName,
+    scope,
+    effectiveSkillScope,
+    scopeKey,
+  ]);
 
   const finishRef = useRef(finishExam);
   useEffect(() => {
@@ -215,40 +479,55 @@ export default function RankedExamShell({
     return () => window.clearInterval(timer);
   }, [phase]);
 
-  // Persist immutable exam snapshot + token + answers so refresh/resume never regenerates.
+  // Persist immutable exam snapshot + individual attemptId + answers for F5 resume.
   useEffect(() => {
-    if (phase !== "active" || !activeExam) return;
+    if (phase !== "active" || !activeExam || !attemptId) return;
     if (simulationMode === "teacher" && (!target || !rankedSessionToken)) {
       return;
     }
     if (simulationMode === "anonymous" && !anonymousSimulationToken) {
       return;
     }
+    const deadlineMs = deadlineRef.current ?? Date.now() + remainingSec * 1000;
 
-    saveCurrentDraft({
-      studentName,
-      className,
-      teacherName,
-      mode: simulationMode === "teacher" ? "official" : "mock",
-      target,
+    saveActiveSimulacrumAttempt({
+      status: "active",
+      attemptId,
+      scope,
+      scopeKey,
+      skillScope: attemptSkillScope,
+      simulationMode,
+      generatedId: activeExam.id,
+      blueprintId: availability.blueprint?.blueprintId ?? "",
+      blueprintVersion: availability.blueprint?.version ?? 1,
+      exam: activeExam,
       answers,
+      deadlineMs,
       remainingSec,
       currentPartIndex,
       flaggedQuestionIds,
-      compositionMode: "generated",
-      generatedExam: activeExam,
-      ...(simulationMode === "teacher"
-        ? { rankedSessionToken }
-        : { anonymousSimulationToken }),
+      studentName,
+      className,
+      teacherName,
+      target,
+      rankedSessionToken,
+      anonymousSimulationToken,
+      startedAtMs: startedAtMsRef.current || Date.now(),
+      updatedAtMs: Date.now(),
     });
   }, [
     phase,
+    attemptId,
+    scope,
+    scopeKey,
+    attemptSkillScope,
     simulationMode,
     activeExam,
+    availability.blueprint?.blueprintId,
+    availability.blueprint?.version,
     target,
     rankedSessionToken,
     anonymousSimulationToken,
-    saveCurrentDraft,
     studentName,
     className,
     teacherName,
@@ -265,12 +544,27 @@ export default function RankedExamShell({
       Math.max(0, payload.currentPartIndex),
       Math.max(0, payload.exam.parts.length - 1),
     );
+    const nextAttemptId =
+      payload.resumedAttemptId ?? createSimulacrumAttemptId();
+    const nextDeadlineMs =
+      payload.resumedDeadlineMs ?? now + safeRemaining * 1000;
+    const resolvedSkillScope: SkillScope = isSkillScope(
+      payload.exam.ui?.skillScope,
+    )
+      ? payload.exam.ui.skillScope
+      : effectiveSkillScope;
 
     submittedRef.current = false;
+    deadlineRef.current = nextDeadlineMs;
+    startedAtMsRef.current = now;
     reset();
+    setRestoredTeacherResult(null);
     setAnonResult(null);
     setAnonError(null);
     setAnonLoading(false);
+    setUnfinishedAttempt(null);
+    setAttemptId(nextAttemptId);
+    setAttemptSkillScope(resolvedSkillScope);
     setSimulationMode(payload.simulationMode);
     setActiveExam(payload.exam);
     setRankedSessionToken(payload.rankedSessionToken);
@@ -283,8 +577,46 @@ export default function RankedExamShell({
     setRemainingSec(safeRemaining);
     setCurrentPartIndex(safePart);
     setFlaggedQuestionIds(payload.flaggedQuestionIds);
-    deadlineRef.current = now + safeRemaining * 1000;
     setPhase("active");
+
+    saveActiveSimulacrumAttempt({
+      status: "active",
+      attemptId: nextAttemptId,
+      scope,
+      scopeKey,
+      skillScope: resolvedSkillScope,
+      simulationMode: payload.simulationMode,
+      generatedId: payload.exam.id,
+      blueprintId: availability.blueprint?.blueprintId ?? "",
+      blueprintVersion: availability.blueprint?.version ?? 1,
+      exam: payload.exam,
+      answers: payload.answers,
+      deadlineMs: nextDeadlineMs,
+      remainingSec: safeRemaining,
+      currentPartIndex: safePart,
+      flaggedQuestionIds: payload.flaggedQuestionIds,
+      studentName: payload.studentName,
+      className: payload.className,
+      teacherName: payload.teacherName,
+      target: payload.target,
+      rankedSessionToken: payload.rankedSessionToken,
+      anonymousSimulationToken: payload.anonymousSimulationToken,
+      startedAtMs: now,
+      updatedAtMs: now,
+    });
+
+    router.replace(buildRankedUrl(scope, effectiveSkillScope, nextAttemptId), {
+      scroll: false,
+    });
+  }
+
+  function handleDiscardDraft() {
+    if (unfinishedAttempt) {
+      discardSimulacrumAttempt(unfinishedAttempt.attemptId, scopeKey);
+    }
+    const legacy = legacyDraftKey(scope, effectiveSkillScope);
+    clearDraft(legacy.level, legacy.id);
+    setUnfinishedAttempt(null);
   }
 
   function updateAnswer(questionId: string, value: UserAnswer) {
@@ -305,8 +637,30 @@ export default function RankedExamShell({
     );
   }
 
+  const effectiveSubmitStatus =
+    restoredTeacherResult?.submitStatus ?? submitStatus;
+  const effectiveSubmitMessage =
+    restoredTeacherResult?.submitMessage ?? submitMessage;
+  const effectiveVerifiedResult =
+    restoredTeacherResult?.verifiedResult ?? verifiedResult;
+
+  if (restoring) {
+    return (
+      <div
+        ref={shellRef}
+        className="exam-shell flex min-h-screen flex-1 items-center justify-center px-4 py-10"
+        data-category={scope.category}
+      >
+        <p className="font-mono text-xs tracking-[0.14em] text-hub-muted uppercase">
+          Restoring session...
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div
+      ref={shellRef}
       className="exam-shell flex min-h-screen flex-1 flex-col"
       data-category={scope.category}
     >
@@ -315,27 +669,34 @@ export default function RankedExamShell({
           scope={scope}
           skillScope={effectiveSkillScope}
           availability={availability}
-          savedDraft={savedDraft}
+          unfinishedAttempt={unfinishedAttempt}
           onStart={handleStart}
-          onDiscardDraft={discardDraft}
+          onDiscardDraft={handleDiscardDraft}
         />
       ) : phase === "submitted" ? (
         <RankedResultScreen
           simulationMode={simulationMode}
-          skillScope={effectiveSkillScope}
+          skillScope={attemptSkillScope}
           exam={activeExam}
           studentName={studentName}
           className={className}
           teacherName={teacherName}
-          submitStatus={submitStatus}
-          submitMessage={submitMessage}
-          verifiedResult={verifiedResult}
+          submitStatus={effectiveSubmitStatus}
+          submitMessage={effectiveSubmitMessage}
+          verifiedResult={effectiveVerifiedResult}
           anonymousResult={anonResult}
           anonymousLoading={anonLoading}
           anonymousError={anonError}
           onRetrySubmit={
             simulationMode === "anonymous"
-              ? () => void finishAnonymous(anonymousSimulationToken, answers)
+              ? () =>
+                  void finishAnonymous(
+                    attemptId,
+                    activeExam,
+                    attemptSkillScope,
+                    anonymousSimulationToken,
+                    answers,
+                  )
               : retry
           }
         />
