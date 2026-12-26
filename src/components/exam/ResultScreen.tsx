@@ -244,18 +244,33 @@ export default function ResultScreen({
               const partCorrect = partItems.filter(
                 (item) => item.isCorrect,
               ).length;
-              const partImages =
+              const partLevelImages =
                 part.imagePaths && part.imagePaths.length > 0
                   ? part.imagePaths
                   : part.imagePath
                     ? [part.imagePath]
-                    : Array.from(
-                        new Set(
-                          part.questions
-                            .map((q) => q.imagePath)
-                            .filter((p): p is string => Boolean(p)),
-                        ),
-                      );
+                    : [];
+              const sharedQuestionImages =
+                partLevelImages.length > 0
+                  ? []
+                  : Array.from(
+                      part.questions.reduce((counts, q) => {
+                        if (q.imagePath) {
+                          counts.set(
+                            q.imagePath,
+                            (counts.get(q.imagePath) ?? 0) + 1,
+                          );
+                        }
+                        return counts;
+                      }, new Map<string, number>()),
+                    )
+                      .filter(([, count]) => count > 1)
+                      .map(([path]) => path);
+              const partImages =
+                partLevelImages.length > 0
+                  ? partLevelImages
+                  : sharedQuestionImages;
+              const partImageSet = new Set(partImages);
               return (
                 <div key={part.id} className="space-y-3">
                   <div className="flex items-center justify-between gap-3 border-b border-hub-border pb-2">
@@ -289,14 +304,25 @@ export default function ResultScreen({
                       </div>
                       <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
                         {partItems.map((item) => (
-                          <ReviewAnswerCard key={item.id} item={item} />
+                          <ReviewAnswerCard
+                            key={item.id}
+                            item={item}
+                            showImage={Boolean(
+                              item.imagePath &&
+                                !partImageSet.has(item.imagePath),
+                            )}
+                          />
                         ))}
                       </ul>
                     </div>
                   ) : (
                     <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                       {partItems.map((item) => (
-                        <ReviewAnswerCard key={item.id} item={item} />
+                        <ReviewAnswerCard
+                          key={item.id}
+                          item={item}
+                          showImage={Boolean(item.imagePath)}
+                        />
                       ))}
                     </ul>
                   )}

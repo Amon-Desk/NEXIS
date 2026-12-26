@@ -3,6 +3,7 @@ import { isPinAnswerMap } from "@/lib/imageScoring";
 import { buildColorReview, buildPinReview } from "@/lib/reviewImage";
 import type {
   ExamData,
+  ImageSize,
   MatchingQuestion,
   McqQuestion,
   Question,
@@ -21,6 +22,10 @@ export interface QuestionReview {
   userAnswer: string;
   /** The grading key rendered as readable text. */
   correctAnswer: string;
+  /** Per-question picture shown inline as a thumbnail when not a shared page. */
+  imagePath?: string;
+  imageSize?: ImageSize;
+  zoomable?: boolean;
 }
 
 const NOT_ANSWERED = "Chưa trả lời";
@@ -164,6 +169,9 @@ export function buildAnswerReview(
         isCorrect: isQuestionCorrect(question, answer),
         userAnswer: describeUserAnswer(question, answer),
         correctAnswer: describeCorrectAnswer(question),
+        imagePath: question.imagePath,
+        imageSize: question.imageSize,
+        zoomable: question.zoomable,
       });
     }
   }
