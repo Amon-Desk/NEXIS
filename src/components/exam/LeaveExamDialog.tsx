@@ -6,7 +6,6 @@ import {
   swissMonoClass,
   swissPanelClass,
 } from "@/components/ui/swissStyles";
-import { useOverlayBackHandler } from "./useExamNavigationGuard";
 
 interface LeaveExamDialogProps {
   onStay: () => void;
@@ -22,8 +21,6 @@ export default function LeaveExamDialog({
   onConfirmLeave,
 }: LeaveExamDialogProps) {
   const stayRef = useRef<HTMLButtonElement | null>(null);
-
-  useOverlayBackHandler(true, onStay);
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;

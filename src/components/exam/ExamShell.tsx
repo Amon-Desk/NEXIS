@@ -55,7 +55,7 @@ export default function ExamShell({ exam }: ExamShellProps) {
     useExamDraft(exam.level, exam.id, phase === "start");
   const { submitStatus, submitMessage, send, retry, reset } = useSubmission();
 
-  const { confirmLeave } = useExamLeaveGuard({
+  const { confirmLeave, cancelLeave } = useExamLeaveGuard({
     examActive: phase === "active",
     submissionInFlight: submitStatus === "sending",
     onAttemptLeave: () => setLeavePromptOpen(true),
@@ -380,7 +380,10 @@ export default function ExamShell({ exam }: ExamShellProps) {
           />
           {leavePromptOpen && (
             <LeaveExamDialog
-              onStay={() => setLeavePromptOpen(false)}
+              onStay={() => {
+                setLeavePromptOpen(false);
+                cancelLeave();
+              }}
               onConfirmLeave={() => {
                 setLeavePromptOpen(false);
                 confirmLeave();

@@ -157,7 +157,7 @@ export default function RankedExamShell({
   const { submitStatus, submitMessage, verifiedResult, send, retry, reset } =
     useSubmission();
 
-  const { confirmLeave } = useExamLeaveGuard({
+  const { confirmLeave, cancelLeave } = useExamLeaveGuard({
     examActive: phase === "active",
     submissionInFlight: submitStatus === "sending" || anonLoading,
     onAttemptLeave: () => setLeavePromptOpen(true),
@@ -800,7 +800,10 @@ export default function RankedExamShell({
           />
           {leavePromptOpen && (
             <LeaveExamDialog
-              onStay={() => setLeavePromptOpen(false)}
+              onStay={() => {
+                setLeavePromptOpen(false);
+                cancelLeave();
+              }}
               onConfirmLeave={() => {
                 setLeavePromptOpen(false);
                 confirmLeave();

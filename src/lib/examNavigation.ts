@@ -2,19 +2,25 @@
  * Pure, testable state controller for exam overlay back-stack and active-exam
  * leave protection.
  *
- * Guarantees:
- * 1. Browser/system Back closes the top-most active overlay (ImageZoomModal,
- *    SubmitCheckDialog, QuestionNavigator, LeaveExamDialog) before ever leaving
- *    the exam.
- * 2. When no overlay is open during an active exam, Back intercepts once and
- *    prompts the student with a leave confirmation instead of exiting silently.
- * 3. Uses a single sentinel history entry so repeated image viewing never
- *    pollutes browser history or causes rapid open/close race conditions.
- * 4. Preserves existing Next.js App Router `window.history.state` fields.
+ * Key browser invariants (Chromium History Manipulation Intervention + Next.js 16):
+ * 1. Never call `pushState` inside a `popstate` listener: Chrome ignores or
+ *    skips history entries pushed without user activation, and Next.js's own
+ *    `popstate` handler can overwrite state.
+ * 2. Push one exam-guard sentinel when entering the active exam, and push one
+ *    overlay entry when a user opens an overlay (user-activated gesture).
+ * 3. When Back closes an overlay, the browser lands cleanly on the underlying
+ *    overlay or exam sentinel with zero `pushState` calls needed.
+ * 4. When Back is pressed with no overlays open, the browser pops the exam
+ *    sentinel and opens LeaveExamDialog; clicking "Continue exam" (user gesture)
+ *    re-arms the sentinel, while clicking "Leave exam" performs a single Back.
+ * 5. Preserves existing Next.js App Router `window.history.state` fields and
+ *    uses native `History.prototype.pushState` / `replaceState` to avoid
+ *    Next.js router interception.
  */
 
 export const NEXIS_SENTINEL_KEY = "__nexisSentinel";
-export type SentinelKind = "exam" | "overlay";
+export const NEXIS_OVERLAY_KEY = "__nexisOverlay";
+export type SentinelKind = "exam";
 
 export interface OverlayEntry {
   id: string;
@@ -36,27 +42,29 @@ export interface NavigationControllerEnv {
   navigateFallback: () => void;
 }
 
-function readSentinel(state: unknown): SentinelKind | null {
-  if (typeof state !== "object" || state === null) return null;
-  const val = (state as Record<string, unknown>)[NEXIS_SENTINEL_KEY];
-  return val === "exam" || val === "overlay" ? val : null;
+function asStateObj(state: unknown): Record<string, unknown> {
+  return typeof state === "object" && state !== null
+    ? { ...(state as Record<string, unknown>) }
+    : {};
 }
 
-function withSentinel(
-  currentState: unknown,
-  kind: SentinelKind,
-): Record<string, unknown> {
-  const base =
-    typeof currentState === "object" && currentState !== null
-      ? (currentState as Record<string, unknown>)
-      : {};
-  return { ...base, [NEXIS_SENTINEL_KEY]: kind };
+function readSentinel(state: unknown): SentinelKind | null {
+  if (typeof state !== "object" || state === null) return null;
+  return (state as Record<string, unknown>)[NEXIS_SENTINEL_KEY] === "exam"
+    ? "exam"
+    : null;
+}
+
+function readOverlayId(state: unknown): string | null {
+  if (typeof state !== "object" || state === null) return null;
+  const val = (state as Record<string, unknown>)[NEXIS_OVERLAY_KEY];
+  return typeof val === "string" && val.length > 0 ? val : null;
 }
 
 export class ExamNavigationController {
   private overlays: OverlayEntry[] = [];
   private examGuardCallback: (() => void) | null = null;
-  private suppressNextPopstate = false;
+  private pendingProgrammaticBacks = 0;
   private leaving = false;
   private env: NavigationControllerEnv;
 
@@ -72,30 +80,25 @@ export class ExamNavigationController {
     return this.examGuardCallback !== null;
   }
 
-  private ensureSentinel(kind: SentinelKind): void {
-    const current = readSentinel(this.env.history.state);
-    if (current === kind) return;
-    if (current !== null) {
-      // Upgrade/downgrade sentinel in place without adding a second entry.
-      this.env.history.replaceState(
-        withSentinel(this.env.history.state, kind),
-        "",
-        this.env.getHref(),
-      );
-      return;
-    }
-    this.env.history.pushState(
-      withSentinel(this.env.history.state, kind),
-      "",
-      this.env.getHref(),
-    );
+  private pushExamSentinel(): void {
+    if (readSentinel(this.env.history.state) === "exam") return;
+    const next = asStateObj(this.env.history.state);
+    delete next[NEXIS_OVERLAY_KEY];
+    next[NEXIS_SENTINEL_KEY] = "exam";
+    this.env.history.pushState(next, "", this.env.getHref());
   }
 
-  /** Arms the active-exam Back guard (while `phase === "active"`). */
+  /** Arms (or re-arms after cancelling leave) the active-exam Back guard. */
   armExamGuard(onAttemptLeave: () => void): void {
     this.leaving = false;
     this.examGuardCallback = onAttemptLeave;
-    this.ensureSentinel("exam");
+    this.pushExamSentinel();
+  }
+
+  /** Re-arms the exam sentinel after the student clicks "Continue exam". */
+  rearmExamGuard(): void {
+    if (!this.examGuardCallback || this.leaving) return;
+    this.pushExamSentinel();
   }
 
   /** Disarms the active-exam Back guard (e.g. on submit or unmount). */
@@ -107,16 +110,30 @@ export class ExamNavigationController {
       this.overlays.length === 0 &&
       readSentinel(this.env.history.state) === "exam"
     ) {
-      this.suppressNextPopstate = true;
+      this.pendingProgrammaticBacks += 1;
       this.env.history.back();
     }
   }
 
-  /** Registers an active overlay (LIFO). */
+  /** Registers an active overlay (LIFO) with its own user-activated history entry. */
   pushOverlay(entry: OverlayEntry): void {
     this.overlays = this.overlays.filter((item) => item.id !== entry.id);
     this.overlays.push(entry);
-    this.ensureSentinel(this.examGuardCallback ? "exam" : "overlay");
+
+    const next = asStateObj(this.env.history.state);
+    delete next[NEXIS_SENTINEL_KEY];
+    next[NEXIS_OVERLAY_KEY] = entry.id;
+
+    // If a Close button just queued an async history.back() and the user
+    // immediately opened another overlay before popstate fired, absorb that
+    // pending back and replace in place instead of racing pushState + back.
+    if (this.pendingProgrammaticBacks > 0) {
+      this.pendingProgrammaticBacks -= 1;
+      this.env.history.replaceState(next, "", this.env.getHref());
+      return;
+    }
+
+    this.env.history.pushState(next, "", this.env.getHref());
   }
 
   /** Unregisters an overlay closed via UI (Close button, Escape, backdrop). */
@@ -125,23 +142,16 @@ export class ExamNavigationController {
     if (!existed) return;
     this.overlays = this.overlays.filter((item) => item.id !== id);
 
-    // If no exam guard and no remaining overlays, clean up the standalone
-    // overlay sentinel so the next Back navigates away immediately.
-    if (
-      !this.examGuardCallback &&
-      this.overlays.length === 0 &&
-      !this.leaving &&
-      readSentinel(this.env.history.state) === "overlay"
-    ) {
-      this.suppressNextPopstate = true;
+    if (!this.leaving && readOverlayId(this.env.history.state) === id) {
+      this.pendingProgrammaticBacks += 1;
       this.env.history.back();
     }
   }
 
-  /** Handles `window.addEventListener("popstate", ...)`. */
+  /** Handles `window.addEventListener("popstate", ...)`. Never calls pushState. */
   handlePopState(): "suppressed" | "closed_overlay" | "prompt_leave" | "passthrough" {
-    if (this.suppressNextPopstate) {
-      this.suppressNextPopstate = false;
+    if (this.pendingProgrammaticBacks > 0) {
+      this.pendingProgrammaticBacks -= 1;
       return "suppressed";
     }
     if (this.leaving) {
@@ -150,18 +160,11 @@ export class ExamNavigationController {
 
     if (this.overlays.length > 0) {
       const top = this.overlays.pop()!;
-      // Re-arm sentinel if exam guard is active or another overlay remains.
-      if (this.examGuardCallback || this.overlays.length > 0) {
-        this.ensureSentinel(this.examGuardCallback ? "exam" : "overlay");
-      }
       top.onClose();
       return "closed_overlay";
     }
 
     if (this.examGuardCallback) {
-      // Re-arm sentinel so pressing Back again cancels LeaveExamDialog rather
-      // than silently exiting, then notify the exam shell to confirm leaving.
-      this.ensureSentinel("exam");
       this.examGuardCallback();
       return "prompt_leave";
     }
@@ -169,9 +172,9 @@ export class ExamNavigationController {
     return "passthrough";
   }
 
-  /** Executes a user-confirmed exam exit without getting stuck on the sentinel. */
+  /** Executes a user-confirmed exam exit without getting stuck on any sentinel. */
   confirmLeave(fallbackOverride?: () => void): void {
-    const hadSentinel = readSentinel(this.env.history.state) !== null;
+    const hadSentinel = readSentinel(this.env.history.state) === "exam";
     this.leaving = true;
     this.overlays = [];
     this.examGuardCallback = null;
@@ -194,8 +197,31 @@ let popstateBound = false;
 export function getBrowserExamNavigationController(): ExamNavigationController | null {
   if (typeof window === "undefined") return null;
   if (!browserSingleton) {
+    // Use native History.prototype methods so Next.js 16's patched pushState
+    // cannot strip our sentinel/overlay markers or trigger unwanted transitions.
+    const nativeHistory: HistoryLike = {
+      get state() {
+        return window.history.state;
+      },
+      get length() {
+        return window.history.length;
+      },
+      pushState(data, unused, url) {
+        History.prototype.pushState.call(window.history, data, unused, url);
+      },
+      replaceState(data, unused, url) {
+        History.prototype.replaceState.call(window.history, data, unused, url);
+      },
+      back() {
+        window.history.back();
+      },
+      go(delta) {
+        window.history.go(delta);
+      },
+    };
+
     browserSingleton = new ExamNavigationController({
-      history: window.history,
+      history: nativeHistory,
       getHref: () => window.location.href,
       navigateFallback: () => {
         window.history.back();

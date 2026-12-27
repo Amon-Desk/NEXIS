@@ -54,7 +54,7 @@ export function useExamLeaveGuard(options: {
   examActive: boolean;
   submissionInFlight?: boolean;
   onAttemptLeave: () => void;
-}): { confirmLeave: () => void } {
+}): { confirmLeave: () => void; cancelLeave: () => void } {
   const { examActive, submissionInFlight = false, onAttemptLeave } = options;
   const router = useRouter();
   const onAttemptLeaveRef = useRef(onAttemptLeave);
@@ -80,14 +80,9 @@ export function useExamLeaveGuard(options: {
     const controller = getBrowserExamNavigationController();
     if (!controller) return;
 
-    // Defer one frame so any initial `router.replace` (e.g. Simulacrum `?attempt=`)
-    // completes before we attach the sentinel to the current URL.
-    const frame = window.requestAnimationFrame(() => {
-      controller.armExamGuard(() => onAttemptLeaveRef.current());
-    });
+    controller.armExamGuard(() => onAttemptLeaveRef.current());
 
     return () => {
-      window.cancelAnimationFrame(frame);
       controller.disarmExamGuard({ cleanSentinel: false });
     };
   }, [examActive]);
@@ -98,7 +93,11 @@ export function useExamLeaveGuard(options: {
     });
   }, [router]);
 
-  return { confirmLeave };
+  const cancelLeave = useCallback(() => {
+    getBrowserExamNavigationController()?.rearmExamGuard();
+  }, []);
+
+  return { confirmLeave, cancelLeave };
 }
 
 function subscribeOnline(onChange: () => void): () => void {
