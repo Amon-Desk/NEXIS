@@ -2,7 +2,12 @@ import {
   getWeeklyLeaderboardCycle,
   isTimestampInWeeklyCycle,
 } from "@/lib/leaderboardCycle";
-import { resolveSkillScopeFromProvenance } from "@/lib/modular/skillScopes";
+import {
+  getSupportedSkillScopesForBlueprint,
+  isSkillScope,
+  resolveSkillScopeFromProvenance,
+} from "@/lib/modular/skillScopes";
+import type { SkillScope } from "@/lib/modular/types";
 import { resolveBlueprintForScope } from "@/lib/server/modularRuntime";
 import { supabaseRequest } from "@/lib/server/supabase";
 import type { LeaderboardEntry, LeaderboardRange } from "@/lib/types/hub";
@@ -194,22 +199,31 @@ export function rankLeaderboardCandidates(
 }
 
 /**
- * Ensures the leaderboard preserves skill-scope separation while admitting
- * BOTH default-weight and teacher-defined-weight Full Exam SIMULACRUM runs:
+ * Ensures the leaderboard preserves strict skill-scope separation while
+ * admitting BOTH default-weight (Standard) and teacher-defined-weight
+ * SIMULACRUM runs within the requested skill scope:
+ * - Attempts only qualify for the leaderboard matching their persisted
+ *   `provenance.skillScope` (defaulting to `"full"` for legacy rows).
  * - Skill-specific runs (e.g. Listening-only, Reading & Writing-only) are
- *   strictly excluded from the Full Exam leaderboard.
+ *   never mixed into the Full Exam leaderboard, and vice versa.
  * - Both default weights (`generationPolicy: "default"`, legacy runs without
  *   `dropProfile`) and teacher-defined weights (`generationPolicy: "teacher_controlled"`,
  *   including subset allowlists and PRIORITY 3x weights) produce leaderboard-eligible
- *   results as long as they are Full Exam runs.
+ *   results within their matching category and skill scope.
  */
 export function isLeaderboardCompatibleConfig(
   provenance: unknown,
-  _eligibleSourceKeys?: ReadonlySet<string>,
+  expectedSkillScopeOrLegacy?: SkillScope | ReadonlySet<string>,
 ): boolean {
-  void _eligibleSourceKeys;
-  // Never mix skill-specific Runs (e.g. Listening-only) into the Full Test leaderboard.
-  if (resolveSkillScopeFromProvenance(provenance) !== "full") {
+  const expectedSkillScope: SkillScope = isSkillScope(
+    expectedSkillScopeOrLegacy,
+  )
+    ? expectedSkillScopeOrLegacy
+    : "full";
+
+  // Strictly isolate each skill scope so Full Exam, Listening, Reading & Writing,
+  // Reading, and Writing leaderboards never mix incompatible attempt formats.
+  if (resolveSkillScopeFromProvenance(provenance) !== expectedSkillScope) {
     return false;
   }
 
@@ -218,7 +232,8 @@ export function isLeaderboardCompatibleConfig(
 
 /**
  * Pure row-to-leaderboard projection used by `fetchLeaderboard` and regression tests.
- * - Enforces server-graded, finalized, Full Exam eligibility with zero waiting period.
+ * - Enforces server-graded, finalized, matching skill-scope eligibility with zero waiting period.
+ * - Admits both Standard (default-weight) and Teacher-controlled (weighted) SIMULACRUM runs.
  * - For `range === "week"`, scopes strictly to the active 7-day cycle `[startsAt, endsAt)`.
  *   Previous cycle results remain archived in `exam_results` (visible in `range === "all"`).
  * - Deduplicates by `ranked_student_key` so repeated attempts count only each student's best score.
@@ -227,11 +242,13 @@ export function buildLeaderboardEntries(
   rows: readonly RankedLeaderboardRow[],
   options: {
     range?: LeaderboardRange;
+    skillScope?: SkillScope;
     now?: number;
     limit?: number;
   } = {},
 ): LeaderboardEntry[] {
   const range = options.range ?? "week";
+  const skillScope = options.skillScope ?? "full";
   const now = options.now ?? Date.now();
   const limit = options.limit ?? LEADERBOARD_SIZE;
   const cycle = range === "week" ? getWeeklyLeaderboardCycle(now) : null;
@@ -253,7 +270,9 @@ export function buildLeaderboardEntries(
       ) {
         return false;
       }
-      if (!isLeaderboardCompatibleConfig(row.provenance)) return false;
+      if (!isLeaderboardCompatibleConfig(row.provenance, skillScope)) {
+        return false;
+      }
       if (cycle && (!row.submitted_at || !isTimestampInWeeklyCycle(row.submitted_at, cycle))) {
         return false;
       }
@@ -267,7 +286,7 @@ export function buildLeaderboardEntries(
 
 /**
  * Top `LEADERBOARD_SIZE` best-per-student Ranked Test results for the active
- * Hub scope (compatible Blueprint + version + Full Exam skill scope) and
+ * Hub scope (compatible Blueprint + version + matching skill scope) and
  * ranking window.
  *
  * - `range === "week"` scopes to the active fixed 7-day weekly cycle `[startsAt, endsAt)`.
@@ -279,6 +298,7 @@ export async function fetchLeaderboard(
   filter: LeaderboardFilter,
   range: LeaderboardRange,
   now: number = Date.now(),
+  skillScope: SkillScope = "full",
 ): Promise<LeaderboardEntry[]> {
   const blueprint = await resolveBlueprintForScope(
     filter.category === "school"
@@ -296,6 +316,15 @@ export async function fetchLeaderboard(
     return [];
   }
 
+  // School examinations are strictly Full Exam only; Certificate scopes must
+  // match a skill scope supported by the active Blueprint.
+  const effectiveSkillScope: SkillScope =
+    filter.category === "school" ? "full" : skillScope;
+  const supportedScopes = getSupportedSkillScopesForBlueprint(blueprint);
+  if (!supportedScopes.includes(effectiveSkillScope)) {
+    return [];
+  }
+
   const query = [
     `select=${LEADERBOARD_COLUMNS}`,
     "is_ranked=eq.true",
@@ -309,6 +338,15 @@ export async function fetchLeaderboard(
     `limit=${FETCH_LIMIT}`,
   ];
 
+  // For non-full skill scopes, push the JSONB provenance filter down to PostgREST
+  // so high-volume Full Exam rows never crowd out skill-scoped results.
+  // (Legacy Full Exam rows may omit `provenance.skillScope`, so "full" filters in JS.)
+  if (effectiveSkillScope !== "full") {
+    query.push(
+      `provenance->>skillScope=eq.${encodeURIComponent(effectiveSkillScope)}`,
+    );
+  }
+
   if (range === "week") {
     const cycle = getWeeklyLeaderboardCycle(now);
     query.push(`submitted_at=gte.${encodeURIComponent(cycle.startsAt)}`);
@@ -320,5 +358,9 @@ export async function fetchLeaderboard(
     path: `exam_results?${query.join("&")}`,
   });
 
-  return buildLeaderboardEntries(rows ?? [], { range, now });
+  return buildLeaderboardEntries(rows ?? [], {
+    range,
+    skillScope: effectiveSkillScope,
+    now,
+  });
 }

@@ -81,6 +81,8 @@ export interface LeaderboardCycleMeta {
 /** Response of `GET /api/hub/leaderboard`. */
 export interface LeaderboardResponse {
   entries: LeaderboardEntry[];
+  /** Skill scope reflected by this leaderboard response (always `"full"` for School). */
+  skillScope?: SkillScope;
   /** Active 7-day weekly cycle boundaries (defines the ranking period, not a waiting period). */
   cycle?: LeaderboardCycleMeta;
   /** User-facing Vietnamese message when the scores could not be read. */

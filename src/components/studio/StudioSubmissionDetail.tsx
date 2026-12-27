@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BookPagePane } from "@/components/exam/BookMedia";
+import { notifyLeaderboardUpdated } from "@/components/hub/useLeaderboard";
 import SlideButton from "@/components/ui/SlideButton";
 import {
   swissFocusRing,
@@ -256,6 +257,9 @@ export default function StudioSubmissionDetail({
         review: updatedReview,
       });
       onRowUpdated?.(updatedRow);
+      if (json.finalized) {
+        notifyLeaderboardUpdated();
+      }
       setGradingQuestionId(null);
 
       if (json.finalized) {

@@ -127,10 +127,10 @@ export const enDictionary: HubDictionary = {
     rangeAria: "Leaderboard time range",
     thisWeek: "This Week",
     allTime: "All Time",
-    subhead: (scopeLabel) => `SIMULACRUM · Teacher · Top 10 · ${scopeLabel}`,
+    subhead: (scopeLabel) => `SIMULACRUM · Top 10 · ${scopeLabel}`,
     weeklyResetIn: (countdown) => `Weekly cycle resets in ${countdown}`,
     immediateEligibilityNote:
-      "Graded Full Exam attempts rank immediately — only your best score in the active cycle counts.",
+      "Graded Standard & Teacher SIMULACRUM attempts rank immediately — only your best score in the active cycle counts.",
     allTimeArchiveNote:
       "Includes archived results from all weekly cycles. Only each student's best eligible score counts.",
     loadError: "Could not load leaderboard. Please try again.",
@@ -138,7 +138,7 @@ export const enDictionary: HubDictionary = {
     emptyWeek: "No graded SIMULACRUM attempts in this weekly cycle yet.",
     emptyAll: "No graded SIMULACRUM attempts recorded yet.",
     emptyHint:
-      "Complete a Full Exam with a teacher code to appear on the leaderboard immediately. Retake anytime to improve your best score.",
+      "Complete a Standard or Teacher SIMULACRUM exam in this category to appear on the leaderboard once graded. Retake anytime to improve your best score.",
   },
   examChrome: {
     answeredLabel: "Answered",

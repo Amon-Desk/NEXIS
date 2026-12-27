@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import type { SkillScope } from "@/lib/modular/types";
 import type {
   LeaderboardCycleMeta,
   LeaderboardEntry,
@@ -55,15 +56,16 @@ interface BoardResult {
   failed: boolean;
 }
 
-function targetKey(target: LeaderboardTarget): string {
+function targetKey(target: LeaderboardTarget, skillScope: SkillScope): string {
   return target.category === "school"
-    ? `school:${target.grade}:${target.semester}`
-    : `certificate:${target.level}`;
+    ? `school:${target.grade}:${target.semester}:full`
+    : `certificate:${target.level}:${skillScope}`;
 }
 
 function targetParams(
   target: LeaderboardTarget,
   range: LeaderboardRange,
+  skillScope: SkillScope,
 ): URLSearchParams {
   if (target.category === "school") {
     return new URLSearchParams({
@@ -73,24 +75,31 @@ function targetParams(
       range,
     });
   }
-  return new URLSearchParams({
+  const params = new URLSearchParams({
     category: "certificate",
     level: target.level,
     range,
   });
+  if (skillScope !== "full") {
+    params.set("skillScope", skillScope);
+  }
+  return params;
 }
 
 /**
- * Reads the Hub leaderboard for one category scope (certificate level or
- * school grade + semester) and time window.
+ * Reads the Hub leaderboard for one category scope (certificate level + skill
+ * scope, or school grade + semester) and time window.
  */
 export function useLeaderboard(
   target: LeaderboardTarget,
   range: LeaderboardRange,
+  skillScope: SkillScope = "full",
 ): LeaderboardState {
   const [reloadToken, setReloadToken] = useState(0);
   const [result, setResult] = useState<BoardResult | null>(null);
-  const scope = targetKey(target);
+  const effectiveSkillScope: SkillScope =
+    target.category === "school" ? "full" : skillScope;
+  const scope = targetKey(target, effectiveSkillScope);
   const requestKey = `${scope}:${range}:${reloadToken}`;
 
   useEffect(() => {
@@ -98,7 +107,7 @@ export function useLeaderboard(
 
     async function load(key: string) {
       try {
-        const params = targetParams(target, range);
+        const params = targetParams(target, range, effectiveSkillScope);
         const response = await fetch(
           `/api/hub/leaderboard?${params.toString()}`,
           { signal: controller.signal, cache: "no-store" },

@@ -21,6 +21,7 @@ import {
 } from "@/lib/category";
 import { CATALOG_PAGE_SIZE, paginateCatalog } from "@/lib/catalogPagination";
 import { localBestKey } from "@/lib/hubLocal";
+import type { SkillScope } from "@/lib/modular/types";
 import type { CatalogItem, CertificateLevelId } from "@/types/exam";
 import CatalogPagination from "./CatalogPagination";
 import ExamCard from "./ExamCard";
@@ -201,6 +202,26 @@ export default function HubView({
         : { category: "certificate", level: certificateLevel },
     [category, grade, semester, certificateLevel],
   );
+
+  const simulacrumTargetKey =
+    leaderboardTarget.category === "school"
+      ? `school:${leaderboardTarget.grade}:${leaderboardTarget.semester}`
+      : `certificate:${leaderboardTarget.level}`;
+
+  const [skillChoice, setSkillChoice] = useState<{
+    targetKey: string;
+    scope: SkillScope;
+  }>({ targetKey: simulacrumTargetKey, scope: "full" });
+
+  const selectedSkillScope: SkillScope =
+    leaderboardTarget.category === "certificate" &&
+    skillChoice.targetKey === simulacrumTargetKey
+      ? skillChoice.scope
+      : "full";
+
+  function handleSkillScopeChange(nextScope: SkillScope) {
+    setSkillChoice({ targetKey: simulacrumTargetKey, scope: nextScope });
+  }
 
   const featureItems: readonly { id: HubFeatureTab; label: string }[] = [
     { id: "catalog", label: t.features.catalog },
@@ -536,10 +557,14 @@ export default function HubView({
               <RankedTestPanel
                 target={leaderboardTarget}
                 scopeLabel={scopeLabel}
+                skillScope={selectedSkillScope}
+                onSkillScopeChange={handleSkillScopeChange}
               />
               <LeaderboardPanel
                 target={leaderboardTarget}
                 scopeLabel={scopeLabel}
+                skillScope={selectedSkillScope}
+                onSkillScopeChange={handleSkillScopeChange}
               />
             </div>
           )}

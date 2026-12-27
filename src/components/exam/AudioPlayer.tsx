@@ -42,27 +42,24 @@ export default function AudioPlayer({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const playInFlightRef = useRef(false);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const [loadError, setLoadError] = useState(false);
-  const [stalled, setStalled] = useState(false);
+  const [errorSrc, setErrorSrc] = useState<string | null>(null);
+  const [stalledSrc, setStalledSrc] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [currentSec, setCurrentSec] = useState(0);
   const [durationSec, setDurationSec] = useState(0);
   const [playbackRate, setPlaybackRate] = useState<PlaybackRate>(1);
 
   // Keep the last resolved source across parts without audio so returning to
-  // a shared-track listening part does not reset state; update in an effect
-  // rather than mutating state during render.
+  // a shared-track listening part does not reset state.
   const targetSrc =
     failedSrc && failedSrc === resolvedSrc ? fallbackSrc : resolvedSrc;
-  const [activeSrc, setActiveSrc] = useState<string | undefined>(targetSrc);
-
-  useEffect(() => {
-    if (targetSrc && targetSrc !== activeSrc) {
-      setActiveSrc(targetSrc);
-      setLoadError(false);
-      setStalled(false);
-    }
-  }, [targetSrc, activeSrc]);
+  const [lastSrc, setLastSrc] = useState<string | undefined>(targetSrc);
+  if (targetSrc && targetSrc !== lastSrc) {
+    setLastSrc(targetSrc);
+  }
+  const activeSrc = targetSrc ?? lastSrc;
+  const loadError = Boolean(activeSrc && errorSrc === activeSrc);
+  const stalled = Boolean(activeSrc && stalledSrc === activeSrc);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -90,7 +87,7 @@ export default function AudioPlayer({
     const audio = audioRef.current;
     if (!audio || playInFlightRef.current) return;
     playInFlightRef.current = true;
-    setLoadError(false);
+    setErrorSrc(null);
     // Autoplay policies or rapid play/pause toggles can reject play() with AbortError.
     void audio
       .play()
@@ -103,8 +100,8 @@ export default function AudioPlayer({
   function retryLoad() {
     const audio = audioRef.current;
     if (!audio) return;
-    setLoadError(false);
-    setStalled(false);
+    setErrorSrc(null);
+    setStalledSrc(null);
     audio.load();
     startPlayback();
   }
@@ -159,8 +156,8 @@ export default function AudioPlayer({
           setPlaying(false);
           setCurrentSec(0);
           setDurationSec(0);
-          setLoadError(false);
-          setStalled(false);
+          setErrorSrc(null);
+          setStalledSrc(null);
         }}
         onError={() => {
           if (
@@ -173,14 +170,14 @@ export default function AudioPlayer({
             return;
           }
           setPlaying(false);
-          setStalled(false);
-          setLoadError(true);
+          setStalledSrc(null);
+          setErrorSrc(activeSrc ?? null);
         }}
-        onWaiting={() => setStalled(true)}
-        onStalled={() => setStalled(true)}
+        onWaiting={() => setStalledSrc(activeSrc ?? null)}
+        onStalled={() => setStalledSrc(activeSrc ?? null)}
         onCanPlay={() => {
-          setStalled(false);
-          setLoadError(false);
+          setStalledSrc(null);
+          setErrorSrc(null);
         }}
         onDurationChange={(event) => {
           event.currentTarget.playbackRate = playbackRate;
@@ -195,7 +192,7 @@ export default function AudioPlayer({
         onPlay={(event) => {
           event.currentTarget.playbackRate = playbackRate;
           setPlaying(true);
-          setStalled(false);
+          setStalledSrc(null);
         }}
         onPause={() => setPlaying(false)}
       />

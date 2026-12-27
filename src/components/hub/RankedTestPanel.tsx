@@ -25,6 +25,8 @@ import {
 interface RankedTestPanelProps {
   target: LeaderboardTarget;
   scopeLabel: string;
+  skillScope?: SkillScope;
+  onSkillScopeChange?: (scope: SkillScope) => void;
 }
 
 const CORNER_MARKS = [
@@ -65,6 +67,8 @@ function ShuffleIcon() {
 export default function RankedTestPanel({
   target,
   scopeLabel,
+  skillScope,
+  onSkillScopeChange,
 }: RankedTestPanelProps) {
   const router = useRouter();
   const { t } = useLocale();
@@ -78,9 +82,21 @@ export default function RankedTestPanel({
   }>({ targetKey, scope: "full" });
 
   const selectedSkillScope: SkillScope =
-    target.category === "certificate" && skillChoice.targetKey === targetKey
-      ? skillChoice.scope
-      : "full";
+    target.category === "school"
+      ? "full"
+      : skillScope !== undefined
+        ? skillScope
+        : skillChoice.targetKey === targetKey
+          ? skillChoice.scope
+          : "full";
+
+  function handleSelectSkillScope(nextScope: SkillScope) {
+    if (onSkillScopeChange) {
+      onSkillScopeChange(nextScope);
+      return;
+    }
+    setSkillChoice({ targetKey, scope: nextScope });
+  }
 
   const { status, data, retry } = useRankedAvailability(
     target,
@@ -203,9 +219,7 @@ export default function RankedTestPanel({
                   key={option.id}
                   type="button"
                   aria-pressed={active}
-                  onClick={() =>
-                    setSkillChoice({ targetKey, scope: option.id })
-                  }
+                  onClick={() => handleSelectSkillScope(option.id)}
                   className={`min-h-[30px] flex-1 px-2 font-mono text-[10px] tracking-[0.06em] whitespace-nowrap uppercase transition-colors ${swissInsetFocusRing} ${
                     idx > 0 ? "border-l border-hub-border" : ""
                   } ${

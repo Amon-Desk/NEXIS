@@ -4,6 +4,8 @@ import {
   parseSchoolSemester,
 } from "@/lib/category";
 import { getWeeklyLeaderboardCycle } from "@/lib/leaderboardCycle";
+import { parseSkillScope } from "@/lib/modular/skillScopes";
+import type { SkillScope } from "@/lib/modular/types";
 import {
   fetchLeaderboard,
   type LeaderboardFilter,
@@ -62,13 +64,19 @@ export async function GET(request: Request) {
   try {
     const now = Date.now();
     const cycle = getWeeklyLeaderboardCycle(now);
+    const skillScope: SkillScope =
+      filter.category === "school"
+        ? "full"
+        : parseSkillScope(params.get("skillScope"));
     const entries = await fetchLeaderboard(
       filter,
       parseRange(params.get("range")),
       now,
+      skillScope,
     );
     const body: LeaderboardResponse = {
       entries,
+      skillScope,
       cycle: {
         cycleId: cycle.cycleId,
         startsAt: cycle.startsAt,

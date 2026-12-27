@@ -451,13 +451,11 @@ export default function RankedResultScreen({
                         ? t.examChrome.rankedResultSavedSheetsFailed
                         : t.examChrome.rankedResultSavedStudio}
                 </p>
-                {attemptSkillScope === "full" && (
-                  <p className="opacity-90">
-                    {hasPendingManual
-                      ? t.examChrome.rankedResultLeaderboardPending
-                      : t.examChrome.rankedResultLeaderboardImmediate}
-                  </p>
-                )}
+                <p className="opacity-90">
+                  {hasPendingManual
+                    ? t.examChrome.rankedResultLeaderboardPending
+                    : t.examChrome.rankedResultLeaderboardImmediate}
+                </p>
               </div>
 
               <p className="font-mono text-[11px] text-hub-muted">

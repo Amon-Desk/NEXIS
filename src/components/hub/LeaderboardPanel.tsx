@@ -4,12 +4,19 @@ import { useEffect, useState } from "react";
 import { useLocale } from "@/components/shared/LocaleContext";
 import SlideButton from "@/components/ui/SlideButton";
 import SlidingTabs from "@/components/ui/SlidingTabs";
+import {
+  swissActiveControlClass,
+  swissInsetFocusRing,
+  swissSegmentedTrackClass,
+} from "@/components/ui/swissStyles";
 import { examCode, formatClock, pad2 } from "@/lib/hubFormat";
 import { formatLocaleShortDay } from "@/lib/i18n";
 import {
   formatCycleCountdown,
   getWeeklyLeaderboardCycle,
 } from "@/lib/leaderboardCycle";
+import { CERTIFICATE_SKILL_SCOPES } from "@/lib/modular/skillScopes";
+import type { SkillScope } from "@/lib/modular/types";
 import type { LeaderboardEntry, LeaderboardRange } from "@/lib/types/hub";
 import { hubMonoClass, hubPanelClass } from "./hubStyles";
 import { useLeaderboard, type LeaderboardTarget } from "./useLeaderboard";
@@ -19,6 +26,8 @@ const SKELETON_ROWS = 5;
 interface LeaderboardPanelProps {
   target: LeaderboardTarget;
   scopeLabel: string;
+  skillScope?: SkillScope;
+  onSkillScopeChange?: (scope: SkillScope) => void;
 }
 
 /** Rank marker: solid accent square for first place, 1px outline otherwise. */
@@ -95,14 +104,57 @@ function SkeletonRows() {
   );
 }
 
-/** Live top-10 scores of the active category scope, read from `exam_results`. */
+/** Live top-10 scores of the active category + skill scope, read from `exam_results`. */
 export default function LeaderboardPanel({
   target,
   scopeLabel,
+  skillScope,
+  onSkillScopeChange,
 }: LeaderboardPanelProps) {
   const { locale, t } = useLocale();
   const [range, setRange] = useState<LeaderboardRange>("week");
-  const { status, entries, cycle, reload } = useLeaderboard(target, range);
+  const targetKey =
+    target.category === "school"
+      ? `school:${target.grade}:${target.semester}`
+      : `certificate:${target.level}`;
+  const [localSkillChoice, setLocalSkillChoice] = useState<{
+    targetKey: string;
+    scope: SkillScope;
+  }>({ targetKey, scope: "full" });
+
+  const supportedSkillScopes: readonly SkillScope[] =
+    target.category === "certificate"
+      ? (CERTIFICATE_SKILL_SCOPES[target.level] ?? ["full"])
+      : ["full"];
+
+  const rawSelectedSkillScope: SkillScope =
+    target.category === "school"
+      ? "full"
+      : skillScope !== undefined
+        ? skillScope
+        : localSkillChoice.targetKey === targetKey
+          ? localSkillChoice.scope
+          : "full";
+
+  const activeSkillScope: SkillScope = supportedSkillScopes.includes(
+    rawSelectedSkillScope,
+  )
+    ? rawSelectedSkillScope
+    : "full";
+
+  function handleSkillScopeSelect(nextScope: SkillScope) {
+    if (onSkillScopeChange) {
+      onSkillScopeChange(nextScope);
+      return;
+    }
+    setLocalSkillChoice({ targetKey, scope: nextScope });
+  }
+
+  const { status, entries, cycle, reload } = useLeaderboard(
+    target,
+    range,
+    activeSkillScope,
+  );
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   // Update the weekly cycle reset countdown every minute and reload automatically
@@ -133,6 +185,11 @@ export default function LeaderboardPanel({
     { id: "all", label: t.leaderboard.allTime },
   ];
 
+  const displayScopeLabel =
+    target.category === "certificate" && supportedSkillScopes.length > 1
+      ? `${scopeLabel} · ${t.simulacrum.scopes[activeSkillScope]}`
+      : scopeLabel;
+
   return (
     <section
       aria-label={t.leaderboard.title}
@@ -156,8 +213,39 @@ export default function LeaderboardPanel({
         />
       </div>
 
+      {target.category === "certificate" && supportedSkillScopes.length > 1 && (
+        <div className="border-b border-hub-border px-4 py-2">
+          <div
+            role="group"
+            aria-label={t.simulacrum.skillScopeAria}
+            className={`${swissSegmentedTrackClass} flex w-full flex-wrap`}
+          >
+            {supportedSkillScopes.map((scopeOption, idx) => {
+              const active = activeSkillScope === scopeOption;
+              return (
+                <button
+                  key={scopeOption}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => handleSkillScopeSelect(scopeOption)}
+                  className={`min-h-[28px] flex-1 px-2 font-mono text-[10px] tracking-[0.06em] whitespace-nowrap uppercase transition-colors ${swissInsetFocusRing} ${
+                    idx > 0 ? "border-l border-hub-border" : ""
+                  } ${
+                    active
+                      ? swissActiveControlClass
+                      : "text-hub-muted hover:text-hub-text"
+                  }`}
+                >
+                  {t.simulacrum.scopes[scopeOption]}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <p className="border-b border-hub-border px-4 py-2 font-mono text-[11px] leading-none text-hub-muted">
-        {t.leaderboard.subhead(scopeLabel)}
+        {t.leaderboard.subhead(displayScopeLabel)}
       </p>
 
       <div className="space-y-1 border-b border-hub-border bg-hub-bg/60 px-4 py-2">

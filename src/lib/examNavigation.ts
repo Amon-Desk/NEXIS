@@ -170,7 +170,7 @@ export class ExamNavigationController {
   }
 
   /** Executes a user-confirmed exam exit without getting stuck on the sentinel. */
-  confirmLeave(): void {
+  confirmLeave(fallbackOverride?: () => void): void {
     const hadSentinel = readSentinel(this.env.history.state) !== null;
     this.leaving = true;
     this.overlays = [];
@@ -180,6 +180,8 @@ export class ExamNavigationController {
       this.env.history.go(-2);
     } else if (!hadSentinel && this.env.history.length > 1) {
       this.env.history.back();
+    } else if (fallbackOverride) {
+      fallbackOverride();
     } else {
       this.env.navigateFallback();
     }
@@ -196,7 +198,7 @@ export function getBrowserExamNavigationController(): ExamNavigationController |
       history: window.history,
       getHref: () => window.location.href,
       navigateFallback: () => {
-        window.location.assign("/");
+        window.history.back();
       },
     });
   }

@@ -127,10 +127,10 @@ export const viDictionary: HubDictionary = {
     rangeAria: "Phạm vi bảng xếp hạng",
     thisWeek: "Tuần này",
     allTime: "Tất cả",
-    subhead: (scopeLabel) => `SIMULACRUM · Giáo viên · Top 10 · ${scopeLabel}`,
+    subhead: (scopeLabel) => `SIMULACRUM · Top 10 · ${scopeLabel}`,
     weeklyResetIn: (countdown) => `Chu kỳ tuần làm mới sau ${countdown}`,
     immediateEligibilityNote:
-      "Bài thi Toàn bộ kỹ năng đã chấm điểm sẽ lên bảng ngay — chỉ tính điểm cao nhất trong chu kỳ hiện tại.",
+      "Bài thi SIMULACRUM Tiêu chuẩn & Giáo viên đã hoàn tất chấm điểm sẽ lên bảng ngay — chỉ tính điểm cao nhất trong chu kỳ hiện tại.",
     allTimeArchiveNote:
       "Bao gồm kết quả lưu trữ từ mọi chu kỳ tuần. Chỉ tính điểm cao nhất hợp lệ của mỗi học sinh.",
     loadError: "Không tải được bảng xếp hạng. Vui lòng thử lại.",
@@ -139,7 +139,7 @@ export const viDictionary: HubDictionary = {
       "Chưa có lượt thi SIMULACRUM đã chấm điểm nào trong chu kỳ tuần này.",
     emptyAll: "Chưa có lượt thi SIMULACRUM đã chấm điểm nào được ghi nhận.",
     emptyHint:
-      "Hoàn thành bài thi Toàn bộ kỹ năng (có mã giáo viên) để xuất hiện ngay trên bảng xếp hạng. Có thể thi lại nhiều lần để cải thiện điểm cao nhất.",
+      "Hoàn thành bài thi SIMULACRUM (Tiêu chuẩn hoặc Giáo viên) ở phạm vi này để xuất hiện trên bảng xếp hạng ngay khi có điểm. Có thể thi lại nhiều lần để cải thiện điểm cao nhất.",
   },
   examChrome: {
     answeredLabel: "Đã trả lời",

@@ -362,4 +362,174 @@ test("5. Countdown formatting, no-store headers, live refresh, and UI eligibilit
     "utf8",
   );
   assert.match(shellSrc, /notifyLeaderboardUpdated\(\)/);
+
+  const studioDetailSrc = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "studio", "StudioSubmissionDetail.tsx"),
+    "utf8",
+  );
+  assert.match(studioDetailSrc, /notifyLeaderboardUpdated\(\)/);
+});
+
+test("6. Skill-scoped Standard & Teacher SIMULACRUM attempts qualify for their matching skill-scope leaderboard without mixing scopes", () => {
+  // Active weekly cycle 2026-W52 (Mon 2026-12-21T00:00:00Z -> Mon 2026-12-28T00:00:00Z)
+  const now = Date.parse("2026-12-27T04:00:00.000Z");
+
+  const ketRwRows: RankedLeaderboardRow[] = [
+    makeRow({
+      id: "ket-mina",
+      exam_id: "gen-ket-full-modular-reading-writing-96cf8c55",
+      blueprint_id: "ket-full-modular",
+      student_name: "Mina",
+      ranked_student_key: "key-mina",
+      score: 28,
+      total_questions: 30,
+      submitted_at: "2026-12-27T03:27:47.404Z",
+      grading_status: "finalized",
+      pending_manual_count: 0,
+      provenance: { skillScope: "reading_writing", generationPolicy: "default" },
+    }),
+    makeRow({
+      id: "ket-son",
+      exam_id: "gen-ket-full-modular-reading-writing-1b2b87dc",
+      blueprint_id: "ket-full-modular",
+      student_name: "Son67",
+      ranked_student_key: "key-son",
+      score: 11,
+      total_questions: 30,
+      submitted_at: "2026-12-27T03:38:11.511Z",
+      grading_status: "finalized",
+      pending_manual_count: 0,
+      provenance: { skillScope: "reading_writing", generationPolicy: "default" },
+    }),
+    makeRow({
+      id: "ket-ruan",
+      exam_id: "gen-ket-full-modular-reading-writing-468a1336",
+      blueprint_id: "ket-full-modular",
+      student_name: "RUAN",
+      ranked_student_key: "key-ruan",
+      score: 5,
+      total_questions: 30,
+      submitted_at: "2026-12-27T03:31:16.494Z",
+      grading_status: "finalized",
+      pending_manual_count: 0,
+      provenance: { skillScope: "reading_writing", generationPolicy: "default" },
+    }),
+    makeRow({
+      id: "ket-saphin-pending",
+      exam_id: "gen-ket-full-modular-reading-writing-6160e9ab",
+      blueprint_id: "ket-full-modular",
+      student_name: "Saphin",
+      ranked_student_key: "key-saphin",
+      score: 29,
+      total_questions: 30,
+      submitted_at: "2026-12-27T03:31:04.969Z",
+      grading_status: "pending_manual",
+      pending_manual_count: 2,
+      provenance: { skillScope: "reading_writing", generationPolicy: "default" },
+    }),
+    makeRow({
+      id: "ket-teacher-weighted",
+      exam_id: "gen-ket-full-modular-reading-writing-teacher1",
+      blueprint_id: "ket-full-modular",
+      student_name: "Teacher-Weighted RW",
+      ranked_student_key: "key-tw-rw",
+      score: 24,
+      total_questions: 30,
+      submitted_at: "2026-12-27T03:40:00.000Z",
+      grading_status: "finalized",
+      pending_manual_count: 0,
+      provenance: {
+        skillScope: "reading_writing",
+        generationPolicy: "teacher_controlled",
+        dropProfile: {
+          scopeKey: "certificate:ket",
+          version: 1,
+          sourceWeights: { "ket:ket1-01": 3 },
+        },
+      },
+    }),
+    makeRow({
+      id: "ket-full-exam",
+      exam_id: "gen-ket-full-modular-full1",
+      blueprint_id: "ket-full-modular",
+      student_name: "Full Exam Student",
+      ranked_student_key: "key-full",
+      score: 50,
+      total_questions: 55,
+      submitted_at: "2026-12-27T03:45:00.000Z",
+      grading_status: "finalized",
+      pending_manual_count: 0,
+      provenance: { skillScope: "full", generationPolicy: "default" },
+    }),
+  ];
+
+  // Compatibility checks strictly isolate skill scopes
+  assert.equal(
+    isLeaderboardCompatibleConfig(
+      { skillScope: "reading_writing", generationPolicy: "default" },
+      "reading_writing",
+    ),
+    true,
+  );
+  assert.equal(
+    isLeaderboardCompatibleConfig(
+      { skillScope: "reading_writing", generationPolicy: "default" },
+      "full",
+    ),
+    false,
+  );
+  assert.equal(
+    isLeaderboardCompatibleConfig(
+      { skillScope: "full", generationPolicy: "default" },
+      "reading_writing",
+    ),
+    false,
+  );
+
+  // Reading & Writing leaderboard: admits finalized Standard + Teacher RW rows,
+  // excludes pending_manual (Saphin) and Full Exam rows.
+  const rwBoard = buildLeaderboardEntries(ketRwRows, {
+    range: "week",
+    skillScope: "reading_writing",
+    now,
+  });
+  assert.deepEqual(
+    rwBoard.map((e) => [e.rank, e.studentName, e.percentage]),
+    [
+      [1, "Mina", 93.3],
+      [2, "Teacher-Weighted RW", 80],
+      [3, "Son67", 36.7],
+      [4, "RUAN", 16.7],
+    ],
+  );
+
+  // Full Exam leaderboard: only Full Exam rows appear; RW rows never leak in.
+  const fullBoard = buildLeaderboardEntries(ketRwRows, {
+    range: "week",
+    skillScope: "full",
+    now,
+  });
+  assert.deepEqual(
+    fullBoard.map((e) => [e.rank, e.studentName]),
+    [[1, "Full Exam Student"]],
+  );
+
+  // Listening leaderboard: empty when no Listening attempts exist.
+  const listeningBoard = buildLeaderboardEntries(ketRwRows, {
+    range: "week",
+    skillScope: "listening",
+    now,
+  });
+  assert.equal(listeningBoard.length, 0);
+});
+
+test("7. Empty-state copy reflects Standard & Teacher SIMULACRUM participation without legacy teacher-code-only restriction", () => {
+  assert.doesNotMatch(enDictionary.leaderboard.emptyWeek, /last 7 days/i);
+  assert.doesNotMatch(enDictionary.leaderboard.emptyHint, /teacher-code|with a teacher code/i);
+  assert.match(enDictionary.leaderboard.emptyHint, /Standard/i);
+  assert.doesNotMatch(enDictionary.leaderboard.subhead("KET"), /· Teacher ·/i);
+
+  assert.doesNotMatch(viDictionary.leaderboard.emptyHint, /có mã giáo viên/i);
+  assert.match(viDictionary.leaderboard.emptyHint, /Tiêu chuẩn/i);
+  assert.doesNotMatch(viDictionary.leaderboard.subhead("KET"), /· Giáo viên ·/i);
 });

@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { getBrowserExamNavigationController } from "@/lib/examNavigation";
 
 /**
@@ -48,6 +56,7 @@ export function useExamLeaveGuard(options: {
   onAttemptLeave: () => void;
 }): { confirmLeave: () => void } {
   const { examActive, submissionInFlight = false, onAttemptLeave } = options;
+  const router = useRouter();
   const onAttemptLeaveRef = useRef(onAttemptLeave);
   useEffect(() => {
     onAttemptLeaveRef.current = onAttemptLeave;
@@ -83,29 +92,39 @@ export function useExamLeaveGuard(options: {
     };
   }, [examActive]);
 
-  return {
-    confirmLeave: () => {
-      getBrowserExamNavigationController()?.confirmLeave();
-    },
+  const confirmLeave = useCallback(() => {
+    getBrowserExamNavigationController()?.confirmLeave(() => {
+      router.push("/");
+    });
+  }, [router]);
+
+  return { confirmLeave };
+}
+
+function subscribeOnline(onChange: () => void): () => void {
+  window.addEventListener("online", onChange);
+  window.addEventListener("offline", onChange);
+  return () => {
+    window.removeEventListener("online", onChange);
+    window.removeEventListener("offline", onChange);
   };
+}
+
+function getOnlineSnapshot(): boolean {
+  return typeof navigator === "undefined" ? true : navigator.onLine;
+}
+
+function getOnlineServerSnapshot(): boolean {
+  return true;
 }
 
 /** Tracks browser online/offline status for non-intrusive exam banners. */
 export function useOnlineStatus(): boolean {
-  const [online, setOnline] = useState(true);
-
-  useEffect(() => {
-    const sync = () => setOnline(navigator.onLine);
-    sync();
-    window.addEventListener("online", sync);
-    window.addEventListener("offline", sync);
-    return () => {
-      window.removeEventListener("online", sync);
-      window.removeEventListener("offline", sync);
-    };
-  }, []);
-
-  return online;
+  return useSyncExternalStore(
+    subscribeOnline,
+    getOnlineSnapshot,
+    getOnlineServerSnapshot,
+  );
 }
 
 const TAB_LOCK_PREFIX = "nexis:tab_lock:";
@@ -118,37 +137,43 @@ export function useConcurrentTabGuard(lockKey: string | null): {
   conflictDetected: boolean;
   claimTab: () => void;
 } {
-  const tabIdRef = useRef<string>(
-    `tab_${Math.random().toString(36).slice(2, 10)}_${Date.now().toString(36)}`,
-  );
-  const [conflictDetected, setConflictDetected] = useState(false);
+  const tabIdRef = useRef<string | null>(null);
+  const [conflictKey, setConflictKey] = useState<string | null>(null);
 
-  const writeLock = (key: string) => {
-    try {
-      window.localStorage.setItem(
-        `${TAB_LOCK_PREFIX}${key}`,
-        JSON.stringify({ tabId: tabIdRef.current, at: Date.now() }),
-      );
-    } catch {
-      // Ignore blocked storage.
+  const getTabId = useCallback(() => {
+    if (!tabIdRef.current) {
+      tabIdRef.current = `tab_${Math.random().toString(36).slice(2, 10)}_${Date.now().toString(36)}`;
     }
-  };
+    return tabIdRef.current;
+  }, []);
+
+  const writeLock = useCallback(
+    (key: string, tabId: string) => {
+      try {
+        window.localStorage.setItem(
+          `${TAB_LOCK_PREFIX}${key}`,
+          JSON.stringify({ tabId, at: Date.now() }),
+        );
+      } catch {
+        // Ignore blocked storage.
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
-    if (!lockKey) {
-      setConflictDetected(false);
-      return;
-    }
+    if (!lockKey) return;
 
+    const tabId = getTabId();
     const storageKey = `${TAB_LOCK_PREFIX}${lockKey}`;
-    writeLock(lockKey);
+    writeLock(lockKey, tabId);
 
     const handleStorage = (event: StorageEvent) => {
       if (event.key !== storageKey || !event.newValue) return;
       try {
         const parsed = JSON.parse(event.newValue) as { tabId?: string };
-        if (parsed.tabId && parsed.tabId !== tabIdRef.current) {
-          setConflictDetected(true);
+        if (parsed.tabId && parsed.tabId !== tabId) {
+          setConflictKey(lockKey);
         }
       } catch {
         // Ignore malformed lock values.
@@ -162,7 +187,7 @@ export function useConcurrentTabGuard(lockKey: string | null): {
         const raw = window.localStorage.getItem(storageKey);
         if (raw) {
           const parsed = JSON.parse(raw) as { tabId?: string };
-          if (parsed.tabId === tabIdRef.current) {
+          if (parsed.tabId === tabId) {
             window.localStorage.removeItem(storageKey);
           }
         }
@@ -170,14 +195,16 @@ export function useConcurrentTabGuard(lockKey: string | null): {
         // Ignore blocked storage.
       }
     };
-  }, [lockKey]);
+  }, [lockKey, getTabId, writeLock]);
+
+  const claimTab = useCallback(() => {
+    if (!lockKey) return;
+    writeLock(lockKey, getTabId());
+    setConflictKey(null);
+  }, [lockKey, getTabId, writeLock]);
 
   return {
-    conflictDetected,
-    claimTab: () => {
-      if (!lockKey) return;
-      writeLock(lockKey);
-      setConflictDetected(false);
-    },
+    conflictDetected: Boolean(lockKey && conflictKey === lockKey),
+    claimTab,
   };
 }
