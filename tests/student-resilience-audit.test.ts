@@ -268,6 +268,56 @@ test("NAV-01: Standalone overlay on unguarded ResultScreen closes on Back and cl
   assert.equal(history.href, "/");
 });
 
+test("NAV-01: Async history.back() during React StrictMode double-mount does not prematurely close overlay", () => {
+  // Simulate browser async history.back() (queued popstate after synchronous remount).
+  const queuedBacks: Array<() => void> = [];
+  const history = new MockHistory([
+    { state: null, url: "/" },
+    { state: null, url: "/exam/starters/st-01" },
+  ]);
+  const asyncHistory: HistoryLike = {
+    get state() {
+      return history.state;
+    },
+    get length() {
+      return history.length;
+    },
+    pushState: (d, u, url) => history.pushState(d, u, url),
+    replaceState: (d, u, url) => history.replaceState(d, u, url),
+    back: () => {
+      queuedBacks.push(() => history.back());
+    },
+    go: (delta) => history.go(delta),
+  };
+
+  const controller = new ExamNavigationController({
+    history: asyncHistory,
+    getHref: () => history.href,
+    navigateFallback: () => {},
+  });
+  history.bindPopState(() => controller.handlePopState());
+
+  let open = true;
+  controller.armExamGuard(() => {});
+
+  // React StrictMode: Mount 1 -> Cleanup 1 (queues async back) -> Mount 2.
+  controller.pushOverlay({ id: ":r1:", onClose: () => { open = false; } });
+  controller.removeOverlay(":r1:");
+  controller.pushOverlay({ id: ":r1:", onClose: () => { open = false; } });
+
+  // Flush the queued async history.back() from Cleanup 1.
+  while (queuedBacks.length > 0) queuedBacks.shift()!();
+
+  // Overlay MUST remain open!
+  assert.equal(open, true);
+  assert.equal(controller.overlayCount, 1);
+
+  // Real user Back now closes the overlay cleanly.
+  history.back();
+  assert.equal(open, false);
+  assert.equal(history.href, "/exam/starters/st-01");
+});
+
 test("SES-02: Expired active Simulacrum attempt is recoverable for auto-submission with includeExpired", () => {
   const local = new MemoryStorage();
   const scope = { category: "certificate" as const, level: "ket" as const };

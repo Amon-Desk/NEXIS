@@ -124,15 +124,10 @@ export class ExamNavigationController {
     delete next[NEXIS_SENTINEL_KEY];
     next[NEXIS_OVERLAY_KEY] = entry.id;
 
-    // If a Close button just queued an async history.back() and the user
-    // immediately opened another overlay before popstate fired, absorb that
-    // pending back and replace in place instead of racing pushState + back.
-    if (this.pendingProgrammaticBacks > 0) {
-      this.pendingProgrammaticBacks -= 1;
-      this.env.history.replaceState(next, "", this.env.getHref());
-      return;
-    }
-
+    // Always push a fresh entry and NEVER decrement `pendingProgrammaticBacks`
+    // here: any queued async `history.back()` from a prior Close or React
+    // StrictMode effect cleanup will still fire a `popstate` event that must be
+    // absorbed without closing the newly opened overlay.
     this.env.history.pushState(next, "", this.env.getHref());
   }
 
@@ -142,7 +137,7 @@ export class ExamNavigationController {
     if (!existed) return;
     this.overlays = this.overlays.filter((item) => item.id !== id);
 
-    if (!this.leaving && readOverlayId(this.env.history.state) === id) {
+    if (!this.leaving && readOverlayId(this.env.history.state) !== null) {
       this.pendingProgrammaticBacks += 1;
       this.env.history.back();
     }
