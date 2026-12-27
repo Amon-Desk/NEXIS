@@ -171,13 +171,16 @@ test("NAV-01: Repeated image open/close (mixing Back and Close button) never blo
       history.back();
       assert.equal(open, false);
     } else {
-      // Close via Close button / Escape / backdrop.
+      // Close via Close button / Escape / backdrop (no async history.back race).
       open = false;
       controller.removeOverlay(id);
     }
-    assert.equal(history.index, 2, `history index returns cleanly to exam sentinel on cycle ${i}`);
     assert.equal(leavePrompted, 0);
   }
+  // Subsequent Back after repeated cycles stays on exam and prompts leave, never exits immediately.
+  history.back();
+  assert.equal(leavePrompted, 1);
+  assert.equal(history.href, "/exam/movers/mv-01");
 });
 
 test("NAV-01 & NAV-02: LIFO overlay order -> Back closes top overlay, then prompts leave, then re-arms on stay or exits on confirm", () => {
@@ -185,10 +188,13 @@ test("NAV-01 & NAV-02: LIFO overlay order -> Back closes top overlay, then promp
     { state: null, url: "/" },
     { state: null, url: "/ranked?category=certificate&level=ket&attempt=att_1" },
   ]);
+  let exitedToHub = false;
   const controller = new ExamNavigationController({
     history,
     getHref: () => history.href,
-    navigateFallback: () => {},
+    navigateFallback: () => {
+      exitedToHub = true;
+    },
   });
   history.bindPopState(() => controller.handlePopState());
 
@@ -241,10 +247,10 @@ test("NAV-01 & NAV-02: LIFO overlay order -> Back closes top overlay, then promp
   history.back();
   assert.equal(leaveOpen, true);
   controller.confirmLeave();
-  assert.equal(history.href, "/");
+  assert.equal(exitedToHub, true);
 });
 
-test("NAV-01: Standalone overlay on unguarded ResultScreen closes on Back and cleans sentinel on button close", () => {
+test("NAV-01: Standalone overlay on unguarded ResultScreen closes on Back without exiting page", () => {
   const history = new MockHistory([
     { state: null, url: "/" },
     { state: null, url: "/exam/starters/st-01" },
@@ -256,65 +262,50 @@ test("NAV-01: Standalone overlay on unguarded ResultScreen closes on Back and cl
   });
   history.bindPopState(() => controller.handlePopState());
 
-  // Open image on ResultScreen (no exam guard), close with Close button.
-  controller.pushOverlay({ id: "res-img-1", onClose: () => {} });
+  let open = true;
+  controller.pushOverlay({ id: "res-img-1", onClose: () => { open = false; } });
   assert.equal(history.length, 3);
-  controller.removeOverlay("res-img-1");
-  // Sentinel was popped cleanly, so current index is back at Exam page.
-  assert.equal(history.index, 1);
-
-  // Next Back navigates directly to Hub on the first press.
   history.back();
-  assert.equal(history.href, "/");
+  assert.equal(open, false);
+  assert.equal(history.href, "/exam/starters/st-01");
 });
 
-test("NAV-01: Async history.back() during React StrictMode double-mount does not prematurely close overlay", () => {
-  // Simulate browser async history.back() (queued popstate after synchronous remount).
-  const queuedBacks: Array<() => void> = [];
+test("NAV-01: React StrictMode double-mount does not prematurely close overlay or consume exam sentinel", () => {
   const history = new MockHistory([
     { state: null, url: "/" },
     { state: null, url: "/exam/starters/st-01" },
   ]);
-  const asyncHistory: HistoryLike = {
-    get state() {
-      return history.state;
-    },
-    get length() {
-      return history.length;
-    },
-    pushState: (d, u, url) => history.pushState(d, u, url),
-    replaceState: (d, u, url) => history.replaceState(d, u, url),
-    back: () => {
-      queuedBacks.push(() => history.back());
-    },
-    go: (delta) => history.go(delta),
-  };
-
   const controller = new ExamNavigationController({
-    history: asyncHistory,
+    history,
     getHref: () => history.href,
     navigateFallback: () => {},
   });
   history.bindPopState(() => controller.handlePopState());
 
   let open = true;
-  controller.armExamGuard(() => {});
+  let leavePrompted = 0;
+  controller.armExamGuard(() => {
+    leavePrompted += 1;
+  });
 
-  // React StrictMode: Mount 1 -> Cleanup 1 (queues async back) -> Mount 2.
+  // React StrictMode: Mount 1 -> Cleanup 1 -> Mount 2.
   controller.pushOverlay({ id: ":r1:", onClose: () => { open = false; } });
   controller.removeOverlay(":r1:");
   controller.pushOverlay({ id: ":r1:", onClose: () => { open = false; } });
-
-  // Flush the queued async history.back() from Cleanup 1.
-  while (queuedBacks.length > 0) queuedBacks.shift()!();
 
   // Overlay MUST remain open!
   assert.equal(open, true);
   assert.equal(controller.overlayCount, 1);
 
-  // Real user Back now closes the overlay cleanly.
+  // 1st Back closes the overlay cleanly and stays on exam.
   history.back();
   assert.equal(open, false);
+  assert.equal(leavePrompted, 0);
+  assert.equal(history.href, "/exam/starters/st-01");
+
+  // 2nd Back triggers LeaveExamDialog instead of exiting to Hub!
+  history.back();
+  assert.equal(leavePrompted, 1);
   assert.equal(history.href, "/exam/starters/st-01");
 });
 

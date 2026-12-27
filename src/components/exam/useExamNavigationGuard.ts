@@ -83,7 +83,7 @@ export function useExamLeaveGuard(options: {
     controller.armExamGuard(() => onAttemptLeaveRef.current());
 
     return () => {
-      controller.disarmExamGuard({ cleanSentinel: false });
+      controller.disarmExamGuard();
     };
   }, [examActive]);
 

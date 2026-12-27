@@ -2,20 +2,22 @@
  * Pure, testable state controller for exam overlay back-stack and active-exam
  * leave protection.
  *
- * Key browser invariants (Chromium History Manipulation Intervention + Next.js 16):
- * 1. Never call `pushState` inside a `popstate` listener: Chrome ignores or
- *    skips history entries pushed without user activation, and Next.js's own
- *    `popstate` handler can overwrite state.
- * 2. Push one exam-guard sentinel when entering the active exam, and push one
- *    overlay entry when a user opens an overlay (user-activated gesture).
- * 3. When Back closes an overlay, the browser lands cleanly on the underlying
- *    overlay or exam sentinel with zero `pushState` calls needed.
- * 4. When Back is pressed with no overlays open, the browser pops the exam
- *    sentinel and opens LeaveExamDialog; clicking "Continue exam" (user gesture)
- *    re-arms the sentinel, while clicking "Leave exam" performs a single Back.
- * 5. Preserves existing Next.js App Router `window.history.state` fields and
- *    uses native `History.prototype.pushState` / `replaceState` to avoid
- *    Next.js router interception.
+ * Key invariants (Chromium + React 19 StrictMode + Next.js 16):
+ * 1. Never call `pushState` inside a `popstate` listener (avoids Chrome's
+ *    History Manipulation Intervention skipping entries).
+ * 2. Never call `history.back()` when closing an overlay via Close/Escape/
+ *    backdrop or React StrictMode cleanup — async `history.back()` races with
+ *    remounts and consumes the underlying exam sentinel. Instead, reuse the
+ *    top entry in place via `replaceState`.
+ * 3. Each user-triggered overlay open pushes a fresh user-activated history
+ *    entry (reusing the same entry if StrictMode immediately remounts with the
+ *    same overlay id).
+ * 4. Pressing Back pops the top overlay first (LIFO); once no overlay is open,
+ *    Back pops the exam sentinel and triggers LeaveExamDialog. Clicking
+ *    "Continue exam" (user gesture) re-arms the sentinel; clicking "Leave exam"
+ *    navigates cleanly back to Hub via the provided fallback.
+ * 5. Preserves Next.js App Router `window.history.state` fields and uses native
+ *    `History.prototype.pushState` / `replaceState`.
  */
 
 export const NEXIS_SENTINEL_KEY = "__nexisSentinel";
@@ -64,7 +66,6 @@ function readOverlayId(state: unknown): string | null {
 export class ExamNavigationController {
   private overlays: OverlayEntry[] = [];
   private examGuardCallback: (() => void) | null = null;
-  private pendingProgrammaticBacks = 0;
   private leaving = false;
   private env: NavigationControllerEnv;
 
@@ -88,7 +89,7 @@ export class ExamNavigationController {
     this.env.history.pushState(next, "", this.env.getHref());
   }
 
-  /** Arms (or re-arms after cancelling leave) the active-exam Back guard. */
+  /** Arms the active-exam Back guard (while `phase === "active"`). */
   armExamGuard(onAttemptLeave: () => void): void {
     this.leaving = false;
     this.examGuardCallback = onAttemptLeave;
@@ -102,17 +103,8 @@ export class ExamNavigationController {
   }
 
   /** Disarms the active-exam Back guard (e.g. on submit or unmount). */
-  disarmExamGuard(options?: { cleanSentinel?: boolean }): void {
+  disarmExamGuard(): void {
     this.examGuardCallback = null;
-    if (this.leaving) return;
-    if (
-      options?.cleanSentinel &&
-      this.overlays.length === 0 &&
-      readSentinel(this.env.history.state) === "exam"
-    ) {
-      this.pendingProgrammaticBacks += 1;
-      this.env.history.back();
-    }
   }
 
   /** Registers an active overlay (LIFO) with its own user-activated history entry. */
@@ -124,10 +116,14 @@ export class ExamNavigationController {
     delete next[NEXIS_SENTINEL_KEY];
     next[NEXIS_OVERLAY_KEY] = entry.id;
 
-    // Always push a fresh entry and NEVER decrement `pendingProgrammaticBacks`
-    // here: any queued async `history.back()` from a prior Close or React
-    // StrictMode effect cleanup will still fire a `popstate` event that must be
-    // absorbed without closing the newly opened overlay.
+    // If React StrictMode just cleaned up and immediately remounted the exact
+    // same overlay id, reuse its history entry in place rather than pushing a
+    // duplicate entry.
+    if (readOverlayId(this.env.history.state) === entry.id) {
+      this.env.history.replaceState(next, "", this.env.getHref());
+      return;
+    }
+
     this.env.history.pushState(next, "", this.env.getHref());
   }
 
@@ -137,18 +133,23 @@ export class ExamNavigationController {
     if (!existed) return;
     this.overlays = this.overlays.filter((item) => item.id !== id);
 
-    if (!this.leaving && readOverlayId(this.env.history.state) !== null) {
-      this.pendingProgrammaticBacks += 1;
-      this.env.history.back();
+    // Never call `history.back()` here: doing so races with React StrictMode
+    // remounts and rapid reopen taps. Simply downgrade the current entry's
+    // state marker in place if it belongs to this overlay.
+    if (!this.leaving && readOverlayId(this.env.history.state) === id) {
+      const next = asStateObj(this.env.history.state);
+      delete next[NEXIS_OVERLAY_KEY];
+      if (this.overlays.length > 0) {
+        next[NEXIS_OVERLAY_KEY] = this.overlays[this.overlays.length - 1].id;
+      } else if (this.examGuardCallback) {
+        next[NEXIS_SENTINEL_KEY] = "exam";
+      }
+      this.env.history.replaceState(next, "", this.env.getHref());
     }
   }
 
   /** Handles `window.addEventListener("popstate", ...)`. Never calls pushState. */
-  handlePopState(): "suppressed" | "closed_overlay" | "prompt_leave" | "passthrough" {
-    if (this.pendingProgrammaticBacks > 0) {
-      this.pendingProgrammaticBacks -= 1;
-      return "suppressed";
-    }
+  handlePopState(): "closed_overlay" | "prompt_leave" | "passthrough" {
     if (this.leaving) {
       return "passthrough";
     }
@@ -167,19 +168,14 @@ export class ExamNavigationController {
     return "passthrough";
   }
 
-  /** Executes a user-confirmed exam exit without getting stuck on any sentinel. */
-  confirmLeave(fallbackOverride?: () => void): void {
-    const hadSentinel = readSentinel(this.env.history.state) === "exam";
+  /** Executes a user-confirmed exam exit cleanly without getting stuck on sentinels. */
+  confirmLeave(navigateToHub?: () => void): void {
     this.leaving = true;
     this.overlays = [];
     this.examGuardCallback = null;
 
-    if (hadSentinel && this.env.history.length > 2) {
-      this.env.history.go(-2);
-    } else if (!hadSentinel && this.env.history.length > 1) {
-      this.env.history.back();
-    } else if (fallbackOverride) {
-      fallbackOverride();
+    if (navigateToHub) {
+      navigateToHub();
     } else {
       this.env.navigateFallback();
     }
