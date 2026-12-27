@@ -5,6 +5,7 @@ import SlideButton from "@/components/ui/SlideButton";
 import { focusRingClass } from "@/components/ui/styles";
 import { swissActiveGlowClass } from "@/components/ui/swissStyles";
 import type { PartProgress } from "@/lib/answers";
+import { formatPartTabLabel } from "@/lib/partLayout";
 import type { ExamPart } from "@/types/exam";
 import { examPartRowClass } from "./PartContent";
 
@@ -62,15 +63,21 @@ export function PartTabs({
             const answered = done?.answered ?? 0;
             const total = done?.total ?? 0;
 
+            const tabLabel = formatPartTabLabel(
+              part,
+              t.examChrome.partLabel(index),
+            );
+
             return (
               <button
                 key={part.id}
                 type="button"
+                title={part.title || tabLabel}
                 aria-current={active ? "page" : undefined}
                 onClick={() => onSelect(index)}
                 className={`${tabBaseClass} ${focusRingClass} ${tabToneClass(active, complete)}`}
               >
-                <span>{t.examChrome.partLabel(index)}</span>
+                <span>{tabLabel}</span>
                 <span
                   className={`font-mono text-[10px] tabular-nums ${
                     active

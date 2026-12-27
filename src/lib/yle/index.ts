@@ -21,3 +21,9 @@ export {
   validateYlePartFormat,
   type ValidateYleOptions,
 } from "./validator";
+
+export {
+  computeYleShieldSummary,
+  percentageToYleShields,
+  type YleSkillShieldResult,
+} from "./shields";

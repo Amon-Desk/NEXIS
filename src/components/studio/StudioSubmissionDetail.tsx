@@ -325,12 +325,19 @@ export default function StudioSubmissionDetail({
             isEditingThis && state.exam
               ? findQuestionAndPart(state.exam, item.id)
               : null;
+          const sampleAnswer =
+            examTaskContext &&
+            typeof examTaskContext.question.ui?.sampleAnswer === "string" &&
+            examTaskContext.question.ui.sampleAnswer.trim().length > 0
+              ? examTaskContext.question.ui.sampleAnswer.trim()
+              : null;
           const taskContext = examTaskContext
             ? {
                 partTitle: examTaskContext.part.title,
                 instruction: examTaskContext.part.instruction,
                 prompt: examTaskContext.question.prompt,
                 imageSize: examTaskContext.part.imageSize,
+                sampleAnswer,
               }
             : snapshotItem
               ? {
@@ -338,6 +345,7 @@ export default function StudioSubmissionDetail({
                   instruction: snapshotItem.instruction ?? "",
                   prompt: snapshotItem.prompt ?? "",
                   imageSize: snapshotItem.imageSize,
+                  sampleAnswer: null,
                 }
               : null;
           const scoringConfig = examTaskContext && state.exam
@@ -493,6 +501,17 @@ export default function StudioSubmissionDetail({
                           {item.userAnswer}
                         </div>
                       </div>
+
+                      {taskContext.sampleAnswer && (
+                        <div className="space-y-1.5">
+                          <p className={swissLabelClass}>
+                            Đáp án mẫu tham khảo (chỉ giáo viên thấy)
+                          </p>
+                          <div className="border border-hub-accent/35 bg-hub-accent/5 px-3 py-2.5 text-xs leading-relaxed whitespace-pre-wrap text-hub-text/90">
+                            {taskContext.sampleAnswer}
+                          </div>
+                        </div>
+                      )}
 
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                         <div className="space-y-1.5">

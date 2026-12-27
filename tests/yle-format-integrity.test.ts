@@ -11,10 +11,12 @@ import {
 import { findBuiltinBlueprint } from "@/lib/modular/blueprints";
 import { compileExamFromBlueprint } from "@/lib/modular/compiler";
 import { tagExam } from "@/lib/modular/tagger";
-import { isLongFormWritingQuestion } from "@/lib/partLayout";
+import { formatPartTabLabel, isLongFormWritingQuestion } from "@/lib/partLayout";
 import { buildExamHealthReport, validateCanonicalExam } from "@/lib/pipeline";
 import { loadQuestionBankRegistry } from "@/lib/server/modularRuntime";
 import {
+  computeYleShieldSummary,
+  percentageToYleShields,
   resolveYleQuestionSlot,
   validateYleExamFormat,
   YLE_FORMAT_REGISTRY,
@@ -248,4 +250,31 @@ test("Validator and Question Bank tagger catch format regressions on YLE parts",
   assert.ok(
     flBlockers.some((b) => b.code === "YLE_COLOR_ZONE_MISSING_TEXT"),
   );
+});
+
+test("formatPartTabLabel clearly distinguishes skills across YLE, KET, PET, IELTS, and School exams", () => {
+  assert.equal(formatPartTabLabel({ id: "rw-p6", title: "Reading & Writing - Part 6" }, "Part 6"), "R&W P6");
+  assert.equal(formatPartTabLabel({ id: "l-p1", title: "Listening - Part 1" }, "Part 8"), "L P1");
+  assert.equal(formatPartTabLabel({ id: "r-p2", title: "Reading - Passage 2" }, "Part 6"), "R P2");
+  assert.equal(formatPartTabLabel({ id: "w-t1", title: "Writing - Task 1" }, "Part 8"), "W T1");
+  assert.equal(formatPartTabLabel({ id: "part-1-pronunciation", title: "Part 1: Pronunciation" }, "Part 1"), "Part 1");
+});
+
+test("computeYleShieldSummary computes per-skill 1-5 shields for YLE and returns null for non-YLE", () => {
+  assert.equal(percentageToYleShields(0.9), 5);
+  assert.equal(percentageToYleShields(0.72), 4);
+  assert.equal(percentageToYleShields(0.55), 3);
+  assert.equal(percentageToYleShields(0.4), 2);
+  assert.equal(percentageToYleShields(0.1), 1);
+
+  const mv1 = loadExam("data/exams/movers/mv1-01.json");
+  const shields = computeYleShieldSummary(mv1, {});
+  assert.ok(shields);
+  assert.equal(shields.length, 2);
+  assert.equal(shields[0].section, "listening");
+  assert.equal(shields[1].section, "reading_writing");
+  assert.equal(shields[0].shields, 1);
+
+  const ket1 = loadExam("data/exams/ket/ket1-01.json");
+  assert.equal(computeYleShieldSummary(ket1, {}), null);
 });

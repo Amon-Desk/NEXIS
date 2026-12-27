@@ -331,11 +331,68 @@ export default function AnswerSheet({
     );
   })();
 
+  const usedLettersTracker = (() => {
+    const mcqRows = rows.filter(
+      (r): r is { question: McqQuestion; ordinal: number } =>
+        r.question.type === "mcq" && r.question.options.length >= 5,
+    );
+    if (mcqRows.length < 2 || mcqRows.length !== rows.length) return null;
+    const baseOptions = mcqRows[0].question.options;
+    if (baseOptions.length > 10) return null;
+    const letterIds = baseOptions.map((opt) => opt.id);
+    if (!letterIds.every((id) => /^[a-j]$/i.test(id))) return null;
+
+    const counts = new Map<string, number>();
+    for (const { question } of mcqRows) {
+      const val = answers[question.id];
+      if (typeof val === "string" && val) {
+        counts.set(val, (counts.get(val) ?? 0) + 1);
+      }
+    }
+
+    return (
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-hub-border bg-hub-bg/60 px-3 py-2 sm:px-4">
+        <span className="mr-1 font-mono text-[10px] font-semibold tracking-[0.12em] text-hub-muted uppercase">
+          Đã chọn
+        </span>
+        {baseOptions.map((opt) => {
+          const count = counts.get(opt.id) ?? 0;
+          const dup = count > 1;
+          const used = count === 1;
+          const label = opt.id.toUpperCase();
+          return (
+            <span
+              key={opt.id}
+              title={
+                dup
+                  ? `${label} đang được chọn ${count} lần`
+                  : used
+                    ? `${label} đã chọn`
+                    : `${label} chưa chọn`
+              }
+              className={`inline-flex h-6 min-w-6 items-center justify-center gap-0.5 border px-1.5 font-mono text-[11px] font-bold tabular-nums transition-colors ${
+                dup
+                  ? "border-amber-400/70 bg-amber-400/15 text-amber-300"
+                  : used
+                    ? "border-hub-accent/60 bg-hub-accent/15 text-hub-accent"
+                    : "border-hub-border bg-hub-surface text-hub-muted/70"
+              }`}
+            >
+              <span>{label}</span>
+              {dup && <span className="text-[9px]">×{count}</span>}
+            </span>
+          );
+        })}
+      </div>
+    );
+  })();
+
   const head = cloze ? (
     <InlineCloze plan={cloze} answers={answers} onAnswerChange={onAnswerChange} />
   ) : (
     <>
       {sharedOptionGallery}
+      {usedLettersTracker}
       {showPassage && studentText(part.passage) !== "" && (
         <div className="border-b border-hub-border px-3 py-3 text-[15px] leading-7 whitespace-pre-line text-hub-text sm:px-4">
           {studentText(part.passage)}

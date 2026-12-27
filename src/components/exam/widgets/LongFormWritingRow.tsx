@@ -14,6 +14,25 @@ export function countWords(text: string): number {
   return trimmed.split(/\s+/).length;
 }
 
+const MIN_WORDS_RE =
+  /(?:at\s+least\s+(\d+)\s+words|(\d+)\s+(?:or\s+more\s+)?words(?:\s+or\s+more)?)/i;
+
+/** Resolves the minimum word count target from explicit `ui.minWords` or prompt text. */
+export function resolveMinWords(
+  prompt: string,
+  ui?: Record<string, unknown>,
+): number | null {
+  const explicit = ui?.minWords;
+  if (typeof explicit === "number" && Number.isFinite(explicit) && explicit > 0) {
+    return Math.round(explicit);
+  }
+  const match = prompt.match(MIN_WORDS_RE);
+  const raw = match?.[1] ?? match?.[2];
+  if (!raw) return null;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+
 /**
  * Multiline long-form writing editor for essays, emails, and stories
  * (IELTS Writing Task 1/2, KET Part 6/7, Flyers Part 7, etc.).
@@ -28,9 +47,12 @@ export default function LongFormWritingRow({
   value,
   onChange,
   media,
+  ui,
 }: RowWidgetProps) {
   const text = typeof value === "string" ? value : "";
   const words = countWords(text);
+  const minWords = resolveMinWords(question.prompt, ui);
+  const metTarget = minWords !== null && words >= minWords;
   const textareaId = `writing-${question.id}`;
 
   return (
@@ -53,9 +75,22 @@ export default function LongFormWritingRow({
 
         <span
           aria-live="polite"
-          className={`${swissMonoClass} shrink-0 border border-hub-border bg-hub-bg px-2 py-1 text-[11px] font-medium text-hub-muted tabular-nums`}
+          className={`${swissMonoClass} shrink-0 border px-2 py-1 text-[11px] font-medium tabular-nums transition-colors ${
+            metTarget
+              ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-300"
+              : "border-hub-border bg-hub-bg text-hub-muted"
+          }`}
         >
-          Số từ: <strong className="text-hub-accent">{words}</strong>
+          Số từ:{" "}
+          <strong className={metTarget ? "text-emerald-300" : "text-hub-accent"}>
+            {words}
+          </strong>
+          {minWords !== null && (
+            <span className={metTarget ? "text-emerald-300/80" : "text-hub-muted"}>
+              {" / "}
+              {minWords}+
+            </span>
+          )}
         </span>
       </div>
 

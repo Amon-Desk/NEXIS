@@ -301,6 +301,52 @@ export function clampSplitRatio(
 }
 
 /**
+ * Compact skill-aware label for the exam Part tab bar so students and teachers
+ * immediately see which skill each Part belongs to (e.g. "R&W P6", "L P1",
+ * "W T1") instead of ambiguous sequential numbers like "Part 6".
+ * School exams fall back to the localized sequential label ("Part 1", ...).
+ */
+export function formatPartTabLabel(
+  part: Pick<ExamPart, "id" | "title">,
+  fallbackLabel: string,
+): string {
+  const id = (part.id ?? "").trim().toLowerCase();
+
+  const rwMatch = id.match(/^rw-p(\d+)$/);
+  if (rwMatch) return `R&W P${rwMatch[1]}`;
+
+  const lMatch = id.match(/^l-p(\d+)$/);
+  if (lMatch) return `L P${lMatch[1]}`;
+
+  const rMatch = id.match(/^r-p(\d+)$/);
+  if (rMatch) return `R P${rMatch[1]}`;
+
+  const wTaskMatch = id.match(/^w-t(\d+)$/);
+  if (wTaskMatch) return `W T${wTaskMatch[1]}`;
+
+  const wPartMatch = id.match(/^w-p(\d+)$/);
+  if (wPartMatch) return `W P${wPartMatch[1]}`;
+
+  // Fallback by canonical title when custom IDs are used
+  const title = (part.title ?? "").trim();
+  const titleRw = title.match(/^reading\s*(?:&|and)\s*writing\s*[-–:]\s*part\s*(\d+)/i);
+  if (titleRw) return `R&W P${titleRw[1]}`;
+
+  const titleL = title.match(/^listening\s*[-–:]\s*part\s*(\d+)/i);
+  if (titleL) return `L P${titleL[1]}`;
+
+  const titleR = title.match(/^reading\s*[-–:]\s*(?:part|passage)\s*(\d+)/i);
+  if (titleR) return `R P${titleR[1]}`;
+
+  const titleW = title.match(/^writing\s*[-–:]\s*(task|part)\s*(\d+)/i);
+  if (titleW) {
+    return `W ${titleW[1].toLowerCase() === "task" ? "T" : "P"}${titleW[2]}`;
+  }
+
+  return fallbackLabel;
+}
+
+/**
  * Layouts that show a book page or passage next to the answer sheet. Built-in
  * book-first layouts answer on their own; a custom layout opts in with
  * `part.ui.bookFirst = true`.

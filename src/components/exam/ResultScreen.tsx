@@ -17,6 +17,7 @@ import { buildAnswerReview } from "@/lib/review";
 import { recordWrongAnswersFromExam } from "@/lib/wrongAnswers";
 import type { SubmitStatus } from "@/lib/submit";
 import { formatTime } from "@/lib/time";
+import { computeYleShieldSummary } from "@/lib/yle";
 import type { ExamData, ExamMode, UserAnswersMap } from "@/types/exam";
 import { BookPagePane } from "./BookMedia";
 import ResultRetakeSlide from "./ResultRetakeSlide";
@@ -72,6 +73,7 @@ export default function ResultScreen({
   const { t } = useLocale();
   const isPractice = mode === "mock";
   const grade = gradeExam(exam, answers);
+  const yleShields = computeYleShieldSummary(exam, answers);
   const review = SHOW_CORRECT_ANSWERS
     ? buildAnswerReview(exam, answers, { isAnonymous: isPractice })
     : [];
@@ -200,6 +202,53 @@ export default function ResultScreen({
                     : t.examChrome.resultPendingTeacher(grade.pendingManualCount)
                   : t.examChrome.resultAllCorrect}
             </p>
+            {yleShields && (
+              <div className="mt-4 w-full border-t border-hub-border pt-3.5">
+                <p
+                  className={`${swissMonoClass} mb-2 text-[10px] tracking-[0.14em] text-hub-muted uppercase`}
+                >
+                  Cambridge YLE Shields (tham khảo)
+                </p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {yleShields.map((skill) => (
+                    <div
+                      key={skill.section}
+                      className="flex items-center justify-between gap-2 border border-hub-border bg-hub-bg px-3 py-2 text-left"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-medium text-hub-text">
+                          {skill.label}
+                        </p>
+                        <p className="font-mono text-[10px] text-hub-muted tabular-nums">
+                          {formatScore(skill.score)}/{formatScore(skill.total)}
+                          {skill.pendingManualCount > 0
+                            ? ` (+${skill.pendingManualCount} viết)`
+                            : ""}
+                        </p>
+                      </div>
+                      <div
+                        aria-label={`${skill.label}: ${skill.shields}/5 shields`}
+                        className="flex shrink-0 items-center gap-0.5"
+                      >
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <span
+                            key={n}
+                            aria-hidden="true"
+                            className={`inline-block h-3.5 w-3 border text-center font-mono text-[9px] leading-[12px] ${
+                              n <= skill.shields
+                                ? "border-hub-accent bg-hub-accent/20 text-hub-accent"
+                                : "border-hub-border bg-hub-surface text-hub-muted/30"
+                            }`}
+                          >
+                            ★
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="flex min-w-0 flex-col gap-4">
