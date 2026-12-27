@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import AudioPlayer from "@/components/exam/AudioPlayer";
 import QuestionCard from "@/components/exam/QuestionCard";
@@ -299,6 +300,16 @@ export default function WrongAnswerReviewView() {
           </ul>
         )}
       </main>
+
+      <footer className="mx-auto w-full max-w-6xl px-4 pb-6 sm:px-6">
+        <Link
+          href="/basement"
+          prefetch={false}
+          className={`inline-block text-xs text-hub-text opacity-30 transition-opacity duration-500 hover:opacity-70 focus-visible:opacity-90 motion-reduce:transition-none ${swissFocusRing}`}
+        >
+          {t.basement.entryLabel}
+        </Link>
+      </footer>
     </div>
   );
 }

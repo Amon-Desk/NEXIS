@@ -352,6 +352,10 @@ export const viDictionary: HubDictionary = {
       "Câu hỏi này đã được cập nhật hoặc không còn trong đề thi gốc.",
     removeFromList: "Gỡ khỏi danh sách",
   },
+  basement: {
+    entryLabel: "The Basement",
+    backToNexis: "Trở về NEXIS",
+  },
   vocab: {
     sectionAria: "Danh sách từ vựng",
     setBadge: "BỘ TỪ VỰNG",

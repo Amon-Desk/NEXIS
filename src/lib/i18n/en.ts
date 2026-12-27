@@ -347,6 +347,10 @@ export const enDictionary: HubDictionary = {
     missingQuestion: "This question was updated or removed from its source exam.",
     removeFromList: "Remove from list",
   },
+  basement: {
+    entryLabel: "The Basement",
+    backToNexis: "Back to NEXIS",
+  },
   vocab: {
     sectionAria: "Vocabulary browser",
     setBadge: "VOCABULARY SET",

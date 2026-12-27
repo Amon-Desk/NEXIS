@@ -301,6 +301,10 @@ export interface HubDictionary {
     missingQuestion: string;
     removeFromList: string;
   };
+  basement: {
+    entryLabel: string;
+    backToNexis: string;
+  };
   vocab: {
     sectionAria: string;
     setBadge: string;

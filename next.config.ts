@@ -12,6 +12,18 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async headers() {
+    // The Basement Easter egg (/basement + its static game module) is unlisted:
+    // keep it out of search indexes and archives without touching any other route.
+    const noIndex = {
+      key: "X-Robots-Tag",
+      value: "noindex, nofollow, noarchive",
+    };
+    return [
+      { source: "/basement", headers: [noIndex] },
+      { source: "/basement/:path*", headers: [noIndex] },
+    ];
+  },
 };
 
 export default nextConfig;
