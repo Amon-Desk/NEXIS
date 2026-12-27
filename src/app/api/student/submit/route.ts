@@ -283,7 +283,8 @@ async function handleRankedSubmission(
       percentage,
       durationSec: Number(existing.duration_seconds) || 0,
       submittedAt: existing.submitted_at,
-      rankedEligible: existingStatus === "finalized",
+      rankedEligible:
+        existingStatus === "finalized" && existingSkillScope === "full",
       ...(review ? { review } : {}),
     };
     const webhookUrl = teacher.sheets_webhook_url?.trim() ?? "";
@@ -421,7 +422,8 @@ async function handleRankedSubmission(
     percentage,
     durationSec: elapsedSec,
     submittedAt,
-    rankedEligible: gradingStatus === "finalized",
+    rankedEligible:
+      gradingStatus === "finalized" && authoritativeSkillScope === "full",
     review: buildRankedAnswerReview(record.resolved_exam, answers),
   };
 

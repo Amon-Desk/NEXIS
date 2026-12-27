@@ -3,12 +3,17 @@ import {
   parseSchoolGrade,
   parseSchoolSemester,
 } from "@/lib/category";
+import { getWeeklyLeaderboardCycle } from "@/lib/leaderboardCycle";
 import {
   fetchLeaderboard,
   type LeaderboardFilter,
 } from "@/lib/server/leaderboard";
 import { isSupabaseConfigured } from "@/lib/server/supabase";
 import type { LeaderboardRange, LeaderboardResponse } from "@/lib/types/hub";
+
+const NO_STORE_HEADERS = {
+  "Cache-Control": "no-store, max-age=0",
+};
 
 /** Only these two windows exist; anything else falls back to the full list. */
 function parseRange(value: string | null): LeaderboardRange {
@@ -32,7 +37,7 @@ function parseFilter(params: URLSearchParams): LeaderboardFilter | null {
 
 function failed(error: string, status: number): Response {
   const body: LeaderboardResponse = { entries: [], error };
-  return Response.json(body, { status });
+  return Response.json(body, { status, headers: NO_STORE_HEADERS });
 }
 
 /**
@@ -55,12 +60,22 @@ export async function GET(request: Request) {
   }
 
   try {
+    const now = Date.now();
+    const cycle = getWeeklyLeaderboardCycle(now);
     const entries = await fetchLeaderboard(
       filter,
       parseRange(params.get("range")),
+      now,
     );
-    const body: LeaderboardResponse = { entries };
-    return Response.json(body);
+    const body: LeaderboardResponse = {
+      entries,
+      cycle: {
+        cycleId: cycle.cycleId,
+        startsAt: cycle.startsAt,
+        endsAt: cycle.endsAt,
+      },
+    };
+    return Response.json(body, { headers: NO_STORE_HEADERS });
   } catch (error) {
     console.error("[hub/leaderboard] GET failed:", error);
     return failed("Không tải được bảng xếp hạng. Vui lòng thử lại.", 500);

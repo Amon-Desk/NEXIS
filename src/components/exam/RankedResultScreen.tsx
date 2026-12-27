@@ -436,19 +436,28 @@ export default function RankedResultScreen({
 
               <div
                 role="status"
-                className={`border px-4 py-3 text-xs leading-relaxed ${
+                className={`space-y-1 border px-4 py-3 text-xs leading-relaxed ${
                   hasPendingManual
                     ? "border-amber-400/50 bg-amber-400/10 text-amber-200"
                     : "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"
                 }`}
               >
-                {hasPendingManual
-                  ? t.examChrome.rankedResultSavedPending
-                  : submitStatus === "saved-with-sheets"
-                    ? t.examChrome.rankedResultSavedSheets
-                    : submitStatus === "sheets-failed"
-                      ? t.examChrome.rankedResultSavedSheetsFailed
-                      : t.examChrome.rankedResultSavedStudio}
+                <p>
+                  {hasPendingManual
+                    ? t.examChrome.rankedResultSavedPending
+                    : submitStatus === "saved-with-sheets"
+                      ? t.examChrome.rankedResultSavedSheets
+                      : submitStatus === "sheets-failed"
+                        ? t.examChrome.rankedResultSavedSheetsFailed
+                        : t.examChrome.rankedResultSavedStudio}
+                </p>
+                {attemptSkillScope === "full" && (
+                  <p className="opacity-90">
+                    {hasPendingManual
+                      ? t.examChrome.rankedResultLeaderboardPending
+                      : t.examChrome.rankedResultLeaderboardImmediate}
+                  </p>
+                )}
               </div>
 
               <p className="font-mono text-[11px] text-hub-muted">

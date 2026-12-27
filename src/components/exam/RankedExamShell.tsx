@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { notifyLeaderboardUpdated } from "@/components/hub/useLeaderboard";
 import { isSkillScope } from "@/lib/modular/skillScopes";
 import type { GenerationPolicy, SkillScope } from "@/lib/modular/types";
 import type { QuestionReview } from "@/lib/review";
@@ -445,6 +446,9 @@ export default function RankedExamShell({
         anonymousResult: null,
         completedAtMs: Date.now(),
       });
+      if (verifiedResult.rankedEligible) {
+        notifyLeaderboardUpdated();
+      }
     }
   }, [
     simulationMode,

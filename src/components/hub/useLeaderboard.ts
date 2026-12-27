@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type {
+  LeaderboardCycleMeta,
   LeaderboardEntry,
   LeaderboardRange,
   LeaderboardResponse,
@@ -12,6 +13,26 @@ import type {
   SchoolSemester,
 } from "@/types/exam";
 
+const LEADERBOARD_UPDATED_EVENT = "nexis:leaderboard-updated";
+const LEADERBOARD_UPDATED_STORAGE_KEY = "nexis:leaderboard:updatedAt";
+
+/**
+ * Broadcasts that an eligible SIMULACRUM attempt was just finalized so any
+ * mounted or preserved Hub `LeaderboardPanel` refetches immediately.
+ */
+export function notifyLeaderboardUpdated(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(
+      LEADERBOARD_UPDATED_STORAGE_KEY,
+      String(Date.now()),
+    );
+  } catch {
+    // Ignore blocked storage.
+  }
+  window.dispatchEvent(new CustomEvent(LEADERBOARD_UPDATED_EVENT));
+}
+
 export type LeaderboardStatus = "loading" | "ready" | "error";
 
 export type LeaderboardTarget =
@@ -21,6 +42,7 @@ export type LeaderboardTarget =
 export interface LeaderboardState {
   status: LeaderboardStatus;
   entries: LeaderboardEntry[];
+  cycle: LeaderboardCycleMeta | null;
   /** Refetches the current scope and range, e.g. after a failed request. */
   reload: () => void;
 }
@@ -29,6 +51,7 @@ interface BoardResult {
   /** Stable request key the result belongs to. */
   key: string;
   entries: LeaderboardEntry[];
+  cycle: LeaderboardCycleMeta | null;
   failed: boolean;
 }
 
@@ -89,11 +112,16 @@ export function useLeaderboard(
           throw new Error(payload?.error ?? "Leaderboard request failed.");
         }
 
-        setResult({ key, entries: payload.entries ?? [], failed: false });
+        setResult({
+          key,
+          entries: payload.entries ?? [],
+          cycle: payload.cycle ?? null,
+          failed: false,
+        });
       } catch (error) {
         if (controller.signal.aborted) return;
         console.error("[hub] Could not load the leaderboard:", error);
-        setResult({ key, entries: [], failed: true });
+        setResult({ key, entries: [], cycle: null, failed: true });
       }
     }
 
@@ -105,6 +133,36 @@ export function useLeaderboard(
 
   const reload = useCallback(() => setReloadToken((token) => token + 1), []);
 
+  // Immediately refresh when a SIMULACRUM submission completes (same tab or another tab)
+  // or when the user returns to the Hub tab / preserved route.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const handleUpdated = () => reload();
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === LEADERBOARD_UPDATED_STORAGE_KEY) {
+        reload();
+      }
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        reload();
+      }
+    };
+
+    window.addEventListener(LEADERBOARD_UPDATED_EVENT, handleUpdated);
+    window.addEventListener("storage", handleStorage);
+    window.addEventListener("focus", handleUpdated);
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      window.removeEventListener(LEADERBOARD_UPDATED_EVENT, handleUpdated);
+      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener("focus", handleUpdated);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [reload]);
+
   const current = result?.key === requestKey ? result : null;
   const status: LeaderboardStatus = !current
     ? "loading"
@@ -112,5 +170,10 @@ export function useLeaderboard(
       ? "error"
       : "ready";
 
-  return { status, entries: current?.entries ?? [], reload };
+  return {
+    status,
+    entries: current?.entries ?? [],
+    cycle: current?.cycle ?? null,
+    reload,
+  };
 }

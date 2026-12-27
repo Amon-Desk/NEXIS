@@ -1,9 +1,9 @@
-import { resolveExamCategory } from "@/lib/category";
-import { resolveSkillScopeFromProvenance } from "@/lib/modular/skillScopes";
 import {
-  loadQuestionBankRegistry,
-  resolveBlueprintForScope,
-} from "@/lib/server/modularRuntime";
+  getWeeklyLeaderboardCycle,
+  isTimestampInWeeklyCycle,
+} from "@/lib/leaderboardCycle";
+import { resolveSkillScopeFromProvenance } from "@/lib/modular/skillScopes";
+import { resolveBlueprintForScope } from "@/lib/server/modularRuntime";
 import { supabaseRequest } from "@/lib/server/supabase";
 import type { LeaderboardEntry, LeaderboardRange } from "@/lib/types/hub";
 import type {
@@ -28,13 +28,12 @@ const LEADERBOARD_COLUMNS =
 
 const FETCH_LIMIT = 500;
 export const LEADERBOARD_SIZE = 10;
-const WEEK_DAYS = 7;
 
 export type LeaderboardFilter =
   | { category: "certificate"; level: CertificateLevelId }
   | { category: "school"; grade: SchoolGrade; semester: SchoolSemester };
 
-interface RankedLeaderboardRow {
+export interface RankedLeaderboardRow {
   id?: string | null;
   student_name?: string | null;
   score?: number | null;
@@ -48,6 +47,11 @@ interface RankedLeaderboardRow {
   provenance?: unknown;
   ranked_student_key?: string | null;
   submitted_at?: string | null;
+  is_ranked?: boolean | null;
+  server_graded?: boolean | null;
+  composition_mode?: string | null;
+  grading_status?: string | null;
+  pending_manual_count?: number | null;
 }
 
 export interface RankedCandidate {
@@ -190,93 +194,106 @@ export function rankLeaderboardCandidates(
 }
 
 /**
- * Ensures the public cross-teacher leaderboard never mixes incompatible
- * generation configurations:
- * - Legacy global-pool ranked runs (no `dropProfile` in provenance) remain eligible.
- * - Teacher-Directed Runs with a `dropProfile` are eligible for the shared
- *   public leaderboard ONLY when every eligible published source in the scope
- *   is enabled with uniform ON (weight 1) weighting — never when restricted to
- *   a teacher subset or skewed with PRIORITY (3x) weights.
+ * Ensures the leaderboard preserves skill-scope separation while admitting
+ * BOTH default-weight and teacher-defined-weight Full Exam SIMULACRUM runs:
+ * - Skill-specific runs (e.g. Listening-only, Reading & Writing-only) are
+ *   strictly excluded from the Full Exam leaderboard.
+ * - Both default weights (`generationPolicy: "default"`, legacy runs without
+ *   `dropProfile`) and teacher-defined weights (`generationPolicy: "teacher_controlled"`,
+ *   including subset allowlists and PRIORITY 3x weights) produce leaderboard-eligible
+ *   results as long as they are Full Exam runs.
  */
 export function isLeaderboardCompatibleConfig(
   provenance: unknown,
-  eligibleSourceKeys: ReadonlySet<string>,
+  _eligibleSourceKeys?: ReadonlySet<string>,
 ): boolean {
+  void _eligibleSourceKeys;
   // Never mix skill-specific Runs (e.g. Listening-only) into the Full Test leaderboard.
   if (resolveSkillScopeFromProvenance(provenance) !== "full") {
     return false;
   }
 
-  if (!provenance || typeof provenance !== "object") return true;
-  const prov = provenance as {
-    generationPolicy?: unknown;
-    dropProfile?: unknown;
-  };
-  // Default-weight Teacher-Reported Runs and Anonymous Runs qualify for the shared leaderboard.
-  if (prov.generationPolicy === "default" && !prov.dropProfile) {
-    return true;
-  }
-  const dropProfile = prov.dropProfile;
-  if (!dropProfile || typeof dropProfile !== "object") {
-    return prov.generationPolicy !== "teacher_controlled";
-  }
-
-  const rawWeights = (dropProfile as { sourceWeights?: unknown }).sourceWeights;
-  if (!rawWeights || typeof rawWeights !== "object" || Array.isArray(rawWeights)) {
-    return false;
-  }
-
-  if (eligibleSourceKeys.size === 0) return false;
-  const weights = rawWeights as Record<string, unknown>;
-  for (const key of eligibleSourceKeys) {
-    if (weights[key] !== 1) return false;
-  }
   return true;
 }
 
 /**
+ * Pure row-to-leaderboard projection used by `fetchLeaderboard` and regression tests.
+ * - Enforces server-graded, finalized, Full Exam eligibility with zero waiting period.
+ * - For `range === "week"`, scopes strictly to the active 7-day cycle `[startsAt, endsAt)`.
+ *   Previous cycle results remain archived in `exam_results` (visible in `range === "all"`).
+ * - Deduplicates by `ranked_student_key` so repeated attempts count only each student's best score.
+ */
+export function buildLeaderboardEntries(
+  rows: readonly RankedLeaderboardRow[],
+  options: {
+    range?: LeaderboardRange;
+    now?: number;
+    limit?: number;
+  } = {},
+): LeaderboardEntry[] {
+  const range = options.range ?? "week";
+  const now = options.now ?? Date.now();
+  const limit = options.limit ?? LEADERBOARD_SIZE;
+  const cycle = range === "week" ? getWeeklyLeaderboardCycle(now) : null;
+
+  const candidates = rows
+    .filter((row) => {
+      if (row.is_ranked === false) return false;
+      if (row.server_graded === false) return false;
+      if (row.composition_mode !== undefined && row.composition_mode !== null && row.composition_mode !== "generated") {
+        return false;
+      }
+      if (row.grading_status !== undefined && row.grading_status !== null && row.grading_status !== "finalized") {
+        return false;
+      }
+      if (
+        row.pending_manual_count !== undefined &&
+        row.pending_manual_count !== null &&
+        Number(row.pending_manual_count) > 0
+      ) {
+        return false;
+      }
+      if (!isLeaderboardCompatibleConfig(row.provenance)) return false;
+      if (cycle && (!row.submitted_at || !isTimestampInWeeklyCycle(row.submitted_at, cycle))) {
+        return false;
+      }
+      return true;
+    })
+    .map((row) => toRankedCandidate(row))
+    .filter((candidate): candidate is RankedCandidate => candidate !== null);
+
+  return rankLeaderboardCandidates(selectBestPerIdentity(candidates), limit);
+}
+
+/**
  * Top `LEADERBOARD_SIZE` best-per-student Ranked Test results for the active
- * Hub scope (compatible Blueprint + version + compatible full-pool config)
- * and ranking window.
+ * Hub scope (compatible Blueprint + version + Full Exam skill scope) and
+ * ranking window.
+ *
+ * - `range === "week"` scopes to the active fixed 7-day weekly cycle `[startsAt, endsAt)`.
+ *   Students appear immediately after their first eligible, graded attempt; when
+ *   a new weekly cycle starts, previous cycle attempts remain archived in `exam_results`
+ *   (and visible under `range === "all"`), while the weekly leaderboard starts fresh.
  */
 export async function fetchLeaderboard(
   filter: LeaderboardFilter,
   range: LeaderboardRange,
   now: number = Date.now(),
 ): Promise<LeaderboardEntry[]> {
-  const [blueprint, registry] = await Promise.all([
-    resolveBlueprintForScope(
-      filter.category === "school"
-        ? {
-            category: "school",
-            level: "school",
-            grade: filter.grade,
-            semester: filter.semester,
-          }
-        : { category: "certificate", level: filter.level },
-    ),
-    loadQuestionBankRegistry({ publishedOnly: true }),
-  ]);
+  const blueprint = await resolveBlueprintForScope(
+    filter.category === "school"
+      ? {
+          category: "school",
+          level: "school",
+          grade: filter.grade,
+          semester: filter.semester,
+        }
+      : { category: "certificate", level: filter.level },
+  );
 
   // If no compatible Blueprint exists for this Hub scope, no ranked entries exist.
   if (!blueprint) {
     return [];
-  }
-
-  const eligibleSourceKeys = new Set<string>();
-  for (const [sourceKey, entry] of registry.sourceExams.entries()) {
-    const cat = resolveExamCategory(entry.exam);
-    if (cat !== filter.category) continue;
-    if (filter.category === "school") {
-      if (
-        entry.exam.grade === filter.grade &&
-        entry.exam.semester === filter.semester
-      ) {
-        eligibleSourceKeys.add(sourceKey);
-      }
-    } else if (entry.exam.level === filter.level) {
-      eligibleSourceKeys.add(sourceKey);
-    }
   }
 
   const query = [
@@ -293,8 +310,9 @@ export async function fetchLeaderboard(
   ];
 
   if (range === "week") {
-    const since = new Date(now - WEEK_DAYS * 24 * 60 * 60 * 1000).toISOString();
-    query.push(`submitted_at=gte.${encodeURIComponent(since)}`);
+    const cycle = getWeeklyLeaderboardCycle(now);
+    query.push(`submitted_at=gte.${encodeURIComponent(cycle.startsAt)}`);
+    query.push(`submitted_at=lt.${encodeURIComponent(cycle.endsAt)}`);
   }
 
   const rows = await supabaseRequest<RankedLeaderboardRow[]>({
@@ -302,12 +320,5 @@ export async function fetchLeaderboard(
     path: `exam_results?${query.join("&")}`,
   });
 
-  const candidates = (rows ?? [])
-    .filter((row) =>
-      isLeaderboardCompatibleConfig(row.provenance, eligibleSourceKeys),
-    )
-    .map((row) => toRankedCandidate(row))
-    .filter((candidate): candidate is RankedCandidate => candidate !== null);
-
-  return rankLeaderboardCandidates(selectBestPerIdentity(candidates));
+  return buildLeaderboardEntries(rows ?? [], { range, now });
 }

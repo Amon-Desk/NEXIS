@@ -151,7 +151,7 @@ test("3. Signed attempt tokens freeze generationPolicy alongside skillScope and 
   assert.equal(verifiedDirected?.skillScope, "reading_writing");
 });
 
-test("4. Leaderboard admits default-policy Full Test runs and isolates teacher-controlled subsets", () => {
+test("4. Leaderboard admits both default-policy and teacher-defined-weight Full Test runs while preserving skill-scope isolation", () => {
   const fullScope = new Set(["movers:mv1-01", "movers:mv1-02", "movers:mv1-03"]);
 
   // Default-weight Teacher-Reported Full Test -> ELIGIBLE
@@ -163,16 +163,7 @@ test("4. Leaderboard admits default-policy Full Test runs and isolates teacher-c
     true,
   );
 
-  // Teacher-Controlled without dropProfile -> ISOLATED
-  assert.equal(
-    isLeaderboardCompatibleConfig(
-      { skillScope: "full", generationPolicy: "teacher_controlled" },
-      fullScope,
-    ),
-    false,
-  );
-
-  // Teacher-Controlled with subset allowlist -> ISOLATED
+  // Teacher-Controlled Full Test (subset allowlist / priority weights) -> ELIGIBLE
   assert.equal(
     isLeaderboardCompatibleConfig(
       {
@@ -181,12 +172,12 @@ test("4. Leaderboard admits default-policy Full Test runs and isolates teacher-c
         dropProfile: {
           scopeKey: "certificate:movers",
           version: 1,
-          sourceWeights: { "movers:mv1-01": 1 },
+          sourceWeights: { "movers:mv1-01": 3 },
         },
       },
       fullScope,
     ),
-    false,
+    true,
   );
 
   // Teacher-Controlled with uniform weight 1 across all eligible sources -> ELIGIBLE
@@ -208,6 +199,23 @@ test("4. Leaderboard admits default-policy Full Test runs and isolates teacher-c
       fullScope,
     ),
     true,
+  );
+
+  // Skill-specific run (e.g. Listening-only) -> STILL ISOLATED regardless of weighting mode
+  assert.equal(
+    isLeaderboardCompatibleConfig(
+      {
+        skillScope: "listening",
+        generationPolicy: "teacher_controlled",
+        dropProfile: {
+          scopeKey: "certificate:movers",
+          version: 1,
+          sourceWeights: { "movers:mv1-01": 1 },
+        },
+      },
+      fullScope,
+    ),
+    false,
   );
 });
 

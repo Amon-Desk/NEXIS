@@ -71,9 +71,18 @@ export interface RankedAvailabilityResponse {
   } | null;
 }
 
+/** Active weekly cycle metadata returned with the leaderboard response. */
+export interface LeaderboardCycleMeta {
+  cycleId: string;
+  startsAt: string;
+  endsAt: string;
+}
+
 /** Response of `GET /api/hub/leaderboard`. */
 export interface LeaderboardResponse {
   entries: LeaderboardEntry[];
+  /** Active 7-day weekly cycle boundaries (defines the ranking period, not a waiting period). */
+  cycle?: LeaderboardCycleMeta;
   /** User-facing Vietnamese message when the scores could not be read. */
   error?: string;
 }

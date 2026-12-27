@@ -128,11 +128,17 @@ export const enDictionary: HubDictionary = {
     thisWeek: "This Week",
     allTime: "All Time",
     subhead: (scopeLabel) => `SIMULACRUM · Teacher · Top 10 · ${scopeLabel}`,
+    weeklyResetIn: (countdown) => `Weekly cycle resets in ${countdown}`,
+    immediateEligibilityNote:
+      "Graded Full Exam attempts rank immediately — only your best score in the active cycle counts.",
+    allTimeArchiveNote:
+      "Includes archived results from all weekly cycles. Only each student's best eligible score counts.",
     loadError: "Could not load leaderboard. Please try again.",
     retry: "Retry",
-    emptyWeek: "No SIMULACRUM attempts recorded in the last 7 days.",
-    emptyAll: "No SIMULACRUM attempts recorded yet.",
-    emptyHint: "Complete a teacher-code SIMULACRUM exam to appear on the board.",
+    emptyWeek: "No graded SIMULACRUM attempts in this weekly cycle yet.",
+    emptyAll: "No graded SIMULACRUM attempts recorded yet.",
+    emptyHint:
+      "Complete a Full Exam with a teacher code to appear on the leaderboard immediately. Retake anytime to improve your best score.",
   },
   examChrome: {
     answeredLabel: "Answered",
@@ -299,6 +305,10 @@ export const enDictionary: HubDictionary = {
     rankedResultSavedSheetsFailed:
       "Saved verified result to STUDIO (Google Sheets sync failed).",
     rankedResultSavedStudio: "Saved verified result to teacher STUDIO.",
+    rankedResultLeaderboardImmediate:
+      "Your score is eligible and updates the active SIMULACRUM Leaderboard immediately.",
+    rankedResultLeaderboardPending:
+      "Your score will appear on the SIMULACRUM Leaderboard immediately once your teacher finishes grading.",
     rankedResultReviewAnswers: "Answer Review",
     rankedResultReviewWork: "Submission Review",
     reviewQuestionPrefix: (num) => `Q${num}`,

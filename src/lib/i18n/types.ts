@@ -111,6 +111,9 @@ export interface HubDictionary {
     thisWeek: string;
     allTime: string;
     subhead: (scopeLabel: string) => string;
+    weeklyResetIn: (countdown: string) => string;
+    immediateEligibilityNote: string;
+    allTimeArchiveNote: string;
     loadError: string;
     retry: string;
     emptyWeek: string;
@@ -262,6 +265,8 @@ export interface HubDictionary {
     rankedResultSavedSheets: string;
     rankedResultSavedSheetsFailed: string;
     rankedResultSavedStudio: string;
+    rankedResultLeaderboardImmediate: string;
+    rankedResultLeaderboardPending: string;
     rankedResultReviewAnswers: string;
     rankedResultReviewWork: string;
     reviewQuestionPrefix: (num: number | string) => string;

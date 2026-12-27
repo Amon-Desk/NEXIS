@@ -295,7 +295,7 @@ test("8. Teacher result attribution, Test Run isolation, and concurrent submissi
   assert.match(submitRoute, /disposeGeneratedExamFromSupabase\(record\.generated_id\)/);
 });
 
-test("9. Leaderboard isolation excludes teacher-restricted or priority-skewed pools from shared global rankings", () => {
+test("9. Leaderboard admits both default weights and teacher-defined weights while isolating non-full skill scopes", () => {
   const fullScope = new Set(["movers:mv1-01", "movers:mv1-02", "movers:mv1-03"]);
 
   // Legacy global run (no dropProfile) -> eligible
@@ -320,7 +320,7 @@ test("9. Leaderboard isolation excludes teacher-restricted or priority-skewed po
     true,
   );
 
-  // Subset allowlist (mv1-03 omitted/OFF) -> isolated from shared global leaderboard
+  // Subset allowlist (mv1-03 omitted/OFF) -> eligible for Full Exam leaderboard
   assert.equal(
     isLeaderboardCompatibleConfig(
       {
@@ -335,10 +335,10 @@ test("9. Leaderboard isolation excludes teacher-restricted or priority-skewed po
       },
       fullScope,
     ),
-    false,
+    true,
   );
 
-  // Priority-skewed (weight 3) -> isolated from shared global leaderboard
+  // Priority-skewed (weight 3) -> eligible for Full Exam leaderboard
   assert.equal(
     isLeaderboardCompatibleConfig(
       {
@@ -350,6 +350,22 @@ test("9. Leaderboard isolation excludes teacher-restricted or priority-skewed po
             "movers:mv1-02": 1,
             "movers:mv1-03": 1,
           },
+        },
+      },
+      fullScope,
+    ),
+    true,
+  );
+
+  // Non-full skill scope remains strictly excluded
+  assert.equal(
+    isLeaderboardCompatibleConfig(
+      {
+        skillScope: "listening",
+        dropProfile: {
+          scopeKey: "certificate:movers",
+          version: 1,
+          sourceWeights: { "movers:mv1-01": 3 },
         },
       },
       fullScope,

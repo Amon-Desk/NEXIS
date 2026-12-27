@@ -1,11 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale } from "@/components/shared/LocaleContext";
 import SlideButton from "@/components/ui/SlideButton";
 import SlidingTabs from "@/components/ui/SlidingTabs";
 import { examCode, formatClock, pad2 } from "@/lib/hubFormat";
 import { formatLocaleShortDay } from "@/lib/i18n";
+import {
+  formatCycleCountdown,
+  getWeeklyLeaderboardCycle,
+} from "@/lib/leaderboardCycle";
 import type { LeaderboardEntry, LeaderboardRange } from "@/lib/types/hub";
 import { hubMonoClass, hubPanelClass } from "./hubStyles";
 import { useLeaderboard, type LeaderboardTarget } from "./useLeaderboard";
@@ -96,9 +100,33 @@ export default function LeaderboardPanel({
   target,
   scopeLabel,
 }: LeaderboardPanelProps) {
-  const { t } = useLocale();
-  const [range, setRange] = useState<LeaderboardRange>("all");
-  const { status, entries, reload } = useLeaderboard(target, range);
+  const { locale, t } = useLocale();
+  const [range, setRange] = useState<LeaderboardRange>("week");
+  const { status, entries, cycle, reload } = useLeaderboard(target, range);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+
+  // Update the weekly cycle reset countdown every minute and reload automatically
+  // if the active 7-day cycle rolls over while viewing "This Week".
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const nextNow = Date.now();
+      setNowMs(nextNow);
+      if (range === "week" && cycle?.endsAt) {
+        const endsAtMs = Date.parse(cycle.endsAt);
+        if (Number.isFinite(endsAtMs) && nextNow >= endsAtMs) {
+          reload();
+        }
+      }
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, [range, cycle?.endsAt, reload]);
+
+  const activeCycle = getWeeklyLeaderboardCycle(nowMs);
+  const cycleEndsAtMs = cycle?.endsAt ? Date.parse(cycle.endsAt) : Number.NaN;
+  const remainingMs = Number.isFinite(cycleEndsAtMs)
+    ? Math.max(0, cycleEndsAtMs - nowMs)
+    : activeCycle.remainingMs;
+  const countdownText = formatCycleCountdown(remainingMs, locale);
 
   const ranges: readonly { id: LeaderboardRange; label: string }[] = [
     { id: "week", label: t.leaderboard.thisWeek },
@@ -131,6 +159,23 @@ export default function LeaderboardPanel({
       <p className="border-b border-hub-border px-4 py-2 font-mono text-[11px] leading-none text-hub-muted">
         {t.leaderboard.subhead(scopeLabel)}
       </p>
+
+      <div className="space-y-1 border-b border-hub-border bg-hub-bg/60 px-4 py-2">
+        {range === "week" ? (
+          <>
+            <p className="font-mono text-[10px] tracking-[0.06em] text-hub-accent uppercase tabular-nums">
+              {t.leaderboard.weeklyResetIn(countdownText)}
+            </p>
+            <p className="text-[11px] leading-snug text-hub-muted">
+              {t.leaderboard.immediateEligibilityNote}
+            </p>
+          </>
+        ) : (
+          <p className="text-[11px] leading-snug text-hub-muted">
+            {t.leaderboard.allTimeArchiveNote}
+          </p>
+        )}
+      </div>
 
       {status === "loading" && <SkeletonRows />}
 
