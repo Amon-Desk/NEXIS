@@ -182,7 +182,7 @@ export default function ViewportFittedStage({
             aria-label="Zoom out"
             disabled={!canZoomOut}
             onClick={zoomOut}
-            className={`inline-flex h-6 w-6 items-center justify-center border border-hub-border bg-hub-bg font-mono text-xs text-hub-text transition hover:border-hub-accent hover:text-hub-accent disabled:cursor-not-allowed disabled:opacity-40 ${focusRingClass}`}
+            className={`inline-flex h-8 w-8 items-center justify-center border border-hub-border bg-hub-bg font-mono text-xs text-hub-text transition hover:border-hub-accent hover:text-hub-accent disabled:cursor-not-allowed disabled:opacity-40 sm:h-7 sm:w-7 ${focusRingClass}`}
           >
             −
           </button>
@@ -197,7 +197,7 @@ export default function ViewportFittedStage({
             aria-label="Zoom in"
             disabled={!canZoomIn}
             onClick={zoomIn}
-            className={`inline-flex h-6 w-6 items-center justify-center border border-hub-border bg-hub-bg font-mono text-xs text-hub-text transition hover:border-hub-accent hover:text-hub-accent disabled:cursor-not-allowed disabled:opacity-40 ${focusRingClass}`}
+            className={`inline-flex h-8 w-8 items-center justify-center border border-hub-border bg-hub-bg font-mono text-xs text-hub-text transition hover:border-hub-accent hover:text-hub-accent disabled:cursor-not-allowed disabled:opacity-40 sm:h-7 sm:w-7 ${focusRingClass}`}
           >
             +
           </button>
@@ -206,7 +206,7 @@ export default function ViewportFittedStage({
             aria-label="Reset zoom to fit"
             disabled={!canReset}
             onClick={reset}
-            className={`inline-flex h-6 items-center justify-center border border-hub-border bg-hub-bg px-2 font-mono text-[10px] tracking-[0.08em] text-hub-text uppercase transition hover:border-hub-accent hover:text-hub-accent disabled:cursor-not-allowed disabled:opacity-40 ${focusRingClass}`}
+            className={`inline-flex h-8 items-center justify-center border border-hub-border bg-hub-bg px-2.5 font-mono text-[10px] tracking-[0.08em] text-hub-text uppercase transition hover:border-hub-accent hover:text-hub-accent disabled:cursor-not-allowed disabled:opacity-40 sm:h-7 sm:px-2 ${focusRingClass}`}
           >
             Fit
           </button>

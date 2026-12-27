@@ -13,6 +13,8 @@ interface AudioPlayerProps {
   src?: string;
   /** Start of the active part in seconds; enables the "Play this part" jump. */
   partStartSec?: number;
+  /** False when the current part has no audio (hides the player and pauses playback). */
+  visible?: boolean;
 }
 
 /** Seconds skipped by the rewind button. */
@@ -30,18 +32,37 @@ type PlaybackRate = (typeof SPEED_OPTIONS)[number]["rate"];
  * Inline mini audio player rendered inside the exam top bar. The shell mounts it
  * once, so switching parts never restarts playback or resets the position.
  */
-export default function AudioPlayer({ src, partStartSec }: AudioPlayerProps) {
+export default function AudioPlayer({
+  src,
+  partStartSec,
+  visible = true,
+}: AudioPlayerProps) {
   const resolvedSrc = getMediaUrl(src);
   const fallbackSrc = getMediaFallbackUrl(src);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  // A part without audio must not clear the source of the running element, so
-  // the last resolved source is kept until another part provides one.
-  const [activeSrc, setActiveSrc] = useState<string | undefined>(resolvedSrc);
+  const playInFlightRef = useRef(false);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [stalled, setStalled] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [currentSec, setCurrentSec] = useState(0);
   const [durationSec, setDurationSec] = useState(0);
   const [playbackRate, setPlaybackRate] = useState<PlaybackRate>(1);
+
+  // Keep the last resolved source across parts without audio so returning to
+  // a shared-track listening part does not reset state; update in an effect
+  // rather than mutating state during render.
+  const targetSrc =
+    failedSrc && failedSrc === resolvedSrc ? fallbackSrc : resolvedSrc;
+  const [activeSrc, setActiveSrc] = useState<string | undefined>(targetSrc);
+
+  useEffect(() => {
+    if (targetSrc && targetSrc !== activeSrc) {
+      setActiveSrc(targetSrc);
+      setLoadError(false);
+      setStalled(false);
+    }
+  }, [targetSrc, activeSrc]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -49,17 +70,49 @@ export default function AudioPlayer({ src, partStartSec }: AudioPlayerProps) {
     audio.playbackRate = playbackRate;
   }, [playbackRate, activeSrc]);
 
-  // A key the bucket does not carry yet retries the bundled `public/` copy
-  // once, so one half-uploaded bucket cannot silence a whole listening test.
-  const targetSrc =
-    failedSrc && failedSrc === resolvedSrc ? fallbackSrc : resolvedSrc;
-  if (targetSrc && targetSrc !== activeSrc) setActiveSrc(targetSrc);
+  // Pause audio if the student navigates to a non-listening part (where the
+  // player is hidden) so audio never keeps playing invisibly in the background.
+  useEffect(() => {
+    if (!visible) {
+      audioRef.current?.pause();
+    }
+  }, [visible]);
+
+  // Pause on unmount so leaving the exam never leaks background playback.
+  useEffect(() => {
+    const audio = audioRef.current;
+    return () => {
+      audio?.pause();
+    };
+  }, []);
 
   function startPlayback() {
     const audio = audioRef.current;
+    if (!audio || playInFlightRef.current) return;
+    playInFlightRef.current = true;
+    setLoadError(false);
+    // Autoplay policies or rapid play/pause toggles can reject play() with AbortError.
+    void audio
+      .play()
+      .catch(() => undefined)
+      .finally(() => {
+        playInFlightRef.current = false;
+      });
+  }
+
+  function retryLoad() {
+    const audio = audioRef.current;
     if (!audio) return;
-    // Autoplay policies reject play() before the first user gesture.
-    void audio.play().catch(() => undefined);
+    setLoadError(false);
+    setStalled(false);
+    audio.load();
+    startPlayback();
+  }
+
+  function cycleSpeed() {
+    const idx = SPEED_OPTIONS.findIndex((opt) => opt.rate === playbackRate);
+    const next = SPEED_OPTIONS[(idx + 1) % SPEED_OPTIONS.length];
+    if (next) setPlaybackRate(next.rate);
   }
 
   function togglePlayback() {
@@ -106,11 +159,28 @@ export default function AudioPlayer({ src, partStartSec }: AudioPlayerProps) {
           setPlaying(false);
           setCurrentSec(0);
           setDurationSec(0);
+          setLoadError(false);
+          setStalled(false);
         }}
         onError={() => {
-          if (resolvedSrc && resolvedSrc !== failedSrc) {
+          if (
+            resolvedSrc &&
+            fallbackSrc &&
+            fallbackSrc !== resolvedSrc &&
+            resolvedSrc !== failedSrc
+          ) {
             setFailedSrc(resolvedSrc);
+            return;
           }
+          setPlaying(false);
+          setStalled(false);
+          setLoadError(true);
+        }}
+        onWaiting={() => setStalled(true)}
+        onStalled={() => setStalled(true)}
+        onCanPlay={() => {
+          setStalled(false);
+          setLoadError(false);
         }}
         onDurationChange={(event) => {
           event.currentTarget.playbackRate = playbackRate;
@@ -125,26 +195,40 @@ export default function AudioPlayer({ src, partStartSec }: AudioPlayerProps) {
         onPlay={(event) => {
           event.currentTarget.playbackRate = playbackRate;
           setPlaying(true);
+          setStalled(false);
         }}
         onPause={() => setPlaying(false)}
       />
 
-      <button
-        type="button"
-        onClick={togglePlayback}
-        aria-label={playing ? "Pause listening audio" : "Play listening audio"}
-        title={playing ? "Pause" : "Play"}
-        className={compactIconButtonClass}
-      >
-        {playing ? <PauseIcon /> : <PlayIcon />}
-      </button>
+      {loadError ? (
+        <button
+          type="button"
+          onClick={retryLoad}
+          aria-label="Retry loading audio"
+          className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-none border border-rose-500/60 bg-rose-500/10 px-2.5 font-mono text-[11px] font-medium text-rose-200 transition hover:border-rose-400 sm:h-8 ${focusRingClass}`}
+        >
+          Lỗi âm thanh · Thử lại
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={togglePlayback}
+          aria-label={playing ? "Pause listening audio" : "Play listening audio"}
+          title={stalled ? "Đang tải âm thanh..." : playing ? "Pause" : "Play"}
+          className={`${compactIconButtonClass} h-9 w-9 sm:h-8 sm:w-8 ${
+            stalled ? "animate-pulse border-amber-400/60 text-amber-300" : ""
+          }`}
+        >
+          {playing ? <PauseIcon /> : <PlayIcon />}
+        </button>
+      )}
 
       <button
         type="button"
         onClick={rewind}
         aria-label="Rewind 5 seconds"
         title="Rewind 5 seconds"
-        className={`${compactIconButtonClass} text-[10px]`}
+        className={`${compactIconButtonClass} h-9 w-9 text-[10px] sm:h-8 sm:w-8`}
       >
         -5s
       </button>
@@ -165,10 +249,21 @@ export default function AudioPlayer({ src, partStartSec }: AudioPlayerProps) {
         {formatTime(currentSec)} / {formatTime(durationSec)}
       </span>
 
+      {/* Narrow mobile: single cycle button to preserve seek-bar width on 360px screens. */}
+      <button
+        type="button"
+        onClick={cycleSpeed}
+        aria-label={`Playback speed ${playbackRate}x. Tap to change`}
+        title="Change playback speed"
+        className={`inline-flex h-9 shrink-0 items-center justify-center rounded-none border border-hub-border bg-hub-surface px-1.5 font-mono text-[10px] font-semibold tabular-nums text-hub-text transition-colors hover:border-hub-accent hover:text-hub-accent sm:hidden ${focusRingClass}`}
+      >
+        {playbackRate}×
+      </button>
+
       <div
         role="group"
         aria-label="Audio playback speed"
-        className="flex shrink-0 items-center border border-hub-border bg-hub-surface"
+        className="hidden shrink-0 items-center border border-hub-border bg-hub-surface sm:flex"
       >
         {SPEED_OPTIONS.map((option) => {
           const active = playbackRate === option.rate;

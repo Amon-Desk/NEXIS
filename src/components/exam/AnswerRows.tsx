@@ -95,7 +95,7 @@ export function ToggleRow({
                 type="button"
                 aria-pressed={selected}
                 aria-label={option.ariaLabel}
-                onClick={() => onChange(selected ? "" : option.id)}
+                onClick={() => onChange(option.id)}
                 className={`inline-flex min-h-[44px] min-w-[48px] items-center justify-center border text-xl font-bold transition active:translate-y-px ${focusRingClass} ${
                   selected ? optionSelectedClass : optionIdleClass
                 }`}
@@ -115,7 +115,7 @@ export function ToggleRow({
                 type="button"
                 aria-pressed={selected}
                 aria-label={option.ariaLabel}
-                onClick={() => onChange(selected ? "" : option.id)}
+                onClick={() => onChange(option.id)}
                 className={`relative min-h-[40px] min-w-[64px] rounded-none px-3 font-mono text-xs font-bold uppercase transition-colors duration-150 focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-hub-accent focus-visible:ring-inset focus-visible:outline-none active:translate-y-px ${
                   index > 0 ? "border-l border-hub-border" : ""
                 } ${
@@ -211,7 +211,7 @@ export function LetteredChoiceRow({
               key={option.id}
               type="button"
               aria-pressed={selected}
-              onClick={() => onChange(selected ? "" : option.id)}
+              onClick={() => onChange(option.id)}
               className={`flex min-h-[44px] w-full items-center gap-2.5 rounded-none border px-3 py-2 text-left text-sm transition-colors duration-150 active:translate-y-px ${focusRingClass} ${
                 selected ? optionSelectedClass : optionIdleClass
               }`}
@@ -521,7 +521,7 @@ export function PictureMcqRow({
                 ? `Picture ${letter}`
                 : `${letter}: ${option.text || option.id}`
             }
-            onClick={() => onChange(selected ? "" : option.id)}
+            onClick={() => onChange(option.id)}
             className={`group relative flex flex-col items-center justify-center gap-1 border p-2 font-mono text-lg font-bold transition active:translate-y-px ${
               optionImage
                 ? "min-h-[120px] sm:min-h-[140px]"

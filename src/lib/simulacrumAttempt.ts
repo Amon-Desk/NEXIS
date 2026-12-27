@@ -226,7 +226,7 @@ export function saveActiveSimulacrumAttempt(
 export function readActiveSimulacrumAttempt(
   attemptId: string,
   nowMs: number = Date.now(),
-  options?: { local?: Storage | null },
+  options?: { local?: Storage | null; includeExpired?: boolean },
 ): SimulacrumActiveAttempt | null {
   const local = options?.local ?? getLocalStorage();
   if (!local || !attemptId) return null;
@@ -238,7 +238,7 @@ export function readActiveSimulacrumAttempt(
       0,
       Math.ceil((parsed.deadlineMs - nowMs) / 1000),
     );
-    if (liveRemainingSec <= 0) {
+    if (liveRemainingSec <= 0 && !options?.includeExpired) {
       clearUnfinishedPointerIfMatching(parsed.scopeKey, attemptId, local);
       return null;
     }

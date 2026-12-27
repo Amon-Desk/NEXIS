@@ -24,6 +24,8 @@ export interface StartPayload {
   target: ExamTarget | null;
   answers: UserAnswersMap;
   remainingSec: number;
+  deadlineMs?: number;
+  startedAtMs?: number;
   currentPartIndex: number;
   flaggedQuestionIds: string[];
   compositionMode: ExamCompositionMode;
@@ -104,6 +106,8 @@ export default function StartScreen({
       target: savedDraft.target,
       answers: savedDraft.answers,
       remainingSec: savedDraft.remainingSec,
+      deadlineMs: savedDraft.deadlineMs,
+      startedAtMs: savedDraft.startedAtMs,
       currentPartIndex: savedDraft.currentPartIndex,
       flaggedQuestionIds: savedDraft.flaggedQuestionIds ?? [],
       compositionMode: savedDraft.compositionMode ?? "fixed",

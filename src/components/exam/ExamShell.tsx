@@ -1,20 +1,23 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { resolveExamCategory } from "@/lib/category";
 import { isAnonymousPracticeSession } from "@/lib/lobbyMode";
 import { buildSubmitPayload, createSubmissionId } from "@/lib/submit";
 import type {
   ExamData,
+  ExamDraft,
   ExamMode,
   ExamTarget,
   UserAnswer,
   UserAnswersMap,
 } from "@/types/exam";
 import ActiveExamView from "./ActiveExamView";
+import LeaveExamDialog from "./LeaveExamDialog";
 import ResultScreen from "./ResultScreen";
 import StartScreen, { type StartPayload } from "./StartScreen";
 import { useExamDraft } from "./useExamDraft";
+import { useExamLeaveGuard } from "./useExamNavigationGuard";
 import { useSubmission } from "./useSubmission";
 
 type Phase = "start" | "active" | "submitted";
@@ -41,13 +44,32 @@ export default function ExamShell({ exam }: ExamShellProps) {
   const [currentPartIndex, setCurrentPartIndex] = useState(0);
   const [flaggedQuestionIds, setFlaggedQuestionIds] = useState<string[]>([]);
   const [durationSec, setDurationSec] = useState(0);
+  const [leavePromptOpen, setLeavePromptOpen] = useState(false);
 
+  const shellRef = useRef<HTMLDivElement | null>(null);
   const deadlineRef = useRef<number | null>(null);
   const submittedRef = useRef(false);
   const submissionIdRef = useRef<string | null>(null);
+  const latestDraftRef = useRef<ExamDraft | null>(null);
   const { savedDraft, discardDraft, saveCurrentDraft, clearSavedDraft } =
     useExamDraft(exam.level, exam.id, phase === "start");
   const { submitStatus, submitMessage, send, retry, reset } = useSubmission();
+
+  const { confirmLeave } = useExamLeaveGuard({
+    examActive: phase === "active",
+    submissionInFlight: submitStatus === "sending",
+    onAttemptLeave: () => setLeavePromptOpen(true),
+  });
+
+  // Pause any active audio when unmounting or leaving the active exam room.
+  useLayoutEffect(() => {
+    const root = shellRef.current;
+    return () => {
+      root?.querySelectorAll("audio").forEach((el) => {
+        el.pause();
+      });
+    };
+  }, [phase]);
 
   const partCount = activeExam.parts.length;
   const currentPart = activeExam.parts[currentPartIndex];
@@ -63,11 +85,16 @@ export default function ExamShell({ exam }: ExamShellProps) {
 
     setDurationSec(cappedSec);
     deadlineRef.current = null;
-    clearSavedDraft();
+    setLeavePromptOpen(false);
     setPhase("submitted");
 
-    // Mock tests stay on this device; official ones go to the teacher.
-    if (mode !== "official" || !target) return;
+    // Mock tests stay on this device and clear their draft immediately.
+    // Official tests keep their draft intact until the server confirms save,
+    // so an offline failure or refresh never loses student answers.
+    if (mode !== "official" || !target) {
+      clearSavedDraft();
+      return;
+    }
 
     const submissionId = submissionIdRef.current ?? createSubmissionId();
     submissionIdRef.current = submissionId;
@@ -91,6 +118,18 @@ export default function ExamShell({ exam }: ExamShellProps) {
     });
   }, [activeExam, answers, studentName, className, mode, target, startedAt, maxDurationSec, clearSavedDraft, send]);
 
+  // Clear official exam draft only after the backend confirms persistence.
+  useEffect(() => {
+    if (
+      mode === "official" &&
+      (submitStatus === "saved-with-sheets" ||
+        submitStatus === "saved-no-sheets" ||
+        submitStatus === "sheets-failed")
+    ) {
+      clearSavedDraft();
+    }
+  }, [mode, submitStatus, clearSavedDraft]);
+
   // The timer always calls the latest finishExam without restarting its interval.
   const finishRef = useRef(finishExam);
   useEffect(() => {
@@ -98,11 +137,12 @@ export default function ExamShell({ exam }: ExamShellProps) {
   }, [finishExam]);
 
   // Countdown is recomputed from the deadline so background-tab throttling can
-  // never stretch the exam time. Reaching zero submits automatically.
+  // never stretch the exam time. Sync immediately on visibility/focus/pageshow
+  // so waking from screen lock never leaves stale time or delays auto-submit.
   useEffect(() => {
     if (phase !== "active") return;
 
-    const timer = window.setInterval(() => {
+    const syncTimer = () => {
       const deadline = deadlineRef.current;
       if (deadline === null) return;
 
@@ -112,16 +152,30 @@ export default function ExamShell({ exam }: ExamShellProps) {
       if (next <= 0) {
         finishRef.current();
       }
-    }, 1000);
+    };
 
-    return () => window.clearInterval(timer);
+    syncTimer();
+    const timer = window.setInterval(syncTimer, 1000);
+    const handleVisibility = () => {
+      if (!document.hidden) syncTimer();
+    };
+    window.addEventListener("focus", syncTimer);
+    window.addEventListener("pageshow", syncTimer);
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", syncTimer);
+      window.removeEventListener("pageshow", syncTimer);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
   }, [phase]);
 
   // Auto-save the draft whenever answers, part or remaining time change.
   useEffect(() => {
     if (phase !== "active") return;
 
-    saveCurrentDraft({
+    const draft: ExamDraft = {
       studentName,
       className,
       teacherName,
@@ -129,22 +183,63 @@ export default function ExamShell({ exam }: ExamShellProps) {
       target,
       answers,
       remainingSec,
+      ...(deadlineRef.current !== null ? { deadlineMs: deadlineRef.current } : {}),
+      ...(startedAt !== null ? { startedAtMs: startedAt } : {}),
       currentPartIndex,
       flaggedQuestionIds,
       compositionMode,
       ...(compositionMode === "generated" ? { generatedExam: activeExam } : {}),
-    });
-  }, [phase, saveCurrentDraft, studentName, className, teacherName, mode, target, answers, remainingSec, currentPartIndex, flaggedQuestionIds, compositionMode, activeExam]);
+    };
+    latestDraftRef.current = draft;
+    saveCurrentDraft(draft);
+  }, [phase, saveCurrentDraft, studentName, className, teacherName, mode, target, answers, remainingSec, startedAt, currentPartIndex, flaggedQuestionIds, compositionMode, activeExam]);
+
+  // Flush the latest draft synchronously on pagehide/backgrounding.
+  useEffect(() => {
+    if (phase !== "active") return;
+    const flush = () => {
+      if (latestDraftRef.current) {
+        saveCurrentDraft(latestDraftRef.current);
+      }
+    };
+    const handleVisibility = () => {
+      if (document.hidden) flush();
+    };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [phase, saveCurrentDraft]);
 
   function startExam(payload: StartPayload) {
     const now = Date.now();
     const resolvedExam = payload.generatedExam ?? exam;
-    const safeRemainingSec = Math.max(0, payload.remainingSec);
+    // For official exams resuming with a saved wall-clock deadline, honor the
+    // real deadline so refreshing/closing the browser cannot freeze time.
+    const nextDeadlineMs =
+      payload.mode === "official" &&
+      typeof payload.deadlineMs === "number" &&
+      Number.isFinite(payload.deadlineMs)
+        ? payload.deadlineMs
+        : now + Math.max(0, payload.remainingSec) * 1000;
+    const safeRemainingSec = Math.max(
+      0,
+      Math.ceil((nextDeadlineMs - now) / 1000),
+    );
+    const resolvedStartedAt =
+      typeof payload.startedAtMs === "number" &&
+      Number.isFinite(payload.startedAtMs)
+        ? payload.startedAtMs
+        : now;
     const safePartIndex = Math.min(
       Math.max(0, payload.currentPartIndex),
       Math.max(0, resolvedExam.parts.length - 1),
     );
 
+    submittedRef.current = false;
+    setLeavePromptOpen(false);
     setActiveExam(resolvedExam);
     setCompositionMode(payload.compositionMode);
     setStudentName(payload.studentName);
@@ -156,10 +251,10 @@ export default function ExamShell({ exam }: ExamShellProps) {
     setRemainingSec(safeRemainingSec);
     setCurrentPartIndex(safePartIndex);
     setFlaggedQuestionIds(payload.flaggedQuestionIds);
-    setStartedAt(now);
+    setStartedAt(resolvedStartedAt);
     submissionIdRef.current =
       payload.mode === "official" ? createSubmissionId() : null;
-    deadlineRef.current = now + safeRemainingSec * 1000;
+    deadlineRef.current = nextDeadlineMs;
     setPhase("active");
   }
 
@@ -241,6 +336,7 @@ export default function ExamShell({ exam }: ExamShellProps) {
 
   return (
     <div
+      ref={shellRef}
       className="exam-shell flex min-h-screen flex-1 flex-col"
       data-category={examCategory}
     >
@@ -267,19 +363,31 @@ export default function ExamShell({ exam }: ExamShellProps) {
           onRetakePractice={isPracticeMode ? retakePracticeExam : undefined}
         />
       ) : (
-        <ActiveExamView
-          exam={activeExam}
-          part={currentPart}
-          currentPartIndex={currentPartIndex}
-          answers={answers}
-          remainingSec={remainingSec}
-          flaggedQuestionIds={flaggedQuestionIds}
-          isPracticeMode={isPracticeMode}
-          onSubmit={finishExam}
-          onAnswerChange={updateAnswer}
-          onGoToPart={goToPart}
-          onToggleFlag={toggleFlag}
-        />
+        <>
+          <ActiveExamView
+            exam={activeExam}
+            part={currentPart}
+            currentPartIndex={currentPartIndex}
+            answers={answers}
+            remainingSec={remainingSec}
+            flaggedQuestionIds={flaggedQuestionIds}
+            isPracticeMode={isPracticeMode}
+            tabLockKey={`exam:${exam.level}:${exam.id}`}
+            onSubmit={finishExam}
+            onAnswerChange={updateAnswer}
+            onGoToPart={goToPart}
+            onToggleFlag={toggleFlag}
+          />
+          {leavePromptOpen && (
+            <LeaveExamDialog
+              onStay={() => setLeavePromptOpen(false)}
+              onConfirmLeave={() => {
+                setLeavePromptOpen(false);
+                confirmLeave();
+              }}
+            />
+          )}
+        </>
       )}
     </div>
   );

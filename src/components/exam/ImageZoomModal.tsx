@@ -11,6 +11,7 @@ import {
 import MediaImage from "@/components/ui/MediaImage";
 import { swissFocusRing, swissMonoClass } from "@/components/ui/swissStyles";
 import type { ImageSize } from "@/types/exam";
+import { useOverlayBackHandler } from "./useExamNavigationGuard";
 import { useImageZoom } from "./useImageZoom";
 
 const STAGE_PADDING_PX = 16;
@@ -63,7 +64,7 @@ function ToolButton({ label, disabled, onClick, children }: ToolButtonProps) {
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className={`inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-[2px] border border-hub-border bg-hub-surface px-3 font-mono text-xs font-medium tracking-[0.08em] text-hub-text uppercase transition hover:border-hub-accent hover:text-hub-accent active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40 ${swissFocusRing}`}
+      className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[2px] border border-hub-border bg-hub-surface px-3 font-mono text-xs font-medium tracking-[0.08em] text-hub-text uppercase transition hover:border-hub-accent hover:text-hub-accent active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-[38px] sm:min-w-[38px] ${swissFocusRing}`}
     >
       {children}
     </button>
@@ -84,6 +85,8 @@ export default function ImageZoomModal({
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const zoom = useImageZoom({ onBackdropTap: onClose });
   const { viewportRef, stageRef, pointerHandlers } = zoom;
+
+  useOverlayBackHandler(true, onClose);
 
   const [viewportBox, setViewportBox] = useState({ width: 0, height: 0 });
   const [measuredByPath, setMeasuredByPath] = useState<

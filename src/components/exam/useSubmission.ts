@@ -26,25 +26,34 @@ export function useSubmission(): UseSubmissionResult {
   const [verifiedResult, setVerifiedResult] =
     useState<VerifiedRankedResult | null>(null);
   const inputRef = useRef<OfficialSubmitInput | null>(null);
+  const inFlightRef = useRef(false);
 
   const send = useCallback(async (input: OfficialSubmitInput) => {
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
     inputRef.current = input;
     setSubmitMessage(null);
     setVerifiedResult(null);
     setSubmitStatus("sending");
 
-    const outcome = await submitOfficialResult(input);
-    setSubmitStatus(outcome.status);
-    setSubmitMessage(outcome.message ?? null);
-    setVerifiedResult(outcome.verifiedResult ?? null);
+    try {
+      const outcome = await submitOfficialResult(input);
+      setSubmitStatus(outcome.status);
+      setSubmitMessage(outcome.message ?? null);
+      setVerifiedResult(outcome.verifiedResult ?? null);
+    } finally {
+      inFlightRef.current = false;
+    }
   }, []);
 
   const retry = useCallback(() => {
+    if (inFlightRef.current) return;
     const input = inputRef.current;
     if (input) void send(input);
   }, [send]);
 
   const reset = useCallback(() => {
+    inFlightRef.current = false;
     inputRef.current = null;
     setSubmitMessage(null);
     setVerifiedResult(null);

@@ -294,6 +294,10 @@ export interface ExamDraft {
   target: ExamTarget | null;
   answers: UserAnswersMap;
   remainingSec: number;
+  /** Absolute wall-clock deadline (epoch ms) so official exam time cannot freeze on refresh. */
+  deadlineMs?: number;
+  /** Original attempt start timestamp (epoch ms) so resumed durationSec remains accurate. */
+  startedAtMs?: number;
   currentPartIndex: number;
   /** Question ids flagged by the student during the attempt; never affects grading. */
   flaggedQuestionIds?: string[];

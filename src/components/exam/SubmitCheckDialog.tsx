@@ -10,6 +10,7 @@ import {
   swissTagWarnClass,
 } from "@/components/ui/swissStyles";
 import type { MissingPart } from "@/lib/answers";
+import { useOverlayBackHandler } from "./useExamNavigationGuard";
 
 interface SubmitCheckDialogProps {
   missingParts: MissingPart[];
@@ -31,7 +32,11 @@ export default function SubmitCheckDialog({
   const { t } = useLocale();
   const continueRef = useRef<HTMLButtonElement | null>(null);
 
+  useOverlayBackHandler(true, onClose);
+
   useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     continueRef.current?.focus();
 
     function handleKeyDown(event: KeyboardEvent) {
@@ -39,13 +44,21 @@ export default function SubmitCheckDialog({
     }
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [onClose]);
 
   const hasMissing = missingParts.length > 0;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-3 backdrop-blur-sm sm:items-center sm:p-6">
+    <div
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-3 backdrop-blur-sm sm:items-center sm:p-6"
+    >
       <div
         role="dialog"
         aria-modal="true"
@@ -96,12 +109,12 @@ export default function SubmitCheckDialog({
           </ul>
         )}
 
-        <div className="flex items-center justify-between gap-3 border-t border-hub-border pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hub-border pt-4">
           <button
             ref={continueRef}
             type="button"
             onClick={onClose}
-            className={`${swissFocusRing} inline-flex min-h-[36px] items-center justify-center rounded-none border border-hub-border bg-hub-bg px-3.5 font-mono text-[11px] font-medium tracking-[0.12em] text-hub-text uppercase transition-colors duration-150 hover:border-hub-accent hover:text-hub-accent`}
+            className={`${swissFocusRing} inline-flex min-h-[44px] items-center justify-center rounded-none border border-hub-border bg-hub-bg px-3.5 font-mono text-[11px] font-medium tracking-[0.12em] text-hub-text uppercase transition-colors duration-150 hover:border-hub-accent hover:text-hub-accent sm:min-h-[36px]`}
           >
             {t.examChrome.submitCheckKeepWorking}
           </button>

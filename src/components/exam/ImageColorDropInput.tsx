@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useEffect,
   useState,
   type CSSProperties,
   type DragEvent,
@@ -217,6 +218,10 @@ function TextCardTray({
                   <input
                     type="text"
                     autoFocus
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
                     value={editValue}
                     onChange={(e) => setEditValue(e.target.value)}
                     onKeyDown={(e) => {
@@ -426,7 +431,7 @@ function ColorZoneItem({
             event.stopPropagation();
             onOpenEditor(zone);
           }}
-          className={`absolute top-0.5 right-0.5 flex h-5 w-5 items-center justify-center bg-zinc-950/90 font-mono text-[10px] font-bold text-zinc-100 shadow ${focusRingClass}`}
+          className={`absolute top-0.5 right-0.5 flex h-6 w-6 items-center justify-center bg-zinc-950/90 font-mono text-[10px] font-bold text-zinc-100 shadow sm:h-5 sm:w-5 ${focusRingClass}`}
         >
           Aa
         </button>
@@ -440,7 +445,7 @@ function ColorZoneItem({
             event.stopPropagation();
             onClearZone(zone);
           }}
-          className="absolute right-0.5 bottom-0.5 flex h-4 w-4 items-center justify-center bg-zinc-950/85 text-[10px] text-zinc-300 hover:text-rose-400"
+          className="absolute right-0.5 bottom-0.5 flex h-6 w-6 items-center justify-center bg-zinc-950/85 text-[11px] text-zinc-300 hover:text-rose-400 sm:h-5 sm:w-5"
           title="Clear"
         >
           ×
@@ -524,6 +529,13 @@ export default function ImageColorDropInput({
   const [draftText, setDraftText] = useState("");
   const [dragPayload, setDragPayload] = useState<DragPayload | null>(null);
   const [dragOverZoneId, setDragOverZoneId] = useState<string | null>(null);
+  const [confirmClearAll, setConfirmClearAll] = useState(false);
+
+  useEffect(() => {
+    if (!confirmClearAll) return;
+    const timer = window.setTimeout(() => setConfirmClearAll(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [confirmClearAll]);
 
   const paletteById = new Map(
     question.palette.map((entry) => [entry.id, entry]),
@@ -733,14 +745,23 @@ export default function ImageColorDropInput({
               <button
                 type="button"
                 onClick={() => {
+                  if (!confirmClearAll) {
+                    setConfirmClearAll(true);
+                    return;
+                  }
+                  setConfirmClearAll(false);
                   closeEditor();
                   setSelectedColorId(null);
                   setSelectedTextCardId(null);
                   onChange({});
                 }}
-                className={`font-mono text-[11px] font-medium text-hub-muted underline decoration-dotted underline-offset-4 transition hover:text-hub-text ${focusRingClass}`}
+                className={`min-h-[32px] px-1.5 font-mono text-[11px] font-medium transition ${focusRingClass} ${
+                  confirmClearAll
+                    ? "border border-rose-500/60 bg-rose-500/15 text-rose-200"
+                    : "text-hub-muted underline decoration-dotted underline-offset-4 hover:text-hub-text"
+                }`}
               >
-                Clear all
+                {confirmClearAll ? "Confirm clear?" : "Clear all"}
               </button>
             )}
           </div>

@@ -23,6 +23,10 @@ import {
 import PartContent, { examShellClass } from "./PartContent";
 import { PartPager } from "./PartNav";
 import SubmitCheckDialog from "./SubmitCheckDialog";
+import {
+  useConcurrentTabGuard,
+  useOnlineStatus,
+} from "./useExamNavigationGuard";
 
 interface ActiveExamViewProps {
   exam: ExamData;
@@ -34,6 +38,8 @@ interface ActiveExamViewProps {
   flaggedQuestionIds: string[];
   /** Strictly true only for anonymous Practice Mode sessions. */
   isPracticeMode: boolean;
+  /** Optional storage key used to warn if another tab opens this same attempt. */
+  tabLockKey?: string | null;
   /** Final submission; the submit check dialog already asked the student. */
   onSubmit: () => void;
   onAnswerChange: (questionId: string, value: UserAnswer) => void;
@@ -55,6 +61,7 @@ export default function ActiveExamView({
   remainingSec,
   flaggedQuestionIds,
   isPracticeMode,
+  tabLockKey = null,
   onSubmit,
   onAnswerChange,
   onGoToPart,
@@ -63,6 +70,8 @@ export default function ActiveExamView({
   const [submitOpen, setSubmitOpen] = useState(false);
   const [activeQuestionId, setActiveQuestionId] = useState<string | null>(null);
   const pendingScrollIdRef = useRef<string | null>(null);
+  const isOnline = useOnlineStatus();
+  const { conflictDetected, claimTab } = useConcurrentTabGuard(tabLockKey);
   const closeSubmit = useCallback(() => setSubmitOpen(false), []);
   const requestSubmit = useCallback(() => setSubmitOpen(true), []);
   const confirmSubmit = useCallback(() => {
@@ -183,6 +192,40 @@ export default function ActiveExamView({
       data-chrome={chromeKey}
     >
       <ExamSessionProvider value={session}>
+        {(!isOnline || conflictDetected) && (
+          <div className="shrink-0 space-y-px border-b border-hub-border bg-hub-bg">
+            {!isOnline && (
+              <div
+                role="status"
+                className="exam-container flex items-center justify-between gap-2 bg-amber-500/15 px-3 py-1.5 text-xs font-medium text-amber-200 sm:px-4"
+              >
+                <span>
+                  Mất kết nối mạng — bài làm vẫn đang được lưu trên máy. Vui
+                  lòng kết nối lại trước khi nộp bài.
+                </span>
+              </div>
+            )}
+            {conflictDetected && (
+              <div
+                role="alert"
+                className="exam-container flex flex-wrap items-center justify-between gap-2 bg-rose-500/15 px-3 py-1.5 text-xs font-medium text-rose-200 sm:px-4"
+              >
+                <span>
+                  Bài thi này đang được mở ở một tab khác. Chỉ nên làm bài trên
+                  một tab để tránh ghi đè đáp án.
+                </span>
+                <button
+                  type="button"
+                  onClick={claimTab}
+                  className="shrink-0 border border-rose-400/50 bg-hub-bg px-2.5 py-1 font-mono text-[10px] tracking-[0.08em] text-rose-200 uppercase hover:border-rose-300"
+                >
+                  Tiếp tục ở tab này
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
         <ExamChromeRenderer chromeKey={chromeKey} footer={pager}>
           <PartContent
             part={part}

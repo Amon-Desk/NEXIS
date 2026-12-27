@@ -107,7 +107,7 @@ export default function QuestionNavigator({
                 aria-current={item.current ? "step" : undefined}
                 aria-label={t.examChrome.navQuestionAria(item.label, stateTags)}
                 title={t.examChrome.navQuestionAria(item.label, stateTags)}
-                className={`relative inline-flex h-7 min-w-8 items-center justify-center rounded-none px-1.5 font-mono text-[11px] tabular-nums transition-colors duration-150 ${focusRingClass} ${cellTone}`}
+                className={`relative inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-none px-1.5 font-mono text-[11px] tabular-nums transition-colors duration-150 sm:h-7 sm:min-h-0 sm:min-w-8 ${focusRingClass} ${cellTone}`}
               >
                 <span>{item.label}</span>
 

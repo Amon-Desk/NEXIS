@@ -102,6 +102,20 @@ function parseDraft(raw: string | null): ExamDraft | null {
         ? candidate.anonymousSimulationToken.trim()
         : undefined;
 
+    const deadlineMs =
+      typeof candidate.deadlineMs === "number" &&
+      Number.isFinite(candidate.deadlineMs) &&
+      candidate.deadlineMs > 0
+        ? candidate.deadlineMs
+        : undefined;
+
+    const startedAtMs =
+      typeof candidate.startedAtMs === "number" &&
+      Number.isFinite(candidate.startedAtMs) &&
+      candidate.startedAtMs > 0
+        ? candidate.startedAtMs
+        : undefined;
+
     return {
       studentName: candidate.studentName as string,
       className: candidate.className as string,
@@ -110,6 +124,8 @@ function parseDraft(raw: string | null): ExamDraft | null {
       target: mode === "official" ? target : null,
       answers: candidate.answers as ExamDraft["answers"],
       remainingSec: candidate.remainingSec as number,
+      ...(deadlineMs !== undefined ? { deadlineMs } : {}),
+      ...(startedAtMs !== undefined ? { startedAtMs } : {}),
       currentPartIndex: candidate.currentPartIndex as number,
       flaggedQuestionIds,
       compositionMode,

@@ -86,6 +86,9 @@ export function createSubmissionId(): string {
 
 const MISMATCH_FALLBACK =
   "Không tìm thấy giáo viên hoặc tài khoản giáo viên không còn hoạt động. Hỏi giáo viên mã nộp bài mới.";
+const TIMEOUT_FALLBACK =
+  "Yêu cầu nộp bài quá thời gian phản hồi. Vui lòng kiểm tra kết nối mạng và thử lại.";
+export const DEFAULT_SUBMIT_TIMEOUT_MS = 25_000;
 
 /**
  * Posts the graded result to `POST /api/student/submit`. The route stores the
@@ -94,16 +97,33 @@ const MISMATCH_FALLBACK =
  */
 export async function submitOfficialResult(
   input: OfficialSubmitInput,
+  options?: { timeoutMs?: number },
 ): Promise<SubmitOutcome> {
+  const timeoutMs = options?.timeoutMs ?? DEFAULT_SUBMIT_TIMEOUT_MS;
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer =
+    timeoutMs > 0
+      ? setTimeout(() => {
+          timedOut = true;
+          controller.abort();
+        }, timeoutMs)
+      : null;
+
   let response: Response;
   try {
     response = await fetch("/api/student/submit", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(input),
+      signal: controller.signal,
     });
   } catch {
-    return { status: "error" };
+    return timedOut
+      ? { status: "error", message: TIMEOUT_FALLBACK }
+      : { status: "error" };
+  } finally {
+    if (timer !== null) clearTimeout(timer);
   }
 
   let payload: SubmitResponse | null = null;

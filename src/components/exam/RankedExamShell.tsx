@@ -25,6 +25,7 @@ import {
   type SimulacrumScope,
 } from "@/lib/simulacrumAttempt";
 import { clearDraft } from "@/lib/storage";
+import { DEFAULT_SUBMIT_TIMEOUT_MS } from "@/lib/submit";
 import type { RankedAvailabilityResponse } from "@/lib/types/hub";
 import type {
   ExamData,
@@ -34,12 +35,14 @@ import type {
   UserAnswersMap,
 } from "@/types/exam";
 import ActiveExamView from "./ActiveExamView";
+import LeaveExamDialog from "./LeaveExamDialog";
 import RankedResultScreen, {
   type AnonymousSimulationResult,
 } from "./RankedResultScreen";
 import RankedStartScreen, {
   type RankedStartPayload,
 } from "./RankedStartScreen";
+import { useExamLeaveGuard } from "./useExamNavigationGuard";
 import { useSubmission } from "./useSubmission";
 
 type Phase = "start" | "active" | "submitted";
@@ -109,8 +112,11 @@ export default function RankedExamShell({
   const deadlineRef = useRef<number | null>(null);
   const startedAtMsRef = useRef<number>(0);
   const submittedRef = useRef(false);
+  const anonInFlightRef = useRef(false);
+  const latestActiveRecordRef = useRef<SimulacrumActiveAttempt | null>(null);
 
   const [restoring, setRestoring] = useState<boolean>(Boolean(initialAttemptId));
+  const [leavePromptOpen, setLeavePromptOpen] = useState(false);
   const [unfinishedAttempt, setUnfinishedAttempt] =
     useState<SimulacrumActiveAttempt | null>(null);
 
@@ -150,6 +156,12 @@ export default function RankedExamShell({
 
   const { submitStatus, submitMessage, verifiedResult, send, retry, reset } =
     useSubmission();
+
+  const { confirmLeave } = useExamLeaveGuard({
+    examActive: phase === "active",
+    submissionInFlight: submitStatus === "sending" || anonLoading,
+    onAttemptLeave: () => setLeavePromptOpen(true),
+  });
 
   const partCount = activeExam?.parts.length ?? 0;
   const currentPart = activeExam?.parts[currentPartIndex];
@@ -206,7 +218,11 @@ export default function RankedExamShell({
           return;
         }
 
-        const activeRecord = readActiveSimulacrumAttempt(initialAttemptId);
+        const activeRecord = readActiveSimulacrumAttempt(
+          initialAttemptId,
+          Date.now(),
+          { includeExpired: true },
+        );
         if (activeRecord) {
           submittedRef.current = false;
           deadlineRef.current = activeRecord.deadlineMs;
@@ -261,8 +277,18 @@ export default function RankedExamShell({
       token: string,
       currentAnswers: UserAnswersMap,
     ) => {
+      if (anonInFlightRef.current) return;
+      anonInFlightRef.current = true;
       setAnonLoading(true);
       setAnonError(null);
+
+      const controller = new AbortController();
+      let timedOut = false;
+      const timeoutId = window.setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, DEFAULT_SUBMIT_TIMEOUT_MS);
+
       try {
         const res = await fetch("/api/ranked/finish-anonymous", {
           method: "POST",
@@ -271,6 +297,7 @@ export default function RankedExamShell({
             anonymousSimulationToken: token,
             answers: currentAnswers,
           }),
+          signal: controller.signal,
         });
         const json = (await res.json().catch(() => null)) as {
           ok?: boolean;
@@ -337,8 +364,14 @@ export default function RankedExamShell({
           });
         }
       } catch {
-        setAnonError("Mất kết nối khi chấm bài thi mô phỏng. Vui lòng thử lại.");
+        setAnonError(
+          timedOut
+            ? "Yêu cầu chấm bài quá thời gian phản hồi. Vui lòng kiểm tra kết nối mạng và thử lại."
+            : "Mất kết nối khi chấm bài thi mô phỏng. Vui lòng thử lại.",
+        );
       } finally {
+        window.clearTimeout(timeoutId);
+        anonInFlightRef.current = false;
         setAnonLoading(false);
       }
     },
@@ -354,6 +387,7 @@ export default function RankedExamShell({
       if (!anonymousSimulationToken) return;
       submittedRef.current = true;
       deadlineRef.current = null;
+      setLeavePromptOpen(false);
       setPhase("submitted");
       void finishAnonymous(
         attemptId,
@@ -370,6 +404,7 @@ export default function RankedExamShell({
     }
     submittedRef.current = true;
     deadlineRef.current = null;
+    setLeavePromptOpen(false);
     setPhase("submitted");
 
     void send({
@@ -473,7 +508,7 @@ export default function RankedExamShell({
 
   useEffect(() => {
     if (phase !== "active") return;
-    const timer = window.setInterval(() => {
+    const syncTimer = () => {
       const deadline = deadlineRef.current;
       if (deadline === null) return;
       const next = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
@@ -481,8 +516,23 @@ export default function RankedExamShell({
       if (next <= 0) {
         finishRef.current();
       }
-    }, 1000);
-    return () => window.clearInterval(timer);
+    };
+
+    syncTimer();
+    const timer = window.setInterval(syncTimer, 1000);
+    const handleVisibility = () => {
+      if (!document.hidden) syncTimer();
+    };
+    window.addEventListener("focus", syncTimer);
+    window.addEventListener("pageshow", syncTimer);
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", syncTimer);
+      window.removeEventListener("pageshow", syncTimer);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
   }, [phase]);
 
   // Persist immutable exam snapshot + individual attemptId + answers for F5 resume.
@@ -496,7 +546,7 @@ export default function RankedExamShell({
     }
     const deadlineMs = deadlineRef.current ?? Date.now() + remainingSec * 1000;
 
-    saveActiveSimulacrumAttempt({
+    const record: SimulacrumActiveAttempt = {
       status: "active",
       attemptId,
       scope,
@@ -520,7 +570,9 @@ export default function RankedExamShell({
       anonymousSimulationToken,
       startedAtMs: startedAtMsRef.current || Date.now(),
       updatedAtMs: Date.now(),
-    });
+    };
+    latestActiveRecordRef.current = record;
+    saveActiveSimulacrumAttempt(record);
   }, [
     phase,
     attemptId,
@@ -542,6 +594,28 @@ export default function RankedExamShell({
     currentPartIndex,
     flaggedQuestionIds,
   ]);
+
+  // Flush the latest active Simulacrum attempt synchronously on pagehide/backgrounding.
+  useEffect(() => {
+    if (phase !== "active") return;
+    const flush = () => {
+      if (latestActiveRecordRef.current) {
+        saveActiveSimulacrumAttempt({
+          ...latestActiveRecordRef.current,
+          updatedAtMs: Date.now(),
+        });
+      }
+    };
+    const handleVisibility = () => {
+      if (document.hidden) flush();
+    };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [phase]);
 
   function handleStart(payload: RankedStartPayload) {
     const now = Date.now();
@@ -709,19 +783,31 @@ export default function RankedExamShell({
           }
         />
       ) : (
-        <ActiveExamView
-          exam={activeExam}
-          part={currentPart}
-          currentPartIndex={currentPartIndex}
-          answers={answers}
-          remainingSec={remainingSec}
-          flaggedQuestionIds={flaggedQuestionIds}
-          isPracticeMode={simulationMode === "anonymous"}
-          onSubmit={finishExam}
-          onAnswerChange={updateAnswer}
-          onGoToPart={goToPart}
-          onToggleFlag={toggleFlag}
-        />
+        <>
+          <ActiveExamView
+            exam={activeExam}
+            part={currentPart}
+            currentPartIndex={currentPartIndex}
+            answers={answers}
+            remainingSec={remainingSec}
+            flaggedQuestionIds={flaggedQuestionIds}
+            isPracticeMode={simulationMode === "anonymous"}
+            tabLockKey={attemptId ? `simulacrum:${attemptId}` : `simulacrum:${scopeKey}`}
+            onSubmit={finishExam}
+            onAnswerChange={updateAnswer}
+            onGoToPart={goToPart}
+            onToggleFlag={toggleFlag}
+          />
+          {leavePromptOpen && (
+            <LeaveExamDialog
+              onStay={() => setLeavePromptOpen(false)}
+              onConfirmLeave={() => {
+                setLeavePromptOpen(false);
+                confirmLeave();
+              }}
+            />
+          )}
+        </>
       )}
     </div>
   );

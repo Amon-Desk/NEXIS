@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type DragEvent } from "react";
+import { useEffect, useState, type DragEvent } from "react";
 import { focusRingClass } from "@/components/ui/styles";
 import { swissActiveGlowClass } from "@/components/ui/swissStyles";
 import { scorablePinLabels, targetLetter } from "@/lib/imageScoring";
@@ -97,7 +97,7 @@ function PinTarget({
         if (isExample) return;
         onDrop(event);
       }}
-      className={`absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 text-xs font-bold shadow-md transition select-none ${
+      className={`absolute flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 text-xs font-bold shadow-md transition select-none sm:h-8 sm:w-8 ${
         raised ? "z-10 scale-110" : "z-0"
       } ${awaitingLabel ? "animate-pulse" : ""} ${pinClass(
         isExample,
@@ -140,6 +140,13 @@ export default function ImagePinMatchingInput({
   const [selectedLabelId, setSelectedLabelId] = useState<string | null>(null);
   const [dragLabelId, setDragLabelId] = useState<string | null>(null);
   const [dragOverTargetId, setDragOverTargetId] = useState<string | null>(null);
+  const [confirmClearAll, setConfirmClearAll] = useState(false);
+
+  useEffect(() => {
+    if (!confirmClearAll) return;
+    const timer = window.setTimeout(() => setConfirmClearAll(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [confirmClearAll]);
 
   // Example pins are locked and always show their fixed label.
   const exampleTargetIds = new Set<string>();
@@ -281,12 +288,21 @@ export default function ImagePinMatchingInput({
               <button
                 type="button"
                 onClick={() => {
+                  if (!confirmClearAll) {
+                    setConfirmClearAll(true);
+                    return;
+                  }
+                  setConfirmClearAll(false);
                   setSelectedLabelId(null);
                   onChange({});
                 }}
-                className={`font-mono text-[11px] font-medium text-hub-muted underline decoration-dotted underline-offset-4 transition hover:text-hub-text ${focusRingClass}`}
+                className={`min-h-[32px] px-1.5 font-mono text-[11px] font-medium transition ${focusRingClass} ${
+                  confirmClearAll
+                    ? "border border-rose-500/60 bg-rose-500/15 text-rose-200"
+                    : "text-hub-muted underline decoration-dotted underline-offset-4 hover:text-hub-text"
+                }`}
               >
-                Clear all
+                {confirmClearAll ? "Confirm clear?" : "Clear all"}
               </button>
             )}
           </div>
@@ -319,7 +335,7 @@ export default function ImagePinMatchingInput({
                       setSelectedLabelId(null);
                     }}
                     onDragEnd={() => setDragLabelId(null)}
-                    className={`inline-flex min-h-[36px] cursor-grab items-center rounded-none border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors duration-150 select-none active:translate-y-px sm:text-sm ${focusRingClass} ${
+                    className={`inline-flex min-h-[40px] cursor-grab items-center rounded-none border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors duration-150 select-none active:translate-y-px sm:min-h-[36px] sm:text-sm ${focusRingClass} ${
                       selected
                         ? `border-hub-accent bg-hub-accent font-semibold text-hub-accent-fg ${swissActiveGlowClass}`
                         : placed

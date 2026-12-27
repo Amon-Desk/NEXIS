@@ -1,12 +1,21 @@
 "use client";
 
-import { createElement, useState, type ComponentType, type ReactNode } from "react";
+import {
+  createElement,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import AudioPlayer from "@/components/exam/AudioPlayer";
 import ExamTopBar from "@/components/exam/ExamTopBar";
 import { useExamSession } from "@/components/exam/ExamSessionContext";
 import { examBodyClass } from "@/components/exam/PartContent";
 import { PartTabs } from "@/components/exam/PartNav";
 import QuestionNavigator from "@/components/exam/QuestionNavigator";
+import { useOverlayBackHandler } from "@/components/exam/useExamNavigationGuard";
 import {
   isDualPaneLayout,
   isViewportFittedVisualLayout,
@@ -108,6 +117,20 @@ function DefaultExamChrome({ children, footer }: ExamChromeProps) {
     onRequestSubmit,
   } = useExamSession();
   const [navOpen, setNavOpen] = useState(false);
+  const bodyScrollRef = useRef<HTMLDivElement | null>(null);
+  const closeNav = useCallback(() => setNavOpen(false), []);
+  useOverlayBackHandler(navOpen, closeNav);
+
+  // Reset scroll position when switching parts so the next part opens at the top.
+  useEffect(() => {
+    const el = bodyScrollRef.current;
+    if (!el) return;
+    el.scrollTop = 0;
+    el.querySelectorAll<HTMLElement>('[role="region"]').forEach((pane) => {
+      pane.scrollTop = 0;
+    });
+  }, [currentPartIndex]);
+
   const layout = part ? resolvePartLayout(part) : "question_list";
   const dualPane = part ? isDualPaneLayout(layout, part) : false;
   const fittedVisual = part
@@ -125,7 +148,11 @@ function DefaultExamChrome({ children, footer }: ExamChromeProps) {
         audioVisible={Boolean(audioSrc)}
         audio={
           examHasAudio ? (
-            <AudioPlayer src={audioSrc} partStartSec={part?.audioStartSec} />
+            <AudioPlayer
+              src={audioSrc}
+              partStartSec={part?.audioStartSec}
+              visible={Boolean(audioSrc)}
+            />
           ) : undefined
         }
       />
@@ -158,6 +185,7 @@ function DefaultExamChrome({ children, footer }: ExamChromeProps) {
           to the remaining viewport height so DualPaneLayout owns all resizing
           and independent scrolling on both desktop and mobile portrait. */}
       <div
+        ref={bodyScrollRef}
         className={
           dualPane || fittedVisual
             ? "min-h-0 flex-1 overflow-hidden pb-[env(safe-area-inset-bottom)]"
