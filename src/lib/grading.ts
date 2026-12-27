@@ -10,7 +10,8 @@ import type {
 
 export const SHOW_CORRECT_ANSWERS = true;
 
-const MANUAL_GRADING_RE = /manual\s+(?:teacher\s+)?grading|teacher\s+review/i;
+/** Matches legacy answer-key markers indicating manual teacher grading. */
+export const MANUAL_GRADING_RE = /manual\s+(?:teacher\s+)?grading|teacher\s+review/i;
 
 /**
  * Explicit grading lifecycle state for an individual question response:

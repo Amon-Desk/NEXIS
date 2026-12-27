@@ -1,3 +1,4 @@
+import { MANUAL_GRADING_RE } from "@/lib/grading";
 import {
   isImageQuestion,
   normalizeShortText,
@@ -73,7 +74,6 @@ const GAP_STYLES: KnownOptionStyle[] = [
 ];
 const KNOWN_STYLES = new Set<string>([...CHOICE_STYLES, ...GAP_STYLES]);
 
-const MANUAL_GRADING_RE = /manual\s+(?:teacher\s+)?grading|teacher\s+review/i;
 const WRITING_PROMPT_RE =
   /\b(?:writing\s+task|write\s+(?:at\s+least\s+\d+\s+words|an?\s+(?:email|essay|letter|story|article|report|review)|the\s+story|about\s+\d+\s+words)|\d+\s+words\s+or\s+more)\b/i;
 

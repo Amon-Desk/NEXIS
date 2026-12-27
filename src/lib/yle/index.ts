@@ -1,4 +1,5 @@
 export {
+  buildYleGoldenTemplate,
   YLE_FORMAT_REGISTRY,
   getYleLevelSpec,
   getYlePartSpec,
