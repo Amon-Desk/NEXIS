@@ -155,12 +155,12 @@ export default function LeaderboardPanel({
     range,
     activeSkillScope,
   );
-  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [nowMs, setNowMs] = useState<number | null>(null);
 
   // Update the weekly cycle reset countdown every minute and reload automatically
   // if the active 7-day cycle rolls over while viewing "This Week".
   useEffect(() => {
-    const timer = window.setInterval(() => {
+    const tick = () => {
       const nextNow = Date.now();
       setNowMs(nextNow);
       if (range === "week" && cycle?.endsAt) {
@@ -169,16 +169,24 @@ export default function LeaderboardPanel({
           reload();
         }
       }
-    }, 60_000);
-    return () => window.clearInterval(timer);
+    };
+    const initTimer = window.setTimeout(tick, 0);
+    const timer = window.setInterval(tick, 60_000);
+    return () => {
+      window.clearTimeout(initTimer);
+      window.clearInterval(timer);
+    };
   }, [range, cycle?.endsAt, reload]);
 
-  const activeCycle = getWeeklyLeaderboardCycle(nowMs);
-  const cycleEndsAtMs = cycle?.endsAt ? Date.parse(cycle.endsAt) : Number.NaN;
-  const remainingMs = Number.isFinite(cycleEndsAtMs)
-    ? Math.max(0, cycleEndsAtMs - nowMs)
-    : activeCycle.remainingMs;
-  const countdownText = formatCycleCountdown(remainingMs, locale);
+  const countdownText = (() => {
+    if (nowMs === null) return "--";
+    const activeCycle = getWeeklyLeaderboardCycle(nowMs);
+    const cycleEndsAtMs = cycle?.endsAt ? Date.parse(cycle.endsAt) : Number.NaN;
+    const remainingMs = Number.isFinite(cycleEndsAtMs)
+      ? Math.max(0, cycleEndsAtMs - nowMs)
+      : activeCycle.remainingMs;
+    return formatCycleCountdown(remainingMs, locale);
+  })();
 
   const ranges: readonly { id: LeaderboardRange; label: string }[] = [
     { id: "week", label: t.leaderboard.thisWeek },

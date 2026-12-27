@@ -90,7 +90,7 @@ Distinguish **PDF-first ingestion** from **text-first presentation**. Whenever b
 - Preserve existing examinations and original source assets; reject duplicate exam IDs unless `--overwrite` is explicitly authorized.
 - Validate answer keys, schema, and media dependencies before finishing.
 - Register newly imported examinations as `status: "draft"`; never auto-verify metadata and never publish before required Studio/editorial review.
-- Do NOT automatically `git commit`, push, or deploy.
+- For exam upload tasks that pass all validation, sync, and type checks, you are authorized to `git commit` and `git push` to `main` automatically, then verify the Vercel deployment reaches `READY` (fix and re-push if `ERROR`). For non-exam tasks, do NOT automatically `git commit`, push, or deploy.
 - Pause for user input only when source files are missing, text extraction/answer keys are ambiguous, subjective grading configuration needs review, or YLE coordinates must be placed in Studio.
 
 ## File Map (open ONLY what you need)
