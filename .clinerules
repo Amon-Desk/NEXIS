@@ -44,19 +44,42 @@
 ## Project Speed & Scoped File Access Rules
 - File size limit: keep files under **700 lines** (do NOT over-split UI components, helpers, or styles into extra files).
 - Avoid unnecessary repository-wide scans, generated files, `node_modules`, `.next`, `.agents`, and build artifacts.
-- **Scoped Ingestion Access Exceptions:** When preparing, authoring, importing, compiling, or auditing exams, you may read targeted files inside:
-  - `docs/EXAM_INGESTION_WORKFLOW.md` and `docs/nexis-authoring-kit/`
+- **Scoped Ingestion Access Exceptions:** When preparing, authoring, importing, compiling, or auditing exams or vocabulary, you may read targeted files inside:
+  - `docs/EXAM_INGESTION_WORKFLOW.md`, `docs/nexis-authoring-kit/`, and `docs/vocabulary-import/`
   - `work/<level>/manifests/` and `work/<level>/ai-pack/`
   - Explicitly selected source examination directories (e.g. `raw images/<book>/`)
   - Relevant existing preparation, export, upload, and compilation scripts under `scripts/`
 - On Windows, if `replace_in_file` fails due to CRLF, use `write_to_file` directly. Never run PowerShell line-ending checks.
 
-## Exam Ingestion & Rendering Policy (See `docs/EXAM_INGESTION_WORKFLOW.md`)
-`ExamData` JSON (`data/exams/<level>/<id>.json`) is the single authoritative content format. Classification metadata (`<exam-id>.meta.json` or synced Question Bank records) is derived/imported classification only — never a competing content source.
+## Exam & Vocabulary Ingestion Policy (See `docs/EXAM_INGESTION_WORKFLOW.md`)
+`ExamData` JSON (`data/exams/<level>/<id>.json`) is the single authoritative content format for exams (`starters`, `movers`, `flyers`, `ket`, `pet`, `ielts`). Classification metadata (`<exam-id>.meta.json` or synced Question Bank records) is derived/imported classification only — never a competing content source.
 
-### Two Supported Ingestion Paths
-- **Certificate:** Original PDF, audio & answer keys → PDF preparation → text extraction & essential media export → R2 manifest & verification → deterministic compilation → validation → Question Bank sync → Studio review.
-- **School:** Curriculum & examination content → Portable Authoring Kit (`docs/nexis-authoring-kit/`) → `ExamData` JSON → batch import → validation → Question Bank sync → Studio review.
+### File-to-Ready-to-Commit Content Workflow
+Whenever the user sends or references a source file (PDF, DOCX, TXT, MD, CSV, XLSX, JSON, images, audio, or answer key), process it end-to-end so the workspace ends with **ready-to-commit contents** — complete, schema-valid, verified, and free of stray temp files:
+
+1. **Detect Target Content Type & Path:**
+   - **Exam (`starters` | `movers` | `flyers` | `ket` | `pet` | `ielts`):** Write/compile `data/exams/<level>/<id>.json` conforming to `src/types/exam.ts` and `docs/nexis-authoring-kit/exam.schema.json`, and regenerate `data/catalog/<level>.json`.
+   - **Vocabulary (`starters` | `movers` | `flyers` | `ket` | `pet` | `ielts`):** Normalize source lists/syllabi into clean UTF-8 CSV or JSON matching `docs/vocabulary-import/vocabulary-template.csv` (`word`, `meaning_vi`, optional `part_of_speech`, `definition_en`, `example`, `ipa`, `topic`, `subtopic`, `source`, `audio_ref`, `image_ref`; see `docs/vocabulary-import/VOCABULARY_IMPORT_GUIDE.md`).
+2. **Author Complete, High-Fidelity Content:**
+   - Follow the **Mandatory Text-First Presentation Policy** below.
+   - Include complete answer keys, `acceptedAnswers` for `fill_blank` (e.g. contractions/equivalents), exact inline cloze `(N)` bindings matching `question.number`, and concise `explanation` where helpful.
+   - Never fabricate missing source text, answers, or YLE coordinates.
+   - **Media & Cloudflare R2 (when source has images/audio/scans):** Keep all staging/intermediates inside gitignored `work/<level>/`, export clean assets + manifests (`work/<level>/manifests/<examId>.manifest.json`), and upload + verify via `node scripts/upload-r2.mjs --bucket nexis-media --manifest-dir work/<level>/manifests --verify` (`uploadFailed=0`, `verifyFailed=0`). Use relative R2 keys without a leading `/`.
+   - **Publish Status:** Set `"status": "published"` when the exam is complete, answer-key verified, and has zero unresolved blockers (SIMULACRUM filters `publishedOnly: true`). Set `"status": "draft"` **only** when a manual blocker remains (unplaced YLE coordinates, missing/ambiguous answer keys, unreadable scans, or subjective rubric review) and explicitly list each blocker.
+3. **Run the Mandatory Pre-Commit Verification Gate (in Order, from `esl-exam-web/`):**
+   - **Exams:**
+     1. `npm run build:catalog`
+     2. `npm run validate:exams` (must report `0 error(s)`)
+     3. `npm run audit:question-bank`
+     4. `npm run sync:question-bank` (when Supabase env is configured)
+     5. `npx tsc --noEmit` (must exit `0`)
+   - **Vocabulary:**
+     1. `npm run import:vocab -- <file> --level=<level> [--topic="..."] [--set-title="..."] --dry-run` (must report `0` `invalid_entry` rows)
+     2. Re-run with `--confirm` only when the user asks to ingest into Supabase immediately.
+4. **Clean Working Tree & Ready-to-Commit Handoff:**
+   - Keep all temporary extracts, contact sheets, and manifests strictly inside `work/` (gitignored). Never leave stray scratch files or redundant R2-hosted media binaries in tracked directories (`public/<level>/`, repo root).
+   - Check `git status --short` so only intentional tracked files (`data/exams/<level>/<id>.json`, `data/catalog/<level>.json`, and any required `src/` or `scripts/` updates) are modified/added.
+   - Report the ready-to-commit file list, validation summary, any manual blockers, and a suggested commit message.
 
 ### Mandatory Text-First Presentation Policy
 Distinguish **PDF-first ingestion** from **text-first presentation**. Whenever both native text and scanned pages are viable, always prioritize native text in this strict order:
@@ -77,9 +100,12 @@ Distinguish **PDF-first ingestion** from **text-first presentation**. Whenever b
 - **Deterministic Compilation / Manifest Apply:**
   - `node --import ./tests/register-paths.mjs scripts/compile-ket.mjs` (or `node scripts/compile-ielts19.mjs`, reusing `compileExam` & `src/lib/pipeline/templates.ts`)
   - `node scripts/apply-asset-manifest.mjs --manifest-dir work/<level>/manifests` (optional reference-page attachment onto existing exams)
-- **Batch Import (School & Pre-Authored JSONs):**
+- **Batch Import (Pre-Authored Exam JSONs):**
   - Dry run: `npm run import:exams -- <path> --dry-run`
   - Import + catalog + DB sync: `npm run import:exams -- <path> --sync-db` (use `--overwrite` only when explicitly authorized)
+- **Vocabulary Import:**
+  - Dry run: `npm run import:vocab -- <file.csv|xlsx|json> --level=<level> [--topic="..."] [--set-title="..."] --dry-run`
+  - Confirm draft import: replace `--dry-run` with `--confirm`
 - **Catalog, Validation, Audit & Sync:**
   - `npm run build:catalog`
   - `npm run validate:exams`
@@ -88,9 +114,9 @@ Distinguish **PDF-first ingestion** from **text-first presentation**. Whenever b
 
 ### Ingestion Safety Rules
 - Preserve existing examinations and original source assets; reject duplicate exam IDs unless `--overwrite` is explicitly authorized.
-- Validate answer keys, schema, and media dependencies before finishing.
-- Register newly imported examinations as `status: "draft"`; never auto-verify metadata and never publish before required Studio/editorial review.
-- For exam upload tasks that pass all validation, sync, and type checks, you are authorized to `git commit` and `git push` to `main` automatically, then verify the Vercel deployment reaches `READY` (fix and re-push if `ERROR`). For non-exam tasks, do NOT automatically `git commit`, push, or deploy.
+- Never stage or commit `work/`, `.env*`, or redundant large binaries in `public/<level>/` when media is hosted on R2.
+- Validate answer keys, schema, catalog, and media dependencies before finishing.
+- For explicit exam upload/push tasks that pass all validation, sync, and type checks, you are authorized to `git commit` and `git push` to `main` automatically, then verify the Vercel deployment reaches `READY` (fix and re-push if `ERROR`). Otherwise, leave the workspace in a clean ready-to-commit state and do NOT automatically `git commit`, push, or deploy.
 - Pause for user input only when source files are missing, text extraction/answer keys are ambiguous, subjective grading configuration needs review, or YLE coordinates must be placed in Studio.
 
 ## File Map (open ONLY what you need)
