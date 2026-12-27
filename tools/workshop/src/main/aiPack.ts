@@ -39,13 +39,7 @@ function buildGenerationInstructions(
     ...(canonicalTemplate
       ? [`Canonical Template: ${canonicalTemplate.id} (${canonicalTemplate.displayName})`]
       : []),
-    `Qualification / Curriculum: ${project.qualification}`,
-    ...(project.category === "school"
-      ? [
-          `Grade: ${project.grade ?? "Unspecified"}`,
-          `Semester: ${project.semester ?? "Unspecified"}`,
-        ]
-      : []),
+    `Qualification: ${project.qualification}`,
     `Target Source Exam ID(s): ${project.sourceExamIds.length > 0 ? project.sourceExamIds.join(", ") : "(assign safe IDs matching ^[a-z0-9][a-z0-9_-]*$)"}`,
     "",
     ...(canonicalTemplate
@@ -136,10 +130,7 @@ export function buildPortableAiPack(
 
   if (repoPath) {
     const kitDir = path.join(repoPath, "docs", "nexis-authoring-kit");
-    const exampleFile =
-      project.category === "school"
-        ? "example-school.json"
-        : "example-certificate.json";
+    const exampleFile = "example-certificate.json";
     for (const fileName of [...AUTHORING_KIT_CORE_FILES, exampleFile]) {
       const full = path.join(kitDir, fileName);
       if (fs.existsSync(full) && fs.statSync(full).isFile()) {

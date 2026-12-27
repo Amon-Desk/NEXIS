@@ -3,11 +3,7 @@ import { Suspense } from "react";
 import RankedExamShell from "@/components/exam/RankedExamShell";
 import SlideButton from "@/components/ui/SlideButton";
 import { swissMonoClass, swissPanelClass } from "@/components/ui/swissStyles";
-import {
-  isCertificateLevelId,
-  parseSchoolGrade,
-  parseSchoolSemester,
-} from "@/lib/category";
+import { isCertificateLevelId } from "@/lib/category";
 import { parseSkillScope } from "@/lib/modular/skillScopes";
 import { buildSimulacrumScopeKey } from "@/lib/simulacrumAttempt";
 import {
@@ -34,17 +30,9 @@ function readParam(
 }
 
 function parseRankedScope(params: SearchParamsRecord): RankedScopeInput | null {
-  const category = readParam(params, "category");
-  if (category === "school") {
-    const grade = parseSchoolGrade(readParam(params, "grade"));
-    const semester = parseSchoolSemester(readParam(params, "semester"));
-    if (!grade || !semester) return null;
-    return { category: "school", grade, semester };
-  }
-
   const level = readParam(params, "level");
   if (!isCertificateLevelId(level)) return null;
-  return { category: "certificate", level };
+  return { level };
 }
 
 async function RankedRoom({
@@ -59,15 +47,12 @@ async function RankedRoom({
     return (
       <RankedUnavailable
         title="Invalid SIMULACRUM scope"
-        reason="Please select a certificate level or school grade from NEXIS HUB before starting."
+        reason="Please select a certificate level from NEXIS HUB before starting."
       />
     );
   }
 
-  const skillScope =
-    scope.category === "school"
-      ? "full"
-      : parseSkillScope(readParam(resolved, "skillScope"));
+  const skillScope = parseSkillScope(readParam(resolved, "skillScope"));
   const availability = await evaluateRankedAvailability(scope, skillScope);
   if (!availability.available) {
     return (
@@ -78,7 +63,6 @@ async function RankedRoom({
           availability.reason ??
           "SIMULACRUM is not currently open for this scope. You can still practice with the fixed exam catalog."
         }
-        category={scope.category}
       />
     );
   }
@@ -102,17 +86,15 @@ function RankedUnavailable({
   title,
   scopeLabel,
   reason,
-  category = "certificate",
 }: {
   title: string;
   scopeLabel?: string;
   reason: string;
-  category?: "certificate" | "school";
 }) {
   return (
     <div
       className="exam-shell flex min-h-screen flex-1 flex-col justify-center px-4 py-10 sm:px-6"
-      data-category={category}
+      data-mode="exam"
     >
       <section
         className={`${swissPanelClass} mx-auto flex w-full max-w-lg flex-col items-start gap-4 p-6`}

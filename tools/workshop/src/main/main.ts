@@ -363,10 +363,7 @@ function registerIpcHandlers(): void {
       if (runRepoDryRun) {
         const existing = projectStore.getProject(projectId);
         if (!existing) throw new Error(`Project not found: ${projectId}`);
-        const dryRunStageId =
-          existing.category === "school"
-            ? "dry_run_validate"
-            : "compile_or_import";
+        const dryRunStageId = "compile_or_import";
         const res = await pipelineRunner.runStage(
           projectId,
           dryRunStageId,

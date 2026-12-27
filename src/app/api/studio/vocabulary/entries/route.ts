@@ -1,9 +1,5 @@
 import { revalidateTag } from "next/cache";
-import {
-  isCertificateLevelId,
-  parseSchoolGrade,
-  parseSchoolSemester,
-} from "@/lib/category";
+import { isCertificateLevelId } from "@/lib/category";
 import {
   requireAuthenticatedTeacher,
   studioUnauthorizedResponse,
@@ -27,17 +23,9 @@ export async function GET(request: Request) {
     const missingOptionalOnly = searchParams.get("missingOptionalOnly") === "1";
 
     let filter: VocabularyScopeFilter | undefined;
-    const category = searchParams.get("category");
-    if (category === "certificate") {
-      filter = { category: "certificate" };
-      const level = searchParams.get("level");
-      if (isCertificateLevelId(level)) filter.certificateLevel = level;
-    } else if (category === "school") {
-      filter = { category: "school" };
-      const grade = parseSchoolGrade(searchParams.get("grade"));
-      const semester = parseSchoolSemester(searchParams.get("semester"));
-      if (grade) filter.grade = grade;
-      if (semester) filter.semester = semester;
+    const level = searchParams.get("level");
+    if (isCertificateLevelId(level)) {
+      filter = { certificateLevel: level };
     }
 
     const entries = await supabaseVocabularyRepository.listEntriesWithSets({

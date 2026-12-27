@@ -145,28 +145,26 @@ test("4. Weighted source selection: PRIORITY (weight 3) dominates ON (weight 1) 
 
 test("5. Anonymous vs Teacher-Directed generation & teacher-specific INSUFFICIENT_CONTENT", async () => {
   const registry = await loadQuestionBankRegistry();
-  const g7Bp = findBuiltinBlueprint("school-g7-hk1-standard")!;
+  const moversBp = {
+    ...findBuiltinBlueprint("movers-full-modular")!,
+    enabledForGeneration: true,
+  };
 
   // Anonymous Run (no dropProfile) uses globally eligible pool -> succeeds
-  const anonFeas = evaluateBlueprintFeasibility(g7Bp, registry, null);
+  const anonFeas = evaluateBlueprintFeasibility(moversBp, registry, null);
   assert.equal(anonFeas.feasible, true);
 
   // Teacher with 0 enabled sources -> INSUFFICIENT_CONTENT even when global pool is sufficient
   const emptyTeacherProfile: TeacherDropProfileConfig = {
-    scopeKey: buildDropProfileScopeKey({
-      category: "school",
-      level: "school",
-      grade: 7,
-      semester: 1,
-    }),
+    scopeKey: buildDropProfileScopeKey({ level: "movers" }),
     version: 0,
     sourceWeights: {},
   };
-  const teacherFeas = evaluateBlueprintFeasibility(g7Bp, registry, emptyTeacherProfile);
+  const teacherFeas = evaluateBlueprintFeasibility(moversBp, registry, emptyTeacherProfile);
   assert.equal(teacherFeas.feasible, false);
   assert.ok(teacherFeas.missingRequirements.length > 0);
   assert.equal(
-    resolveBlueprintReadinessState(g7Bp, teacherFeas, {
+    resolveBlueprintReadinessState(moversBp, teacherFeas, {
       persistenceAvailable: true,
       requireVerified: false,
     }),
@@ -174,11 +172,11 @@ test("5. Anonymous vs Teacher-Directed generation & teacher-specific INSUFFICIEN
   );
 
   const readiness = await evaluateTeacherReadiness(
-    { category: "school", grade: 7, semester: 1 },
+    { level: "movers" },
     emptyTeacherProfile,
     { requireVerified: false },
   );
-  assert.equal(readiness.state, "INSUFFICIENT_CONTENT");
+  assert.equal(readiness.available, false);
   assert.equal(readiness.enabledCount, 0);
 });
 

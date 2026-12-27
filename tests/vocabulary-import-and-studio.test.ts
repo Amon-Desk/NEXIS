@@ -129,7 +129,6 @@ describe("Vocabulary Import Parsers & Validation", () => {
       sourceFile: "vocabulary-sample.csv",
       parsed,
       batch: {
-        category: "certificate",
         certificateLevel: "pet",
         topic: "Travel and Transport",
         setTitle: "Public Transport",
@@ -194,27 +193,24 @@ describe("Vocabulary Import Parsers & Validation", () => {
     );
   });
 
-  it("parses JSON import, supports per-row unit overrides, flags invalid rows with guidance, and detects intra-batch conflicts", () => {
+  it("parses JSON import, supports per-row topic overrides, flags invalid rows with guidance, and detects intra-batch conflicts", () => {
     const jsonPayload = JSON.stringify({
       entries: [
-        { word: "timetable", meaning_vi: "thời khóa biểu", unit: "Unit 1" },
+        { word: "timetable", meaning_vi: "thời khóa biểu", topic: "Schedule" },
         { word: "", meaning_vi: "thiếu từ" },
         { word: "timetable", meaning_vi: "bảng giờ khác nghĩa" },
         { word: "audio-bad", meaning_vi: "âm thanh lỗi", audio_ref: "javascript:alert(1)" },
-        { word: "schoolyard", meaning_vi: "sân trường", unit: "Unit 2" },
+        { word: "platform", meaning_vi: "sân ga", topic: "Stations" },
       ],
     });
-    const parsed = parseVocabularyBuffer("school.json", Buffer.from(jsonPayload, "utf8"));
+    const parsed = parseVocabularyBuffer("ket.json", Buffer.from(jsonPayload, "utf8"));
     const report = buildVocabularyDryRunReport({
-      sourceFile: "school.json",
+      sourceFile: "ket.json",
       parsed,
       batch: {
-        category: "school",
-        grade: 7,
-        curriculum: "Global Success",
-        semester: 1,
-        unit: "Unit 1",
-        setTitle: "School Life",
+        certificateLevel: "ket",
+        topic: "Schedule",
+        setTitle: "Travel Basics",
       },
       existing: { entries: [], sets: [], setMemberships: new Map() },
     });
@@ -258,7 +254,6 @@ describe("Vocabulary Draft Ingestion, Idempotency & STUDIO Safety", () => {
       sourceFile: "transport.csv",
       parsed,
       batch: {
-        category: "certificate",
         certificateLevel: "pet",
         topic: "Travel",
         setTitle: "Transport Set",
@@ -274,7 +269,7 @@ describe("Vocabulary Draft Ingestion, Idempotency & STUDIO Safety", () => {
     assert.equal(outcome1.createdSets, 1);
     assert.equal(outcome1.insertedEntries, 2);
     assert.equal(
-      (await repo.listSets({ category: "certificate", certificateLevel: "pet", status: "published" })).length,
+      (await repo.listSets({ certificateLevel: "pet", status: "published" })).length,
       0,
     );
 
@@ -283,7 +278,6 @@ describe("Vocabulary Draft Ingestion, Idempotency & STUDIO Safety", () => {
       sourceFile: "transport.csv",
       parsed,
       batch: {
-        category: "certificate",
         certificateLevel: "pet",
         topic: "Travel",
         setTitle: "Transport Set",
@@ -297,28 +291,25 @@ describe("Vocabulary Draft Ingestion, Idempotency & STUDIO Safety", () => {
     assert.equal(outcome2.attachedItems, 0);
     assert.equal(outcome2.skippedDuplicates, 2);
 
-    // 4. Import same words into a SECOND School set -> reuses existing entries
-    const dryReportSchool = buildVocabularyDryRunReport({
+    // 4. Import same words into a SECOND Certificate (KET) set -> reuses existing entries
+    const dryReportKet = buildVocabularyDryRunReport({
       sourceFile: "transport.csv",
       parsed,
       batch: {
-        category: "school",
-        grade: 8,
-        curriculum: "Global Success",
-        semester: 1,
-        unit: "Unit 3",
-        setTitle: "Transport School",
+        certificateLevel: "ket",
+        topic: "Travel",
+        setTitle: "Transport KET",
       },
       existing: await buildSnapshot(),
     });
-    assert.equal(dryReportSchool.newEntriesCount, 0);
-    assert.equal(dryReportSchool.existingMatchesCount, 2);
-    assert.equal(dryReportSchool.newAssociationsCount, 2);
+    assert.equal(dryReportKet.newEntriesCount, 0);
+    assert.equal(dryReportKet.existingMatchesCount, 2);
+    assert.equal(dryReportKet.newAssociationsCount, 2);
 
-    const outcomeSchool = await repo.ingestDraftBatch(dryReportSchool, "teacher-1");
-    assert.equal(outcomeSchool.insertedEntries, 0);
-    assert.equal(outcomeSchool.reusedEntries, 2);
-    assert.equal(outcomeSchool.attachedItems, 2);
+    const outcomeKet = await repo.ingestDraftBatch(dryReportKet, "teacher-1");
+    assert.equal(outcomeKet.insertedEntries, 0);
+    assert.equal(outcomeKet.reusedEntries, 2);
+    assert.equal(outcomeKet.attachedItems, 2);
 
     const allEntries = await repo.listAllEntries();
     assert.equal(allEntries.length, 2);
@@ -336,21 +327,21 @@ describe("Vocabulary Draft Ingestion, Idempotency & STUDIO Safety", () => {
     const petSet = sets.find((s) => s.title === "Transport Set")!;
     await repo.updateSet(petSet.id, { status: "published" }, "teacher-1");
     assert.equal(
-      (await repo.listSets({ category: "certificate", certificateLevel: "pet", status: "published" })).length,
+      (await repo.listSets({ certificateLevel: "pet", status: "published" })).length,
       1,
     );
     await repo.updateSet(petSet.id, { status: "draft" }, "teacher-1");
     assert.equal(
-      (await repo.listSets({ category: "certificate", certificateLevel: "pet", status: "published" })).length,
+      (await repo.listSets({ certificateLevel: "pet", status: "published" })).length,
       0,
     );
     assert.equal((await repo.listAllEntries()).length, 2);
 
-    // 7. Removing association from PET set keeps passenger intact in School set
+    // 7. Removing association from PET set keeps passenger intact in KET set
     await repo.removeEntriesFromSet(petSet.id, [passenger.id]);
-    const schoolSet = sets.find((s) => s.title === "Transport School")!;
-    const schoolDetail = await repo.getSetDetail(schoolSet.id, { publishedOnly: false });
-    assert.equal(schoolDetail?.entries.length, 2);
+    const ketSet = sets.find((s) => s.title === "Transport KET")!;
+    const ketDetail = await repo.getSetDetail(ketSet.id, { publishedOnly: false });
+    assert.equal(ketDetail?.entries.length, 2);
   });
 });
 
@@ -412,11 +403,8 @@ describe("STUDIO Quick Import Paste Formats & Import & Publish", () => {
       sourceFile: "quick-paste",
       parsed,
       batch: {
-        category: "school",
-        grade: 8,
-        semester: 1,
-        curriculum: "Global Success",
-        unit: "Unit 5",
+        certificateLevel: "pet",
+        topic: "Travel",
         setTitle: "Unit 5 - Travel",
       },
       existing: { entries: [], sets: [], setMemberships: new Map() },
@@ -428,7 +416,7 @@ describe("STUDIO Quick Import Paste Formats & Import & Publish", () => {
 
     // Still draft until published
     assert.equal(
-      (await repo.listSets({ category: "school", grade: 8, semester: 1, status: "published" })).length,
+      (await repo.listSets({ certificateLevel: "pet", status: "published" })).length,
       0,
     );
 
@@ -440,7 +428,7 @@ describe("STUDIO Quick Import Paste Formats & Import & Publish", () => {
     );
     assert.equal(publishedCount, 1);
     assert.equal(
-      (await repo.listSets({ category: "school", grade: 8, semester: 1, status: "published" })).length,
+      (await repo.listSets({ certificateLevel: "pet", status: "published" })).length,
       1,
     );
   });

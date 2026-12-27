@@ -1,9 +1,5 @@
 import { revalidateTag } from "next/cache";
-import {
-  isCertificateLevelId,
-  parseSchoolGrade,
-  parseSchoolSemester,
-} from "@/lib/category";
+import { isCertificateLevelId } from "@/lib/category";
 import {
   requireAuthenticatedTeacher,
   studioUnauthorizedResponse,
@@ -52,29 +48,14 @@ function readOptionalString(value: unknown): string | null {
 function parseBatchFromRecord(
   raw: Record<string, unknown>,
 ): VocabularyBatchClassification {
-  const category = raw.category === "school" ? "school" : "certificate";
-  const certificateLevel =
-    category === "certificate" && isCertificateLevelId(raw.certificateLevel)
-      ? raw.certificateLevel
-      : null;
-  const grade =
-    category === "school" && raw.grade !== undefined && raw.grade !== null
-      ? parseSchoolGrade(String(raw.grade))
-      : null;
-  const semester =
-    category === "school" && raw.semester !== undefined && raw.semester !== null
-      ? parseSchoolSemester(String(raw.semester))
-      : null;
+  const certificateLevel = isCertificateLevelId(raw.certificateLevel)
+    ? raw.certificateLevel
+    : ("movers" as const);
 
   return {
-    category,
     certificateLevel,
     topic: readOptionalString(raw.topic),
-    subtopic: category === "certificate" ? readOptionalString(raw.subtopic) : null,
-    grade,
-    curriculum: category === "school" ? readOptionalString(raw.curriculum) : null,
-    semester,
-    unit: category === "school" ? readOptionalString(raw.unit) : null,
+    subtopic: readOptionalString(raw.subtopic),
     setTitle: typeof raw.setTitle === "string" ? raw.setTitle.trim() : "",
     description: readOptionalString(raw.description),
   };
@@ -157,14 +138,9 @@ export async function POST(request: Request) {
         }
       } else {
         batchObj = {
-          category: formData.get("category"),
           certificateLevel: formData.get("certificateLevel"),
-          grade: formData.get("grade"),
-          semester: formData.get("semester"),
-          curriculum: formData.get("curriculum"),
           topic: formData.get("topic"),
           subtopic: formData.get("subtopic"),
-          unit: formData.get("unit"),
           setTitle: formData.get("setTitle"),
           description: formData.get("description"),
         };

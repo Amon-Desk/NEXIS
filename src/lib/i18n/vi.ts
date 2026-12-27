@@ -4,7 +4,7 @@ export const viDictionary: HubDictionary = {
   meta: {
     siteTitle: "NEXIS HUB — Luyện tập tiếng Anh",
     siteDescription:
-      "Luyện đề và mở rộng vốn từ vựng theo chứng chỉ Starters, Movers, Flyers, KET, PET, IELTS hoặc lớp 1–12.",
+      "Luyện đề và mở rộng vốn từ vựng theo chứng chỉ Starters, Movers, Flyers, KET, PET và IELTS.",
     hubDescription: "Luyện đề và mở rộng vốn từ vựng.",
     rankedTitle: "SIMULACRUM",
     rankedDescription:
@@ -27,26 +27,14 @@ export const viDictionary: HubDictionary = {
     heading: "LUYỆN TẬP TIẾNG ANH",
     subtitle: "Luyện đề và mở rộng vốn từ vựng.",
   },
-  domains: {
-    ariaLabel: "Chọn danh mục học tập",
-    certificate: "Chứng chỉ",
-    school: "Ôn thi ở trường",
+  modes: {
+    ariaLabel: "Chọn chế độ học tập",
+    exam: "Thi thử",
+    vocabulary: "Học từ vựng",
   },
   academic: {
     selectLevelAria: "Chọn cấp độ chứng chỉ",
     levelListAria: "Danh sách cấp độ chứng chỉ",
-    selectGradeAria: "Chọn khối lớp",
-    gradeListAria: "Danh sách khối lớp từ 1 đến 12",
-    gradeLabel: (grade) => `Lớp ${grade}`,
-    semester: "Học kỳ",
-    selectSemesterAria: "Chọn học kỳ",
-    semesterShort: (semester) => `HK${semester}`,
-    schoolScope: (grade, semester) => `Lớp ${grade} · HK${semester}`,
-  },
-  features: {
-    ariaLabel: "Khu vực chính trên HUB",
-    catalog: "Danh mục đề",
-    vocabulary: "Từ vựng",
   },
   catalog: {
     sectionAria: "Danh mục đề thi",
@@ -68,7 +56,6 @@ export const viDictionary: HubDictionary = {
     resetFilters: (visible, total) => `Đặt lại bộ lọc (${visible}/${total})`,
     clearFilters: "Xóa bộ lọc",
     noFilterMatches: "Không có đề nào khớp với bộ lọc hiện tại.",
-    emptySchool: "Chưa có đề thi cho khối lớp và học kỳ này.",
     emptyCertHeading: "Chưa có đề",
     emptyCertTitle: (label) => `Cấp độ ${label} chưa có đề nào.`,
     emptyCertBody: "Đề mới sẽ xuất hiện tại đây khi được thêm vào danh mục.",
@@ -193,7 +180,7 @@ export const viDictionary: HubDictionary = {
     loadingRanked: "Đang tải phòng thi SIMULACRUM...",
     rankedInvalidTitle: "Phạm vi SIMULACRUM không hợp lệ",
     rankedInvalidReason:
-      "Vui lòng chọn chứng chỉ hoặc khối lớp từ NEXIS HUB trước khi bắt đầu.",
+      "Vui lòng chọn cấp độ chứng chỉ từ NEXIS HUB trước khi bắt đầu.",
     rankedClosedTitle: "Chưa mở thi",
     rankedClosedFallback:
       "Phạm vi này hiện chưa mở thi mô phỏng. Bạn vẫn có thể luyện tập với danh mục đề cố định.",
@@ -347,14 +334,9 @@ export const viDictionary: HubDictionary = {
     confirmClearButton: "Xác nhận xóa",
     cancel: "Hủy",
     filterAria: "Bộ lọc câu sai",
-    filterProgramAria: "Lọc theo chương trình",
     filterAll: "Tất cả",
-    filterCertificate: "Chứng chỉ",
-    filterSchool: "Ôn thi ở trường",
     filterLevelAria: "Lọc theo cấp độ chứng chỉ",
     filterAllLevels: "Tất cả cấp độ",
-    filterGradeAria: "Lọc theo khối lớp",
-    filterAllGrades: "Tất cả khối lớp",
     emptyTitle: "Chưa có câu sai nào cần ôn tập.",
     emptyBody:
       "Khi bạn làm đề thi hoặc kiểm tra câu trả lời ở chế độ luyện tập, các câu trả lời sai sẽ tự động được lưu tại đây.",
@@ -376,10 +358,6 @@ export const viDictionary: HubDictionary = {
     topic: "Chủ đề",
     allTopics: "Tất cả chủ đề",
     subtopic: "Chủ đề con",
-    unit: "Bài học",
-    allUnits: "Tất cả bài học",
-    curriculum: "Giáo trình",
-    allCurricula: "Tất cả giáo trình",
     wordsCount: (count) => `${count} từ`,
     knownCount: (known, total) => `${known}/${total} Đã nhớ`,
     needsReviewCount: (count) => `${count} Cần ôn lại`,

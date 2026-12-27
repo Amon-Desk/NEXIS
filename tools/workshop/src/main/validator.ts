@@ -21,7 +21,6 @@ const VALID_LEVELS = new Set([
   "ket",
   "pet",
   "ielts",
-  "school",
 ]);
 const VALID_Q_TYPES = new Set([
   "mcq",
@@ -265,15 +264,7 @@ export function inspectAuthoredExams(
     const examId = typeof parsed.id === "string" ? parsed.id.trim() : "";
     const level = typeof parsed.level === "string" ? parsed.level.trim() : "";
     const title = typeof parsed.title === "string" ? parsed.title.trim() : "";
-    const category =
-      typeof parsed.category === "string"
-        ? parsed.category
-        : level === "school"
-          ? "school"
-          : "certificate";
-    const grade = typeof parsed.grade === "number" ? parsed.grade : undefined;
-    const semester =
-      typeof parsed.semester === "number" ? parsed.semester : undefined;
+    const category = "certificate";
     const durationMin =
       typeof parsed.durationMin === "number" ? parsed.durationMin : 0;
     const status = typeof parsed.status === "string" ? parsed.status : "draft";
@@ -289,14 +280,6 @@ export function inspectAuthoredExams(
     }
     if (durationMin <= 0) {
       errors.push("durationMin must be a positive number.");
-    }
-    if (category === "school") {
-      if (!grade || !Number.isInteger(grade) || grade < 1 || grade > 12) {
-        errors.push("School exams require integer grade between 1 and 12.");
-      }
-      if (semester !== 1 && semester !== 2) {
-        errors.push("School exams require semester 1 or 2.");
-      }
     }
     if (status === "published") {
       warnings.push(
@@ -616,8 +599,6 @@ export function inspectAuthoredExams(
       category,
       level: level || "(missing)",
       ...(resolvedTemplateId ? { templateId: resolvedTemplateId } : {}),
-      grade,
-      semester,
       status,
       partCount: parts.length,
       questionCount,

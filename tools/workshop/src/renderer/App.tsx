@@ -190,13 +190,13 @@ export function App() {
     );
   }
 
-  const activeCategory =
-    section === "workspace" && activeProject?.category === "school"
-      ? "school"
-      : "certificate";
+  const activeMode =
+    section === "workspace" && activeProject?.projectKind === "vocabulary"
+      ? "vocabulary"
+      : "exam";
 
   return (
-    <div className="workshop-shell" data-category={activeCategory}>
+    <div className="workshop-shell" data-mode={activeMode}>
       <aside className="sidebar">
         <div className="brand-block">
           <div className="brand-kicker">NEXIS // PRODUCTION</div>
@@ -253,9 +253,7 @@ export function App() {
               {activeProject.name}
             </div>
             <div className="mono muted" style={{ fontSize: 10.5, marginTop: 2 }}>
-              {activeProject.category === "school"
-                ? `SCHOOL G${activeProject.grade ?? "?"} HK${activeProject.semester ?? "?"}`
-                : activeProject.level.toUpperCase()}
+              {activeProject.level.toUpperCase()}
             </div>
           </div>
         )}

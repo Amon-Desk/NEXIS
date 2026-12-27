@@ -1,8 +1,4 @@
-import {
-  isCertificateLevelId,
-  parseSchoolGrade,
-  parseSchoolSemester,
-} from "@/lib/category";
+import { isCertificateLevelId } from "@/lib/category";
 import { parseSkillScope } from "@/lib/modular/skillScopes";
 import { buildDropProfileScopeKey } from "@/lib/modular/types";
 import {
@@ -19,17 +15,9 @@ const CODE_CHECK_MAX_REQUESTS = 20;
 const CODE_CHECK_WINDOW_MS = 60_000;
 
 function parseScope(params: URLSearchParams): RankedScopeInput | null {
-  const category = params.get("category");
-  if (category === "school") {
-    const grade = parseSchoolGrade(params.get("grade"));
-    const semester = parseSchoolSemester(params.get("semester"));
-    if (!grade || !semester) return null;
-    return { category: "school", grade, semester };
-  }
-
   const level = params.get("level");
   if (!isCertificateLevelId(level)) return null;
-  return { category: "certificate", level };
+  return { level };
 }
 
 /**
@@ -50,10 +38,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const skillScope =
-      scope.category === "school"
-        ? "full"
-        : parseSkillScope(params.get("skillScope"));
+    const skillScope = parseSkillScope(params.get("skillScope"));
     const applyTeacherBias = params.get("applyTeacherBias") === "true";
     const globalResult = await evaluateRankedAvailability(scope, skillScope);
     const rawCode = params.get("reportCode")?.trim() ?? "";
@@ -130,16 +115,7 @@ export async function GET(request: Request) {
       });
     }
 
-    const scopeKey = buildDropProfileScopeKey(
-      scope.category === "school"
-        ? {
-            category: "school",
-            level: "school",
-            grade: scope.grade,
-            semester: scope.semester,
-          }
-        : { category: "certificate", level: scope.level },
-    );
+    const scopeKey = buildDropProfileScopeKey({ level: scope.level });
     const savedProfile = await readTeacherDropProfileFromSupabase(
       teacher.id,
       scopeKey,

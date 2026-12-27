@@ -32,11 +32,9 @@ import {
 } from "@/lib/wrongAnswers";
 import type {
   CertificateLevelId,
-  ExamCategory,
   ExamData,
   ExamPart,
   Question,
-  SchoolGrade,
   UserAnswer,
 } from "@/types/exam";
 
@@ -65,13 +63,9 @@ export default function WrongAnswerReviewView() {
   const { locale, t } = useLocale();
   const records = useWrongAnswers();
 
-  const [categoryFilter, setCategoryFilter] = useState<"all" | ExamCategory>(
-    "all",
-  );
   const [certFilter, setCertFilter] = useState<"all" | CertificateLevelId>(
     "all",
   );
-  const [gradeFilter, setGradeFilter] = useState<"all" | SchoolGrade>("all");
   const [confirmClear, setConfirmClear] = useState(false);
 
   const [examCache, setExamCache] = useState<Record<string, ExamFetchState>>(
@@ -82,38 +76,10 @@ export default function WrongAnswerReviewView() {
     Record<string, UserAnswer>
   >({});
 
-  const availableGrades = useMemo(() => {
-    const grades = new Set<SchoolGrade>();
-    for (const rec of records) {
-      if (rec.category === "school" && rec.grade) {
-        grades.add(rec.grade);
-      }
-    }
-    return [...grades].sort((a, b) => a - b);
-  }, [records]);
-
   const filteredRecords = useMemo(() => {
-    return records.filter((rec) => {
-      if (categoryFilter !== "all" && rec.category !== categoryFilter) {
-        return false;
-      }
-      if (
-        categoryFilter === "certificate" &&
-        certFilter !== "all" &&
-        rec.level !== certFilter
-      ) {
-        return false;
-      }
-      if (
-        categoryFilter === "school" &&
-        gradeFilter !== "all" &&
-        rec.grade !== gradeFilter
-      ) {
-        return false;
-      }
-      return true;
-    });
-  }, [records, categoryFilter, certFilter, gradeFilter]);
+    if (certFilter === "all") return records;
+    return records.filter((rec) => rec.level === certFilter);
+  }, [records, certFilter]);
 
   const missingFetchKeys = useMemo(() => {
     const seen = new Set<string>();
@@ -167,13 +133,10 @@ export default function WrongAnswerReviewView() {
     };
   }, [missingFetchKeys]);
 
-  const activeThemeCategory =
-    categoryFilter === "school" ? "school" : "certificate";
-
   return (
     <div
       className="hub-shell flex min-h-screen flex-1 flex-col"
-      data-category={activeThemeCategory}
+      data-mode="exam"
     >
       <header className="border-b border-hub-border bg-hub-bg">
         <div className="mx-auto flex min-h-14 w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:h-14 sm:flex-nowrap sm:gap-3 sm:px-6 sm:py-0">
@@ -254,77 +217,40 @@ export default function WrongAnswerReviewView() {
         >
           <div
             role="group"
-            aria-label={t.reviewPage.filterProgramAria}
-            className={swissSegmentedTrackClass}
+            aria-label={t.reviewPage.filterLevelAria}
+            className={`${swissSegmentedTrackClass} flex-wrap`}
           >
-            {(
-              [
-                { id: "all", label: t.reviewPage.filterAll },
-                { id: "certificate", label: t.reviewPage.filterCertificate },
-                { id: "school", label: t.reviewPage.filterSchool },
-              ] as const
-            ).map((option) => {
-              const active = categoryFilter === option.id;
+            <button
+              type="button"
+              aria-pressed={certFilter === "all"}
+              onClick={() => setCertFilter("all")}
+              className={`inline-flex h-8 items-center px-3 font-mono text-[11px] transition-colors ${swissFocusRing} ${
+                certFilter === "all"
+                  ? swissActiveControlClass
+                  : "text-hub-muted hover:bg-hub-surface-hover hover:text-hub-text"
+              }`}
+            >
+              {t.reviewPage.filterAllLevels}
+            </button>
+            {CERTIFICATE_LEVELS.map((level) => {
+              const active = certFilter === level.id;
               return (
                 <button
-                  key={option.id}
+                  key={level.id}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => {
-                    setCategoryFilter(option.id);
-                    setCertFilter("all");
-                    setGradeFilter("all");
-                  }}
+                  onClick={() => setCertFilter(level.id)}
                   className={`inline-flex h-8 items-center px-3 font-mono text-[11px] transition-colors ${swissFocusRing} ${
                     active
                       ? swissActiveControlClass
                       : "text-hub-muted hover:bg-hub-surface-hover hover:text-hub-text"
                   }`}
                 >
-                  {option.label}
+                  {level.label}
                 </button>
               );
             })}
           </div>
-
-          {categoryFilter === "certificate" && (
-            <select
-              aria-label={t.reviewPage.filterLevelAria}
-              value={certFilter}
-              onChange={(event) =>
-                setCertFilter(event.target.value as "all" | CertificateLevelId)
-              }
-              className={`h-8 rounded-none border border-hub-border bg-hub-bg px-2.5 font-mono text-xs text-hub-text outline-none focus:border-hub-accent ${swissFocusRing}`}
-            >
-              <option value="all">{t.reviewPage.filterAllLevels}</option>
-              {CERTIFICATE_LEVELS.map((level) => (
-                <option key={level.id} value={level.id}>
-                  {level.label}
-                </option>
-              ))}
-            </select>
-          )}
-
-          {categoryFilter === "school" && (
-            <select
-              aria-label={t.reviewPage.filterGradeAria}
-              value={gradeFilter}
-              onChange={(event) => {
-                const val = event.target.value;
-                setGradeFilter(
-                  val === "all" ? "all" : (Number(val) as SchoolGrade),
-                );
-              }}
-              className={`h-8 rounded-none border border-hub-border bg-hub-bg px-2.5 font-mono text-xs text-hub-text outline-none focus:border-hub-accent ${swissFocusRing}`}
-            >
-              <option value="all">{t.reviewPage.filterAllGrades}</option>
-              {availableGrades.map((g) => (
-                <option key={g} value={g}>
-                  {t.academic.gradeLabel(g)}
-                </option>
-              ))}
-            </select>
-          )}
         </section>
 
         {records.length === 0 ? (
@@ -346,11 +272,7 @@ export default function WrongAnswerReviewView() {
             <p className="text-sm text-hub-muted">{t.reviewPage.noMatches}</p>
             <button
               type="button"
-              onClick={() => {
-                setCategoryFilter("all");
-                setCertFilter("all");
-                setGradeFilter("all");
-              }}
+              onClick={() => setCertFilter("all")}
               className={`border border-hub-border bg-hub-bg px-3 py-1.5 font-mono text-xs text-hub-accent hover:border-hub-accent ${swissFocusRing}`}
             >
               {t.reviewPage.showAll}
@@ -397,12 +319,7 @@ function WrongAnswerItem({
   onAnswerChange,
 }: WrongAnswerItemProps) {
   const { t } = useLocale();
-  const scopeTag =
-    record.category === "school" && record.grade
-      ? record.semester
-        ? t.academic.schoolScope(record.grade, record.semester)
-        : t.academic.gradeLabel(record.grade)
-      : record.level.toUpperCase();
+  const scopeTag = record.level.toUpperCase();
 
   const headerMeta = (
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hub-border bg-hub-bg/60 px-4 py-2.5">

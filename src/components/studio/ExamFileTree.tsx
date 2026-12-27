@@ -12,10 +12,9 @@ import type { ExamFileSummary } from "@/lib/studioClient";
 import type { LevelId } from "@/types/exam";
 
 /** Known level display order; any extra level returned by the API is appended dynamically. */
-const KNOWN_LEVEL_ORDER: readonly string[] = [
-  ...CERTIFICATE_LEVELS.map((item) => item.id),
-  "school",
-];
+const KNOWN_LEVEL_ORDER: readonly string[] = CERTIFICATE_LEVELS.map(
+  (item) => item.id,
+);
 
 interface TreeTest {
   key: string;

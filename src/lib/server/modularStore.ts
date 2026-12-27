@@ -106,11 +106,11 @@ export async function syncBlueprintsToSupabase(
     version: bp.version,
     title: bp.title,
     description: bp.description,
-    category: bp.category,
+    category: "certificate",
     level: bp.level,
-    grade: bp.grade ?? null,
-    semester: bp.semester ?? null,
-    curriculum: bp.curriculum ?? null,
+    grade: null,
+    semester: null,
+    curriculum: null,
     duration_min: bp.durationMin,
     rules: bp.parts,
     enabled_for_generation: bp.enabledForGeneration,
@@ -137,7 +137,7 @@ export async function fetchBlueprintsFromSupabase(): Promise<ExamBlueprint[] | n
   try {
     const rows = await supabaseRequest<Array<Record<string, unknown>>>({
       method: "GET",
-      path: "exam_blueprints?select=blueprint_id,version,title,description,category,level,grade,semester,curriculum,duration_min,rules,enabled_for_generation,active&active=eq.true&order=blueprint_id.asc,version.desc",
+      path: "exam_blueprints?select=blueprint_id,version,title,description,category,level,duration_min,rules,enabled_for_generation,active&active=eq.true&category=eq.certificate&order=blueprint_id.asc,version.desc",
     });
 
     if (!rows || rows.length === 0) return null;
@@ -150,11 +150,10 @@ export async function fetchBlueprintsFromSupabase(): Promise<ExamBlueprint[] | n
 
       const version = Number(row.version);
       const durationMin = Number(row.duration_min);
-      const category = row.category === "school" ? "school" : row.category === "certificate" ? "certificate" : null;
       const level = typeof row.level === "string" ? row.level.trim() : "";
       const rules = Array.isArray(row.rules) ? row.rules : null;
 
-      if (!category || !level || !rules || !Number.isInteger(version) || version < 1 || !Number.isFinite(durationMin) || durationMin <= 0) {
+      if (!level || !rules || !Number.isInteger(version) || version < 1 || !Number.isFinite(durationMin) || durationMin <= 0) {
         continue;
       }
 
@@ -163,11 +162,8 @@ export async function fetchBlueprintsFromSupabase(): Promise<ExamBlueprint[] | n
         version,
         title: typeof row.title === "string" ? row.title : blueprintId,
         description: typeof row.description === "string" ? row.description : "",
-        category,
+        category: "certificate",
         level: level as LevelId,
-        ...(typeof row.grade === "number" ? { grade: row.grade as ExamBlueprint["grade"] } : {}),
-        ...(typeof row.semester === "number" ? { semester: row.semester as ExamBlueprint["semester"] } : {}),
-        ...(typeof row.curriculum === "string" && row.curriculum ? { curriculum: row.curriculum } : {}),
         durationMin,
         enabledForGeneration: row.enabled_for_generation === true,
         parts: rules as ExamBlueprint["parts"],
@@ -214,11 +210,11 @@ export async function updateBlueprintEnabledInSupabase(input: {
         version: bp.version,
         title: bp.title,
         description: bp.description,
-        category: bp.category,
+        category: "certificate",
         level: bp.level,
-        grade: bp.grade ?? null,
-        semester: bp.semester ?? null,
-        curriculum: bp.curriculum ?? null,
+        grade: null,
+        semester: null,
+        curriculum: null,
         duration_min: bp.durationMin,
         rules: bp.parts,
         enabled_for_generation: input.enabled,
@@ -302,11 +298,9 @@ export async function syncRegistryToSupabase(
         source_key: sourceKey,
         level: entry.exam.level,
         exam_id: entry.exam.id,
-        category:
-          entry.exam.category ??
-          (entry.exam.level === "school" ? "school" : "certificate"),
-        grade: entry.exam.grade ?? null,
-        semester: entry.exam.semester ?? null,
+        category: "certificate",
+        grade: null,
+        semester: null,
         origin: entry.origin,
         title: entry.exam.title,
         source_hash: entry.sourceHash,
@@ -349,8 +343,8 @@ export async function syncRegistryToSupabase(
         exam_id: mod.source.examId,
         part_id: mod.source.partId,
         category: mod.category,
-        grade: mod.grade,
-        semester: mod.semester,
+        grade: null,
+        semester: null,
         title: mod.title,
         instruction_fingerprint: mod.instructionFingerprint,
         layout: mod.layout,
@@ -414,8 +408,8 @@ export async function syncRegistryToSupabase(
         part_id: item.source.partId,
         question_id: item.source.questionId ?? "",
         category: item.category,
-        grade: item.grade,
-        semester: item.semester,
+        grade: null,
+        semester: null,
         question_type: item.questionType,
         points: item.points,
         composition_mode: item.compositionMode,
@@ -584,7 +578,7 @@ export type GeneratedAttemptStatus =
 export interface PersistedGeneratedExamRecord {
   generated_id: string;
   level: LevelId;
-  category: "certificate" | "school";
+  category: "certificate";
   blueprint_id: string;
   blueprint_version: number;
   provenance: unknown;
@@ -758,7 +752,7 @@ export async function readGeneratedExamRecordFromSupabase(
     return {
       generated_id: String(row.generated_id),
       level: row.level as LevelId,
-      category: row.category as "certificate" | "school",
+      category: "certificate",
       blueprint_id: String(row.blueprint_id),
       blueprint_version: Number(row.blueprint_version),
       provenance: row.provenance,
@@ -899,10 +893,8 @@ export interface PersistedTeacherDropProfileRow {
   id: string;
   teacher_id: string;
   scope_key: string;
-  category: "certificate" | "school";
+  category: "certificate";
   level: string;
-  grade: number | null;
-  semester: number | null;
   source_weights: Record<string, SourceWeight>;
   version: number;
   updated_at: string;
@@ -965,10 +957,7 @@ export async function readTeacherDropProfileFromSupabase(
 export async function saveTeacherDropProfileToSupabase(input: {
   teacherId: string;
   scopeKey: string;
-  category: "certificate" | "school";
   level: string;
-  grade: number | null;
-  semester: number | null;
   sourceWeights: Record<string, SourceWeight>;
 }): Promise<{ ok: true; profile: TeacherDropProfileConfig } | { ok: false; detail: string }> {
   if (!isSupabaseConfigured()) {
@@ -991,10 +980,10 @@ export async function saveTeacherDropProfileToSupabase(input: {
       body: {
         teacher_id: input.teacherId,
         scope_key: input.scopeKey,
-        category: input.category,
+        category: "certificate",
         level: input.level,
-        grade: input.grade,
-        semester: input.semester,
+        grade: null,
+        semester: null,
         source_weights: cleaned,
         version: nextVersion,
         updated_at: now,

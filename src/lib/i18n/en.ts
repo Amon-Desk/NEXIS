@@ -4,7 +4,7 @@ export const enDictionary: HubDictionary = {
   meta: {
     siteTitle: "NEXIS HUB — English Practice",
     siteDescription:
-      "Practice exams and build your vocabulary across Starters, Movers, Flyers, KET, PET, IELTS, and School grades 1–12.",
+      "Practice exams and build your vocabulary across Starters, Movers, Flyers, KET, PET, and IELTS.",
     hubDescription: "Practice exams. Build your vocabulary.",
     rankedTitle: "SIMULACRUM",
     rankedDescription:
@@ -27,26 +27,14 @@ export const enDictionary: HubDictionary = {
     heading: "ENGLISH PRACTICE",
     subtitle: "Practice exams. Build your vocabulary.",
   },
-  domains: {
-    ariaLabel: "Select learning domain",
-    certificate: "Certificate",
-    school: "School",
+  modes: {
+    ariaLabel: "Select learning mode",
+    exam: "Thi thử",
+    vocabulary: "Học từ vựng",
   },
   academic: {
     selectLevelAria: "Select certificate level",
     levelListAria: "Certificate levels",
-    selectGradeAria: "Select school grade",
-    gradeListAria: "School grades 1 to 12",
-    gradeLabel: (grade) => `Grade ${grade}`,
-    semester: "Semester",
-    selectSemesterAria: "Select semester",
-    semesterShort: (semester) => `S${semester}`,
-    schoolScope: (grade, semester) => `Grade ${grade} · S${semester}`,
-  },
-  features: {
-    ariaLabel: "Main HUB sections",
-    catalog: "Catalog",
-    vocabulary: "Vocabulary",
   },
   catalog: {
     sectionAria: "Exam catalog",
@@ -68,7 +56,6 @@ export const enDictionary: HubDictionary = {
     resetFilters: (visible, total) => `Reset filters (${visible}/${total})`,
     clearFilters: "Clear filters",
     noFilterMatches: "No exams match the current filters.",
-    emptySchool: "No exams available for this grade and semester yet.",
     emptyCertHeading: "No exams",
     emptyCertTitle: (label) => `No exams available for ${label} yet.`,
     emptyCertBody: "New exams will appear here once added to the catalog.",
@@ -192,7 +179,7 @@ export const enDictionary: HubDictionary = {
     loadingRanked: "Loading SIMULACRUM room...",
     rankedInvalidTitle: "Invalid SIMULACRUM scope",
     rankedInvalidReason:
-      "Please select a certificate level or school grade from NEXIS HUB before starting.",
+      "Please select a certificate level from NEXIS HUB before starting.",
     rankedClosedTitle: "Not available",
     rankedClosedFallback:
       "SIMULACRUM is not currently open for this scope. You can still practice with the fixed exam catalog.",
@@ -344,14 +331,9 @@ export const enDictionary: HubDictionary = {
     confirmClearButton: "Confirm clear",
     cancel: "Cancel",
     filterAria: "Mistake filters",
-    filterProgramAria: "Filter by domain",
     filterAll: "All",
-    filterCertificate: "Certificate",
-    filterSchool: "School",
     filterLevelAria: "Filter by certificate level",
     filterAllLevels: "All levels",
-    filterGradeAria: "Filter by school grade",
-    filterAllGrades: "All grades",
     emptyTitle: "No mistakes to review yet.",
     emptyBody:
       "Questions you miss during practice exams will automatically appear here for targeted review.",
@@ -371,10 +353,6 @@ export const enDictionary: HubDictionary = {
     topic: "Topic",
     allTopics: "All topics",
     subtopic: "Subtopic",
-    unit: "Unit",
-    allUnits: "All units",
-    curriculum: "Curriculum",
-    allCurricula: "All curricula",
     wordsCount: (count) => `${count} ${count === 1 ? "word" : "words"}`,
     knownCount: (known, total) => `${known}/${total} Known`,
     needsReviewCount: (count) => `${count} Needs Review`,

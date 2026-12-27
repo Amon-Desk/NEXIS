@@ -1,9 +1,4 @@
-import type {
-  CertificateLevelId,
-  ExamCategory,
-  SchoolGrade,
-  SchoolSemester,
-} from "@/types/exam";
+import type { CertificateLevelId } from "@/types/exam";
 
 export type VocabularySetStatus = "draft" | "published";
 
@@ -49,14 +44,9 @@ export interface VocabularySet {
   slug: string | null;
   title: string;
   description: string | null;
-  category: ExamCategory;
-  certificateLevel: CertificateLevelId | null;
+  certificateLevel: CertificateLevelId;
   topic: string | null;
   subtopic: string | null;
-  grade: SchoolGrade | null;
-  curriculum: string | null;
-  semester: SchoolSemester | null;
-  unit: string | null;
   status: VocabularySetStatus;
   displayOrder: number;
   publishedAt: string | null;
@@ -79,36 +69,24 @@ export interface VocabularyEntryWithSets extends VocabularyEntry {
     id: string;
     title: string;
     status: VocabularySetStatus;
-    category: ExamCategory;
-    certificateLevel: CertificateLevelId | null;
-    grade: SchoolGrade | null;
-    semester: SchoolSemester | null;
+    certificateLevel: CertificateLevelId;
     topic: string | null;
-    unit: string | null;
   }>;
   missingFields: string[];
   hasPotentialDuplicate: boolean;
 }
 
 export interface VocabularyScopeFilter {
-  category?: ExamCategory;
   certificateLevel?: CertificateLevelId;
-  grade?: SchoolGrade;
-  semester?: SchoolSemester;
   status?: VocabularySetStatus;
 }
 
 export interface VocabularySetInput {
   title: string;
   description?: string | null;
-  category: ExamCategory;
-  certificateLevel?: CertificateLevelId | null;
+  certificateLevel: CertificateLevelId;
   topic?: string | null;
   subtopic?: string | null;
-  grade?: SchoolGrade | null;
-  curriculum?: string | null;
-  semester?: SchoolSemester | null;
-  unit?: string | null;
   displayOrder?: number;
   slug?: string | null;
 }
@@ -128,14 +106,9 @@ export interface DuplicateMatchResult {
 }
 
 export interface VocabularyBatchClassification {
-  category: ExamCategory;
-  certificateLevel?: CertificateLevelId | null;
+  certificateLevel: CertificateLevelId;
   topic?: string | null;
   subtopic?: string | null;
-  grade?: SchoolGrade | null;
-  curriculum?: string | null;
-  semester?: SchoolSemester | null;
-  unit?: string | null;
   setTitle: string;
   description?: string | null;
 }
@@ -174,14 +147,9 @@ export interface VocabularyProposedSet {
   setKey: string;
   slug: string;
   title: string;
-  category: ExamCategory;
-  certificateLevel: CertificateLevelId | null;
+  certificateLevel: CertificateLevelId;
   topic: string | null;
   subtopic: string | null;
-  grade: SchoolGrade | null;
-  curriculum: string | null;
-  semester: SchoolSemester | null;
-  unit: string | null;
   itemCount: number;
 }
 

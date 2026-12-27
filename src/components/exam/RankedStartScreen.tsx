@@ -32,9 +32,7 @@ export interface RankedStartPayload {
 }
 
 interface RankedStartScreenProps {
-  scope:
-    | { category: "certificate"; level: string }
-    | { category: "school"; grade: number; semester: number };
+  scope: { level: string };
   skillScope?: SkillScope;
   availability: RankedAvailabilityResponse;
   unfinishedAttempt: SimulacrumActiveAttempt | null;
@@ -82,13 +80,8 @@ export default function RankedStartScreen({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...(scope.category === "school"
-            ? {
-                category: "school",
-                grade: scope.grade,
-                semester: scope.semester,
-              }
-            : { category: "certificate", level: scope.level, skillScope }),
+          level: scope.level,
+          skillScope,
           studentName: evaluation.trimmedName,
           className: evaluation.trimmedClass,
           reportCode: evaluation.trimmedCode,
@@ -205,19 +198,9 @@ export default function RankedStartScreen({
   }
 
   const displayScope =
-    scope.category === "school" && blueprint?.curriculum
-      ? `${blueprint.curriculum} · ${t.academic.schoolScope(
-          scope.grade as Parameters<typeof t.academic.schoolScope>[0],
-          scope.semester as Parameters<typeof t.academic.schoolScope>[1],
-        )}`
-      : scope.category === "school"
-        ? t.academic.schoolScope(
-            scope.grade as Parameters<typeof t.academic.schoolScope>[0],
-            scope.semester as Parameters<typeof t.academic.schoolScope>[1],
-          )
-        : skillScope !== "full"
-          ? `${availability.scopeLabel} · ${t.simulacrum.scopes[skillScope]}`
-          : availability.scopeLabel;
+    skillScope !== "full"
+      ? `${availability.scopeLabel} · ${t.simulacrum.scopes[skillScope]}`
+      : availability.scopeLabel;
 
   const submitButtonText = starting
     ? t.examChrome.rankedStartStarting

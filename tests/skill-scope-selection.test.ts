@@ -23,10 +23,10 @@ import {
   verifyRankedSessionToken,
 } from "@/lib/server/tokens";
 
-test("1. Supported scopes: Certificate derives valid scopes excluding Speaking; School is strictly Full Test only", () => {
+test("1. Supported scopes: Certificate derives valid scopes excluding Speaking", () => {
   const moversBp = findBuiltinBlueprint("movers-full-modular")!;
   const ketBp = findBuiltinBlueprint("ket-full-modular")!;
-  const schoolBp = findBuiltinBlueprint("school-g7-hk1-standard")!;
+  const ieltsBp = findBuiltinBlueprint("ielts-full-modular")!;
 
   assert.deepEqual(getSupportedSkillScopesForBlueprint(moversBp), [
     "full",
@@ -38,24 +38,24 @@ test("1. Supported scopes: Certificate derives valid scopes excluding Speaking; 
     "listening",
     "reading_writing",
   ]);
-  assert.deepEqual(getSupportedSkillScopesForBlueprint(schoolBp), ["full"]);
-
-  // School rejects any non-full skill scope
-  assert.equal(deriveScopedBlueprint(schoolBp, "listening"), null);
-  assert.equal(deriveScopedBlueprint(schoolBp, "reading_writing"), null);
-  assert.equal(deriveScopedBlueprint(schoolBp, "reading"), null);
-  assert.equal(deriveScopedBlueprint(schoolBp, "writing"), null);
+  assert.deepEqual(getSupportedSkillScopesForBlueprint(ieltsBp), [
+    "full",
+    "listening",
+    "reading",
+    "writing",
+  ]);
 
   // Movers rejects separate reading/writing (uses combined reading_writing)
   assert.equal(deriveScopedBlueprint(moversBp, "reading"), null);
   assert.equal(deriveScopedBlueprint(moversBp, "writing"), null);
+  // IELTS rejects combined reading_writing
+  assert.equal(deriveScopedBlueprint(ieltsBp, "reading_writing"), null);
 });
 
 test("2. Skill-specific compilation preserves mandatory parts, order, duration, numbering, and listening atomicity", async () => {
   const registry = await loadQuestionBankRegistry();
   const moversBp = findBuiltinBlueprint("movers-full-modular")!;
   const ketBp = findBuiltinBlueprint("ket-full-modular")!;
-  const schoolBp = findBuiltinBlueprint("school-g7-hk1-standard")!;
 
   // Movers Listening: all 5 listening parts, 25 min, atomic paper
   const moversL = compileExamFromBlueprint(moversBp, registry, {
@@ -115,13 +115,13 @@ test("2. Skill-specific compilation preserves mandatory parts, order, duration, 
     assert.equal(ketRW.instance.provenance.skillScope, "reading_writing");
   }
 
-  // School non-full compilation rejected cleanly
-  const schoolBad = compileExamFromBlueprint(schoolBp, registry, {
-    seed: "school-bad-seed",
-    skillScope: "listening",
+  // Unsupported skill scope rejected cleanly
+  const moversBad = compileExamFromBlueprint(moversBp, registry, {
+    seed: "movers-bad-seed",
+    skillScope: "writing",
     requireVerifiedOnly: false,
   });
-  assert.equal(schoolBad.ok, false);
+  assert.equal(moversBad.ok, false);
 });
 
 test("3. Independent per-scope readiness: Listening can be READY while Full Test and Reading & Writing are INSUFFICIENT_CONTENT", async () => {

@@ -8,11 +8,7 @@ import type {
   LeaderboardRange,
   LeaderboardResponse,
 } from "@/lib/types/hub";
-import type {
-  CertificateLevelId,
-  SchoolGrade,
-  SchoolSemester,
-} from "@/types/exam";
+import type { CertificateLevelId } from "@/types/exam";
 
 const LEADERBOARD_UPDATED_EVENT = "nexis:leaderboard-updated";
 const LEADERBOARD_UPDATED_STORAGE_KEY = "nexis:leaderboard:updatedAt";
@@ -36,9 +32,7 @@ export function notifyLeaderboardUpdated(): void {
 
 export type LeaderboardStatus = "loading" | "ready" | "error";
 
-export type LeaderboardTarget =
-  | { category: "certificate"; level: CertificateLevelId }
-  | { category: "school"; grade: SchoolGrade; semester: SchoolSemester };
+export type LeaderboardTarget = { level: CertificateLevelId };
 
 export interface LeaderboardState {
   status: LeaderboardStatus;
@@ -57,9 +51,7 @@ interface BoardResult {
 }
 
 function targetKey(target: LeaderboardTarget, skillScope: SkillScope): string {
-  return target.category === "school"
-    ? `school:${target.grade}:${target.semester}:full`
-    : `certificate:${target.level}:${skillScope}`;
+  return `certificate:${target.level}:${skillScope}`;
 }
 
 function targetParams(
@@ -67,16 +59,7 @@ function targetParams(
   range: LeaderboardRange,
   skillScope: SkillScope,
 ): URLSearchParams {
-  if (target.category === "school") {
-    return new URLSearchParams({
-      category: "school",
-      grade: String(target.grade),
-      semester: String(target.semester),
-      range,
-    });
-  }
   const params = new URLSearchParams({
-    category: "certificate",
     level: target.level,
     range,
   });
@@ -87,8 +70,7 @@ function targetParams(
 }
 
 /**
- * Reads the Hub leaderboard for one category scope (certificate level + skill
- * scope, or school grade + semester) and time window.
+ * Reads the Hub leaderboard for one certificate level + skill scope and time window.
  */
 export function useLeaderboard(
   target: LeaderboardTarget,
@@ -97,8 +79,7 @@ export function useLeaderboard(
 ): LeaderboardState {
   const [reloadToken, setReloadToken] = useState(0);
   const [result, setResult] = useState<BoardResult | null>(null);
-  const effectiveSkillScope: SkillScope =
-    target.category === "school" ? "full" : skillScope;
+  const effectiveSkillScope: SkillScope = skillScope;
   const scope = targetKey(target, effectiveSkillScope);
   const requestKey = `${scope}:${range}:${reloadToken}`;
 

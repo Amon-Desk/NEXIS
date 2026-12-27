@@ -1,9 +1,5 @@
 import { revalidateTag } from "next/cache";
-import {
-  isCertificateLevelId,
-  parseSchoolGrade,
-  parseSchoolSemester,
-} from "@/lib/category";
+import { isCertificateLevelId } from "@/lib/category";
 import {
   requireAuthenticatedTeacher,
   studioUnauthorizedResponse,
@@ -57,41 +53,14 @@ export async function PATCH(
         ...(body.description !== undefined
           ? { description: typeof body.description === "string" ? body.description : null }
           : {}),
-        ...(body.category === "school" || body.category === "certificate"
-          ? { category: body.category }
-          : {}),
-        ...(body.certificateLevel !== undefined
-          ? {
-              certificateLevel: isCertificateLevelId(body.certificateLevel)
-                ? body.certificateLevel
-                : null,
-            }
+        ...(isCertificateLevelId(body.certificateLevel)
+          ? { certificateLevel: body.certificateLevel }
           : {}),
         ...(body.topic !== undefined
           ? { topic: typeof body.topic === "string" ? body.topic : null }
           : {}),
         ...(body.subtopic !== undefined
           ? { subtopic: typeof body.subtopic === "string" ? body.subtopic : null }
-          : {}),
-        ...(body.grade !== undefined
-          ? {
-              grade:
-                body.grade === null ? null : parseSchoolGrade(String(body.grade)),
-            }
-          : {}),
-        ...(body.curriculum !== undefined
-          ? { curriculum: typeof body.curriculum === "string" ? body.curriculum : null }
-          : {}),
-        ...(body.semester !== undefined
-          ? {
-              semester:
-                body.semester === null
-                  ? null
-                  : parseSchoolSemester(String(body.semester)),
-            }
-          : {}),
-        ...(body.unit !== undefined
-          ? { unit: typeof body.unit === "string" ? body.unit : null }
           : {}),
         ...(typeof body.displayOrder === "number"
           ? { displayOrder: body.displayOrder }

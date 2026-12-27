@@ -1,12 +1,10 @@
-export type ExamCategory = "certificate" | "school";
+export type ExamCategory = "certificate";
 
 export type ProjectKind = "exam" | "vocabulary";
 
 export interface VocabularyBatchMeta {
   setTitle: string;
   description?: string;
-  curriculum?: string;
-  unit?: string;
   topic?: string;
   subtopic?: string;
 }
@@ -22,14 +20,9 @@ export interface VocabProposedSet {
   setKey: string;
   slug: string;
   title: string;
-  category: ExamCategory;
-  certificateLevel: string | null;
+  certificateLevel: string;
   topic: string | null;
   subtopic: string | null;
-  grade: number | null;
-  curriculum: string | null;
-  semester: number | null;
-  unit: string | null;
   itemCount: number;
 }
 
@@ -59,7 +52,7 @@ export type CertificateLevel =
   | "pet"
   | "ielts";
 
-export type ProjectLevel = CertificateLevel | "school";
+export type ProjectLevel = CertificateLevel;
 
 export type BookAdapterId =
   | "auto_pdf_prep"
@@ -124,8 +117,6 @@ export interface ExamPreviewItem {
   category: string;
   level: string;
   templateId?: string;
-  grade?: number;
-  semester?: number;
   status: string;
   partCount: number;
   questionCount: number;
@@ -194,8 +185,6 @@ export interface ProjectManifest {
   category: ExamCategory;
   level: ProjectLevel;
   qualification: string;
-  grade?: number;
-  semester?: 1 | 2;
   sourceExamIds: string[];
   bookAdapter: BookAdapterId;
   r2Bucket: string;
@@ -215,8 +204,6 @@ export interface CreateProjectInput {
   category: ExamCategory;
   level: ProjectLevel;
   qualification: string;
-  grade?: number;
-  semester?: 1 | 2;
   sourceExamIds: string[];
   bookAdapter: BookAdapterId;
   r2Bucket?: string;
@@ -329,8 +316,6 @@ export interface WorkshopApi {
         | "name"
         | "status"
         | "qualification"
-        | "grade"
-        | "semester"
         | "sourceExamIds"
         | "bookAdapter"
         | "r2Bucket"

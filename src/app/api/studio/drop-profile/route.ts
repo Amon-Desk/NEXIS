@@ -1,10 +1,6 @@
 import {
   CERTIFICATE_LEVELS,
-  formatSchoolScope,
   isCertificateLevelId,
-  parseSchoolGrade,
-  parseSchoolSemester,
-  resolveExamCategory,
 } from "@/lib/category";
 import {
   evaluateBlueprintFeasibility,
@@ -37,50 +33,23 @@ import {
 } from "@/lib/server/studioAuth";
 import { isSupabaseConfigured } from "@/lib/server/supabase";
 import { asPlainObject, parseJsonBody } from "@/lib/server/validation";
-import type {
-  CertificateLevelId,
-  SchoolGrade,
-  SchoolSemester,
-} from "@/types/exam";
+import type { CertificateLevelId } from "@/types/exam";
 
-type DropScope =
-  | { category: "certificate"; level: CertificateLevelId; grade: null; semester: null }
-  | { category: "school"; level: "school"; grade: SchoolGrade; semester: SchoolSemester };
+type DropScope = { level: CertificateLevelId };
 
 function parseScopeFromParams(params: URLSearchParams): DropScope | null {
-  const category = params.get("category");
-  if (category === "school") {
-    const grade = parseSchoolGrade(params.get("grade"));
-    const semester = parseSchoolSemester(params.get("semester"));
-    if (!grade || !semester) return null;
-    return { category: "school", level: "school", grade, semester };
-  }
   const level = params.get("level");
   if (!isCertificateLevelId(level)) return null;
-  return { category: "certificate", level, grade: null, semester: null };
+  return { level };
 }
 
 function parseScopeFromBody(body: Record<string, unknown>): DropScope | null {
-  const category = body.category;
-  if (category === "school") {
-    const grade = parseSchoolGrade(
-      body.grade !== undefined ? String(body.grade) : null,
-    );
-    const semester = parseSchoolSemester(
-      body.semester !== undefined ? String(body.semester) : null,
-    );
-    if (!grade || !semester) return null;
-    return { category: "school", level: "school", grade, semester };
-  }
   const level = typeof body.level === "string" ? body.level : null;
   if (!isCertificateLevelId(level)) return null;
-  return { category: "certificate", level, grade: null, semester: null };
+  return { level };
 }
 
 function formatScopeLabel(scope: DropScope): string {
-  if (scope.category === "school") {
-    return formatSchoolScope(scope.grade, scope.semester);
-  }
   return (
     CERTIFICATE_LEVELS.find((item) => item.id === scope.level)?.label ??
     scope.level.toUpperCase()
@@ -118,18 +87,7 @@ async function buildDropProfilePayload(
   }> = [];
 
   for (const [sourceKey, entry] of registry.sourceExams.entries()) {
-    const examCategory = resolveExamCategory(entry.exam);
-    if (examCategory !== scope.category) continue;
-    if (scope.category === "school") {
-      if (
-        entry.exam.grade !== scope.grade ||
-        entry.exam.semester !== scope.semester
-      ) {
-        continue;
-      }
-    } else if (entry.exam.level !== scope.level) {
-      continue;
-    }
+    if (entry.exam.level !== scope.level) continue;
 
     const sourceModules = registry.modules.filter(
       (m) => m.source.level === entry.exam.level && m.source.examId === entry.exam.id,
@@ -157,16 +115,7 @@ async function buildDropProfilePayload(
 
   compatibleSources.sort((a, b) => a.examId.localeCompare(b.examId));
 
-  const blueprint = await resolveBlueprintForScope(
-    scope.category === "school"
-      ? {
-          category: "school",
-          level: "school",
-          grade: scope.grade,
-          semester: scope.semester,
-        }
-      : { category: "certificate", level: scope.level },
-  );
+  const blueprint = await resolveBlueprintForScope({ level: scope.level });
 
   const feasibility = blueprint
     ? evaluateBlueprintFeasibility(blueprint, registry, effectiveProfile)
@@ -263,16 +212,7 @@ export async function PUT(request: Request) {
   ]);
   const validSourceKeys = new Set<string>();
   for (const [sourceKey, entry] of registry.sourceExams.entries()) {
-    const examCategory = resolveExamCategory(entry.exam);
-    if (examCategory !== scope.category) continue;
-    if (scope.category === "school") {
-      if (
-        entry.exam.grade === scope.grade &&
-        entry.exam.semester === scope.semester
-      ) {
-        validSourceKeys.add(sourceKey);
-      }
-    } else if (entry.exam.level === scope.level) {
+    if (entry.exam.level === scope.level) {
       validSourceKeys.add(sourceKey);
     }
   }
@@ -294,16 +234,7 @@ export async function PUT(request: Request) {
   }
 
   const scopeKey = buildDropProfileScopeKey(scope);
-  const blueprint = await resolveBlueprintForScope(
-    scope.category === "school"
-      ? {
-          category: "school",
-          level: "school",
-          grade: scope.grade,
-          semester: scope.semester,
-        }
-      : { category: "certificate", level: scope.level },
-  );
+  const blueprint = await resolveBlueprintForScope({ level: scope.level });
 
   const previewConfig: TeacherDropProfileConfig = {
     scopeKey,
@@ -324,10 +255,7 @@ export async function PUT(request: Request) {
   const saved = await saveTeacherDropProfileToSupabase({
     teacherId: teacher.id,
     scopeKey,
-    category: scope.category,
     level: scope.level,
-    grade: scope.grade,
-    semester: scope.semester,
     sourceWeights,
   });
 

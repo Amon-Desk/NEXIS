@@ -22,27 +22,16 @@ import type {
   VocabularySetStatus,
   VocabularySetSummary,
 } from "@/lib/vocab/types";
-import type {
-  CertificateLevelId,
-  ExamCategory,
-  SchoolGrade,
-  SchoolSemester,
-} from "@/types/exam";
+import type { CertificateLevelId } from "@/types/exam";
 
 interface StudioVocabularyPanelProps {
-  category: ExamCategory;
   certificateLevel: CertificateLevelId;
-  grade: SchoolGrade;
-  semester: SchoolSemester;
 }
 
 type SubView = "sets" | "entries";
 
 export default function StudioVocabularyPanel({
-  category,
   certificateLevel,
-  grade,
-  semester,
 }: StudioVocabularyPanelProps) {
   const [subView, setSubView] = useState<SubView>("sets");
   const [sets, setSets] = useState<VocabularySetSummary[]>([]);
@@ -65,8 +54,6 @@ export default function StudioVocabularyPanel({
   const [setDescription, setSetDescription] = useState("");
   const [setTopic, setSetTopic] = useState("");
   const [setSubtopic, setSetSubtopic] = useState("");
-  const [setCurriculum, setSetCurriculum] = useState("");
-  const [setUnit, setSetUnit] = useState("");
 
   // Entry filters & create/edit form
   const [entrySearch, setEntrySearch] = useState("");
@@ -92,19 +79,12 @@ export default function StudioVocabularyPanel({
   const [selectedEntryIds, setSelectedEntryIds] = useState<string[]>([]);
   const [bulkTargetSetId, setBulkTargetSetId] = useState("");
   const [bulkTopic, setBulkTopic] = useState("");
-  const [bulkUnit, setBulkUnit] = useState("");
 
   const scopeQuery = useMemo(() => {
     const params = new URLSearchParams();
-    params.set("category", category);
-    if (category === "certificate") {
-      params.set("level", certificateLevel);
-    } else {
-      params.set("grade", String(grade));
-      params.set("semester", String(semester));
-    }
+    params.set("level", certificateLevel);
     return params.toString();
-  }, [category, certificateLevel, grade, semester]);
+  }, [certificateLevel]);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -112,13 +92,7 @@ export default function StudioVocabularyPanel({
     try {
       const entryParams = new URLSearchParams();
       if (scopeOnlyEntries) {
-        entryParams.set("category", category);
-        if (category === "certificate") {
-          entryParams.set("level", certificateLevel);
-        } else {
-          entryParams.set("grade", String(grade));
-          entryParams.set("semester", String(semester));
-        }
+        entryParams.set("level", certificateLevel);
       }
       if (entrySearch.trim()) entryParams.set("q", entrySearch.trim());
       if (duplicatesOnly) entryParams.set("duplicatesOnly", "1");
@@ -162,10 +136,7 @@ export default function StudioVocabularyPanel({
   }, [
     scopeQuery,
     scopeOnlyEntries,
-    category,
     certificateLevel,
-    grade,
-    semester,
     entrySearch,
     duplicatesOnly,
     missingOnly,
@@ -202,8 +173,6 @@ export default function StudioVocabularyPanel({
     setSetDescription("");
     setSetTopic("");
     setSetSubtopic("");
-    setSetCurriculum(category === "school" ? "Global Success" : "");
-    setSetUnit("");
     setShowSetForm(true);
     setNotice("");
   }
@@ -214,8 +183,6 @@ export default function StudioVocabularyPanel({
     setSetDescription(s.description ?? "");
     setSetTopic(s.topic ?? "");
     setSetSubtopic(s.subtopic ?? "");
-    setSetCurriculum(s.curriculum ?? "");
-    setSetUnit(s.unit ?? "");
     setShowSetForm(true);
     setNotice("");
   }
@@ -230,14 +197,9 @@ export default function StudioVocabularyPanel({
       const payload = {
         title: setTitle.trim(),
         description: setDescription.trim() || null,
-        category,
-        certificateLevel: category === "certificate" ? certificateLevel : null,
+        certificateLevel,
         topic: setTopic.trim() || null,
-        subtopic: category === "certificate" ? setSubtopic.trim() || null : null,
-        grade: category === "school" ? grade : null,
-        curriculum: category === "school" ? setCurriculum.trim() || null : null,
-        semester: category === "school" ? semester : null,
-        unit: category === "school" ? setUnit.trim() || null : null,
+        subtopic: setSubtopic.trim() || null,
       };
       const url = editingSetId
         ? `/api/studio/vocabulary/sets/${encodeURIComponent(editingSetId)}`
@@ -336,7 +298,6 @@ export default function StudioVocabularyPanel({
   async function handleBulkSetsUpdate(patch: {
     status?: VocabularySetStatus;
     topic?: string;
-    unit?: string;
   }) {
     if (selectedSetIds.length === 0) return;
     if (
@@ -364,7 +325,6 @@ export default function StudioVocabularyPanel({
       }
       setSelectedSetIds([]);
       setBulkTopic("");
-      setBulkUnit("");
       setNotice(`Đã cập nhật ${json.updatedCount ?? 0} bộ từ vựng.`);
       await loadData();
     } finally {
@@ -577,13 +537,6 @@ export default function StudioVocabularyPanel({
   const missingFieldSummary = (list: string[]) =>
     list.length > 0 ? `Thiếu: ${list.join(", ")}` : "Đủ thông tin";
 
-  // Auto-inherit curriculum from existing sets in the selected school scope, defaulting to Global Success.
-  const inheritedCurriculum = useMemo(() => {
-    if (category !== "school") return "";
-    const existingCurriculum = sets.find((s) => s.curriculum?.trim())?.curriculum?.trim();
-    return existingCurriculum || "Global Success";
-  }, [category, sets]);
-
   return (
     <section className="space-y-4">
       <div className={`${swissPanelClass} flex flex-wrap items-center justify-between gap-3 p-4`}>
@@ -592,7 +545,7 @@ export default function StudioVocabularyPanel({
             VOCABULARY BANK · QUẢN LÝ TỪ VỰNG
           </h2>
           <p className="text-xs text-hub-muted">
-            Quản lý thống nhất cho cả Chứng chỉ và Ôn thi ở trường. Chỉ từ vựng trong bộ đã xuất bản (Published) mới hiển thị trên HUB.
+            Quản lý bộ từ vựng theo cấp độ chứng chỉ. Chỉ từ vựng trong bộ đã xuất bản (Published) mới hiển thị trên HUB.
           </p>
         </div>
 
@@ -644,11 +597,7 @@ export default function StudioVocabularyPanel({
 
       {showQuickImport && (
         <StudioVocabularyQuickImport
-          category={category}
           certificateLevel={certificateLevel}
-          grade={grade}
-          semester={semester}
-          defaultCurriculum={inheritedCurriculum}
           onClose={() => setShowQuickImport(false)}
           onImported={async (msg) => {
             setShowQuickImport(false);
@@ -671,50 +620,26 @@ export default function StudioVocabularyPanel({
                 className={swissInputClass}
                 value={setTitle}
                 onChange={(e) => setSetTitle(e.target.value)}
-                placeholder={category === "school" ? "VD: Unit 3 - Teenagers" : "VD: Public Transport"}
+                placeholder="VD: Public Transport"
               />
             </div>
-            {category === "certificate" ? (
-              <div className="space-y-1">
-                <label className={swissLabelClass}>Chủ đề (Topic)</label>
-                <input
-                  className={swissInputClass}
-                  value={setTopic}
-                  onChange={(e) => setSetTopic(e.target.value)}
-                  placeholder="VD: Travel and Transport"
-                />
-              </div>
-            ) : (
-              <div className="space-y-1">
-                <label className={swissLabelClass}>Giáo trình (Curriculum)</label>
-                <input
-                  className={swissInputClass}
-                  value={setCurriculum}
-                  onChange={(e) => setSetCurriculum(e.target.value)}
-                  placeholder="VD: Global Success"
-                />
-              </div>
-            )}
-            {category === "certificate" ? (
-              <div className="space-y-1">
-                <label className={swissLabelClass}>Chủ đề con (Subtopic)</label>
-                <input
-                  className={swissInputClass}
-                  value={setSubtopic}
-                  onChange={(e) => setSetSubtopic(e.target.value)}
-                />
-              </div>
-            ) : (
-              <div className="space-y-1">
-                <label className={swissLabelClass}>Bài học (Unit)</label>
-                <input
-                  className={swissInputClass}
-                  value={setUnit}
-                  onChange={(e) => setSetUnit(e.target.value)}
-                  placeholder="VD: Unit 3"
-                />
-              </div>
-            )}
+            <div className="space-y-1">
+              <label className={swissLabelClass}>Chủ đề (Topic)</label>
+              <input
+                className={swissInputClass}
+                value={setTopic}
+                onChange={(e) => setSetTopic(e.target.value)}
+                placeholder="VD: Travel and Transport"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className={swissLabelClass}>Chủ đề con (Subtopic)</label>
+              <input
+                className={swissInputClass}
+                value={setSubtopic}
+                onChange={(e) => setSetSubtopic(e.target.value)}
+              />
+            </div>
             <div className="space-y-1">
               <label className={swissLabelClass}>Mô tả ngắn</label>
               <input
@@ -834,39 +759,21 @@ export default function StudioVocabularyPanel({
               <SlideButton size="sm" variant="secondary" arrow="none" onClick={() => void handleBulkSetsUpdate({ status: "draft" })}>
                 Gỡ xuất bản
               </SlideButton>
-              {category === "certificate" ? (
-                <div className="flex items-center gap-1">
-                  <input
-                    className={`${swissInputClass} !min-h-[32px] w-40 text-xs`}
-                    placeholder="Gán Topic..."
-                    value={bulkTopic}
-                    onChange={(e) => setBulkTopic(e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => bulkTopic.trim() && void handleBulkSetsUpdate({ topic: bulkTopic.trim() })}
-                    className={`h-8 border border-hub-border px-2.5 font-mono text-[11px] text-hub-accent hover:border-hub-accent ${swissFocusRing}`}
-                  >
-                    Áp dụng
-                  </button>
-                </div>
-              ) : (
-                <div className="flex items-center gap-1">
-                  <input
-                    className={`${swissInputClass} !min-h-[32px] w-32 text-xs`}
-                    placeholder="Gán Unit..."
-                    value={bulkUnit}
-                    onChange={(e) => setBulkUnit(e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => bulkUnit.trim() && void handleBulkSetsUpdate({ unit: bulkUnit.trim() })}
-                    className={`h-8 border border-hub-border px-2.5 font-mono text-[11px] text-hub-accent hover:border-hub-accent ${swissFocusRing}`}
-                  >
-                    Áp dụng
-                  </button>
-                </div>
-              )}
+              <div className="flex items-center gap-1">
+                <input
+                  className={`${swissInputClass} !min-h-[32px] w-40 text-xs`}
+                  placeholder="Gán Topic..."
+                  value={bulkTopic}
+                  onChange={(e) => setBulkTopic(e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={() => bulkTopic.trim() && void handleBulkSetsUpdate({ topic: bulkTopic.trim() })}
+                  className={`h-8 border border-hub-border px-2.5 font-mono text-[11px] text-hub-accent hover:border-hub-accent ${swissFocusRing}`}
+                >
+                  Áp dụng
+                </button>
+              </div>
             </div>
           )}
 
@@ -907,7 +814,7 @@ export default function StudioVocabularyPanel({
                         <div className="min-w-0">
                           <h3 className="truncate text-sm font-semibold text-hub-text">{s.title}</h3>
                           <p className="mt-0.5 font-mono text-[11px] text-hub-muted">
-                            {[s.curriculum, s.unit, s.topic, s.subtopic].filter(Boolean).join(" · ") || "Chưa phân nhóm"} · {s.entryCount} từ
+                            {[s.topic, s.subtopic].filter(Boolean).join(" · ") || "Chưa phân nhóm"} · {s.entryCount} từ
                           </p>
                         </div>
                       </label>

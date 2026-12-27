@@ -17,12 +17,7 @@ import {
   summarizeSetProgress,
   useVocabProgress,
 } from "@/lib/vocab/vocabProgress";
-import type {
-  CertificateLevelId,
-  ExamCategory,
-  SchoolGrade,
-  SchoolSemester,
-} from "@/types/exam";
+import type { CertificateLevelId } from "@/types/exam";
 import VocabFlashcards from "./VocabFlashcards";
 import VocabPractice from "./VocabPractice";
 import VocabReview from "./VocabReview";
@@ -31,29 +26,20 @@ import VocabWordList from "./VocabWordList";
 type LearningMode = "word_list" | "flashcards" | "practice" | "review";
 
 interface HubVocabularyViewProps {
-  category: ExamCategory;
   certificateLevel: CertificateLevelId;
-  grade: SchoolGrade;
-  semester: SchoolSemester;
   scopeLabel: string;
   onFocusedActivityChange: (focused: boolean) => void;
 }
 
 export default function HubVocabularyView({
-  category,
   certificateLevel,
-  grade,
-  semester,
   scopeLabel,
   onFocusedActivityChange,
 }: HubVocabularyViewProps) {
   const { t } = useLocale();
   const { progressMap, setFlashcardStatus, recordAnswer } = useVocabProgress();
 
-  const scopeKey =
-    category === "school"
-      ? `school:${grade}:${semester}`
-      : `cert:${certificateLevel}`;
+  const scopeKey = `cert:${certificateLevel}`;
 
   const [prevScopeKey, setPrevScopeKey] = useState(scopeKey);
   const [sets, setSets] = useState<VocabularySetSummary[]>([]);
@@ -61,8 +47,6 @@ export default function HubVocabularyView({
   const [reloadNonce, setReloadNonce] = useState(0);
 
   const [selectedTopic, setSelectedTopic] = useState("");
-  const [selectedCurriculum, setSelectedCurriculum] = useState("");
-  const [selectedUnit, setSelectedUnit] = useState("");
 
   const [activeSetId, setActiveSetId] = useState<string | null>(null);
   const [activeSetDetail, setActiveSetDetail] = useState<VocabularySetDetail | null>(null);
@@ -71,13 +55,10 @@ export default function HubVocabularyView({
   const [subsetEntries, setSubsetEntries] = useState<VocabularyEntry[] | null>(null);
   const [activityNonce, setActivityNonce] = useState(0);
 
-  // Reset selected set and sub-filters synchronously when HUB academic context changes.
-  // Never resets when the user only toggles EN | VI locale.
+  // Reset selected set and topic filter synchronously when certificate level changes.
   if (prevScopeKey !== scopeKey) {
     setPrevScopeKey(scopeKey);
     setSelectedTopic("");
-    setSelectedCurriculum("");
-    setSelectedUnit("");
     setActiveSetId(null);
     setActiveSetDetail(null);
     setDetailStatus("idle");
@@ -88,12 +69,11 @@ export default function HubVocabularyView({
 
   useEffect(() => {
     const controller = new AbortController();
-    const query =
-      category === "school"
-        ? `category=school&grade=${encodeURIComponent(String(grade))}&semester=${encodeURIComponent(String(semester))}`
-        : `category=certificate&level=${encodeURIComponent(certificateLevel)}`;
 
-    fetch(`/api/hub/vocabulary?${query}`, { signal: controller.signal })
+    fetch(
+      `/api/hub/vocabulary?level=${encodeURIComponent(certificateLevel)}`,
+      { signal: controller.signal },
+    )
       .then(async (res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = (await res.json()) as {
@@ -113,7 +93,7 @@ export default function HubVocabularyView({
       });
 
     return () => controller.abort();
-  }, [category, certificateLevel, grade, semester, reloadNonce]);
+  }, [certificateLevel, reloadNonce]);
 
   useEffect(() => {
     if (!activeSetId) return;
@@ -143,7 +123,6 @@ export default function HubVocabularyView({
     return () => controller.abort();
   }, [activeSetId]);
 
-  // Expand study view to full width only during focused Flashcards/Practice sessions.
   const isFocusedActivity =
     Boolean(activeSetId) &&
     (activeMode === "flashcards" || activeMode === "practice");
@@ -166,38 +145,10 @@ export default function HubVocabularyView({
     return [...out].sort((a, b) => a.localeCompare(b));
   }, [sets]);
 
-  const availableCurricula = useMemo(() => {
-    const out = new Set<string>();
-    for (const s of sets) {
-      if (s.curriculum?.trim()) out.add(s.curriculum.trim());
-    }
-    return [...out].sort((a, b) => a.localeCompare(b));
-  }, [sets]);
-
-  const availableUnits = useMemo(() => {
-    const out = new Set<string>();
-    for (const s of sets) {
-      if (s.unit?.trim()) out.add(s.unit.trim());
-    }
-    return [...out].sort((a, b) => a.localeCompare(b));
-  }, [sets]);
-
   const filteredSets = useMemo(() => {
-    return sets.filter((s) => {
-      if (category === "certificate" && selectedTopic && s.topic !== selectedTopic) {
-        return false;
-      }
-      if (category === "school") {
-        if (selectedCurriculum && s.curriculum !== selectedCurriculum) {
-          return false;
-        }
-        if (selectedUnit && s.unit !== selectedUnit) {
-          return false;
-        }
-      }
-      return true;
-    });
-  }, [sets, category, selectedTopic, selectedCurriculum, selectedUnit]);
+    if (!selectedTopic) return sets;
+    return sets.filter((s) => s.topic === selectedTopic);
+  }, [sets, selectedTopic]);
 
   function openSet(setId: string, mode: LearningMode) {
     if (activeSetId !== setId) {
@@ -240,9 +191,6 @@ export default function HubVocabularyView({
 
     return (
       <section
-        id="hub-panel-vocabulary"
-        role="tabpanel"
-        aria-labelledby="hub-feature-vocabulary"
         aria-label={t.vocab.sectionAria}
         className="flex min-w-0 flex-col gap-4"
       >
@@ -262,9 +210,8 @@ export default function HubVocabularyView({
               <p className="font-mono text-[11px] text-hub-muted">
                 {[
                   scopeLabel,
-                  activeSetDetail.curriculum,
-                  activeSetDetail.unit,
                   activeSetDetail.topic,
+                  activeSetDetail.subtopic,
                   t.vocab.wordsCount(allEntries.length),
                   t.vocab.knownCount(summary.known, summary.total),
                 ]
@@ -345,12 +292,9 @@ export default function HubVocabularyView({
     );
   }
 
-  // Vocabulary set discovery browser
+  // Vocabulary lesson catalog browser
   return (
     <section
-      id="hub-panel-vocabulary"
-      role="tabpanel"
-      aria-labelledby="hub-feature-vocabulary"
       aria-label={t.vocab.sectionAria}
       className="flex min-w-0 flex-col gap-4"
     >
@@ -358,7 +302,7 @@ export default function HubVocabularyView({
         <h2
           className={`${hubMonoClass} text-[11px] tracking-[0.16em] text-hub-muted`}
         >
-          {t.features.vocabulary} · {scopeLabel}
+          {t.modes.vocabulary} · {scopeLabel}
         </h2>
         {setsStatus === "ready" && sets.length > 0 && (
           <p className={`${hubMonoClass} text-[11px] text-hub-muted`}>
@@ -367,61 +311,24 @@ export default function HubVocabularyView({
         )}
       </div>
 
-      {/* Hierarchy filters — only shown when content provides options */}
-      {setsStatus === "ready" &&
-        ((category === "certificate" && availableTopics.length > 1) ||
-          (category === "school" &&
-            (availableCurricula.length > 1 || availableUnits.length > 1))) && (
-          <div className={`${hubPanelClass} flex flex-wrap items-center gap-2 p-2.5 sm:p-3`}>
-            {category === "certificate" && availableTopics.length > 1 && (
-              <select
-                aria-label={t.vocab.topic}
-                value={selectedTopic}
-                onChange={(event) => setSelectedTopic(event.target.value)}
-                className={`h-8 rounded-none border border-hub-border bg-hub-bg px-2.5 font-mono text-[11px] text-hub-text outline-none focus:border-hub-accent ${swissFocusRing}`}
-              >
-                <option value="">{t.vocab.allTopics}</option>
-                {availableTopics.map((topic) => (
-                  <option key={topic} value={topic}>
-                    {topic}
-                  </option>
-                ))}
-              </select>
-            )}
-
-            {category === "school" && availableCurricula.length > 1 && (
-              <select
-                aria-label={t.vocab.curriculum}
-                value={selectedCurriculum}
-                onChange={(event) => setSelectedCurriculum(event.target.value)}
-                className={`h-8 rounded-none border border-hub-border bg-hub-bg px-2.5 font-mono text-[11px] text-hub-text outline-none focus:border-hub-accent ${swissFocusRing}`}
-              >
-                <option value="">{t.vocab.allCurricula}</option>
-                {availableCurricula.map((curriculum) => (
-                  <option key={curriculum} value={curriculum}>
-                    {curriculum}
-                  </option>
-                ))}
-              </select>
-            )}
-
-            {category === "school" && availableUnits.length > 1 && (
-              <select
-                aria-label={t.vocab.unit}
-                value={selectedUnit}
-                onChange={(event) => setSelectedUnit(event.target.value)}
-                className={`h-8 rounded-none border border-hub-border bg-hub-bg px-2.5 font-mono text-[11px] text-hub-text outline-none focus:border-hub-accent ${swissFocusRing}`}
-              >
-                <option value="">{t.vocab.allUnits}</option>
-                {availableUnits.map((unit) => (
-                  <option key={unit} value={unit}>
-                    {unit}
-                  </option>
-                ))}
-              </select>
-            )}
-          </div>
-        )}
+      {/* Topic filter — only shown when content provides multiple topics */}
+      {setsStatus === "ready" && availableTopics.length > 1 && (
+        <div className={`${hubPanelClass} flex flex-wrap items-center gap-2 p-2.5 sm:p-3`}>
+          <select
+            aria-label={t.vocab.topic}
+            value={selectedTopic}
+            onChange={(event) => setSelectedTopic(event.target.value)}
+            className={`h-8 rounded-none border border-hub-border bg-hub-bg px-2.5 font-mono text-[11px] text-hub-text outline-none focus:border-hub-accent ${swissFocusRing}`}
+          >
+            <option value="">{t.vocab.allTopics}</option>
+            {availableTopics.map((topic) => (
+              <option key={topic} value={topic}>
+                {topic}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       {setsStatus === "loading" ? (
         <div className={`${hubPanelClass} flex items-center justify-center px-5 py-10`}>
@@ -450,21 +357,16 @@ export default function HubVocabularyView({
           <p className="text-sm text-hub-muted">{t.vocab.emptyFilter}</p>
         </div>
       ) : (
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredSets.map((set) => {
-            const metaLine = [
-              set.curriculum,
-              set.unit,
-              set.topic,
-              set.subtopic,
-            ]
+            const metaLine = [set.topic, set.subtopic]
               .filter(Boolean)
               .join(" · ");
 
             return (
               <li
                 key={set.id}
-                className={`${hubPanelClass} flex flex-col justify-between gap-4 p-4`}
+                className={`${hubPanelClass} flex flex-col justify-between gap-4 p-4 transition-colors duration-150 hover:border-hub-accent-secondary/70 hover:bg-hub-surface-hover`}
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
@@ -496,28 +398,28 @@ export default function HubVocabularyView({
                   <button
                     type="button"
                     onClick={() => openSet(set.id, "word_list")}
-                    className={`inline-flex min-h-[34px] items-center justify-center border border-hub-border bg-hub-bg px-2.5 font-mono text-[11px] text-hub-text uppercase hover:border-hub-accent hover:text-hub-accent ${swissFocusRing}`}
+                    className={`inline-flex min-h-[34px] items-center justify-center border border-hub-border bg-hub-bg px-2.5 font-mono text-[11px] text-hub-text uppercase transition-colors hover:border-hub-accent hover:text-hub-accent-hover ${swissFocusRing}`}
                   >
                     {t.vocab.modes.wordList}
                   </button>
                   <button
                     type="button"
                     onClick={() => openSet(set.id, "flashcards")}
-                    className={`inline-flex min-h-[34px] items-center justify-center border border-hub-accent/60 bg-hub-accent/10 px-2.5 font-mono text-[11px] font-medium text-hub-accent uppercase hover:bg-hub-accent/20 ${swissFocusRing}`}
+                    className={`inline-flex min-h-[34px] items-center justify-center border border-hub-accent/60 bg-hub-accent-surface px-2.5 font-mono text-[11px] font-medium text-hub-accent uppercase transition-colors hover:border-hub-accent-hover hover:text-hub-accent-hover ${swissFocusRing}`}
                   >
                     {t.vocab.modes.flashcards}
                   </button>
                   <button
                     type="button"
                     onClick={() => openSet(set.id, "practice")}
-                    className={`inline-flex min-h-[34px] items-center justify-center border border-hub-border bg-hub-bg px-2.5 font-mono text-[11px] text-hub-text uppercase hover:border-hub-accent hover:text-hub-accent ${swissFocusRing}`}
+                    className={`inline-flex min-h-[34px] items-center justify-center border border-hub-border bg-hub-bg px-2.5 font-mono text-[11px] text-hub-text uppercase transition-colors hover:border-hub-accent hover:text-hub-accent-hover ${swissFocusRing}`}
                   >
                     {t.vocab.modes.practice}
                   </button>
                   <button
                     type="button"
                     onClick={() => openSet(set.id, "review")}
-                    className={`inline-flex min-h-[34px] items-center justify-center border border-hub-border bg-hub-bg px-2.5 font-mono text-[11px] text-hub-muted uppercase hover:border-hub-muted hover:text-hub-text ${swissFocusRing}`}
+                    className={`inline-flex min-h-[34px] items-center justify-center border border-hub-border bg-hub-bg px-2.5 font-mono text-[11px] text-hub-muted uppercase transition-colors hover:border-hub-muted hover:text-hub-text ${swissFocusRing}`}
                   >
                     {t.vocab.modes.review}
                   </button>

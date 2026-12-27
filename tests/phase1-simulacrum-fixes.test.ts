@@ -71,7 +71,7 @@ test("loadActiveBlueprints falls back cleanly to built-in blueprints when DB is 
   const blueprints = await loadActiveBlueprints();
   assert.ok(blueprints.length >= 4);
   assert.ok(
-    blueprints.some((bp) => bp.blueprintId === "school-g7-hk1-standard"),
+    blueprints.some((bp) => bp.blueprintId === "movers-full-modular"),
   );
 });
 

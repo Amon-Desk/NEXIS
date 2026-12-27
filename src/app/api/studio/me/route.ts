@@ -1,9 +1,4 @@
-import {
-  isCertificateLevelId,
-  isExamCategory,
-  isSchoolGrade,
-  isSchoolSemester,
-} from "@/lib/category";
+import { isCertificateLevelId } from "@/lib/category";
 import { clearSessionCookie, verifyPin } from "@/lib/server/auth";
 import {
   clearLoginAttempts,
@@ -137,32 +132,11 @@ export async function PATCH(request: Request) {
       patch.sheets_last_test_error = null;
     }
 
-    if ("prefDefaultCategory" in body) {
-      if (!isExamCategory(body.prefDefaultCategory)) {
-        return badRequest("Không gian làm việc mặc định không hợp lệ.");
-      }
-      patch.pref_default_category = body.prefDefaultCategory;
-    }
-
     if ("prefDefaultCertLevel" in body) {
       if (!isCertificateLevelId(body.prefDefaultCertLevel)) {
         return badRequest("Cấp độ chứng chỉ mặc định không hợp lệ.");
       }
       patch.pref_default_cert_level = body.prefDefaultCertLevel;
-    }
-
-    if ("prefDefaultSchoolGrade" in body) {
-      if (!isSchoolGrade(body.prefDefaultSchoolGrade)) {
-        return badRequest("Khối lớp mặc định không hợp lệ (1–12).");
-      }
-      patch.pref_default_school_grade = body.prefDefaultSchoolGrade;
-    }
-
-    if ("prefDefaultSchoolSemester" in body) {
-      if (!isSchoolSemester(body.prefDefaultSchoolSemester)) {
-        return badRequest("Học kỳ mặc định không hợp lệ (HK1 hoặc HK2).");
-      }
-      patch.pref_default_school_semester = body.prefDefaultSchoolSemester;
     }
 
     if (Object.keys(patch).length === 0) {

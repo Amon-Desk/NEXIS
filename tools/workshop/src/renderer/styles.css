@@ -20,7 +20,7 @@
 
   /* Semantic tokens */
   --cert: #00e599;
-  --school: #f4df39;
+  --vocab: #f58b42;
   --warn: #f59e0b;
   --danger: #ef4444;
   --info: #60a5fa;
@@ -29,13 +29,13 @@
   --font-mono: "Cascadia Code", "Consolas", "SFMono-Regular", ui-monospace, monospace;
 }
 
-[data-category="school"] {
-  --accent: #f4df39;
+[data-mode="vocabulary"] {
+  --accent: #f58b42;
   --accent-fg: #0b0c0d;
-  --accent-rgb: 244, 223, 57;
+  --accent-rgb: 245, 139, 66;
   --accent-glow:
-    0 0 8px rgba(var(--accent-rgb), 0.15),
-    0 0 18px rgba(var(--accent-rgb), 0.05);
+    0 0 8px rgba(var(--accent-rgb), 0.12),
+    0 0 18px rgba(var(--accent-rgb), 0.04);
 }
 
 *,

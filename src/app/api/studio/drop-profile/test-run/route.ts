@@ -1,9 +1,4 @@
-import {
-  isCertificateLevelId,
-  parseSchoolGrade,
-  parseSchoolSemester,
-  resolveExamCategory,
-} from "@/lib/category";
+import { isCertificateLevelId } from "@/lib/category";
 import {
   compileExamFromBlueprint,
   evaluateBlueprintFeasibility,
@@ -55,51 +50,19 @@ export async function POST(request: Request) {
     );
   }
 
-  const category = body.category === "school" ? "school" : "certificate";
-  let scopeKey = "";
-  let grade: number | null = null;
-  let semester: number | null = null;
-  let level = "school";
-
-  if (category === "school") {
-    grade = parseSchoolGrade(body.grade !== undefined ? String(body.grade) : null);
-    semester = parseSchoolSemester(
-      body.semester !== undefined ? String(body.semester) : null,
+  const rawLevel = typeof body.level === "string" ? body.level : null;
+  if (!isCertificateLevelId(rawLevel)) {
+    return Response.json(
+      { ok: false, error: "Cấp độ chứng chỉ không hợp lệ." },
+      { status: 400 },
     );
-    if (!grade || !semester) {
-      return Response.json(
-        { ok: false, error: "Khối lớp hoặc học kỳ không hợp lệ." },
-        { status: 400 },
-      );
-    }
-    scopeKey = buildDropProfileScopeKey({
-      category: "school",
-      level: "school",
-      grade,
-      semester,
-    });
-  } else {
-    const rawLevel = typeof body.level === "string" ? body.level : null;
-    if (!isCertificateLevelId(rawLevel)) {
-      return Response.json(
-        { ok: false, error: "Cấp độ chứng chỉ không hợp lệ." },
-        { status: 400 },
-      );
-    }
-    level = rawLevel;
-    scopeKey = buildDropProfileScopeKey({
-      category: "certificate",
-      level,
-    });
   }
+  const level = rawLevel;
+  const scopeKey = buildDropProfileScopeKey({ level });
 
   const [blueprint, registry, savedProfile, persistenceAvailable] =
     await Promise.all([
-      resolveBlueprintForScope(
-        category === "school"
-          ? { category: "school", level: "school", grade: grade!, semester: semester! }
-          : { category: "certificate", level },
-      ),
+      resolveBlueprintForScope({ level }),
       loadQuestionBankRegistry({ publishedOnly: true }),
       readTeacherDropProfileFromSupabase(teacher.id, scopeKey),
       isGeneratedExamPersistenceAvailable(),
@@ -122,12 +85,7 @@ export async function POST(request: Request) {
   if (rawWeights) {
     const validKeys = new Set<string>();
     for (const [key, entry] of registry.sourceExams.entries()) {
-      if (resolveExamCategory(entry.exam) !== category) continue;
-      if (category === "school") {
-        if (entry.exam.grade === grade && entry.exam.semester === semester) {
-          validKeys.add(key);
-        }
-      } else if (entry.exam.level === level) {
+      if (entry.exam.level === level) {
         validKeys.add(key);
       }
     }
@@ -150,8 +108,7 @@ export async function POST(request: Request) {
     };
   }
 
-  const skillScope: SkillScope =
-    category === "school" ? "full" : parseSkillScope(body.skillScope);
+  const skillScope: SkillScope = parseSkillScope(body.skillScope);
   const scopedBlueprint = deriveScopedBlueprint(blueprint, skillScope);
   if (!scopedBlueprint) {
     return Response.json(

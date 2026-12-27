@@ -77,34 +77,24 @@ test("Anonymous and teacher simulation session tokens remain strictly independen
 
 test("Teacher Drop Profile strictly excludes weight-0 sources and never silently bypasses exclusions", async () => {
   const registry = await loadQuestionBankRegistry();
-  const g7Bp = findBuiltinBlueprint("school-g7-hk1-standard");
-  assert.ok(g7Bp);
+  const moversBp = findBuiltinBlueprint("movers-full-modular");
+  assert.ok(moversBp);
 
-  const excludedExamId = "g7-hk1-gs01";
+  const excludedExamId = "mv1-01";
   const enabledWeights: Record<string, 0 | 1 | 3> = {};
   for (const [key, entry] of registry.sourceExams.entries()) {
-    if (
-      entry.exam.level === "school" &&
-      entry.exam.grade === 7 &&
-      entry.exam.semester === 1 &&
-      entry.exam.id !== excludedExamId
-    ) {
-      enabledWeights[key] = entry.exam.id === "g7-hk1-gs02" ? 3 : 1;
+    if (entry.exam.level === "movers" && entry.exam.id !== excludedExamId) {
+      enabledWeights[key] = entry.exam.id === "mv1-02" ? 3 : 1;
     }
   }
   const dropProfile: TeacherDropProfileConfig = {
-    scopeKey: buildDropProfileScopeKey({
-      category: "school",
-      level: "school",
-      grade: 7,
-      semester: 1,
-    }),
+    scopeKey: buildDropProfileScopeKey({ level: "movers" }),
     version: 2,
     sourceWeights: enabledWeights,
   };
 
   for (let i = 0; i < 15; i += 1) {
-    const compiled = compileExamFromBlueprint(g7Bp, registry, {
+    const compiled = compileExamFromBlueprint(moversBp, registry, {
       seed: `excl-seed-${i}`,
       requireVerifiedOnly: false,
       dropProfile,
@@ -122,16 +112,16 @@ test("Teacher Drop Profile strictly excludes weight-0 sources and never silently
 
   // Empty sparse allowlist (all sources OFF by default) MUST fail feasibility & compilation cleanly.
   const impossibleProfile: TeacherDropProfileConfig = {
-    scopeKey: "school:g7:s1",
+    scopeKey: "certificate:movers",
     version: 3,
     sourceWeights: {},
   };
 
-  const feasibility = evaluateBlueprintFeasibility(g7Bp, registry, impossibleProfile);
+  const feasibility = evaluateBlueprintFeasibility(moversBp, registry, impossibleProfile);
   assert.equal(feasibility.feasible, false);
   assert.ok(feasibility.missingRequirements.length > 0);
 
-  const failedCompile = compileExamFromBlueprint(g7Bp, registry, {
+  const failedCompile = compileExamFromBlueprint(moversBp, registry, {
     seed: "impossible-seed",
     requireVerifiedOnly: false,
     dropProfile: impossibleProfile,
@@ -145,10 +135,7 @@ test("Preferred sources (weight 2) receive higher selection probability than Nor
   assert.ok(moversBp);
 
   const dropProfile: TeacherDropProfileConfig = {
-    scopeKey: buildDropProfileScopeKey({
-      category: "certificate",
-      level: "movers",
-    }),
+    scopeKey: buildDropProfileScopeKey({ level: "movers" }),
     version: 1,
     sourceWeights: {
       "movers:mv1-01": 1,

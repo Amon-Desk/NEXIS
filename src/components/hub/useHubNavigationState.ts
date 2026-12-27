@@ -2,7 +2,6 @@
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 
-export type HubFeatureTab = "catalog" | "vocabulary";
 export type CatalogStatusFilter = "all" | "todo" | "done";
 
 export interface ScopeCatalogState {
@@ -14,11 +13,10 @@ export interface ScopeCatalogState {
 }
 
 interface StoredHubViewState {
-  activeFeature: HubFeatureTab;
   scopes: Record<string, ScopeCatalogState>;
 }
 
-const STORAGE_KEY = "nexis:hub-view:v1";
+const STORAGE_KEY = "nexis:hub-view:v2";
 
 export const DEFAULT_SCOPE_CATALOG_STATE: ScopeCatalogState = Object.freeze({
   page: 1,
@@ -29,7 +27,6 @@ export const DEFAULT_SCOPE_CATALOG_STATE: ScopeCatalogState = Object.freeze({
 });
 
 const DEFAULT_STORED: StoredHubViewState = Object.freeze({
-  activeFeature: "catalog",
   scopes: {},
 });
 
@@ -81,15 +78,13 @@ function getClientSnapshot(): StoredHubViewState {
   }
   try {
     const parsed = JSON.parse(raw) as Partial<StoredHubViewState>;
-    const activeFeature: HubFeatureTab =
-      parsed.activeFeature === "vocabulary" ? "vocabulary" : "catalog";
     const scopes: Record<string, ScopeCatalogState> = {};
     if (parsed.scopes && typeof parsed.scopes === "object") {
       for (const [key, value] of Object.entries(parsed.scopes)) {
         scopes[key] = parseScopeState(value);
       }
     }
-    cachedSnapshot = { activeFeature, scopes };
+    cachedSnapshot = { scopes };
   } catch {
     cachedSnapshot = DEFAULT_STORED;
   }
@@ -118,8 +113,8 @@ function writeSnapshot(next: StoredHubViewState): void {
 }
 
 /**
- * Persists HUB feature tab (`CATALOG | VOCABULARY`) and per-scope catalog page
- * and filters in `sessionStorage`, independent of locale switches.
+ * Persists per-certificate catalog page and filters in `sessionStorage`,
+ * independent of locale and mode switches.
  */
 export function useHubNavigationState(scopeKey: string) {
   const snapshot = useSyncExternalStore(
@@ -133,12 +128,6 @@ export function useHubNavigationState(scopeKey: string) {
     [snapshot.scopes, scopeKey],
   );
 
-  const setActiveFeature = useCallback((feature: HubFeatureTab) => {
-    const current = getClientSnapshot();
-    if (current.activeFeature === feature) return;
-    writeSnapshot({ ...current, activeFeature: feature });
-  }, []);
-
   const updateScope = useCallback(
     (patch: Partial<ScopeCatalogState>, resetPage: boolean) => {
       const current = getClientSnapshot();
@@ -149,7 +138,6 @@ export function useHubNavigationState(scopeKey: string) {
         ...(resetPage ? { page: 1 } : {}),
       };
       writeSnapshot({
-        ...current,
         scopes: { ...current.scopes, [scopeKey]: nextScope },
       });
     },
@@ -195,9 +183,7 @@ export function useHubNavigationState(scopeKey: string) {
   }, [updateScope]);
 
   return {
-    activeFeature: snapshot.activeFeature,
     scopeState,
-    setActiveFeature,
     setPage,
     setSearchQuery,
     setStatusFilter,

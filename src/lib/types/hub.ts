@@ -60,11 +60,8 @@ export interface RankedAvailabilityResponse {
     blueprintId: string;
     version: number;
     title: string;
-    category: "certificate" | "school";
+    category: "certificate";
     level: string;
-    grade: number | null;
-    semester: number | null;
-    curriculum: string | null;
     durationMin: number;
     questionCount: number;
     enabledForGeneration: boolean;

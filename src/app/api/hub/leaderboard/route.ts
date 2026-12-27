@@ -1,8 +1,4 @@
-import {
-  isCertificateLevelId,
-  parseSchoolGrade,
-  parseSchoolSemester,
-} from "@/lib/category";
+import { isCertificateLevelId } from "@/lib/category";
 import { getWeeklyLeaderboardCycle } from "@/lib/leaderboardCycle";
 import { parseSkillScope } from "@/lib/modular/skillScopes";
 import type { SkillScope } from "@/lib/modular/types";
@@ -23,18 +19,9 @@ function parseRange(value: string | null): LeaderboardRange {
 }
 
 function parseFilter(params: URLSearchParams): LeaderboardFilter | null {
-  const category = params.get("category");
-  if (category === "school") {
-    const grade = parseSchoolGrade(params.get("grade"));
-    const semester = parseSchoolSemester(params.get("semester"));
-    if (!grade || !semester) return null;
-    return { category: "school", grade, semester };
-  }
-
-  // Default to certificate mode (also supports legacy `?level=starters`).
   const level = params.get("level");
   if (!isCertificateLevelId(level)) return null;
-  return { category: "certificate", level };
+  return { level };
 }
 
 function failed(error: string, status: number): Response {
@@ -44,8 +31,7 @@ function failed(error: string, status: number): Response {
 
 /**
  * Public Hub leaderboard:
- * - Certificate: `GET /api/hub/leaderboard?category=certificate&level=starters&range=week`
- * - School: `GET /api/hub/leaderboard?category=school&grade=9&semester=1&range=all`
+ * `GET /api/hub/leaderboard?level=starters&range=week&skillScope=full`
  * Reads `exam_results` server-side with the service-role key, so the browser
  * never touches Supabase and no RLS policy is required.
  */
@@ -64,10 +50,7 @@ export async function GET(request: Request) {
   try {
     const now = Date.now();
     const cycle = getWeeklyLeaderboardCycle(now);
-    const skillScope: SkillScope =
-      filter.category === "school"
-        ? "full"
-        : parseSkillScope(params.get("skillScope"));
+    const skillScope: SkillScope = parseSkillScope(params.get("skillScope"));
     const entries = await fetchLeaderboard(
       filter,
       parseRange(params.get("range")),

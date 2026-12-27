@@ -1,10 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import {
-  isCertificateLevelId,
-  parseSchoolGrade,
-  parseSchoolSemester,
-} from "@/lib/category";
+import { isCertificateLevelId } from "@/lib/category";
 import { isSupabaseConfigured, supabaseRequest } from "@/lib/server/supabase";
 import {
   supabaseVocabularyRepository,
@@ -80,7 +76,7 @@ async function main() {
 
   if (!filePathArg) {
     console.error(
-      'Usage: npm run import:vocab -- <file.csv|xlsx|json> --category=certificate|school [--level=pet] [--grade=8] [--semester=1] [--curriculum="Global Success"] [--unit="Unit 3"] [--topic="Travel"] [--subtopic="..."] [--set-title="..."] [--report-out=path.json] [--dry-run | --confirm]',
+      'Usage: npm run import:vocab -- <file.csv|xlsx|json> --level=starters|movers|flyers|ket|pet|ielts [--topic="Travel"] [--subtopic="..."] [--set-title="..."] [--report-out=path.json] [--dry-run | --confirm]',
     );
     process.exitCode = 1;
     return;
@@ -93,26 +89,22 @@ async function main() {
     return;
   }
 
-  const category = parseFlag(args, "category") === "school" ? "school" : "certificate";
   const levelFlag = parseFlag(args, "level");
-  const gradeFlag = parseFlag(args, "grade");
-  const semesterFlag = parseFlag(args, "semester");
+  if (!isCertificateLevelId(levelFlag)) {
+    console.error(
+      "[FAIL] --level must be one of starters, movers, flyers, ket, pet, ielts.",
+    );
+    process.exitCode = 1;
+    return;
+  }
   const setTitle =
     parseFlag(args, "set-title") ??
     path.basename(absPath, path.extname(absPath)).replace(/[-_]+/g, " ");
 
   const batch: VocabularyBatchClassification = {
-    category,
-    certificateLevel:
-      category === "certificate" && isCertificateLevelId(levelFlag)
-        ? levelFlag
-        : null,
+    certificateLevel: levelFlag,
     topic: parseFlag(args, "topic"),
     subtopic: parseFlag(args, "subtopic"),
-    grade: category === "school" ? parseSchoolGrade(gradeFlag) : null,
-    curriculum: category === "school" ? parseFlag(args, "curriculum") : null,
-    semester: category === "school" ? parseSchoolSemester(semesterFlag) : null,
-    unit: category === "school" ? parseFlag(args, "unit") : null,
     setTitle,
     description: parseFlag(args, "description"),
   };

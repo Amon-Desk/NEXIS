@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     template: "%s | NEXIS HUB",
   },
   description:
-    "Practice exams and build your vocabulary across Starters, Movers, Flyers, KET, PET, IELTS, and School grades 1–12.",
+    "Practice exams and build your vocabulary across Starters, Movers, Flyers, KET, PET, and IELTS.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

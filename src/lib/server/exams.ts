@@ -4,9 +4,6 @@ import { countQuestions } from "@/lib/answers";
 import {
   CERTIFICATE_LEVELS,
   isLevelId as isValidLevelId,
-  isSchoolGrade,
-  isSchoolSemester,
-  resolveExamCategory,
 } from "@/lib/category";
 import { isExamData } from "@/lib/exams";
 import {
@@ -16,27 +13,17 @@ import {
   type OverrideSaveOutcome,
   type OverrideSaveStatus,
 } from "@/lib/server/examOverrides";
-import type {
-  ExamCategory,
-  ExamData,
-  LevelId,
-  SchoolGrade,
-  SchoolSemester,
-} from "@/types/exam";
+import type { ExamData, LevelId } from "@/types/exam";
 
 const SAFE_EXAM_ID = /^[a-z0-9][a-z0-9_-]*$/i;
-const ALL_LEVEL_IDS: readonly LevelId[] = [
-  ...CERTIFICATE_LEVELS.map((level) => level.id),
-  "school",
-];
+const ALL_LEVEL_IDS: readonly LevelId[] = CERTIFICATE_LEVELS.map(
+  (level) => level.id,
+);
 
 export interface ExamFileEntry {
   level: LevelId;
   id: string;
   title: string;
-  category: ExamCategory;
-  grade?: SchoolGrade;
-  semester?: SchoolSemester;
   durationMin: number;
   questionCount: number;
   hasAudio: boolean;
@@ -44,10 +31,6 @@ export interface ExamFileEntry {
 }
 
 function toSummary(level: LevelId, exam: ExamData): ExamFileEntry {
-  const category = resolveExamCategory({
-    category: exam.category,
-    level,
-  });
   const hasAudio =
     Boolean(exam.audioPath) || exam.parts.some((part) => Boolean(part.audioPath));
 
@@ -55,15 +38,6 @@ function toSummary(level: LevelId, exam: ExamData): ExamFileEntry {
     level,
     id: exam.id,
     title: exam.title || exam.id,
-    category,
-    grade:
-      category === "school" && isSchoolGrade(exam.grade)
-        ? exam.grade
-        : undefined,
-    semester:
-      category === "school" && isSchoolSemester(exam.semester)
-        ? exam.semester
-        : undefined,
     durationMin: exam.durationMin,
     questionCount: countQuestions(exam),
     hasAudio,

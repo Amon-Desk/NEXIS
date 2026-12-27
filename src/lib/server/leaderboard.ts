@@ -11,11 +11,7 @@ import type { SkillScope } from "@/lib/modular/types";
 import { resolveBlueprintForScope } from "@/lib/server/modularRuntime";
 import { supabaseRequest } from "@/lib/server/supabase";
 import type { LeaderboardEntry, LeaderboardRange } from "@/lib/types/hub";
-import type {
-  CertificateLevelId,
-  SchoolGrade,
-  SchoolSemester,
-} from "@/types/exam";
+import type { CertificateLevelId } from "@/types/exam";
 
 /**
  * Dedicated Ranked Test Leaderboard backed by `exam_results`.
@@ -34,9 +30,7 @@ const LEADERBOARD_COLUMNS =
 const FETCH_LIMIT = 500;
 export const LEADERBOARD_SIZE = 10;
 
-export type LeaderboardFilter =
-  | { category: "certificate"; level: CertificateLevelId }
-  | { category: "school"; grade: SchoolGrade; semester: SchoolSemester };
+export type LeaderboardFilter = { level: CertificateLevelId };
 
 export interface RankedLeaderboardRow {
   id?: string | null;
@@ -300,26 +294,14 @@ export async function fetchLeaderboard(
   now: number = Date.now(),
   skillScope: SkillScope = "full",
 ): Promise<LeaderboardEntry[]> {
-  const blueprint = await resolveBlueprintForScope(
-    filter.category === "school"
-      ? {
-          category: "school",
-          level: "school",
-          grade: filter.grade,
-          semester: filter.semester,
-        }
-      : { category: "certificate", level: filter.level },
-  );
+  const blueprint = await resolveBlueprintForScope({ level: filter.level });
 
   // If no compatible Blueprint exists for this Hub scope, no ranked entries exist.
   if (!blueprint) {
     return [];
   }
 
-  // School examinations are strictly Full Exam only; Certificate scopes must
-  // match a skill scope supported by the active Blueprint.
-  const effectiveSkillScope: SkillScope =
-    filter.category === "school" ? "full" : skillScope;
+  const effectiveSkillScope: SkillScope = skillScope;
   const supportedScopes = getSupportedSkillScopesForBlueprint(blueprint);
   if (!supportedScopes.includes(effectiveSkillScope)) {
     return [];

@@ -24,13 +24,7 @@ import type {
   SkillScope,
   SourceWeight,
 } from "@/lib/modular/types";
-import type {
-  CertificateLevelId,
-  ExamCategory,
-  ExamData,
-  SchoolGrade,
-  SchoolSemester,
-} from "@/types/exam";
+import type { CertificateLevelId, ExamData } from "@/types/exam";
 
 interface DropSourceItem {
   sourceKey: string;
@@ -71,10 +65,7 @@ interface TestRunState {
 }
 
 interface StudioDropProfilePanelProps {
-  category: ExamCategory;
   certificateLevel: CertificateLevelId;
-  grade: SchoolGrade;
-  semester: SchoolSemester;
 }
 
 const WEIGHT_OPTIONS: ReadonlyArray<{
@@ -108,10 +99,7 @@ function readinessTagClass(state: SimulacrumAvailabilityState): string {
  * - Disposable Test Run previewing the exact Teacher-Directed compilation rules.
  */
 export default function StudioDropProfilePanel({
-  category,
   certificateLevel,
-  grade,
-  semester,
 }: StudioDropProfilePanelProps) {
   const [loadedQuery, setLoadedQuery] = useState<string | null>(null);
   const [data, setData] = useState<DropProfilePayload | null>(null);
@@ -133,15 +121,9 @@ export default function StudioDropProfilePanel({
 
   const queryString = useMemo(() => {
     const params = new URLSearchParams();
-    params.set("category", category);
-    if (category === "school") {
-      params.set("grade", String(grade));
-      params.set("semester", String(semester));
-    } else {
-      params.set("level", certificateLevel);
-    }
+    params.set("level", certificateLevel);
     return params.toString();
-  }, [category, certificateLevel, grade, semester]);
+  }, [certificateLevel]);
 
   const loading = loadedQuery !== queryString;
 
@@ -251,10 +233,7 @@ export default function StudioDropProfilePanel({
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          category,
-          ...(category === "school"
-            ? { grade, semester }
-            : { level: certificateLevel }),
+          level: certificateLevel,
           sourceWeights: weights,
         }),
       });
@@ -296,9 +275,7 @@ export default function StudioDropProfilePanel({
   }
 
   const effectiveTestRunScope: SkillScope =
-    category === "certificate" && testRunScope.query === queryString
-      ? testRunScope.scope
-      : "full";
+    testRunScope.query === queryString ? testRunScope.scope : "full";
 
   async function handleTestRun() {
     if (!data || testRun.loading) return;
@@ -314,10 +291,8 @@ export default function StudioDropProfilePanel({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          category,
-          ...(category === "school"
-            ? { grade, semester }
-            : { level: certificateLevel, skillScope: effectiveTestRunScope }),
+          level: certificateLevel,
+          skillScope: effectiveTestRunScope,
           sourceWeights: weights,
         }),
       });
@@ -453,8 +428,7 @@ export default function StudioDropProfilePanel({
             >
               Turn All OFF
             </SlideButton>
-            {category === "certificate" &&
-              (data.supportedSkillScopes?.length ?? 0) > 1 && (
+            {(data.supportedSkillScopes?.length ?? 0) > 1 && (
                 <select
                   aria-label="Phạm vi kỹ năng Test Run"
                   value={effectiveTestRunScope}

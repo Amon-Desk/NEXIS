@@ -2,11 +2,6 @@
 
 import Link from "next/link";
 import { useLocale } from "@/components/shared/LocaleContext";
-import {
-  isSchoolGrade,
-  isSchoolSemester,
-  resolveExamCategory,
-} from "@/lib/category";
 import { examCode } from "@/lib/hubFormat";
 import type { LocalBestAttempt } from "@/lib/types/hub";
 import type { CatalogItem } from "@/types/exam";
@@ -64,11 +59,7 @@ function SkillTags({ tags }: { tags: string[] }) {
 /** Single exam entry in the hub grid. Official exam title and tags remain untranslated. */
 export default function ExamCard({ exam, best }: ExamCardProps) {
   const { t } = useLocale();
-  const isSchool = resolveExamCategory(exam) === "school";
-  const headerCode =
-    isSchool && isSchoolGrade(exam.grade) && isSchoolSemester(exam.semester)
-      ? t.academic.schoolScope(exam.grade, exam.semester)
-      : examCode(exam.id);
+  const headerCode = examCode(exam.id);
 
   const tags =
     exam.tags && exam.tags.length > 0

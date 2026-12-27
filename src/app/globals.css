@@ -36,6 +36,9 @@
   --hub-text: #EDEFF0;
   --hub-muted: #8A9099;
   --hub-accent: #00E599;
+  --hub-accent-hover: #33EEB0;
+  --hub-accent-secondary: #00B87A;
+  --hub-accent-surface: #0D231C;
   --hub-accent-fg: #0B0C0D;
   --accent-rgb: 0, 229, 153;
   --accent-glow-inner-alpha: 0.18;
@@ -45,15 +48,17 @@
     0 0 18px rgba(var(--accent-rgb), var(--accent-glow-outer-alpha));
 }
 
-/* Category-dependent accent theme shared by Hub and Studio. */
-[data-category="school"] {
-  --hub-accent: #F4DF39;
+/* Mode-dependent accent theme shared by Hub and Studio:
+   Assessment keeps Jade; Vocabulary uses restrained Copper Orange. */
+[data-mode="vocabulary"] {
+  --hub-accent: #F58B42;
+  --hub-accent-hover: #FFAA70;
+  --hub-accent-secondary: #C86A32;
+  --hub-accent-surface: #2B1C14;
   --hub-accent-fg: #0B0C0D;
-  --accent-rgb: 244, 223, 57;
-  /* Neon yellow carries ~24% higher relative luminance than jade green on
-     charcoal; scale alpha slightly so perceived glow stays equivalent. */
-  --accent-glow-inner-alpha: 0.15;
-  --accent-glow-outer-alpha: 0.05;
+  --accent-rgb: 245, 139, 66;
+  --accent-glow-inner-alpha: 0.12;
+  --accent-glow-outer-alpha: 0.04;
 }
 
 @theme inline {
@@ -70,6 +75,9 @@
   --color-hub-text: var(--hub-text);
   --color-hub-muted: var(--hub-muted);
   --color-hub-accent: var(--hub-accent);
+  --color-hub-accent-hover: var(--hub-accent-hover);
+  --color-hub-accent-secondary: var(--hub-accent-secondary);
+  --color-hub-accent-surface: var(--hub-accent-surface);
   --color-hub-accent-fg: var(--hub-accent-fg);
 }
 
@@ -94,8 +102,8 @@ body {
 
 /* Hub shell: Swiss industrial charcoal canvas combining a 24px micro-dot matrix
    nested inside a low-contrast 96px technical grid, with a soft radial ambient
-   light behind the interface that cross-fades cleanly between Certificate (jade)
-   and School (yellow) modes. */
+   light behind the interface that cross-fades cleanly between Assessment (jade)
+   and Vocabulary (copper orange) modes. */
 .hub-shell {
   position: relative;
   isolation: isolate;
@@ -128,6 +136,26 @@ body {
   color-scheme: dark;
 }
 
+/* Vocabulary mode technical grid carries a subtle 4% Copper Orange accent. */
+.hub-shell[data-mode="vocabulary"] {
+  background-image:
+    radial-gradient(
+      circle,
+      rgba(245, 139, 66, 0.045) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to right,
+      rgba(245, 139, 66, 0.035) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(245, 139, 66, 0.035) 1px,
+      transparent 1px
+    );
+}
+
 .hub-shell::before,
 .hub-shell::after {
   content: "";
@@ -138,7 +166,7 @@ body {
   transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Certificate mode ambient wash (jade). */
+/* Assessment mode ambient wash (jade). */
 .hub-shell::before {
   background-image: radial-gradient(
     ellipse min(90vw, 1120px) 560px at 50% 56px,
@@ -150,23 +178,23 @@ body {
   opacity: 1;
 }
 
-/* School mode ambient wash (yellow, luminance-calibrated to match jade). */
+/* Vocabulary mode ambient wash (restrained Copper Orange at 10% peak). */
 .hub-shell::after {
   background-image: radial-gradient(
     ellipse min(90vw, 1120px) 560px at 50% 56px,
-    rgba(244, 223, 57, 0.068) 0%,
-    rgba(244, 223, 57, 0.036) 28%,
-    rgba(244, 223, 57, 0.012) 54%,
+    rgba(245, 139, 66, 0.1) 0%,
+    rgba(245, 139, 66, 0.048) 28%,
+    rgba(245, 139, 66, 0.016) 54%,
     transparent 78%
   );
   opacity: 0;
 }
 
-.hub-shell[data-category="school"]::before {
+.hub-shell[data-mode="vocabulary"]::before {
   opacity: 0;
 }
 
-.hub-shell[data-category="school"]::after {
+.hub-shell[data-mode="vocabulary"]::after {
   opacity: 1;
 }
 

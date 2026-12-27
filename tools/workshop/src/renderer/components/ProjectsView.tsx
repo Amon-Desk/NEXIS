@@ -73,48 +73,32 @@ export function ProjectsView({
   onToggleArchive,
   onOpenFolder,
 }: Props) {
-  const [filterCat, setFilterCat] = useState<"all" | ExamCategory>("all");
+  const [filterKind, setFilterKind] = useState<"all" | ProjectKind>("all");
   const [showArchived, setShowArchived] = useState(false);
   const [showNewModal, setShowNewModal] = useState(false);
 
   // New project form state
   const [projectKind, setProjectKind] = useState<ProjectKind>("exam");
   const [name, setName] = useState("");
-  const [category, setCategory] = useState<ExamCategory>("certificate");
   const [level, setLevel] = useState<CertificateLevel>("movers");
   const [qualification, setQualification] = useState("Cambridge Movers");
-  const [grade, setGrade] = useState<number>(7);
-  const [semester, setSemester] = useState<1 | 2>(1);
   const [sourceIdsRaw, setSourceIdsRaw] = useState("");
   const [bookAdapter, setBookAdapter] = useState<BookAdapterId>("auto_pdf_prep");
   const [vocabSetTitle, setVocabSetTitle] = useState("");
   const [vocabTopic, setVocabTopic] = useState("");
   const [vocabSubtopic, setVocabSubtopic] = useState("");
-  const [vocabCurriculum, setVocabCurriculum] = useState("Global Success");
-  const [vocabUnit, setVocabUnit] = useState("");
   const [notes, setNotes] = useState("");
   const [creating, setCreating] = useState(false);
 
   const visible = projects.filter((p) => {
     if (!showArchived && p.status === "archived") return false;
-    if (filterCat !== "all" && p.category !== filterCat) return false;
+    if (filterKind !== "all" && (p.projectKind ?? "exam") !== filterKind) return false;
     return true;
   });
 
   const availableAdapters = ADAPTER_OPTIONS.filter((a) =>
     a.levels.includes(level),
   );
-
-  const handleCategoryChange = (nextCat: ExamCategory) => {
-    setCategory(nextCat);
-    if (nextCat === "school") {
-      setQualification("Global Success");
-      setBookAdapter("external_ai_authoring");
-    } else {
-      setQualification(`Cambridge ${level.toUpperCase()}`);
-      setBookAdapter("auto_pdf_prep");
-    }
-  };
 
   const handleLevelChange = (nextLevel: CertificateLevel) => {
     setLevel(nextLevel);
@@ -141,30 +125,23 @@ export function ProjectsView({
       await onCreateProject({
         name: name.trim(),
         projectKind,
-        category,
-        level: category === "school" ? "school" : level,
+        category: "certificate",
+        level,
         qualification: qualification.trim(),
-        grade: category === "school" ? grade : undefined,
-        semester: category === "school" ? semester : undefined,
         sourceExamIds: isVocab
           ? []
           : sourceIdsRaw
               .split(/[,\n]/)
               .map((s) => s.trim())
               .filter(Boolean),
-        bookAdapter:
-          category === "school" || isVocab ? "external_ai_authoring" : bookAdapter,
+        bookAdapter: isVocab ? "external_ai_authoring" : bookAdapter,
         notes: notes.trim(),
         ...(isVocab
           ? {
               vocabMeta: {
                 setTitle: vocabSetTitle.trim() || name.trim(),
-                curriculum:
-                  category === "school" ? vocabCurriculum.trim() || undefined : undefined,
-                unit: category === "school" ? vocabUnit.trim() || undefined : undefined,
                 topic: vocabTopic.trim() || undefined,
-                subtopic:
-                  category === "certificate" ? vocabSubtopic.trim() || undefined : undefined,
+                subtopic: vocabSubtopic.trim() || undefined,
               },
             }
           : {}),
@@ -176,7 +153,6 @@ export function ProjectsView({
       setVocabSetTitle("");
       setVocabTopic("");
       setVocabSubtopic("");
-      setVocabUnit("");
       setNotes("");
     } finally {
       setCreating(false);
@@ -196,14 +172,14 @@ export function ProjectsView({
 
         <div className="row">
           <div className="row" style={{ gap: 2 }}>
-            {(["all", "certificate", "school"] as const).map((cat) => (
+            {(["all", "exam", "vocabulary"] as const).map((kind) => (
               <button
-                key={cat}
+                key={kind}
                 type="button"
-                className={`btn btn-sm ${filterCat === cat ? "btn-outline-accent" : ""}`}
-                onClick={() => setFilterCat(cat)}
+                className={`btn btn-sm ${filterKind === kind ? "btn-outline-accent" : ""}`}
+                onClick={() => setFilterKind(kind)}
               >
-                {cat.toUpperCase()}
+                {kind.toUpperCase()}
               </button>
             ))}
           </div>
@@ -232,7 +208,7 @@ export function ProjectsView({
               NO PRODUCTION PROJECTS FOUND
             </div>
             <div className="muted" style={{ marginBottom: 14 }}>
-              Create a Certificate or School content production project to stage source files, export portable AI Packs, validate ExamData JSON, and run NEXIS pipeline scripts.
+              Create a Certificate content production project to stage source files, export portable AI Packs, validate ExamData JSON, and run NEXIS pipeline scripts.
             </div>
             <button
               type="button"
@@ -295,16 +271,8 @@ export function ProjectsView({
                       </td>
                       <td>
                         <div className="row">
-                          <span
-                            className={`badge ${
-                              p.category === "school"
-                                ? "badge-school"
-                                : "badge-cert"
-                            }`}
-                          >
-                            {p.category === "school"
-                              ? `SCHOOL G${p.grade ?? "?"} HK${p.semester ?? "?"}`
-                              : p.level.toUpperCase()}
+                          <span className="badge badge-cert">
+                            {p.level.toUpperCase()}
                           </span>
                         </div>
                         <div className="muted" style={{ fontSize: 11.5, marginTop: 2 }}>
@@ -419,109 +387,59 @@ export function ProjectsView({
                   onChange={(e) => setName(e.target.value)}
                   placeholder={
                     projectKind === "vocabulary"
-                      ? "e.g., Grade 8 Unit 3 Teenagers Vocabulary"
-                      : "e.g., Global Success 7 HK1 Batch 04 or Movers 2 Tests 1-3"
+                      ? "e.g., PET Travel & Transport Vocabulary"
+                      : "e.g., Movers 2 Tests 1-3 or KET 1"
                   }
                 />
               </div>
 
               <div className="grid-2">
                 <div className="field">
-                  <label className="field-label">Examination Category</label>
+                  <label className="field-label">Certificate Level</label>
                   <select
                     className="select"
-                    value={category}
+                    value={level}
                     onChange={(e) =>
-                      handleCategoryChange(e.target.value as ExamCategory)
+                      handleLevelChange(e.target.value as CertificateLevel)
                     }
                   >
-                    <option value="certificate">Certificate (Cambridge / IELTS)</option>
-                    <option value="school">School (Grades 1–12)</option>
+                    {CERT_LEVELS.map((lvl) => (
+                      <option key={lvl} value={lvl}>
+                        {lvl.toUpperCase()}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
-                {category === "certificate" ? (
-                  <div className="field">
-                    <label className="field-label">Certificate Level</label>
-                    <select
-                      className="select"
-                      value={level}
-                      onChange={(e) =>
-                        handleLevelChange(e.target.value as CertificateLevel)
-                      }
-                    >
-                      {CERT_LEVELS.map((lvl) => (
-                        <option key={lvl} value={lvl}>
-                          {lvl.toUpperCase()}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                ) : (
-                  <div className="grid-2">
-                    <div className="field">
-                      <label className="field-label">Grade (1–12)</label>
-                      <select
-                        className="select"
-                        value={grade}
-                        onChange={(e) => setGrade(Number(e.target.value))}
-                      >
-                        {Array.from({ length: 12 }, (_, idx) => idx + 1).map(
-                          (g) => (
-                            <option key={g} value={g}>
-                              Grade {g}
-                            </option>
-                          ),
-                        )}
-                      </select>
-                    </div>
-                    <div className="field">
-                      <label className="field-label">Semester</label>
-                      <select
-                        className="select"
-                        value={semester}
-                        onChange={(e) =>
-                          setSemester(Number(e.target.value) as 1 | 2)
-                        }
-                      >
-                        <option value={1}>Semester 1 (HK1)</option>
-                        <option value={2}>Semester 2 (HK2)</option>
-                      </select>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="field">
-                <label className="field-label">Qualification / Curriculum</label>
-                <input
-                  className="input"
-                  value={qualification}
-                  onChange={(e) => setQualification(e.target.value)}
-                  placeholder="Global Success / Cambridge Movers / IELTS Academic 19"
-                />
+                <div className="field">
+                  <label className="field-label">Qualification</label>
+                  <input
+                    className="input"
+                    value={qualification}
+                    onChange={(e) => setQualification(e.target.value)}
+                    placeholder="Cambridge Movers / IELTS Academic 19"
+                  />
+                </div>
               </div>
 
               {projectKind === "exam" ? (
                 <>
-                  {category === "certificate" && (
-                    <div className="field">
-                      <label className="field-label">Pipeline Adapter Mode</label>
-                      <select
-                        className="select"
-                        value={bookAdapter}
-                        onChange={(e) =>
-                          setBookAdapter(e.target.value as BookAdapterId)
-                        }
-                      >
-                        {availableAdapters.map((opt) => (
-                          <option key={opt.id} value={opt.id}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
+                  <div className="field">
+                    <label className="field-label">Pipeline Adapter Mode</label>
+                    <select
+                      className="select"
+                      value={bookAdapter}
+                      onChange={(e) =>
+                        setBookAdapter(e.target.value as BookAdapterId)
+                      }
+                    >
+                      {availableAdapters.map((opt) => (
+                        <option key={opt.id} value={opt.id}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
                   <div className="field">
                     <label className="field-label">
@@ -531,11 +449,7 @@ export function ProjectsView({
                       className="input input-mono"
                       value={sourceIdsRaw}
                       onChange={(e) => setSourceIdsRaw(e.target.value)}
-                      placeholder={
-                        category === "school"
-                          ? "g7-hk1-gs11, g7-hk1-gs12"
-                          : "mv2-01, mv2-02, mv2-03"
-                      }
+                      placeholder="mv2-01, mv2-02, mv2-03"
                     />
                   </div>
                 </>
@@ -549,45 +463,19 @@ export function ProjectsView({
                       className="input"
                       value={vocabSetTitle}
                       onChange={(e) => setVocabSetTitle(e.target.value)}
-                      placeholder={
-                        category === "school"
-                          ? "e.g., Teenagers"
-                          : "e.g., Public Transport"
-                      }
+                      placeholder="e.g., Public Transport"
                     />
                   </div>
-                  {category === "school" ? (
-                    <div className="grid-2">
-                      <div className="field">
-                        <label className="field-label">Curriculum / Textbook</label>
-                        <input
-                          className="input"
-                          value={vocabCurriculum}
-                          onChange={(e) => setVocabCurriculum(e.target.value)}
-                          placeholder="Global Success"
-                        />
-                      </div>
-                      <div className="field">
-                        <label className="field-label">Unit (optional override per row)</label>
-                        <input
-                          className="input"
-                          value={vocabUnit}
-                          onChange={(e) => setVocabUnit(e.target.value)}
-                          placeholder="Unit 3"
-                        />
-                      </div>
+                  <div className="grid-2">
+                    <div className="field">
+                      <label className="field-label">Topic (optional)</label>
+                      <input
+                        className="input"
+                        value={vocabTopic}
+                        onChange={(e) => setVocabTopic(e.target.value)}
+                        placeholder="Travel and Transport"
+                      />
                     </div>
-                  ) : (
-                    <div className="grid-2">
-                      <div className="field">
-                        <label className="field-label">Topic (optional)</label>
-                        <input
-                          className="input"
-                          value={vocabTopic}
-                          onChange={(e) => setVocabTopic(e.target.value)}
-                          placeholder="Travel and Transport"
-                        />
-                      </div>
                       <div className="field">
                         <label className="field-label">Subtopic (optional)</label>
                         <input
@@ -598,7 +486,6 @@ export function ProjectsView({
                         />
                       </div>
                     </div>
-                  )}
                 </>
               )}
 

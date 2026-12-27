@@ -113,28 +113,21 @@ export default function LeaderboardPanel({
 }: LeaderboardPanelProps) {
   const { locale, t } = useLocale();
   const [range, setRange] = useState<LeaderboardRange>("week");
-  const targetKey =
-    target.category === "school"
-      ? `school:${target.grade}:${target.semester}`
-      : `certificate:${target.level}`;
+  const targetKey = `certificate:${target.level}`;
   const [localSkillChoice, setLocalSkillChoice] = useState<{
     targetKey: string;
     scope: SkillScope;
   }>({ targetKey, scope: "full" });
 
   const supportedSkillScopes: readonly SkillScope[] =
-    target.category === "certificate"
-      ? (CERTIFICATE_SKILL_SCOPES[target.level] ?? ["full"])
-      : ["full"];
+    CERTIFICATE_SKILL_SCOPES[target.level] ?? ["full"];
 
   const rawSelectedSkillScope: SkillScope =
-    target.category === "school"
-      ? "full"
-      : skillScope !== undefined
-        ? skillScope
-        : localSkillChoice.targetKey === targetKey
-          ? localSkillChoice.scope
-          : "full";
+    skillScope !== undefined
+      ? skillScope
+      : localSkillChoice.targetKey === targetKey
+        ? localSkillChoice.scope
+        : "full";
 
   const activeSkillScope: SkillScope = supportedSkillScopes.includes(
     rawSelectedSkillScope,
@@ -194,7 +187,7 @@ export default function LeaderboardPanel({
   ];
 
   const displayScopeLabel =
-    target.category === "certificate" && supportedSkillScopes.length > 1
+    supportedSkillScopes.length > 1
       ? `${scopeLabel} · ${t.simulacrum.scopes[activeSkillScope]}`
       : scopeLabel;
 
@@ -221,7 +214,7 @@ export default function LeaderboardPanel({
         />
       </div>
 
-      {target.category === "certificate" && supportedSkillScopes.length > 1 && (
+      {supportedSkillScopes.length > 1 && (
         <div className="border-b border-hub-border px-4 py-2">
           <div
             role="group"

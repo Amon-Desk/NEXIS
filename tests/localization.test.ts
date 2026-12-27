@@ -44,15 +44,11 @@ test("English and Vietnamese dictionaries have complete 1:1 key parity and exact
   assert.equal(en.hero.subtitle, "Practice exams. Build your vocabulary.");
   assert.equal(vi.hero.subtitle, "Luyện đề và mở rộng vốn từ vựng.");
 
-  // Section 5.5 terminology table
-  assert.equal(en.domains.certificate, "Certificate");
-  assert.equal(vi.domains.certificate, "Chứng chỉ");
-  assert.equal(en.domains.school, "School");
-  assert.equal(vi.domains.school, "Ôn thi ở trường");
-  assert.equal(en.features.catalog, "Catalog");
-  assert.equal(vi.features.catalog, "Danh mục đề");
-  assert.equal(en.features.vocabulary, "Vocabulary");
-  assert.equal(vi.features.vocabulary, "Từ vựng");
+  // Core mode switch terminology
+  assert.equal(en.modes.exam, "Thi thử");
+  assert.equal(vi.modes.exam, "Thi thử");
+  assert.equal(en.modes.vocabulary, "Học từ vựng");
+  assert.equal(vi.modes.vocabulary, "Học từ vựng");
   assert.equal(en.header.retryMistakes, "Retry Mistakes");
   assert.equal(vi.header.retryMistakes, "Luyện lại câu sai");
   assert.equal(en.catalog.cardAction, "Start Exam");

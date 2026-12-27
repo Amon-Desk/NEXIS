@@ -100,9 +100,7 @@ export function VocabPreviewPanel({ report, running, onRunDryRun }: Props) {
                     <tr key={s.slug}>
                       <td style={{ fontWeight: 600 }}>{s.title}</td>
                       <td className="mono muted" style={{ fontSize: 11 }}>
-                        {s.category === "school"
-                          ? `School · G${s.grade ?? "?"} · S${s.semester ?? "?"}${s.curriculum ? ` · ${s.curriculum}` : ""}${s.unit ? ` · ${s.unit}` : ""}`
-                          : `Certificate · ${(s.certificateLevel ?? "").toUpperCase()}${s.topic ? ` · ${s.topic}` : ""}${s.subtopic ? ` / ${s.subtopic}` : ""}`}
+                        {`Certificate · ${(s.certificateLevel ?? "").toUpperCase()}${s.topic ? ` · ${s.topic}` : ""}${s.subtopic ? ` / ${s.subtopic}` : ""}`}
                       </td>
                       <td className="mono" style={{ textAlign: "right" }}>{s.itemCount}</td>
                     </tr>

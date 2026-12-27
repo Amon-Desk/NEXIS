@@ -1,4 +1,4 @@
-import { isCertificateLevelId, isSchoolGrade, isSchoolSemester } from "@/lib/category";
+import { isCertificateLevelId } from "@/lib/category";
 import {
   isSchemaMismatchError,
   isSupabaseConfigured,
@@ -29,7 +29,7 @@ import type {
   VocabularySetStatus,
   VocabularySetSummary,
 } from "@/lib/vocab/types";
-import type { CertificateLevelId, ExamCategory, SchoolGrade, SchoolSemester } from "@/types/exam";
+import type { CertificateLevelId } from "@/types/exam";
 
 export const VOCAB_PUBLISHED_CACHE_TAG = "vocab:published";
 
@@ -141,14 +141,9 @@ export function validateVocabularyEntryInput(input: VocabularyEntryInput): {
 export function validateVocabularySetInput(input: VocabularySetInput): {
   title: string;
   description: string | null;
-  category: ExamCategory;
-  certificateLevel: CertificateLevelId | null;
+  certificateLevel: CertificateLevelId;
   topic: string | null;
   subtopic: string | null;
-  grade: SchoolGrade | null;
-  curriculum: string | null;
-  semester: SchoolSemester | null;
-  unit: string | null;
   displayOrder: number;
   slug: string;
 } {
@@ -156,63 +151,22 @@ export function validateVocabularySetInput(input: VocabularySetInput): {
   if (!title) {
     throw new VocabularyStoreError("VALIDATION", "Set title is required.", 400);
   }
-  if (input.category !== "certificate" && input.category !== "school") {
-    throw new VocabularyStoreError("VALIDATION", "Invalid domain category.", 400);
+  if (!isCertificateLevelId(input.certificateLevel)) {
+    throw new VocabularyStoreError("VALIDATION", "Valid certificate level is required.", 400);
   }
-
-  if (input.category === "certificate") {
-    if (!isCertificateLevelId(input.certificateLevel)) {
-      throw new VocabularyStoreError("VALIDATION", "Valid certificate level is required.", 400);
-    }
-    const topic = normalizeOptionalText(input.topic);
-    const subtopic = normalizeOptionalText(input.subtopic);
-    return {
-      title,
-      description: normalizeOptionalText(input.description),
-      category: "certificate",
-      certificateLevel: input.certificateLevel,
-      topic,
-      subtopic,
-      grade: null,
-      curriculum: null,
-      semester: null,
-      unit: null,
-      displayOrder: Number.isFinite(input.displayOrder) ? Math.trunc(input.displayOrder!) : 0,
-      slug:
-        normalizeOptionalText(input.slug) ??
-        buildVocabularySetSlug(
-          { category: "certificate", certificateLevel: input.certificateLevel, topic, subtopic },
-          title,
-        ),
-    };
-  }
-
-  if (!isSchoolGrade(input.grade) || !isSchoolSemester(input.semester)) {
-    throw new VocabularyStoreError(
-      "VALIDATION",
-      "School sets require grade (1–12) and semester (1 or 2).",
-      400,
-    );
-  }
-  const curriculum = normalizeOptionalText(input.curriculum);
-  const unit = normalizeOptionalText(input.unit);
   const topic = normalizeOptionalText(input.topic);
+  const subtopic = normalizeOptionalText(input.subtopic);
   return {
     title,
     description: normalizeOptionalText(input.description),
-    category: "school",
-    certificateLevel: null,
+    certificateLevel: input.certificateLevel,
     topic,
-    subtopic: null,
-    grade: input.grade,
-    curriculum,
-    semester: input.semester,
-    unit,
+    subtopic,
     displayOrder: Number.isFinite(input.displayOrder) ? Math.trunc(input.displayOrder!) : 0,
     slug:
       normalizeOptionalText(input.slug) ??
       buildVocabularySetSlug(
-        { category: "school", grade: input.grade, curriculum, semester: input.semester, unit, topic },
+        { certificateLevel: input.certificateLevel, topic, subtopic },
         title,
       ),
   };
@@ -242,25 +196,18 @@ function mapEntryRow(row: Record<string, unknown>): VocabularyEntry {
 }
 
 function mapSetRow(row: Record<string, unknown>): VocabularySet {
+  const certificateLevel: CertificateLevelId =
+    typeof row.certificate_level === "string" && isCertificateLevelId(row.certificate_level)
+      ? row.certificate_level
+      : "movers";
   return {
     id: String(row.id),
     slug: typeof row.slug === "string" ? row.slug : null,
     title: String(row.title ?? ""),
     description: typeof row.description === "string" ? row.description : null,
-    category: row.category === "school" ? "school" : "certificate",
-    certificateLevel:
-      typeof row.certificate_level === "string" && isCertificateLevelId(row.certificate_level)
-        ? row.certificate_level
-        : null,
+    certificateLevel,
     topic: typeof row.topic === "string" ? row.topic : null,
     subtopic: typeof row.subtopic === "string" ? row.subtopic : null,
-    grade: typeof row.grade === "number" && isSchoolGrade(row.grade) ? row.grade : null,
-    curriculum: typeof row.curriculum === "string" ? row.curriculum : null,
-    semester:
-      typeof row.semester === "number" && isSchoolSemester(row.semester)
-        ? row.semester
-        : null,
-    unit: typeof row.unit === "string" ? row.unit : null,
     status: row.status === "published" ? "published" : "draft",
     displayOrder: Number.isFinite(Number(row.display_order)) ? Number(row.display_order) : 0,
     publishedAt: typeof row.published_at === "string" ? row.published_at : null,
@@ -282,7 +229,7 @@ export interface VocabularyRepository {
   ): Promise<VocabularySet>;
   bulkUpdateSets(
     setIds: string[],
-    patch: { status?: VocabularySetStatus; topic?: string | null; curriculum?: string | null; unit?: string | null },
+    patch: { status?: VocabularySetStatus; topic?: string | null },
     actorId: string | null,
   ): Promise<number>;
   deleteSet(setId: string): Promise<void>;
@@ -334,13 +281,8 @@ export function createInMemoryVocabularyRepository(): VocabularyRepository {
   function matchesScope(set: VocabularySet, filter?: VocabularyScopeFilter): boolean {
     if (!filter) return true;
     if (filter.status && set.status !== filter.status) return false;
-    if (filter.category && set.category !== filter.category) return false;
-    if (filter.category === "certificate" && filter.certificateLevel && set.certificateLevel !== filter.certificateLevel) {
+    if (filter.certificateLevel && set.certificateLevel !== filter.certificateLevel) {
       return false;
-    }
-    if (filter.category === "school") {
-      if (filter.grade && set.grade !== filter.grade) return false;
-      if (filter.semester && set.semester !== filter.semester) return false;
     }
     return true;
   }
@@ -395,15 +337,9 @@ export function createInMemoryVocabularyRepository(): VocabularyRepository {
       const merged = validateVocabularySetInput({
         title: patch.title ?? existing.title,
         description: patch.description !== undefined ? patch.description : existing.description,
-        category: patch.category ?? existing.category,
-        certificateLevel:
-          patch.certificateLevel !== undefined ? patch.certificateLevel : existing.certificateLevel,
+        certificateLevel: patch.certificateLevel ?? existing.certificateLevel,
         topic: patch.topic !== undefined ? patch.topic : existing.topic,
         subtopic: patch.subtopic !== undefined ? patch.subtopic : existing.subtopic,
-        grade: patch.grade !== undefined ? patch.grade : existing.grade,
-        curriculum: patch.curriculum !== undefined ? patch.curriculum : existing.curriculum,
-        semester: patch.semester !== undefined ? patch.semester : existing.semester,
-        unit: patch.unit !== undefined ? patch.unit : existing.unit,
         displayOrder: patch.displayOrder ?? existing.displayOrder,
         slug: patch.slug ?? existing.slug,
       });
@@ -431,9 +367,6 @@ export function createInMemoryVocabularyRepository(): VocabularyRepository {
           ...existing,
           status: nextStatus,
           topic: patch.topic !== undefined ? normalizeOptionalText(patch.topic) : existing.topic,
-          curriculum:
-            patch.curriculum !== undefined ? normalizeOptionalText(patch.curriculum) : existing.curriculum,
-          unit: patch.unit !== undefined ? normalizeOptionalText(patch.unit) : existing.unit,
           publishedAt: nextStatus === "published" ? existing.publishedAt ?? now : null,
           publishedBy: nextStatus === "published" ? actorId : null,
           updatedAt: now,
@@ -464,12 +397,8 @@ export function createInMemoryVocabularyRepository(): VocabularyRepository {
             id: s.id,
             title: s.title,
             status: s.status,
-            category: s.category,
             certificateLevel: s.certificateLevel,
-            grade: s.grade,
-            semester: s.semester,
             topic: s.topic,
-            unit: s.unit,
           }));
         if (options?.filter && !linkedSets.some((s) => matchesScope(sets.get(s.id)!, options.filter))) {
           continue;
@@ -617,14 +546,9 @@ export function createInMemoryVocabularyRepository(): VocabularyRepository {
           const created = await this.createSet(
             {
               title: proposed.title,
-              category: proposed.category,
               certificateLevel: proposed.certificateLevel,
               topic: proposed.topic,
               subtopic: proposed.subtopic,
-              grade: proposed.grade,
-              curriculum: proposed.curriculum,
-              semester: proposed.semester,
-              unit: proposed.unit,
               slug: proposed.slug,
               description: report.batchClassification.description,
             },
@@ -723,15 +647,10 @@ export function createInMemoryVocabularyRepository(): VocabularyRepository {
 }
 
 function buildSetFilterQuery(filter?: VocabularyScopeFilter): string {
-  const clauses: string[] = [];
+  const clauses: string[] = ["category=eq.certificate"];
   if (filter?.status) clauses.push(`status=eq.${encodeURIComponent(filter.status)}`);
-  if (filter?.category) clauses.push(`category=eq.${encodeURIComponent(filter.category)}`);
-  if (filter?.category === "certificate" && filter.certificateLevel) {
+  if (filter?.certificateLevel) {
     clauses.push(`certificate_level=eq.${encodeURIComponent(filter.certificateLevel)}`);
-  }
-  if (filter?.category === "school") {
-    if (filter.grade) clauses.push(`grade=eq.${filter.grade}`);
-    if (filter.semester) clauses.push(`semester=eq.${filter.semester}`);
   }
   return clauses.join("&");
 }
@@ -813,14 +732,14 @@ export const supabaseVocabularyRepository: VocabularyRepository = {
           slug: v.slug,
           title: v.title,
           description: v.description,
-          category: v.category,
+          category: "certificate",
           certificate_level: v.certificateLevel,
           topic: v.topic,
           subtopic: v.subtopic,
-          grade: v.grade,
-          curriculum: v.curriculum,
-          semester: v.semester,
-          unit: v.unit,
+          grade: null,
+          curriculum: null,
+          semester: null,
+          unit: null,
           status: "draft",
           display_order: v.displayOrder,
           created_by: actorId,
@@ -842,18 +761,9 @@ export const supabaseVocabularyRepository: VocabularyRepository = {
       title: patch.title ?? existingDetail.title,
       description:
         patch.description !== undefined ? patch.description : existingDetail.description,
-      category: patch.category ?? existingDetail.category,
-      certificateLevel:
-        patch.certificateLevel !== undefined
-          ? patch.certificateLevel
-          : existingDetail.certificateLevel,
+      certificateLevel: patch.certificateLevel ?? existingDetail.certificateLevel,
       topic: patch.topic !== undefined ? patch.topic : existingDetail.topic,
       subtopic: patch.subtopic !== undefined ? patch.subtopic : existingDetail.subtopic,
-      grade: patch.grade !== undefined ? patch.grade : existingDetail.grade,
-      curriculum:
-        patch.curriculum !== undefined ? patch.curriculum : existingDetail.curriculum,
-      semester: patch.semester !== undefined ? patch.semester : existingDetail.semester,
-      unit: patch.unit !== undefined ? patch.unit : existingDetail.unit,
       displayOrder: patch.displayOrder ?? existingDetail.displayOrder,
       slug: patch.slug ?? existingDetail.slug,
     });
@@ -867,14 +777,14 @@ export const supabaseVocabularyRepository: VocabularyRepository = {
           slug: merged.slug,
           title: merged.title,
           description: merged.description,
-          category: merged.category,
+          category: "certificate",
           certificate_level: merged.certificateLevel,
           topic: merged.topic,
           subtopic: merged.subtopic,
-          grade: merged.grade,
-          curriculum: merged.curriculum,
-          semester: merged.semester,
-          unit: merged.unit,
+          grade: null,
+          curriculum: null,
+          semester: null,
+          unit: null,
           display_order: merged.displayOrder,
           status: nextStatus,
           published_at:
@@ -901,8 +811,6 @@ export const supabaseVocabularyRepository: VocabularyRepository = {
         body.published_by = patch.status === "published" ? actorId : null;
       }
       if (patch.topic !== undefined) body.topic = normalizeOptionalText(patch.topic);
-      if (patch.curriculum !== undefined) body.curriculum = normalizeOptionalText(patch.curriculum);
-      if (patch.unit !== undefined) body.unit = normalizeOptionalText(patch.unit);
       if (Object.keys(body).length === 0) return 0;
 
       const ids = setIds.join(",");
@@ -986,30 +894,18 @@ export const supabaseVocabularyRepository: VocabularyRepository = {
               id: s.id,
               title: s.title,
               status: s.status,
-              category: s.category,
               certificateLevel: s.certificateLevel,
-              grade: s.grade,
-              semester: s.semester,
               topic: s.topic,
-              unit: s.unit,
             })),
             missingFields: getMissingOptionalFields(entry),
             hasPotentialDuplicate: (wordCounts.get(entry.wordNormalized) ?? 0) > 1,
           };
         })
         .filter((item) => {
-          if (filter && filter.category) {
-            const matched = item.sets.some((s) => {
-              if (s.category !== filter.category) return false;
-              if (filter.category === "certificate" && filter.certificateLevel) {
-                return s.certificateLevel === filter.certificateLevel;
-              }
-              if (filter.category === "school") {
-                if (filter.grade && s.grade !== filter.grade) return false;
-                if (filter.semester && s.semester !== filter.semester) return false;
-              }
-              return true;
-            });
+          if (filter?.certificateLevel) {
+            const matched = item.sets.some(
+              (s) => s.certificateLevel === filter.certificateLevel,
+            );
             if (!matched) return false;
           }
           if (q) {
@@ -1255,14 +1151,9 @@ export const supabaseVocabularyRepository: VocabularyRepository = {
         const created = await this.createSet(
           {
             title: proposed.title,
-            category: proposed.category,
             certificateLevel: proposed.certificateLevel,
             topic: proposed.topic,
             subtopic: proposed.subtopic,
-            grade: proposed.grade,
-            curriculum: proposed.curriculum,
-            semester: proposed.semester,
-            unit: proposed.unit,
             slug: proposed.slug,
             description: report.batchClassification.description,
           },

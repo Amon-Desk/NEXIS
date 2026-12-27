@@ -9,9 +9,7 @@ import type {
   UserAnswersMap,
 } from "@/types/exam";
 
-export type SimulacrumScope =
-  | { category: "certificate"; level: LevelId }
-  | { category: "school"; grade: number; semester: number };
+export type SimulacrumScope = { level: LevelId };
 
 export interface AnonymousSimulationResultPayload {
   generatedId: string;
@@ -84,9 +82,6 @@ export function buildSimulacrumScopeKey(
   scope: SimulacrumScope,
   skillScope: SkillScope = "full",
 ): string {
-  if (scope.category === "school") {
-    return `school:g${scope.grade}:s${scope.semester}:full`;
-  }
   return `certificate:${scope.level}:${skillScope}`;
 }
 

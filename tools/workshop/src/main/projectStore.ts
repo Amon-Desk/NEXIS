@@ -98,56 +98,7 @@ export function buildInitialStages(
     ];
   }
 
-  if (category === "school") {
-    return [
-      {
-        id: "source_intake",
-        label: "Authored JSON / ZIP Intake",
-        description:
-          "Drop individual ExamData JSON files, ZIP packages, and optional companion .meta.json files, or export an AI Pack first.",
-        status: "ready",
-        artifactPaths: [],
-      },
-      {
-        id: "dry_run_validate",
-        label: "Dry-Run Validation & Preview",
-        description:
-          "Validate ExamData contract, answer integrity, duplicate IDs, taxonomy tags, and run repo import:exams --dry-run (writes nothing).",
-        status: "waiting",
-        artifactPaths: [],
-      },
-      {
-        id: "draft_import",
-        label: "Draft Import",
-        description:
-          "Import validated examinations as draft into data/exams/school/ via import:exams and rebuild catalog.",
-        status: "waiting",
-        requiresConfirmation: true,
-        confirmationWarning:
-          "This writes validated ExamData files into data/exams/ as status: \"draft\" and rebuilds data/catalog/. Existing exams are preserved unless overwrite is explicitly enabled.",
-        artifactPaths: [],
-      },
-      {
-        id: "catalog_validate",
-        label: "Catalog Rebuild & Preflight",
-        description:
-          "Run build:catalog and validate:exams across the NEXIS examination library.",
-        status: "waiting",
-        artifactPaths: [],
-      },
-      {
-        id: "question_bank_sync",
-        label: "Question Bank Audit & Sync",
-        description:
-          "Audit Question Bank classification coverage and synchronize metadata to Supabase without overwriting verified records.",
-        status: "waiting",
-        requiresConfirmation: true,
-        confirmationWarning:
-          "This synchronizes Controlled Taxonomy, Blueprints, and Question Bank metadata to Supabase PostgreSQL.",
-        artifactPaths: [],
-      },
-    ];
-  }
+  // Certificate examination production pipeline
 
   const isKnownBookAdapter =
     bookAdapter === "movers_1" ||
@@ -363,12 +314,8 @@ export class ProjectStore {
     this.ensureProjectDirectories(id);
 
     const projectKind: ProjectKind = input.projectKind ?? "exam";
-    const level: ProjectLevel =
-      input.category === "school" ? "school" : input.level;
-    const bookAdapter: BookAdapterId =
-      input.category === "school"
-        ? "external_ai_authoring"
-        : input.bookAdapter || "auto_pdf_prep";
+    const level: ProjectLevel = input.level;
+    const bookAdapter: BookAdapterId = input.bookAdapter || "auto_pdf_prep";
 
     const now = new Date().toISOString();
     const manifest: ProjectManifest = {
@@ -379,11 +326,9 @@ export class ProjectStore {
       status: "active",
       createdAt: now,
       updatedAt: now,
-      category: input.category,
+      category: "certificate",
       level,
-      qualification: input.qualification.trim() || (input.category === "school" ? "Global Success" : level.toUpperCase()),
-      grade: input.category === "school" ? input.grade : undefined,
-      semester: input.category === "school" ? input.semester : undefined,
+      qualification: input.qualification.trim() || level.toUpperCase(),
       sourceExamIds: (input.sourceExamIds ?? [])
         .map((s) => s.trim())
         .filter(Boolean),
@@ -402,7 +347,7 @@ export class ProjectStore {
         authored: [],
         vocabSources: [],
       },
-      stages: buildInitialStages(input.category, level, bookAdapter, projectKind),
+      stages: buildInitialStages("certificate", level, bookAdapter, projectKind),
       consoleHistory: [],
     };
 
@@ -415,11 +360,9 @@ export class ProjectStore {
 
     return this.createProject({
       name: `${src.name} (Copy)`,
-      category: src.category,
+      category: "certificate",
       level: src.level,
       qualification: src.qualification,
-      grade: src.grade,
-      semester: src.semester,
       sourceExamIds: [...src.sourceExamIds],
       bookAdapter: src.bookAdapter,
       r2Bucket: src.r2Bucket,
@@ -435,8 +378,6 @@ export class ProjectStore {
         | "name"
         | "status"
         | "qualification"
-        | "grade"
-        | "semester"
         | "sourceExamIds"
         | "bookAdapter"
         | "r2Bucket"
@@ -453,10 +394,6 @@ export class ProjectStore {
     if (patch.status) project.status = patch.status;
     if (typeof patch.qualification === "string") {
       project.qualification = patch.qualification.trim();
-    }
-    if (project.category === "school") {
-      if (patch.grade !== undefined) project.grade = patch.grade;
-      if (patch.semester !== undefined) project.semester = patch.semester;
     }
     if (Array.isArray(patch.sourceExamIds)) {
       project.sourceExamIds = patch.sourceExamIds
@@ -644,9 +581,7 @@ export class ProjectStore {
       intake.summary = `${totalSources} source/authored file(s) staged in isolated project workspace.`;
     }
 
-    if (project.category === "school") {
-      this.invalidateDownstreamStages(project, "dry_run_validate");
-    } else if (changedBucket === "authored") {
+    if (changedBucket === "authored") {
       this.invalidateDownstreamStages(project, "compile_or_import");
     } else if (changedBucket === "manifests") {
       this.invalidateDownstreamStages(project, "r2_upload_verify");

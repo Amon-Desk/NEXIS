@@ -39,8 +39,6 @@ export async function GET() {
       title: bp.title,
       category: bp.category,
       level: bp.level,
-      grade: bp.grade ?? null,
-      semester: bp.semester ?? null,
       durationMin: bp.durationMin,
       partCount: bp.parts.length,
     })),

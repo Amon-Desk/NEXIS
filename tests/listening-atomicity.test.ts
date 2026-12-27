@@ -68,14 +68,6 @@ test("Three-level granularity (question, part, paper) and paper-level precedence
   assert.equal(moversRw1.dependencyScope, "part");
   assert.equal(moversRw1.paperModuleId, null);
 
-  // School composable item -> question scope
-  const schoolPron = registry.modules.find(
-    (m) => m.moduleId === "school:g7-hk1-gs01:part-1-pronunciation",
-  );
-  assert.ok(schoolPron);
-  assert.equal(schoolPron.dependencyScope, "question");
-  assert.equal(schoolPron.paperModuleId, null);
-
   // Blueprint attempting to independently select Listening Parts at part-level MUST FAIL.
   const illegalPartLevelBlueprint: ExamBlueprint = {
     blueprintId: "illegal-split-listening",
@@ -110,7 +102,6 @@ test("Timestamped Listening parts sharing one audio file remain strictly paper-l
   const timestampedExam: ExamData = {
     id: "ts-01",
     level: "ket",
-    category: "certificate",
     title: "Timestamped KET Listening Test",
     durationMin: 30,
     audioPath: "ket/ts-01/full.m4a",
@@ -313,7 +304,6 @@ test("validateCompiledListeningIntegrity rejects mixed sources, missing audio, b
   const uncertainExam: ExamData = {
     id: "mv-uncertain",
     level: "movers",
-    category: "certificate",
     title: "Uncertain Audio Movers",
     durationMin: 25,
     parts: [

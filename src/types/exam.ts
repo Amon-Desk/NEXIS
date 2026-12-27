@@ -1,5 +1,5 @@
-/** Supported exam categories across Hub and Studio. */
-export type ExamCategory = "certificate" | "school";
+/** Top-level workspace modes shared across Hub and Studio. */
+export type WorkspaceMode = "exam" | "vocabulary";
 
 /** Supported Cambridge & IELTS certificate levels. */
 export type CertificateLevelId =
@@ -10,24 +10,12 @@ export type CertificateLevelId =
   | "pet"
   | "ielts";
 
-/** Supported exam storage/route levels (6 certificates + school). */
-export type LevelId = CertificateLevelId | "school";
-
-/** School grade 1–12. */
-export type SchoolGrade = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
-
-/** School semester 1 (HK1) or 2 (HK2). */
-export type SchoolSemester = 1 | 2;
+/** Supported exam storage/route levels (6 certificates). */
+export type LevelId = CertificateLevelId;
 
 export interface CatalogItem {
   id: string;
   level: LevelId;
-  /** Exam category; omitted on legacy items and defaults to "certificate". */
-  category?: ExamCategory;
-  /** School grade (1–12), present when category === "school". */
-  grade?: SchoolGrade;
-  /** School semester (1–2), present when category === "school". */
-  semester?: SchoolSemester;
   title: string;
   durationMin: number;
   questionCount: number;
@@ -227,12 +215,6 @@ export interface ExamPart {
 export interface ExamData {
   id: string;
   level: LevelId;
-  /** Exam category; omitted on legacy exams and defaults to "certificate". */
-  category?: ExamCategory;
-  /** School grade (1–12), present when category === "school". */
-  grade?: SchoolGrade;
-  /** School semester (1–2), present when category === "school". */
-  semester?: SchoolSemester;
   title: string;
   durationMin: number;
   audioPath?: string;

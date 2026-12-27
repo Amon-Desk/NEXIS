@@ -1,6 +1,5 @@
 import type { SkillScope } from "@/lib/modular/types";
 import type { ReadinessBlockingCode } from "@/lib/types/hub";
-import type { SchoolGrade, SchoolSemester } from "@/types/exam";
 
 export type HubLocale = "en" | "vi";
 
@@ -32,26 +31,14 @@ export interface HubDictionary {
     heading: string;
     subtitle: string;
   };
-  domains: {
+  modes: {
     ariaLabel: string;
-    certificate: string;
-    school: string;
+    exam: string;
+    vocabulary: string;
   };
   academic: {
     selectLevelAria: string;
     levelListAria: string;
-    selectGradeAria: string;
-    gradeListAria: string;
-    gradeLabel: (grade: SchoolGrade) => string;
-    semester: string;
-    selectSemesterAria: string;
-    semesterShort: (semester: SchoolSemester) => string;
-    schoolScope: (grade: SchoolGrade, semester: SchoolSemester) => string;
-  };
-  features: {
-    ariaLabel: string;
-    catalog: string;
-    vocabulary: string;
   };
   catalog: {
     sectionAria: string;
@@ -72,7 +59,6 @@ export interface HubDictionary {
     resetFilters: (visible: number, total: number) => string;
     clearFilters: string;
     noFilterMatches: string;
-    emptySchool: string;
     emptyCertHeading: string;
     emptyCertTitle: (label: string) => string;
     emptyCertBody: string;
@@ -300,14 +286,9 @@ export interface HubDictionary {
     confirmClearButton: string;
     cancel: string;
     filterAria: string;
-    filterProgramAria: string;
     filterAll: string;
-    filterCertificate: string;
-    filterSchool: string;
     filterLevelAria: string;
     filterAllLevels: string;
-    filterGradeAria: string;
-    filterAllGrades: string;
     emptyTitle: string;
     emptyBody: string;
     emptyBack: string;
@@ -326,10 +307,6 @@ export interface HubDictionary {
     topic: string;
     allTopics: string;
     subtopic: string;
-    unit: string;
-    allUnits: string;
-    curriculum: string;
-    allCurricula: string;
     wordsCount: (count: number) => string;
     knownCount: (known: number, total: number) => string;
     needsReviewCount: (count: number) => string;

@@ -1,11 +1,5 @@
 import type { ExamHealthReport } from "@/lib/pipeline/types";
-import type {
-  ExamCategory,
-  ExamData,
-  LevelId,
-  SchoolGrade,
-  SchoolSemester,
-} from "@/types/exam";
+import type { ExamData, LevelId } from "@/types/exam";
 import type {
   ExamResultRow,
   TeacherProfile,
@@ -109,9 +103,6 @@ export interface ExamFileSummary {
   level: LevelId;
   id: string;
   title: string;
-  category?: ExamCategory;
-  grade?: SchoolGrade;
-  semester?: SchoolSemester;
   durationMin?: number;
   questionCount?: number;
   hasAudio?: boolean;

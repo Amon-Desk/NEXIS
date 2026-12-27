@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import SlideButton from "@/components/ui/SlideButton";
-import SlidingTabs from "@/components/ui/SlidingTabs";
 import {
   swissCardClass,
   swissFocusRing,
@@ -19,16 +18,7 @@ import {
 } from "@/components/ui/swissStyles";
 import {
   CERTIFICATE_LEVELS,
-  EXAM_CATEGORIES,
-  formatGradeLabel,
-  formatSchoolScope,
-  formatSemesterLabel,
   isCertificateLevelId,
-  isSchoolGrade,
-  isSchoolSemester,
-  resolveExamCategory,
-  SCHOOL_GRADES,
-  SCHOOL_SEMESTERS,
 } from "@/lib/category";
 import { pad2 } from "@/lib/hubFormat";
 import {
@@ -39,34 +29,17 @@ import {
 } from "@/lib/studioClient";
 import type {
   CertificateLevelId,
-  ExamCategory,
   ExamData,
   LevelId,
   Question,
-  SchoolGrade,
-  SchoolSemester,
 } from "@/types/exam";
-
-type CategoryFilter = "all" | ExamCategory;
-
-const FILTER_OPTIONS: readonly { id: CategoryFilter; label: string }[] = [
-  { id: "all", label: "Tất cả" },
-  { id: "certificate", label: "Chứng chỉ" },
-  { id: "school", label: "Ôn thi ở trường" },
-];
 
 interface StudioExamsPanelProps {
   exams: ExamFileSummary[];
   loading: boolean;
   error: string;
-  /** Active workspace category from the global mode switch. */
-  activeCategory: ExamCategory;
   /** Active certificate level from shared navigation. */
   activeCertificateLevel: CertificateLevelId;
-  /** Active school grade from shared navigation. */
-  activeGrade: SchoolGrade;
-  /** Active school semester from shared navigation. */
-  activeSemester: SchoolSemester;
   onRefresh: () => void;
 }
 
@@ -147,82 +120,34 @@ function draftToQuestion(draft: TextQuestionDraft, index: number): Question {
   };
 }
 
-function suggestExamId(
-  category: ExamCategory,
-  certLevel: CertificateLevelId,
-  grade: SchoolGrade,
-  semester: SchoolSemester,
-): string {
+function suggestExamId(certLevel: CertificateLevelId): string {
   const suffix = String(Date.now()).slice(-4);
-  if (category === "school") {
-    return `g${grade}-hk${semester}-${suffix}`;
-  }
   return `${certLevel}-${suffix}`;
 }
 
 /**
  * Exam Management panel inside Teacher Studio:
- * - Category filtering (All / Certificate / School + Grade & Semester) synced with Global Mode Switch
- * - Create new Certificate or School exam (text-only supported; media optional)
- * - Edit existing exam metadata (category, level or grade/semester, title, duration, status)
+ * - Scoped to the active certificate level (with option to view all certificates)
+ * - Create new Certificate exam (text-only supported; media optional)
+ * - Edit existing exam metadata (level, title, duration, status)
  */
 export default function StudioExamsPanel({
   exams,
   loading,
   error,
-  activeCategory,
   activeCertificateLevel,
-  activeGrade,
-  activeSemester,
   onRefresh,
 }: StudioExamsPanelProps) {
   const router = useRouter();
 
-  // Local filter overrides tied to the active workspace scope so switching
-  // the global mode or grade/semester automatically resets to match it.
-  const scopeKey = `${activeCategory}:${activeCertificateLevel}:${activeGrade}:${activeSemester}`;
-  const [filterOverride, setFilterOverride] = useState<{
-    scopeKey: string;
-    category?: CategoryFilter;
-    grade?: SchoolGrade | "all";
-    semester?: SchoolSemester | "all";
-  } | null>(null);
+  const [showAllLevels, setShowAllLevels] = useState(false);
   const [search, setSearch] = useState("");
-
-  const activeOverride =
-    filterOverride?.scopeKey === scopeKey ? filterOverride : null;
-  const categoryFilter: CategoryFilter =
-    activeOverride?.category ?? activeCategory;
-  const filterGrade: SchoolGrade | "all" =
-    activeOverride?.grade ?? activeGrade;
-  const filterSemester: SchoolSemester | "all" =
-    activeOverride?.semester ?? activeSemester;
-
-  const setCategoryFilter = (next: CategoryFilter) =>
-    setFilterOverride((prev) => ({
-      ...(prev?.scopeKey === scopeKey ? prev : { scopeKey }),
-      category: next,
-    }));
-  const setFilterGrade = (next: SchoolGrade | "all") =>
-    setFilterOverride((prev) => ({
-      ...(prev?.scopeKey === scopeKey ? prev : { scopeKey }),
-      grade: next,
-    }));
-  const setFilterSemester = (next: SchoolSemester | "all") =>
-    setFilterOverride((prev) => ({
-      ...(prev?.scopeKey === scopeKey ? prev : { scopeKey }),
-      semester: next,
-    }));
 
   // Create form state
   const [creating, setCreating] = useState(false);
-  const [newCategory, setNewCategory] = useState<ExamCategory>(activeCategory);
   const [newCertLevel, setNewCertLevel] = useState<CertificateLevelId>(
     activeCertificateLevel,
   );
-  const [newGrade, setNewGrade] = useState<SchoolGrade>(activeGrade);
-  const [newSemester, setNewSemester] =
-    useState<SchoolSemester>(activeSemester);
   const [newId, setNewId] = useState("");
   const [newTitle, setNewTitle] = useState("");
   const [newDuration, setNewDuration] = useState(45);
@@ -235,11 +160,8 @@ export default function StudioExamsPanel({
   // Edit existing exam metadata state
   const [editingExam, setEditingExam] = useState<ExamData | null>(null);
   const [editLoading, setEditLoading] = useState(false);
-  const [editCategory, setEditCategory] = useState<ExamCategory>("certificate");
   const [editCertLevel, setEditCertLevel] =
     useState<CertificateLevelId>("movers");
-  const [editGrade, setEditGrade] = useState<SchoolGrade>(1);
-  const [editSemester, setEditSemester] = useState<SchoolSemester>(1);
   const [editTitle, setEditTitle] = useState("");
   const [editDuration, setEditDuration] = useState(45);
   const [editAudioPath, setEditAudioPath] = useState("");
@@ -254,16 +176,8 @@ export default function StudioExamsPanel({
   const filteredExams = useMemo(() => {
     const q = search.trim().toLowerCase();
     return exams.filter((item) => {
-      const cat = resolveExamCategory(item);
-      if (categoryFilter === "certificate") {
-        if (cat !== "certificate") return false;
-        if (item.level !== activeCertificateLevel) return false;
-      } else if (categoryFilter === "school") {
-        if (cat !== "school") return false;
-        if (filterGrade !== "all" && item.grade !== filterGrade) return false;
-        if (filterSemester !== "all" && item.semester !== filterSemester) {
-          return false;
-        }
+      if (!showAllLevels && item.level !== activeCertificateLevel) {
+        return false;
       }
 
       if (!q) return true;
@@ -272,31 +186,14 @@ export default function StudioExamsPanel({
         item.id.toLowerCase().includes(q)
       );
     });
-  }, [
-    exams,
-    categoryFilter,
-    activeCertificateLevel,
-    filterGrade,
-    filterSemester,
-    search,
-  ]);
+  }, [exams, showAllLevels, activeCertificateLevel, search]);
 
   function openCreateForm() {
     setEditingExam(null);
     setActionError("");
     setFeedback("");
-    setNewCategory(activeCategory);
     setNewCertLevel(activeCertificateLevel);
-    setNewGrade(activeGrade);
-    setNewSemester(activeSemester);
-    setNewId(
-      suggestExamId(
-        activeCategory,
-        activeCertificateLevel,
-        activeGrade,
-        activeSemester,
-      ),
-    );
+    setNewId(suggestExamId(activeCertificateLevel));
     setNewTitle("");
     setNewDuration(45);
     setNewAudioPath("");
@@ -323,17 +220,11 @@ export default function StudioExamsPanel({
     }
 
     const loaded = outcome.exam;
-    const cat = resolveExamCategory(loaded);
     setEditingExam(loaded);
-    setEditCategory(cat);
     setEditCertLevel(
       isCertificateLevelId(loaded.level)
         ? loaded.level
         : activeCertificateLevel,
-    );
-    setEditGrade(isSchoolGrade(loaded.grade) ? loaded.grade : activeGrade);
-    setEditSemester(
-      isSchoolSemester(loaded.semester) ? loaded.semester : activeSemester,
     );
     setEditTitle(loaded.title);
     setEditDuration(loaded.durationMin);
@@ -362,16 +253,9 @@ export default function StudioExamsPanel({
       return;
     }
 
-    const level: LevelId =
-      newCategory === "school" ? "school" : newCertLevel;
-
     const payload: ExamData = {
       id: trimmedId,
-      level,
-      category: newCategory,
-      ...(newCategory === "school"
-        ? { grade: newGrade, semester: newSemester }
-        : {}),
+      level: newCertLevel,
       title: trimmedTitle,
       durationMin: Math.max(1, Number(newDuration) || 45),
       ...(newAudioPath.trim() ? { audioPath: newAudioPath.trim() } : {}),
@@ -411,12 +295,10 @@ export default function StudioExamsPanel({
     setActionError("");
     setFeedback("");
 
-    const targetLevel: LevelId =
-      editCategory === "school" ? "school" : editCertLevel;
+    const targetLevel: LevelId = editCertLevel;
 
     const updated: ExamData = {
       ...editingExam,
-      category: editCategory,
       level: targetLevel,
       title: editTitle.trim() || editingExam.title,
       durationMin: Math.max(1, Number(editDuration) || editingExam.durationMin),
@@ -429,16 +311,7 @@ export default function StudioExamsPanel({
       delete updated.audioPath;
     }
 
-    if (editCategory === "school") {
-      updated.grade = editGrade;
-      updated.semester = editSemester;
-    } else {
-      delete updated.grade;
-      delete updated.semester;
-    }
-
     setSubmitting(true);
-    // If level did not change, update in place; if category/level changed, create under new level.
     const outcome =
       targetLevel === editingExam.level
         ? await saveExamFile(editingExam.level, editingExam.id, updated)
@@ -491,67 +364,17 @@ export default function StudioExamsPanel({
         </SlideButton>
       </div>
 
-      {/* Category & School filters */}
+      {/* Scope & search filters */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-y border-hub-border py-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <SlidingTabs
-            items={FILTER_OPTIONS}
-            value={categoryFilter}
-            onChange={setCategoryFilter}
-            ariaLabel="Lọc danh mục đề thi"
-            role="toggle"
-            size="sm"
-            bleed={false}
+        <label className="flex items-center gap-2 font-mono text-xs text-hub-muted">
+          <input
+            type="checkbox"
+            checked={showAllLevels}
+            onChange={(e) => setShowAllLevels(e.target.checked)}
+            className="accent-hub-accent"
           />
-
-          {categoryFilter === "school" && (
-            <div className="flex flex-wrap items-center gap-2">
-              <label className="flex items-center gap-1.5">
-                <span className={swissLabelClass}>Khối</span>
-                <select
-                  aria-label="Lọc theo khối lớp"
-                  value={filterGrade === "all" ? "all" : String(filterGrade)}
-                  onChange={(e) => {
-                    const v = e.target.value;
-                    setFilterGrade(v === "all" ? "all" : (Number(v) as SchoolGrade));
-                  }}
-                  className={`${swissSelectClass} min-h-[32px] w-auto py-1 text-xs`}
-                >
-                  <option value="all">Tất cả lớp</option>
-                  {SCHOOL_GRADES.map((g) => (
-                    <option key={g} value={g}>
-                      {formatGradeLabel(g)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="flex items-center gap-1.5">
-                <span className={swissLabelClass}>Học kỳ</span>
-                <select
-                  aria-label="Lọc theo học kỳ"
-                  value={
-                    filterSemester === "all" ? "all" : String(filterSemester)
-                  }
-                  onChange={(e) => {
-                    const v = e.target.value;
-                    setFilterSemester(
-                      v === "all" ? "all" : (Number(v) as SchoolSemester),
-                    );
-                  }}
-                  className={`${swissSelectClass} min-h-[32px] w-auto py-1 text-xs`}
-                >
-                  <option value="all">Cả hai HK</option>
-                  {SCHOOL_SEMESTERS.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          )}
-        </div>
+          Hiển thị tất cả cấp độ chứng chỉ
+        </label>
 
         <input
           type="search"
@@ -593,79 +416,25 @@ export default function StudioExamsPanel({
             </button>
           </div>
 
-          <div className="space-y-2">
-            <span className={swissLabelClass}>Danh mục đề thi</span>
-            <SlidingTabs
-              items={EXAM_CATEGORIES}
-              value={newCategory}
-              onChange={(cat) => {
-                setNewCategory(cat);
-                setNewId(
-                  suggestExamId(cat, newCertLevel, newGrade, newSemester),
-                );
-              }}
-              ariaLabel="Chọn danh mục khi tạo đề"
-              role="toggle"
-              size="sm"
-              bleed={false}
-            />
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {newCategory === "certificate" ? (
-              <label className="space-y-1.5">
-                <span className={swissLabelClass}>Cấp độ chứng chỉ</span>
-                <select
-                  value={newCertLevel}
-                  onChange={(e) =>
-                    setNewCertLevel(e.target.value as CertificateLevelId)
-                  }
-                  className={swissSelectClass}
-                >
-                  {CERTIFICATE_LEVELS.map((lvl) => (
-                    <option key={lvl.id} value={lvl.id}>
-                      {lvl.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : (
-              <>
-                <label className="space-y-1.5">
-                  <span className={swissLabelClass}>Khối lớp (1–12)</span>
-                  <select
-                    value={newGrade}
-                    onChange={(e) =>
-                      setNewGrade(Number(e.target.value) as SchoolGrade)
-                    }
-                    className={swissSelectClass}
-                  >
-                    {SCHOOL_GRADES.map((g) => (
-                      <option key={g} value={g}>
-                        {formatGradeLabel(g)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="space-y-1.5">
-                  <span className={swissLabelClass}>Học kỳ</span>
-                  <select
-                    value={newSemester}
-                    onChange={(e) =>
-                      setNewSemester(Number(e.target.value) as SchoolSemester)
-                    }
-                    className={swissSelectClass}
-                  >
-                    {SCHOOL_SEMESTERS.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </>
-            )}
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <label className="space-y-1.5">
+              <span className={swissLabelClass}>Cấp độ chứng chỉ</span>
+              <select
+                value={newCertLevel}
+                onChange={(e) => {
+                  const next = e.target.value as CertificateLevelId;
+                  setNewCertLevel(next);
+                  setNewId(suggestExamId(next));
+                }}
+                className={swissSelectClass}
+              >
+                {CERTIFICATE_LEVELS.map((lvl) => (
+                  <option key={lvl.id} value={lvl.id}>
+                    {lvl.label}
+                  </option>
+                ))}
+              </select>
+            </label>
 
             <label className="space-y-1.5">
               <span className={swissLabelClass}>Mã đề (ID)</span>
@@ -674,7 +443,7 @@ export default function StudioExamsPanel({
                 required
                 value={newId}
                 onChange={(e) => setNewId(e.target.value)}
-                placeholder="g9-hk1-01"
+                placeholder="mv1-04"
                 className={`${swissInputClass} font-mono text-xs`}
               />
             </label>
@@ -701,11 +470,7 @@ export default function StudioExamsPanel({
                 required
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
-                placeholder={
-                  newCategory === "school"
-                    ? `Đề ôn tập ${formatGradeLabel(newGrade)} ${formatSemesterLabel(newSemester)} - Đề 1`
-                    : "Cambridge Movers - Practice Test"
-                }
+                placeholder="Cambridge Movers - Practice Test"
                 className={swissInputClass}
               />
             </label>
@@ -923,74 +688,23 @@ export default function StudioExamsPanel({
             </button>
           </div>
 
-          <div className="space-y-2">
-            <span className={swissLabelClass}>Danh mục đề thi</span>
-            <SlidingTabs
-              items={EXAM_CATEGORIES}
-              value={editCategory}
-              onChange={setEditCategory}
-              ariaLabel="Chọn danh mục khi chỉnh sửa đề"
-              role="toggle"
-              size="sm"
-              bleed={false}
-            />
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {editCategory === "certificate" ? (
-              <label className="space-y-1.5">
-                <span className={swissLabelClass}>Cấp độ chứng chỉ</span>
-                <select
-                  value={editCertLevel}
-                  onChange={(e) =>
-                    setEditCertLevel(e.target.value as CertificateLevelId)
-                  }
-                  className={swissSelectClass}
-                >
-                  {CERTIFICATE_LEVELS.map((lvl) => (
-                    <option key={lvl.id} value={lvl.id}>
-                      {lvl.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : (
-              <>
-                <label className="space-y-1.5">
-                  <span className={swissLabelClass}>Khối lớp (1–12)</span>
-                  <select
-                    value={editGrade}
-                    onChange={(e) =>
-                      setEditGrade(Number(e.target.value) as SchoolGrade)
-                    }
-                    className={swissSelectClass}
-                  >
-                    {SCHOOL_GRADES.map((g) => (
-                      <option key={g} value={g}>
-                        {formatGradeLabel(g)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="space-y-1.5">
-                  <span className={swissLabelClass}>Học kỳ</span>
-                  <select
-                    value={editSemester}
-                    onChange={(e) =>
-                      setEditSemester(Number(e.target.value) as SchoolSemester)
-                    }
-                    className={swissSelectClass}
-                  >
-                    {SCHOOL_SEMESTERS.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </>
-            )}
+          <div className="grid gap-3 sm:grid-cols-3">
+            <label className="space-y-1.5">
+              <span className={swissLabelClass}>Cấp độ chứng chỉ</span>
+              <select
+                value={editCertLevel}
+                onChange={(e) =>
+                  setEditCertLevel(e.target.value as CertificateLevelId)
+                }
+                className={swissSelectClass}
+              >
+                {CERTIFICATE_LEVELS.map((lvl) => (
+                  <option key={lvl.id} value={lvl.id}>
+                    {lvl.label}
+                  </option>
+                ))}
+              </select>
+            </label>
 
             <label className="space-y-1.5">
               <span className={swissLabelClass}>Thời lượng (phút)</span>
@@ -1083,13 +797,7 @@ export default function StudioExamsPanel({
       ) : (
         <ul className="divide-y divide-hub-border border border-hub-border bg-hub-bg">
           {filteredExams.map((item) => {
-            const cat = resolveExamCategory(item);
-            const scopeTag =
-              cat === "school" &&
-              isSchoolGrade(item.grade) &&
-              isSchoolSemester(item.semester)
-                ? formatSchoolScope(item.grade, item.semester)
-                : item.level.toUpperCase();
+            const scopeTag = item.level.toUpperCase();
 
             return (
               <li

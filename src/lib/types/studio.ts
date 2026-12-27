@@ -3,9 +3,6 @@ import type { RankedQuestionReview } from "@/lib/review";
 import type { SkillScope } from "@/lib/modular/types";
 import type {
   CertificateLevelId,
-  ExamCategory,
-  SchoolGrade,
-  SchoolSemester,
   SubmitPayload,
 } from "@/types/exam";
 
@@ -28,10 +25,7 @@ export interface TeacherProfile {
   sheets_last_tested_at: string | null;
   sheets_last_test_status: SheetsConnectionStatus | null;
   sheets_last_test_error: string | null;
-  pref_default_category: ExamCategory;
   pref_default_cert_level: CertificateLevelId;
-  pref_default_school_grade: SchoolGrade;
-  pref_default_school_semester: SchoolSemester;
   created_at: string;
   updated_at: string;
 }

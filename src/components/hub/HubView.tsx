@@ -4,21 +4,14 @@ import { useMemo, useRef, useState } from "react";
 import { useCategoryNav } from "@/components/shared/CategoryContext";
 import CategorySwitch from "@/components/shared/CategorySwitch";
 import { useLocale } from "@/components/shared/LocaleContext";
-import SchoolNav from "@/components/shared/SchoolNav";
 import SlideButton from "@/components/ui/SlideButton";
-import SlidingTabs from "@/components/ui/SlidingTabs";
 import {
   swissActiveControlClass,
   swissFocusRing,
   swissInputClass,
   swissSegmentedTrackClass,
 } from "@/components/ui/swissStyles";
-import {
-  isSchoolGrade,
-  isSchoolSemester,
-  schoolBucketKey,
-  type CertificateLevelOption,
-} from "@/lib/category";
+import type { CertificateLevelOption } from "@/lib/category";
 import { CATALOG_PAGE_SIZE, paginateCatalog } from "@/lib/catalogPagination";
 import { localBestKey } from "@/lib/hubLocal";
 import type { SkillScope } from "@/lib/modular/types";
@@ -31,56 +24,43 @@ import LevelTabs from "./LevelTabs";
 import RankedTestPanel from "./RankedTestPanel";
 import { hubMonoClass, hubPanelClass } from "./hubStyles";
 import HubVocabularyView from "./vocab/HubVocabularyView";
-import {
-  useHubNavigationState,
-  type HubFeatureTab,
-} from "./useHubNavigationState";
+import { useHubNavigationState } from "./useHubNavigationState";
 import type { LeaderboardTarget } from "./useLeaderboard";
 import { useLocalBest } from "./useLocalBest";
 
 interface HubViewProps {
   levels: readonly CertificateLevelOption[];
   catalogs: Record<CertificateLevelId, CatalogItem[]>;
-  schoolCatalog: CatalogItem[];
   defaultLevel?: CertificateLevelId;
 }
 
 /**
  * NEXIS HUB landing view:
- * - English-first bilingual interface (`EN | VI`)
- * - Shared academic context selected once above `CATALOG | VOCABULARY`
- * - 6-exam paginated Catalog with preserved page/filter state
- * - Dedicated right-side SIMULACRUM & Leaderboard panels
+ * - Two complementary modes within the certificate ecosystem:
+ *   `exam` (Thi thử — Jade) and `vocabulary` (Học từ vựng — Copper Orange).
+ * - Certificate selector remains visible, consistent, and persistent across modes.
+ * - Exam mode: 6-exam paginated Catalog + SIMULACRUM & Leaderboard panels.
+ * - Vocabulary mode: Certificate-filtered vocabulary lesson catalog without exam controls.
  */
 export default function HubView({
   levels,
   catalogs,
-  schoolCatalog,
   defaultLevel = "movers",
 }: HubViewProps) {
   const { locale, t } = useLocale();
   const {
-    category,
+    mode,
     certificateLevel: storedCertLevel,
-    grade,
-    semester,
     persisted,
-    setCategory,
+    setMode,
     setCertificateLevel,
-    setGrade,
-    setSemester,
   } = useCategoryNav();
 
   const certificateLevel = persisted ? storedCertLevel : defaultLevel;
-  const scopeKey =
-    category === "school"
-      ? `school:${grade}:${semester}`
-      : `cert:${certificateLevel}`;
+  const scopeKey = `cert:${certificateLevel}`;
 
   const {
-    activeFeature,
     scopeState,
-    setActiveFeature,
     setPage,
     setSearchQuery,
     setStatusFilter,
@@ -101,36 +81,17 @@ export default function HubView({
     return result;
   }, [catalogs, levels]);
 
-  const schoolBucketCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const item of schoolCatalog) {
-      if (isSchoolGrade(item.grade) && isSchoolSemester(item.semester)) {
-        const key = schoolBucketKey(item.grade, item.semester);
-        counts[key] = (counts[key] ?? 0) + 1;
-      }
-    }
-    return counts;
-  }, [schoolCatalog]);
-
   const activeCertOption = levels.find((level) => level.id === certificateLevel);
   const activeCertLabel = activeCertOption?.label ?? certificateLevel;
-  const activeSchoolLabel = t.academic.schoolScope(grade, semester);
 
-  const exams = useMemo(() => {
-    if (category === "school") {
-      return schoolCatalog.filter(
-        (item) => item.grade === grade && item.semester === semester,
-      );
-    }
-    return catalogs[certificateLevel] ?? [];
-  }, [category, catalogs, certificateLevel, schoolCatalog, grade, semester]);
+  const exams = useMemo(
+    () => catalogs[certificateLevel] ?? [],
+    [catalogs, certificateLevel],
+  );
 
   const jumpTarget = levels.find(
     (level) => level.id !== certificateLevel && (certCounts[level.id] ?? 0) > 0,
   );
-
-  const scopeLabel =
-    category === "school" ? activeSchoolLabel : activeCertLabel;
 
   const availableTags = useMemo(() => {
     const tagSet = new Set<string>();
@@ -196,17 +157,11 @@ export default function HubView({
     activeTag !== "";
 
   const leaderboardTarget: LeaderboardTarget = useMemo(
-    () =>
-      category === "school"
-        ? { category: "school", grade, semester }
-        : { category: "certificate", level: certificateLevel },
-    [category, grade, semester, certificateLevel],
+    () => ({ level: certificateLevel }),
+    [certificateLevel],
   );
 
-  const simulacrumTargetKey =
-    leaderboardTarget.category === "school"
-      ? `school:${leaderboardTarget.grade}:${leaderboardTarget.semester}`
-      : `certificate:${leaderboardTarget.level}`;
+  const simulacrumTargetKey = `certificate:${certificateLevel}`;
 
   const [skillChoice, setSkillChoice] = useState<{
     targetKey: string;
@@ -214,22 +169,18 @@ export default function HubView({
   }>({ targetKey: simulacrumTargetKey, scope: "full" });
 
   const selectedSkillScope: SkillScope =
-    leaderboardTarget.category === "certificate" &&
-    skillChoice.targetKey === simulacrumTargetKey
-      ? skillChoice.scope
-      : "full";
+    skillChoice.targetKey === simulacrumTargetKey ? skillChoice.scope : "full";
 
   function handleSkillScopeChange(nextScope: SkillScope) {
     setSkillChoice({ targetKey: simulacrumTargetKey, scope: nextScope });
   }
 
-  const featureItems: readonly { id: HubFeatureTab; label: string }[] = [
-    { id: "catalog", label: t.features.catalog },
-    { id: "vocabulary", label: t.features.vocabulary },
-  ];
+  const isFocusedStudy = mode === "vocabulary" && vocabStudyFocused;
 
-  const isFocusedStudy =
-    activeFeature === "vocabulary" && vocabStudyFocused;
+  function handleModeChange(nextMode: "exam" | "vocabulary") {
+    setVocabStudyFocused(false);
+    setMode(nextMode);
+  }
 
   function handlePageChange(nextPage: number) {
     setPage(nextPage);
@@ -242,7 +193,7 @@ export default function HubView({
   }
 
   return (
-    <div className="hub-shell flex flex-1 flex-col" data-category={category}>
+    <div className="hub-shell flex flex-1 flex-col" data-mode={mode}>
       <HubTopBar />
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-7 sm:gap-8 sm:px-6 sm:py-10">
@@ -258,64 +209,25 @@ export default function HubView({
             </div>
 
             <CategorySwitch
-              value={category}
-              onChange={setCategory}
+              value={mode}
+              onChange={handleModeChange}
               locale={locale}
             />
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
-          <div
-            className={`flex min-w-0 flex-col gap-5 ${
-              isFocusedStudy ? "lg:col-span-12" : "lg:col-span-8"
-            }`}
-          >
-            {!isFocusedStudy && (
-              <>
-                {category === "school" ? (
-                  <SchoolNav
-                    grade={grade}
-                    semester={semester}
-                    onSelectGrade={setGrade}
-                    onSelectSemester={setSemester}
-                    bucketCounts={schoolBucketCounts}
-                    locale={locale}
-                  />
-                ) : (
-                  <LevelTabs
-                    levels={levels}
-                    counts={certCounts}
-                    activeLevel={certificateLevel}
-                    onSelect={setCertificateLevel}
-                    locale={locale}
-                  />
-                )}
+        {mode === "exam" ? (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+            <div className="flex min-w-0 flex-col gap-5 lg:col-span-8">
+              <LevelTabs
+                levels={levels}
+                counts={certCounts}
+                activeLevel={certificateLevel}
+                onSelect={setCertificateLevel}
+                locale={locale}
+              />
 
-                <div className="border-b border-hub-border pb-3">
-                  <SlidingTabs
-                    items={featureItems}
-                    value={activeFeature}
-                    onChange={(tab) => {
-                      setVocabStudyFocused(false);
-                      setActiveFeature(tab);
-                    }}
-                    ariaLabel={t.features.ariaLabel}
-                    role="tabs"
-                    size="sm"
-                    idBase="hub-feature"
-                    panelId={(id) => `hub-panel-${id}`}
-                    bleed={false}
-                  />
-                </div>
-              </>
-            )}
-
-            {activeFeature === "catalog" ? (
               <section
-                id="hub-panel-catalog"
-                role="tabpanel"
-                aria-labelledby="hub-feature-catalog"
                 aria-label={t.catalog.sectionAria}
                 className="flex min-w-0 flex-col gap-4"
               >
@@ -327,7 +239,7 @@ export default function HubView({
                   <h2
                     className={`${hubMonoClass} text-[11px] tracking-[0.16em] text-hub-muted`}
                   >
-                    {t.catalog.headingPrefix} · {scopeLabel}
+                    {t.catalog.headingPrefix} · {activeCertLabel}
                   </h2>
                   <p
                     className={`${hubMonoClass} text-[11px] tracking-[0.12em] text-hub-muted`}
@@ -345,7 +257,7 @@ export default function HubView({
                     aria-valuenow={completedCount}
                     aria-valuemin={0}
                     aria-valuemax={filteredExams.length}
-                    aria-label={t.catalog.progressAria(scopeLabel)}
+                    aria-label={t.catalog.progressAria(activeCertLabel)}
                     className="h-1 w-full bg-hub-border"
                   >
                     <div
@@ -503,14 +415,6 @@ export default function HubView({
                       {t.catalog.clearFilters}
                     </button>
                   </div>
-                ) : category === "school" ? (
-                  <div
-                    className={`${hubPanelClass} flex items-center justify-center border-dashed px-5 py-10`}
-                  >
-                    <p className="text-sm text-hub-muted">
-                      {t.catalog.emptySchool}
-                    </p>
-                  </div>
                 ) : (
                   <div
                     className={`${hubPanelClass} flex flex-col items-start gap-3 border-dashed px-5 py-8`}
@@ -540,35 +444,41 @@ export default function HubView({
                   </div>
                 )}
               </section>
-            ) : (
-              <HubVocabularyView
-                category={category}
-                certificateLevel={certificateLevel}
-                grade={grade}
-                semester={semester}
-                scopeLabel={scopeLabel}
-                onFocusedActivityChange={setVocabStudyFocused}
-              />
-            )}
-          </div>
+            </div>
 
-          {!isFocusedStudy && (
             <div className="flex min-w-0 flex-col gap-6 lg:col-span-4">
               <RankedTestPanel
                 target={leaderboardTarget}
-                scopeLabel={scopeLabel}
+                scopeLabel={activeCertLabel}
                 skillScope={selectedSkillScope}
                 onSkillScopeChange={handleSkillScopeChange}
               />
               <LeaderboardPanel
                 target={leaderboardTarget}
-                scopeLabel={scopeLabel}
+                scopeLabel={activeCertLabel}
                 skillScope={selectedSkillScope}
                 onSkillScopeChange={handleSkillScopeChange}
               />
             </div>
-          )}
-        </div>
+          </div>
+        ) : (
+          <div className="flex min-w-0 flex-col gap-5">
+            {!isFocusedStudy && (
+              <LevelTabs
+                levels={levels}
+                activeLevel={certificateLevel}
+                onSelect={setCertificateLevel}
+                locale={locale}
+              />
+            )}
+
+            <HubVocabularyView
+              certificateLevel={certificateLevel}
+              scopeLabel={activeCertLabel}
+              onFocusedActivityChange={setVocabStudyFocused}
+            />
+          </div>
+        )}
       </main>
     </div>
   );

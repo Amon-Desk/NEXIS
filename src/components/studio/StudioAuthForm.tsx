@@ -78,7 +78,7 @@ function getServerDeletedFlag(): boolean {
 /** Login / register card for Teacher Studio: sharp card, 4-box PIN entry. */
 export default function StudioAuthForm() {
   const router = useRouter();
-  const { category } = useCategoryNav();
+  const { mode: workspaceMode } = useCategoryNav();
   const accountDeletedNotice = useSyncExternalStore(
     subscribeQuery,
     readDeletedQueryFlag,
@@ -228,7 +228,7 @@ export default function StudioAuthForm() {
   }
 
   return (
-    <div className="relative" data-category={category}>
+    <div className="relative" data-mode={workspaceMode}>
       <CornerMarks />
 
       <section className={`${swissPanelClass} p-5 sm:p-6`}>

@@ -28,8 +28,8 @@ test("validateBlueprintConfiguration catches malformed rules and unknown taxonom
     version: 0,
     title: "Broken",
     description: "",
-    category: "school",
-    level: "school",
+    category: "certificate",
+    level: "movers",
     durationMin: 0,
     enabledForGeneration: true,
     parts: [
@@ -61,7 +61,10 @@ test("validateBlueprintConfiguration catches malformed rules and unknown taxonom
 });
 
 test("resolveBlueprintReadinessState enforces 4-state precedence: DISABLED > INVALID_CONFIGURATION > INSUFFICIENT_CONTENT > READY", () => {
-  const validBp = findBuiltinBlueprint("school-g7-hk1-standard")!;
+  const validBp = {
+    ...findBuiltinBlueprint("movers-full-modular")!,
+    enabledForGeneration: true,
+  };
 
   // 1. DISABLED wins even when configuration is invalid
   const disabledInvalid: ExamBlueprint = {
@@ -137,7 +140,6 @@ test("PET and IELTS canonical mappings classify parts cleanly without needs_revi
   const syntheticPet: ExamData = {
     id: "pet-sample-01",
     level: "pet",
-    category: "certificate",
     title: "PET Sample",
     durationMin: 90,
     parts: [

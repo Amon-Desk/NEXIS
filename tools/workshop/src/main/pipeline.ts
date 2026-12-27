@@ -513,32 +513,17 @@ export class PipelineRunner {
           "./tests/register-paths.mjs",
           "scripts/import-vocab.ts",
           absSource,
-          `--category=${project.category}`,
+          `--level=${project.level}`,
           `--set-title=${defaultTitle}`,
           `--report-out=${absReport}`,
           isConfirm ? "--confirm" : "--dry-run",
         ];
 
-        if (project.category === "certificate" && project.level !== "school") {
-          cliArgs.push(`--level=${project.level}`);
-          if (project.vocabMeta?.topic?.trim()) {
-            cliArgs.push(`--topic=${project.vocabMeta.topic.trim()}`);
-          }
-          if (project.vocabMeta?.subtopic?.trim()) {
-            cliArgs.push(`--subtopic=${project.vocabMeta.subtopic.trim()}`);
-          }
-        } else {
-          if (project.grade !== undefined) cliArgs.push(`--grade=${project.grade}`);
-          if (project.semester !== undefined) cliArgs.push(`--semester=${project.semester}`);
-          const curriculum =
-            project.vocabMeta?.curriculum?.trim() || project.qualification?.trim();
-          if (curriculum) cliArgs.push(`--curriculum=${curriculum}`);
-          if (project.vocabMeta?.unit?.trim()) {
-            cliArgs.push(`--unit=${project.vocabMeta.unit.trim()}`);
-          }
-          if (project.vocabMeta?.topic?.trim()) {
-            cliArgs.push(`--topic=${project.vocabMeta.topic.trim()}`);
-          }
+        if (project.vocabMeta?.topic?.trim()) {
+          cliArgs.push(`--topic=${project.vocabMeta.topic.trim()}`);
+        }
+        if (project.vocabMeta?.subtopic?.trim()) {
+          cliArgs.push(`--subtopic=${project.vocabMeta.subtopic.trim()}`);
         }
         if (project.vocabMeta?.description?.trim()) {
           cliArgs.push(`--description=${project.vocabMeta.description.trim()}`);

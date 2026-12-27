@@ -19,10 +19,7 @@ export const PROFILE_COLUMNS = [
   "sheets_last_tested_at",
   "sheets_last_test_status",
   "sheets_last_test_error",
-  "pref_default_category",
   "pref_default_cert_level",
-  "pref_default_school_grade",
-  "pref_default_school_semester",
   "created_at",
   "updated_at",
 ].join(",");
@@ -71,10 +68,7 @@ export function toTeacherProfile(
     sheets_last_tested_at: row.sheets_last_tested_at ?? null,
     sheets_last_test_status: row.sheets_last_test_status ?? null,
     sheets_last_test_error: row.sheets_last_test_error ?? null,
-    pref_default_category: row.pref_default_category ?? "certificate",
     pref_default_cert_level: row.pref_default_cert_level ?? "movers",
-    pref_default_school_grade: row.pref_default_school_grade ?? 1,
-    pref_default_school_semester: row.pref_default_school_semester ?? 1,
     created_at: row.created_at,
     updated_at: row.updated_at,
   };

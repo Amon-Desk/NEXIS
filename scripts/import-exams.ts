@@ -1,12 +1,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import {
-  isLevelId,
-  isSchoolGrade,
-  isSchoolSemester,
-  resolveExamCategory,
-} from "@/lib/category";
+import { isLevelId } from "@/lib/category";
 import { validateExamQuestions } from "@/lib/examValidate";
 import { isSubjectiveQuestion } from "@/lib/grading";
 import { tagExam } from "@/lib/modular/tagger";
@@ -198,18 +193,6 @@ async function main() {
       continue;
     }
 
-    const category = resolveExamCategory(parsed);
-    if (
-      category === "school" &&
-      (!isSchoolGrade(parsed.grade) || !isSchoolSemester(parsed.semester))
-    ) {
-      console.error(
-        `[FAIL] ${rel}: school exams require valid grade (1-12) and semester (1|2).`,
-      );
-      errorCount += 1;
-      continue;
-    }
-
     // 2. Detect duplicate IDs (batch & existing catalog)
     const key = `${parsed.level}:${parsed.id}`;
     if (seenBatchKeys.has(key)) {
@@ -243,7 +226,6 @@ async function main() {
     // 4. Validate contextual & media dependencies via existing health pipeline
     const draftExam: ExamData = {
       ...parsed,
-      category,
       status: "draft",
     };
     const health = buildExamHealthReport(draftExam);

@@ -129,29 +129,16 @@ function slugSegment(input: string | null | undefined): string {
 export function buildVocabularySetSlug(
   scope: Pick<
     VocabularyBatchClassification,
-    | "category"
-    | "certificateLevel"
-    | "topic"
-    | "subtopic"
-    | "grade"
-    | "curriculum"
-    | "semester"
-    | "unit"
+    "certificateLevel" | "topic" | "subtopic"
   >,
   title: string,
 ): string {
-  const parts: string[] = [scope.category];
-  if (scope.category === "certificate") {
-    parts.push(slugSegment(scope.certificateLevel));
-    parts.push(slugSegment(scope.topic));
-    parts.push(slugSegment(scope.subtopic));
-  } else {
-    parts.push(`g${scope.grade ?? "0"}`);
-    parts.push(slugSegment(scope.curriculum));
-    parts.push(`s${scope.semester ?? "0"}`);
-    parts.push(slugSegment(scope.unit));
-    parts.push(slugSegment(scope.topic));
-  }
-  parts.push(slugSegment(title));
+  const parts: string[] = [
+    "certificate",
+    slugSegment(scope.certificateLevel),
+    slugSegment(scope.topic),
+    slugSegment(scope.subtopic),
+    slugSegment(title),
+  ];
   return parts.filter(Boolean).join("-").slice(0, 140);
 }

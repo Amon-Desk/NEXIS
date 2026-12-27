@@ -61,16 +61,9 @@ function buildRankedUrl(
   attemptId?: string | null,
 ): string {
   const params = new URLSearchParams();
-  if (scope.category === "school") {
-    params.set("category", "school");
-    params.set("grade", String(scope.grade));
-    params.set("semester", String(scope.semester));
-  } else {
-    params.set("category", "certificate");
-    params.set("level", scope.level);
-    if (skillScope !== "full") {
-      params.set("skillScope", skillScope);
-    }
+  params.set("level", scope.level);
+  if (skillScope !== "full") {
+    params.set("skillScope", skillScope);
   }
   if (attemptId) {
     params.set("attempt", attemptId);
@@ -82,12 +75,6 @@ function legacyDraftKey(
   scope: SimulacrumScope,
   skillScope: SkillScope,
 ): { level: LevelId; id: string } {
-  if (scope.category === "school") {
-    return {
-      level: "school",
-      id: `ranked-school-g${scope.grade}-s${scope.semester}`,
-    };
-  }
   return {
     level: scope.level,
     id:
@@ -104,8 +91,7 @@ export default function RankedExamShell({
   initialAttemptId = null,
 }: RankedExamShellProps) {
   const router = useRouter();
-  const effectiveSkillScope: SkillScope =
-    scope.category === "school" ? "full" : skillScope;
+  const effectiveSkillScope: SkillScope = skillScope;
   const scopeKey = buildSimulacrumScopeKey(scope, effectiveSkillScope);
 
   const shellRef = useRef<HTMLDivElement | null>(null);
@@ -730,7 +716,7 @@ export default function RankedExamShell({
       <div
         ref={shellRef}
         className="exam-shell flex min-h-screen flex-1 items-center justify-center px-4 py-10"
-        data-category={scope.category}
+        data-mode="exam"
       >
         <p className="font-mono text-xs tracking-[0.14em] text-hub-muted uppercase">
           Restoring session...
@@ -743,7 +729,7 @@ export default function RankedExamShell({
     <div
       ref={shellRef}
       className="exam-shell flex min-h-screen flex-1 flex-col"
-      data-category={scope.category}
+      data-mode="exam"
     >
       {phase === "start" || !activeExam ? (
         <RankedStartScreen

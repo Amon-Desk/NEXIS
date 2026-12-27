@@ -1,213 +1,12 @@
 import type { ExamBlueprint } from "./types";
 
 /**
- * Built-in Exam Blueprints for both School and Certificate exams.
+ * Built-in Exam Blueprints for Certificate exams.
  * Blueprints define composition rules only; actual content is resolved from
  * authoritative source ExamData JSONs by the Modular Exam Compiler.
  */
 
 export const BUILTIN_BLUEPRINTS: readonly ExamBlueprint[] = [
-  {
-    blueprintId: "school-g7-hk1-standard",
-    version: 1,
-    title: "Global Success 7 · HK1 · Modular Practice Exam",
-    description:
-      "Hybrid modular Grade 7 Semester 1 exam combining composable language sections with atomic reading passages.",
-    category: "school",
-    level: "school",
-    grade: 7,
-    semester: 1,
-    curriculum: "Global Success",
-    durationMin: 60,
-    enabledForGeneration: true,
-    parts: [
-      {
-        id: "part-1-pronunciation",
-        title: "Part 1: Pronunciation",
-        instruction:
-          "Choose the word whose bracketed part is pronounced differently from the others.",
-        compositionMode: "composable",
-        count: 2,
-        compatibilityKeys: ["school:g7:s1:pronunciation:mcq"],
-        layout: "question_list",
-      },
-      {
-        id: "part-2-word-stress",
-        title: "Part 2: Word Stress",
-        instruction:
-          "Choose the word that has a different primary stress pattern from the others.",
-        compositionMode: "composable",
-        count: 2,
-        compatibilityKeys: ["school:g7:s1:word-stress:mcq"],
-        layout: "question_list",
-      },
-      {
-        id: "part-3-vocab-grammar",
-        title: "Part 3: Vocabulary and Grammar",
-        instruction:
-          "Choose the best option (A, B, C, or D) to complete each sentence or short exchange.",
-        compositionMode: "composable",
-        count: 12,
-        compatibilityKeys: ["school:g7:s1:vocab-grammar:mcq"],
-        difficultyMix: { easy: 0.4, medium: 0.6 },
-        layout: "question_list",
-      },
-      {
-        id: "part-4-verb-forms",
-        title: "Part 4: Verb Forms",
-        instruction:
-          "Give the correct form of the verb in brackets to complete each sentence.",
-        compositionMode: "composable",
-        count: 3,
-        compatibilityKeys: ["school:g7:s1:verb-forms:fill_blank"],
-        layout: "question_list",
-      },
-      {
-        id: "part-5-word-forms",
-        title: "Part 5: Word Forms",
-        instruction:
-          "Give the correct form of the word in brackets to complete each sentence.",
-        compositionMode: "composable",
-        count: 3,
-        compatibilityKeys: ["school:g7:s1:word-forms:fill_blank"],
-        layout: "question_list",
-      },
-      {
-        id: "part-6-cloze-reading",
-        title: "Part 6: Cloze Reading",
-        compositionMode: "atomic",
-        count: 1,
-        compatibilityKeys: ["school:g7:s1:cloze-reading:atomic"],
-      },
-      {
-        id: "part-7-reading-comprehension",
-        title: "Part 7: Reading Comprehension",
-        compositionMode: "atomic",
-        count: 1,
-        compatibilityKeys: ["school:g7:s1:reading-comprehension:atomic"],
-      },
-      {
-        id: "part-8-rearrangement",
-        title: "Part 8: Sentence Rearrangement",
-        instruction:
-          "Rearrange the given words or phrases to make meaningful sentences.",
-        compositionMode: "composable",
-        count: 4,
-        compatibilityKeys: ["school:g7:s1:rearrangement:fill_blank"],
-        layout: "question_list",
-      },
-      {
-        id: "part-9-transformation",
-        title: "Part 9: Sentence Transformation",
-        instruction:
-          "Rewrite each sentence so that its meaning stays the same.",
-        compositionMode: "composable",
-        count: 4,
-        compatibilityKeys: ["school:g7:s1:transformation:fill_blank"],
-        layout: "question_list",
-      },
-    ],
-  },
-  {
-    blueprintId: "school-g7-hk2-standard",
-    version: 1,
-    title: "Global Success 7 · HK2 · Modular Practice Exam",
-    description:
-      "Hybrid modular Grade 7 Semester 2 exam combining composable language sections with atomic reading passages.",
-    category: "school",
-    level: "school",
-    grade: 7,
-    semester: 2,
-    curriculum: "Global Success",
-    durationMin: 60,
-    enabledForGeneration: true,
-    parts: [
-      {
-        id: "part-1-pronunciation",
-        title: "Part 1: Pronunciation",
-        instruction:
-          "Choose the word whose bracketed part is pronounced differently from the others.",
-        compositionMode: "composable",
-        count: 2,
-        compatibilityKeys: ["school:g7:s2:pronunciation:mcq"],
-        layout: "question_list",
-      },
-      {
-        id: "part-2-word-stress",
-        title: "Part 2: Word Stress",
-        instruction:
-          "Choose the word that has a different primary stress pattern from the others.",
-        compositionMode: "composable",
-        count: 2,
-        compatibilityKeys: ["school:g7:s2:word-stress:mcq"],
-        layout: "question_list",
-      },
-      {
-        id: "part-3-vocab-grammar",
-        title: "Part 3: Vocabulary and Grammar",
-        instruction:
-          "Choose the best option (A, B, C, or D) to complete each sentence or short exchange.",
-        compositionMode: "composable",
-        count: 12,
-        compatibilityKeys: ["school:g7:s2:vocab-grammar:mcq"],
-        layout: "question_list",
-      },
-      {
-        id: "part-4-verb-forms",
-        title: "Part 4: Verb Forms",
-        instruction:
-          "Give the correct form of the verb in brackets to complete each sentence.",
-        compositionMode: "composable",
-        count: 3,
-        compatibilityKeys: ["school:g7:s2:verb-forms:fill_blank"],
-        layout: "question_list",
-      },
-      {
-        id: "part-5-word-forms",
-        title: "Part 5: Word Forms",
-        instruction:
-          "Give the correct form of the word in brackets to complete each sentence.",
-        compositionMode: "composable",
-        count: 3,
-        compatibilityKeys: ["school:g7:s2:word-forms:fill_blank"],
-        layout: "question_list",
-      },
-      {
-        id: "part-6-cloze-reading",
-        title: "Part 6: Cloze Reading",
-        compositionMode: "atomic",
-        count: 1,
-        compatibilityKeys: ["school:g7:s2:cloze-reading:atomic"],
-      },
-      {
-        id: "part-7-reading-comprehension",
-        title: "Part 7: Reading Comprehension",
-        compositionMode: "atomic",
-        count: 1,
-        compatibilityKeys: ["school:g7:s2:reading-comprehension:atomic"],
-      },
-      {
-        id: "part-8-rearrangement",
-        title: "Part 8: Sentence Rearrangement",
-        instruction:
-          "Rearrange the given words or phrases to make meaningful sentences.",
-        compositionMode: "composable",
-        count: 4,
-        compatibilityKeys: ["school:g7:s2:rearrangement:fill_blank"],
-        layout: "question_list",
-      },
-      {
-        id: "part-9-transformation",
-        title: "Part 9: Sentence Transformation",
-        instruction:
-          "Rewrite each sentence so that its meaning stays the same.",
-        compositionMode: "composable",
-        count: 4,
-        compatibilityKeys: ["school:g7:s2:transformation:fill_blank"],
-        layout: "question_list",
-      },
-    ],
-  },
   {
     blueprintId: "movers-full-modular",
     version: 1,
@@ -381,106 +180,6 @@ export const BUILTIN_BLUEPRINTS: readonly ExamBlueprint[] = [
       { id: "w-t2", title: "Writing - Task 2", compositionMode: "atomic", dependencyScope: "part", count: 1, canonicalPartTypes: ["ielts.writing.task-2"] },
     ],
   },
-  {
-    blueprintId: "school-g8-hk1-standard",
-    version: 1,
-    title: "Global Success 8 · HK1 · Modular Practice Exam",
-    description:
-      "Hybrid modular Grade 8 Semester 1 exam combining composable language sections with atomic reading passages.",
-    category: "school",
-    level: "school",
-    grade: 8,
-    semester: 1,
-    curriculum: "Global Success",
-    durationMin: 60,
-    enabledForGeneration: true,
-    parts: [
-      {
-        id: "part-1-pronunciation",
-        title: "Part 1: Pronunciation",
-        instruction:
-          "Choose the word whose bracketed part is pronounced differently from the others.",
-        compositionMode: "composable",
-        count: 2,
-        compatibilityKeys: ["school:g8:s1:pronunciation:mcq"],
-        layout: "question_list",
-      },
-      {
-        id: "part-2-word-stress",
-        title: "Part 2: Word Stress",
-        instruction:
-          "Choose the word that has a different primary stress pattern from the others.",
-        compositionMode: "composable",
-        count: 2,
-        compatibilityKeys: ["school:g8:s1:word-stress:mcq"],
-        layout: "question_list",
-      },
-      {
-        id: "part-3-vocab-grammar",
-        title: "Part 3: Vocabulary and Grammar",
-        instruction:
-          "Choose the best option (A, B, C, or D) to complete each sentence or short exchange.",
-        compositionMode: "composable",
-        count: 12,
-        compatibilityKeys: ["school:g8:s1:vocab-grammar:mcq"],
-        layout: "question_list",
-      },
-      {
-        id: "part-4-verb-forms",
-        title: "Part 4: Verb Forms",
-        instruction:
-          "Give the correct form of the verb in brackets to complete each sentence.",
-        compositionMode: "composable",
-        count: 3,
-        compatibilityKeys: ["school:g8:s1:verb-forms:fill_blank"],
-        layout: "question_list",
-      },
-      {
-        id: "part-5-word-forms",
-        title: "Part 5: Word Forms",
-        instruction:
-          "Give the correct form of the word in brackets to complete each sentence.",
-        compositionMode: "composable",
-        count: 3,
-        compatibilityKeys: ["school:g8:s1:word-forms:fill_blank"],
-        layout: "question_list",
-      },
-      {
-        id: "part-6-cloze-reading",
-        title: "Part 6: Cloze Reading",
-        compositionMode: "atomic",
-        count: 1,
-        compatibilityKeys: ["school:g8:s1:cloze-reading:atomic"],
-      },
-      {
-        id: "part-7-reading-comprehension",
-        title: "Part 7: Reading Comprehension",
-        compositionMode: "atomic",
-        count: 1,
-        compatibilityKeys: ["school:g8:s1:reading-comprehension:atomic"],
-      },
-      {
-        id: "part-8-rearrangement",
-        title: "Part 8: Sentence Rearrangement",
-        instruction:
-          "Rearrange the given words or phrases to make meaningful sentences.",
-        compositionMode: "composable",
-        count: 4,
-        compatibilityKeys: ["school:g8:s1:rearrangement:fill_blank"],
-        layout: "question_list",
-      },
-      {
-        id: "part-9-transformation",
-        title: "Part 9: Sentence Transformation",
-        instruction:
-          "Rewrite each sentence so that its meaning stays the same.",
-        compositionMode: "composable",
-        count: 4,
-        compatibilityKeys: ["school:g8:s1:transformation:fill_blank"],
-        layout: "question_list",
-      },
-    ],
-  },
 ];
 
 export function findBuiltinBlueprint(
@@ -490,39 +189,25 @@ export function findBuiltinBlueprint(
 }
 
 /**
- * Finds the matching Blueprint for a Hub scope (regardless of whether
+ * Finds the matching Blueprint for a certificate level (regardless of whether
  * `enabledForGeneration` is true), used to display scope metadata and
- * evaluate Ranked Test availability.
+ * evaluate SIMULACRUM availability.
  */
 export function findBlueprintForScope(scope: {
-  category: "certificate" | "school";
   level: string;
-  grade?: number;
-  semester?: number;
 }): ExamBlueprint | null {
   return (
-    BUILTIN_BLUEPRINTS.find((bp) => {
-      if (bp.category !== scope.category || bp.level !== scope.level) {
-        return false;
-      }
-      if (scope.category === "school") {
-        return bp.grade === scope.grade && bp.semester === scope.semester;
-      }
-      return true;
-    }) ?? null
+    BUILTIN_BLUEPRINTS.find(
+      (bp) => bp.category === "certificate" && bp.level === scope.level,
+    ) ?? null
   );
 }
 
 /**
- * Finds an enabled compatible Blueprint for a given exam's scope.
- * Returns null when no enabled blueprint matches (e.g. Certificate exams
- * prior to format verification).
+ * Finds an enabled compatible Blueprint for a given certificate level.
  */
 export function findEnabledBlueprintForScope(scope: {
-  category: "certificate" | "school";
   level: string;
-  grade?: number;
-  semester?: number;
 }): ExamBlueprint | null {
   const bp = findBlueprintForScope(scope);
   return bp && bp.enabledForGeneration ? bp : null;
@@ -538,13 +223,13 @@ export function estimateBlueprintQuestionCount(
   modules?: readonly {
     category: string;
     level: string;
-    grade: number | null;
-    semester: number | null;
     compositionMode: string;
     questionCount: number;
-    profile:
-      | { profile: "certificate"; canonicalPartType: string; blueprintCompatibility: string[] }
-      | { profile: "school"; blueprintCompatibility: string[] };
+    profile: {
+      profile: "certificate";
+      canonicalPartType: string;
+      blueprintCompatibility: string[];
+    };
   }[],
   paperModules?: readonly {
     category: string;
@@ -566,7 +251,9 @@ export function estimateBlueprintQuestionCount(
         }
         return true;
       });
-      total += (matchingPaper?.totalPoints ?? matchingPaper?.questionCount ?? 25) * Math.max(1, rule.count);
+      total +=
+        (matchingPaper?.totalPoints ?? matchingPaper?.questionCount ?? 25) *
+        Math.max(1, rule.count);
       continue;
     }
 
@@ -580,14 +267,7 @@ export function estimateBlueprintQuestionCount(
       if (mod.category !== blueprint.category || mod.level !== blueprint.level) {
         return false;
       }
-      if (blueprint.grade !== undefined && mod.grade !== blueprint.grade) {
-        return false;
-      }
-      if (blueprint.semester !== undefined && mod.semester !== blueprint.semester) {
-        return false;
-      }
       if (rule.canonicalPartTypes && rule.canonicalPartTypes.length > 0) {
-        if (mod.profile.profile !== "certificate") return false;
         if (!rule.canonicalPartTypes.includes(mod.profile.canonicalPartType)) {
           return false;
         }

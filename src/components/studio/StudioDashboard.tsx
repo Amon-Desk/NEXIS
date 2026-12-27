@@ -5,7 +5,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import LevelTabs from "@/components/hub/LevelTabs";
 import { useCategoryNav } from "@/components/shared/CategoryContext";
 import CategorySwitch from "@/components/shared/CategorySwitch";
-import SchoolNav from "@/components/shared/SchoolNav";
 import {
   CheckIcon,
   CopyIcon,
@@ -28,16 +27,9 @@ import {
   swissMonoClass,
   swissPanelClass,
 } from "@/components/ui/swissStyles";
-import {
-  CERTIFICATE_LEVELS,
-  formatSchoolScope,
-  isSchoolGrade,
-  isSchoolSemester,
-  resolveExamCategory,
-  schoolBucketKey,
-} from "@/lib/category";
+import { CERTIFICATE_LEVELS, getCertificateLabel } from "@/lib/category";
 import { pad2 } from "@/lib/hubFormat";
-import { detectExamLevel, detectSchoolScope } from "@/lib/leaderboardLevel";
+import { detectExamLevel } from "@/lib/leaderboardLevel";
 import {
   loadExamFiles,
   loadStudioData,
@@ -51,11 +43,6 @@ import type { CertificateLevelId } from "@/types/exam";
 
 const LOGOUT_FALLBACK_ERROR = "Không đăng xuất được. Vui lòng thử lại.";
 
-/**
- * Leaves the dashboard with a full document load. Unlike `router.replace`, this
- * discards the App Router's client cache, so the signed-in payload (and the
- * stacked thumb of the sign-out control) can never be restored afterwards.
- */
 function hardNavigateToLogin(deleted = false) {
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign(deleted ? "/studio/login?deleted=1" : "/studio/login");
@@ -66,19 +53,21 @@ type LoadState =
   | { phase: "error"; message: string }
   | { phase: "ready"; teacher: TeacherProfile; resultsError: string };
 
-/** Signed-in Teacher Studio view: global mode switch, shared nav, settings, results and exam tools. */
+/**
+ * Signed-in Teacher Studio view:
+ * - Mirrors HUB's Assessment (`exam`) / Vocabulary (`vocabulary`) mode switch
+ * - Keeps the certificate selector persistent and consistent across modes
+ * - Assessment mode: Results, Exam Management, Question Bank, Coordinates, Pipeline, Account
+ * - Vocabulary mode: Vocabulary Catalog & Content Management, Account
+ */
 export default function StudioDashboard() {
   const router = useRouter();
   const {
-    category,
+    mode,
     certificateLevel,
-    grade,
-    semester,
     persisted,
-    setCategory,
+    setMode,
     setCertificateLevel,
-    setGrade,
-    setSemester,
   } = useCategoryNav();
 
   const [loadState, setLoadState] = useState<LoadState>({ phase: "loading" });
@@ -88,8 +77,6 @@ export default function StudioDashboard() {
   const [examsError, setExamsError] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
-  // Bumped after a failed sign-out to remount the slide control, which is the
-  // only way to drop its internal thumb offset without an extra effect.
   const [slideKey, setSlideKey] = useState(0);
   const [activeTab, setActiveTab] = useState<StudioTab>("results");
   const [accountFocus, setAccountFocus] = useState<AccountFocusRequest | null>(
@@ -97,6 +84,15 @@ export default function StudioDashboard() {
   );
   const [headerCopied, setHeaderCopied] = useState(false);
   const appliedPrefsRef = useRef(false);
+
+  const effectiveTab: StudioTab =
+    mode === "vocabulary"
+      ? activeTab === "account"
+        ? "account"
+        : "vocabulary"
+      : activeTab === "vocabulary"
+        ? "results"
+        : activeTab;
 
   const refreshExams = useCallback(async () => {
     setExamsLoading(true);
@@ -127,17 +123,12 @@ export default function StudioDashboard() {
         resultsError: outcome.resultsError,
       });
 
-      // Apply teacher's saved default workspace preferences on initial load
-      // when the browser hasn't explicitly overridden them yet.
       if (!appliedPrefsRef.current && !persisted) {
         appliedPrefsRef.current = true;
-        setCategory(outcome.teacher.pref_default_category);
         setCertificateLevel(outcome.teacher.pref_default_cert_level);
-        setGrade(outcome.teacher.pref_default_school_grade);
-        setSemester(outcome.teacher.pref_default_school_semester);
       }
     },
-    [persisted, router, setCategory, setCertificateLevel, setGrade, setSemester],
+    [persisted, router, setCertificateLevel],
   );
 
   useEffect(() => {
@@ -164,43 +155,17 @@ export default function StudioDashboard() {
     const counts = {} as Record<CertificateLevelId, number>;
     for (const lvl of CERTIFICATE_LEVELS) counts[lvl.id] = 0;
     for (const item of examList) {
-      if (resolveExamCategory(item) === "certificate" && item.level in counts) {
-        counts[item.level as CertificateLevelId] += 1;
+      if (item.level in counts) {
+        counts[item.level] += 1;
       }
     }
     return counts;
   }, [examList]);
 
-  const schoolBucketCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const item of examList) {
-      if (
-        resolveExamCategory(item) === "school" &&
-        isSchoolGrade(item.grade) &&
-        isSchoolSemester(item.semester)
-      ) {
-        const key = schoolBucketKey(item.grade, item.semester);
-        counts[key] = (counts[key] ?? 0) + 1;
-      }
-    }
-    return counts;
-  }, [examList]);
-
-  const scopedExams = useMemo(() => {
-    if (category === "school") {
-      return examList.filter(
-        (item) =>
-          resolveExamCategory(item) === "school" &&
-          item.grade === grade &&
-          item.semester === semester,
-      );
-    }
-    return examList.filter(
-      (item) =>
-        resolveExamCategory(item) === "certificate" &&
-        item.level === certificateLevel,
-    );
-  }, [examList, category, certificateLevel, grade, semester]);
+  const scopedExams = useMemo(
+    () => examList.filter((item) => item.level === certificateLevel),
+    [examList, certificateLevel],
+  );
 
   const examById = useMemo(
     () => new Map(examList.map((item) => [item.id.toLowerCase(), item])),
@@ -211,37 +176,15 @@ export default function StudioDashboard() {
     return results.filter((row) => {
       const known = examById.get(row.exam_id.toLowerCase());
       if (known) {
-        const cat = resolveExamCategory(known);
-        if (cat !== category) return false;
-        if (category === "school") {
-          return known.grade === grade && known.semester === semester;
-        }
         return known.level === certificateLevel;
       }
-
-      const school = detectSchoolScope(row.exam_id, row.exam_title);
-      if (category === "school") {
-        return (
-          school !== null &&
-          school.grade === grade &&
-          school.semester === semester
-        );
-      }
-      if (school) return false;
       const lvl = detectExamLevel(row.exam_id, row.exam_title);
       return lvl === certificateLevel;
     });
-  }, [results, examById, category, certificateLevel, grade, semester]);
+  }, [results, examById, certificateLevel]);
 
-  const activeScopeLabel =
-    category === "school"
-      ? formatSchoolScope(grade, semester)
-      : (CERTIFICATE_LEVELS.find((l) => l.id === certificateLevel)?.label ??
-        certificateLevel);
+  const activeScopeLabel = getCertificateLabel(certificateLevel);
 
-  // Sign-out state must never outlive the view: a bfcache restore would bring
-  // back the busy flag and the parked thumb, so clear both when the page
-  // returns (the fresh initial state already covers the first mount).
   useEffect(() => {
     function resetSignOut() {
       setLoggingOut(false);
@@ -276,7 +219,6 @@ export default function StudioDashboard() {
       if (signedOut) {
         hardNavigateToLogin();
       } else {
-        // Failed sign-out: release the control so the teacher can slide again.
         setLoggingOut(false);
         setSlideKey((key) => key + 1);
       }
@@ -293,6 +235,7 @@ export default function StudioDashboard() {
     setResults([]);
     setExamList([]);
     try {
+      window.localStorage.removeItem("nexis:workspace-nav:v2");
       window.localStorage.removeItem("nexis:category-nav:v1");
     } catch {
       // Ignore blocked storage.
@@ -331,7 +274,7 @@ export default function StudioDashboard() {
     return (
       <div
         className="studio-shell flex min-h-screen flex-1 flex-col"
-        data-category={category}
+        data-mode={mode}
       >
         <StudioTopBar />
         <main className="flex flex-1 items-center justify-center px-4 py-16">
@@ -347,7 +290,7 @@ export default function StudioDashboard() {
     return (
       <div
         className="studio-shell flex min-h-screen flex-1 flex-col"
-        data-category={category}
+        data-mode={mode}
       >
         <StudioTopBar />
         <main className="flex flex-1 items-center justify-center px-4 py-16 sm:px-6">
@@ -377,7 +320,7 @@ export default function StudioDashboard() {
   return (
     <div
       className="studio-shell flex min-h-screen flex-1 flex-col"
-      data-category={category}
+      data-mode={mode}
     >
       <StudioTopBar
         teacher={{ name: teacher.name, reportCode: teacher.report_code }}
@@ -444,43 +387,35 @@ export default function StudioDashboard() {
             </div>
           </div>
 
-          {activeTab !== "account" && (
-            <CategorySwitch value={category} onChange={setCategory} />
+          {effectiveTab !== "account" && (
+            <CategorySwitch value={mode} onChange={setMode} />
           )}
         </div>
 
-        {/* Shared mode-dependent navigation mirroring Hub (hidden on Account tab) */}
-        {activeTab !== "account" && (
+        {/* Shared certificate navigation mirroring Hub (hidden on Account tab) */}
+        {effectiveTab !== "account" && (
           <div className="space-y-3">
             <div className="flex items-end justify-between gap-3">
               <p
                 className={`${swissMonoClass} text-[11px] tracking-[0.16em] text-hub-muted`}
               >
-                Không gian làm việc · {activeScopeLabel}
+                {mode === "vocabulary" ? "Quản lý từ vựng" : "Không gian thi thử"} · {activeScopeLabel}
               </p>
-              <p
-                className={`${swissMonoClass} text-[11px] tracking-[0.12em] text-hub-muted`}
-              >
-                {pad2(scopedExams.length)} đề
-              </p>
+              {mode === "exam" && (
+                <p
+                  className={`${swissMonoClass} text-[11px] tracking-[0.12em] text-hub-muted`}
+                >
+                  {pad2(scopedExams.length)} đề
+                </p>
+              )}
             </div>
 
-            {category === "school" ? (
-              <SchoolNav
-                grade={grade}
-                semester={semester}
-                onSelectGrade={setGrade}
-                onSelectSemester={setSemester}
-                bucketCounts={schoolBucketCounts}
-              />
-            ) : (
-              <LevelTabs
-                levels={CERTIFICATE_LEVELS}
-                counts={certCounts}
-                activeLevel={certificateLevel}
-                onSelect={setCertificateLevel}
-              />
-            )}
+            <LevelTabs
+              levels={CERTIFICATE_LEVELS}
+              counts={mode === "exam" ? certCounts : undefined}
+              activeLevel={certificateLevel}
+              onSelect={setCertificateLevel}
+            />
           </div>
         )}
 
@@ -493,9 +428,13 @@ export default function StudioDashboard() {
           </p>
         )}
 
-        <StudioTabs active={activeTab} onChange={setActiveTab} />
+        <StudioTabs
+          mode={mode}
+          active={effectiveTab}
+          onChange={setActiveTab}
+        />
 
-        {activeTab === "results" ? (
+        {effectiveTab === "results" ? (
           <div
             role="tabpanel"
             id="studio-tabpanel-results"
@@ -509,7 +448,7 @@ export default function StudioDashboard() {
               onUpdated={handleResultUpdated}
             />
           </div>
-        ) : activeTab === "exams" ? (
+        ) : effectiveTab === "exams" ? (
           <div
             role="tabpanel"
             id="studio-tabpanel-exams"
@@ -520,42 +459,29 @@ export default function StudioDashboard() {
               exams={examList}
               loading={examsLoading}
               error={examsError}
-              activeCategory={category}
               activeCertificateLevel={certificateLevel}
-              activeGrade={grade}
-              activeSemester={semester}
               onRefresh={() => void refreshExams()}
             />
           </div>
-        ) : activeTab === "vocabulary" ? (
+        ) : effectiveTab === "vocabulary" ? (
           <div
             role="tabpanel"
             id="studio-tabpanel-vocabulary"
             aria-labelledby="studio-tab-vocabulary"
             className="studio-panel-in"
           >
-            <StudioVocabularyPanel
-              category={category}
-              certificateLevel={certificateLevel}
-              grade={grade}
-              semester={semester}
-            />
+            <StudioVocabularyPanel certificateLevel={certificateLevel} />
           </div>
-        ) : activeTab === "question-bank" ? (
+        ) : effectiveTab === "question-bank" ? (
           <div
             role="tabpanel"
             id="studio-tabpanel-question-bank"
             aria-labelledby="studio-tab-question-bank"
             className="studio-panel-in"
           >
-            <StudioQuestionBankPanel
-              category={category}
-              certificateLevel={certificateLevel}
-              grade={grade}
-              semester={semester}
-            />
+            <StudioQuestionBankPanel certificateLevel={certificateLevel} />
           </div>
-        ) : activeTab === "coords" ? (
+        ) : effectiveTab === "coords" ? (
           <div
             role="tabpanel"
             id="studio-tabpanel-coords"
@@ -564,7 +490,7 @@ export default function StudioDashboard() {
           >
             <StudioCoordinateEditor scopedExams={scopedExams} />
           </div>
-        ) : activeTab === "pipeline" ? (
+        ) : effectiveTab === "pipeline" ? (
           <div
             role="tabpanel"
             id="studio-tabpanel-pipeline"
@@ -573,7 +499,7 @@ export default function StudioDashboard() {
           >
             <StudioPipelinePanel scopedExams={scopedExams} />
           </div>
-        ) : activeTab === "account" ? (
+        ) : effectiveTab === "account" ? (
           <div
             role="tabpanel"
             id="studio-tabpanel-account"

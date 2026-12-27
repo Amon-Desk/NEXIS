@@ -2,7 +2,6 @@ import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import {
   CERTIFICATE_LEVELS,
-  formatSchoolScope,
   isLevelId,
 } from "@/lib/category";
 import { validateExamQuestions } from "@/lib/examValidate";
@@ -56,14 +55,9 @@ import type {
   CertificateLevelId,
   ExamData,
   LevelId,
-  SchoolGrade,
-  SchoolSemester,
 } from "@/types/exam";
 
-const ALL_LEVEL_IDS: readonly LevelId[] = [
-  ...CERTIFICATE_LEVELS.map((l) => l.id),
-  "school",
-];
+const ALL_LEVEL_IDS: readonly LevelId[] = CERTIFICATE_LEVELS.map((l) => l.id);
 
 function examsRoot(): string {
   return path.join(process.cwd(), "data", "exams");
@@ -88,24 +82,15 @@ export async function resolveBlueprintById(
   return blueprints.find((bp) => bp.blueprintId === blueprintId) ?? null;
 }
 
-/** Resolves the active blueprint matching a Hub scope from Supabase (with code fallback). */
+/** Resolves the active blueprint matching a certificate level from Supabase (with code fallback). */
 export async function resolveBlueprintForScope(scope: {
-  category: "certificate" | "school";
   level: string;
-  grade?: number;
-  semester?: number;
 }): Promise<ExamBlueprint | null> {
   const blueprints = await loadActiveBlueprints();
   return (
-    blueprints.find((bp) => {
-      if (bp.category !== scope.category || bp.level !== scope.level) {
-        return false;
-      }
-      if (scope.category === "school") {
-        return bp.grade === scope.grade && bp.semester === scope.semester;
-      }
-      return true;
-    }) ?? null
+    blueprints.find(
+      (bp) => bp.category === "certificate" && bp.level === scope.level,
+    ) ?? null
   );
 }
 
@@ -212,14 +197,9 @@ export async function loadQuestionBankRegistry(options?: {
   return snapshot;
 }
 
-export type RankedScopeInput =
-  | { category: "certificate"; level: CertificateLevelId }
-  | { category: "school"; grade: SchoolGrade; semester: SchoolSemester };
+export type RankedScopeInput = { level: CertificateLevelId };
 
 function scopeDisplayLabel(scope: RankedScopeInput): string {
-  if (scope.category === "school") {
-    return formatSchoolScope(scope.grade, scope.semester);
-  }
   const found = CERTIFICATE_LEVELS.find((l) => l.id === scope.level);
   return found?.label ?? scope.level.toUpperCase();
 }
@@ -238,18 +218,8 @@ export async function evaluateRankedAvailability(
   requestedSkillScope: SkillScope = "full",
 ): Promise<RankedAvailabilityResponse> {
   const scopeLabel = scopeDisplayLabel(scope);
-  const effectiveSkillScope: SkillScope =
-    scope.category === "school" ? "full" : requestedSkillScope;
-  const blueprint = await resolveBlueprintForScope(
-    scope.category === "school"
-      ? {
-          category: "school",
-          level: "school",
-          grade: scope.grade,
-          semester: scope.semester,
-        }
-      : { category: "certificate", level: scope.level },
-  );
+  const effectiveSkillScope: SkillScope = requestedSkillScope;
+  const blueprint = await resolveBlueprintForScope({ level: scope.level });
 
   if (!blueprint) {
     return {
@@ -299,9 +269,6 @@ export async function evaluateRankedAvailability(
     title: scopedBlueprint.title,
     category: scopedBlueprint.category,
     level: scopedBlueprint.level,
-    grade: scopedBlueprint.grade ?? null,
-    semester: scopedBlueprint.semester ?? null,
-    curriculum: scopedBlueprint.curriculum ?? null,
     durationMin: scopedBlueprint.durationMin,
     questionCount,
     enabledForGeneration: scopedBlueprint.enabledForGeneration,
@@ -341,16 +308,9 @@ export async function evaluateRankedAvailability(
   }
 
   if (state === "INSUFFICIENT_CONTENT") {
-    const publishedInScope = [...registry.sourceExams.values()].filter((entry) => {
-      if (scope.category === "school") {
-        return (
-          entry.exam.level === "school" &&
-          entry.exam.grade === scope.grade &&
-          entry.exam.semester === scope.semester
-        );
-      }
-      return entry.exam.level === scope.level;
-    }).length;
+    const publishedInScope = [...registry.sourceExams.values()].filter(
+      (entry) => entry.exam.level === scope.level,
+    ).length;
 
     let blockingCode: ReadinessBlockingCode;
     let reason: string;
@@ -415,18 +375,8 @@ export async function evaluateTeacherReadiness(
   options: { requireVerified?: boolean; skillScope?: SkillScope } = {},
 ): Promise<TeacherReadinessResult> {
   const scopeLabel = scopeDisplayLabel(scope);
-  const effectiveSkillScope: SkillScope =
-    scope.category === "school" ? "full" : (options.skillScope ?? "full");
-  const scopeKey = buildDropProfileScopeKey(
-    scope.category === "school"
-      ? {
-          category: "school",
-          level: "school",
-          grade: scope.grade,
-          semester: scope.semester,
-        }
-      : { category: "certificate", level: scope.level },
-  );
+  const effectiveSkillScope: SkillScope = options.skillScope ?? "full";
+  const scopeKey = buildDropProfileScopeKey({ level: scope.level });
 
   const effectiveProfile: TeacherDropProfileConfig = teacherProfile ?? {
     scopeKey,
@@ -444,16 +394,7 @@ export async function evaluateTeacherReadiness(
     }
   }
 
-  const blueprint = await resolveBlueprintForScope(
-    scope.category === "school"
-      ? {
-          category: "school",
-          level: "school",
-          grade: scope.grade,
-          semester: scope.semester,
-        }
-      : { category: "certificate", level: scope.level },
-  );
+  const blueprint = await resolveBlueprintForScope({ level: scope.level });
 
   if (!blueprint) {
     return {

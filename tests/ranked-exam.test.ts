@@ -31,7 +31,6 @@ function makeMultiTypeExam(): ExamData {
   return {
     id: "gen-test-01",
     level: "movers",
-    category: "certificate",
     title: "Sanitization Test Exam",
     durationMin: 30,
     parts: [
@@ -352,48 +351,33 @@ test("Ranked leaderboard deduplicates by identity key, shares tied ranks, and pr
 });
 
 test("Blueprint availability gates disabled certificates and unverified pools cleanly", async () => {
-  const moversBp = findBlueprintForScope({
-    category: "certificate",
-    level: "movers",
-  });
+  const moversBp = findBlueprintForScope({ level: "movers" });
   assert.ok(moversBp);
   assert.equal(moversBp.enabledForGeneration, false);
 
-  const moversAvail = await evaluateRankedAvailability({
-    category: "certificate",
-    level: "movers",
-  });
+  const moversAvail = await evaluateRankedAvailability({ level: "movers" });
   assert.equal(moversAvail.available, false);
   assert.ok(moversAvail.blueprint);
 
-  const startersAvail = await evaluateRankedAvailability({
-    category: "certificate",
-    level: "starters",
-  });
+  const startersAvail = await evaluateRankedAvailability({ level: "starters" });
   assert.equal(startersAvail.available, false);
   assert.ok(startersAvail.blueprint);
 
-  const petAvail = await evaluateRankedAvailability({
-    category: "certificate",
-    level: "pet",
-  });
+  const petAvail = await evaluateRankedAvailability({ level: "pet" });
   assert.equal(petAvail.available, false);
   assert.equal(petAvail.blueprint, null);
 
   const registry = await loadQuestionBankRegistry();
-  const g7Bp = findBlueprintForScope({
-    category: "school",
-    level: "school",
-    grade: 7,
-    semester: 1,
-  });
-  assert.ok(g7Bp);
-  const qCount = estimateBlueprintQuestionCount(g7Bp, registry.modules);
-  assert.ok(qCount >= 35, `Expected G7 HK1 blueprint question count >= 35, got ${qCount}`);
+  const qCount = estimateBlueprintQuestionCount(
+    moversBp,
+    registry.modules,
+    registry.paperModules,
+  );
+  assert.ok(qCount >= 50, `Expected Movers blueprint question count >= 50, got ${qCount}`);
 
   // Different seeds generate distinct eligible compositions when pool permits.
-  const first = compileExamFromBlueprint(g7Bp, registry, { seed: "seed-alpha" });
-  const second = compileExamFromBlueprint(g7Bp, registry, { seed: "seed-beta" });
+  const first = compileExamFromBlueprint(moversBp, registry, { seed: "seed-alpha" });
+  const second = compileExamFromBlueprint(moversBp, registry, { seed: "seed-beta" });
   assert.equal(first.ok, true);
   assert.equal(second.ok, true);
   if (first.ok && second.ok) {

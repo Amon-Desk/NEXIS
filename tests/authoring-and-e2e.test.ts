@@ -24,7 +24,6 @@ test("Portable Authoring Kit contains all required files and taxonomy.json match
     "exam.schema.json",
     "metadata.schema.json",
     "taxonomy.json",
-    "example-school.json",
     "example-certificate.json",
     "GENERATION_PROMPT.md",
   ];
@@ -58,24 +57,15 @@ test("Portable Authoring Kit contains all required files and taxonomy.json match
   assert.ok(Array.isArray(metaSchema.required));
 });
 
-test("Authoring kit example-school.json and example-certificate.json pass validators, health checks, and controlled tagging", () => {
-  const schoolExample = JSON.parse(
-    fs.readFileSync(path.join(KIT_DIR, "example-school.json"), "utf8"),
-  ) as ExamData;
+test("Authoring kit example-certificate.json passes validators, health checks, and controlled tagging", () => {
   const certExample = JSON.parse(
     fs.readFileSync(path.join(KIT_DIR, "example-certificate.json"), "utf8"),
   ) as ExamData;
 
-  assert.deepEqual(validateExamQuestions(schoolExample), []);
   assert.deepEqual(validateExamQuestions(certExample), []);
 
-  const schoolHealth = buildExamHealthReport(schoolExample);
-  assert.equal(schoolHealth.blockerCount, 0);
-
-  const schoolTagged = tagExam(schoolExample, "bundled");
-  for (const q of schoolTagged.questions) {
-    assert.deepEqual(validateControlledTags(q.taxonomyTags).invalid, []);
-  }
+  const certHealth = buildExamHealthReport(certExample);
+  assert.equal(certHealth.blockerCount, 0);
 
   const certTagged = tagExam(certExample, "bundled");
   for (const q of certTagged.questions) {
@@ -85,10 +75,25 @@ test("Authoring kit example-school.json and example-certificate.json pass valida
 
 test("End-to-end official modular flow: verified pool -> generation -> draft refresh/resume -> grading -> submission payload", async () => {
   const baseRegistry = await loadQuestionBankRegistry();
-  const blueprint = findBuiltinBlueprint("school-g7-hk1-standard")!;
+  const blueprint = findBuiltinBlueprint("movers-full-modular")!;
 
   // 1. Official requireVerifiedOnly rejects unverified pools
-  const blocked = compileExamFromBlueprint(blueprint, baseRegistry, {
+  const unverifiedRegistry = {
+    ...baseRegistry,
+    paperModules: baseRegistry.paperModules.map((p) => ({
+      ...p,
+      auditStatus: "classified" as const,
+    })),
+    modules: baseRegistry.modules.map((m) => ({
+      ...m,
+      auditStatus: "classified" as const,
+    })),
+    questions: baseRegistry.questions.map((q) => ({
+      ...q,
+      auditStatus: "classified" as const,
+    })),
+  };
+  const blocked = compileExamFromBlueprint(blueprint, unverifiedRegistry, {
     seed: "e2e-seed-1",
     requireVerifiedOnly: true,
   });
@@ -97,6 +102,10 @@ test("End-to-end official modular flow: verified pool -> generation -> draft ref
   // 2. Simulate an in-memory curator-verified pool (does not touch source files or DB)
   const verifiedRegistry = {
     ...baseRegistry,
+    paperModules: baseRegistry.paperModules.map((p) => ({
+      ...p,
+      auditStatus: "verified" as const,
+    })),
     modules: baseRegistry.modules.map((m) => ({
       ...m,
       auditStatus: "verified" as const,
@@ -115,14 +124,21 @@ test("End-to-end official modular flow: verified pool -> generation -> draft ref
   if (!compiled.ok) return;
 
   const generatedExam = compiled.instance.resolvedExam;
-  assert.ok(generatedExam.id.startsWith("gen-school-g7-hk1-standard-"));
+  assert.ok(generatedExam.id.startsWith("gen-movers-full-modular-"));
 
-  // 3. Simulate answering half the questions + flagging + saving draft for refresh/resume
+  // 3. Simulate answering MCQ questions + flagging + saving draft for refresh/resume
   const answers: UserAnswersMap = {};
-  const firstPart = generatedExam.parts[0];
-  for (const q of firstPart.questions) {
-    if (q.type === "mcq") answers[q.id] = q.answer;
+  const mcqPart =
+    generatedExam.parts.find((p) => p.questions.some((q) => q.type === "mcq")) ??
+    generatedExam.parts[0];
+  let answeredMcq = 0;
+  for (const q of mcqPart.questions) {
+    if (q.type === "mcq") {
+      answers[q.id] = q.answer;
+      answeredMcq += 1;
+    }
   }
+  assert.ok(answeredMcq > 0, "Expected at least one MCQ question in generated exam");
 
   const savedDraft: ExamDraft = {
     studentName: "Nguyen Van A",
@@ -138,7 +154,7 @@ test("End-to-end official modular flow: verified pool -> generation -> draft ref
     answers,
     remainingSec: 2400,
     currentPartIndex: 2,
-    flaggedQuestionIds: [firstPart.questions[0].id],
+    flaggedQuestionIds: [mcqPart.questions[0].id],
     compositionMode: "generated",
     generatedExam,
   };
@@ -147,12 +163,12 @@ test("End-to-end official modular flow: verified pool -> generation -> draft ref
   const resumed = JSON.parse(JSON.stringify(savedDraft)) as ExamDraft;
   assert.equal(resumed.compositionMode, "generated");
   assert.equal(resumed.generatedExam?.id, generatedExam.id);
-  assert.deepEqual(resumed.flaggedQuestionIds, [firstPart.questions[0].id]);
+  assert.deepEqual(resumed.flaggedQuestionIds, [mcqPart.questions[0].id]);
 
   // 4. Grade resumed generated exam and build official submission payload
   const resumedExam = resumed.generatedExam!;
   const grade = gradeExam(resumedExam, resumed.answers);
-  assert.equal(grade.score, firstPart.questions.length);
+  assert.equal(grade.score, answeredMcq);
   assert.ok(grade.total >= 40);
 
   const payload = buildSubmitPayload({

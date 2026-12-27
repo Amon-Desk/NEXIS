@@ -72,23 +72,18 @@ export default function RankedTestPanel({
 }: RankedTestPanelProps) {
   const router = useRouter();
   const { t } = useLocale();
-  const targetKey =
-    target.category === "school"
-      ? `school:${target.grade}:${target.semester}`
-      : `certificate:${target.level}`;
+  const targetKey = `certificate:${target.level}`;
   const [skillChoice, setSkillChoice] = useState<{
     targetKey: string;
     scope: SkillScope;
   }>({ targetKey, scope: "full" });
 
   const selectedSkillScope: SkillScope =
-    target.category === "school"
-      ? "full"
-      : skillScope !== undefined
-        ? skillScope
-        : skillChoice.targetKey === targetKey
-          ? skillChoice.scope
-          : "full";
+    skillScope !== undefined
+      ? skillScope
+      : skillChoice.targetKey === targetKey
+        ? skillChoice.scope
+        : "full";
 
   function handleSelectSkillScope(nextScope: SkillScope) {
     if (onSkillScopeChange) {
@@ -103,12 +98,8 @@ export default function RankedTestPanel({
     selectedSkillScope,
   );
   const blueprint = data?.blueprint ?? null;
-  const supportedSkillScopes =
-    target.category === "certificate"
-      ? (data?.supportedSkillScopes ?? [])
-      : [];
-  const showSkillSelector =
-    target.category === "certificate" && supportedSkillScopes.length > 1;
+  const supportedSkillScopes = data?.supportedSkillScopes ?? [];
+  const showSkillSelector = supportedSkillScopes.length > 1;
 
   const readinessState: SimulacrumAvailabilityState =
     data?.state ?? (data?.available ? "READY" : "DISABLED");
@@ -138,10 +129,7 @@ export default function RankedTestPanel({
     ? t.simulacrum.statusError
     : resolveUnavailableBadge(readinessState, data?.blockingCode);
 
-  const displayScope =
-    target.category === "school" && blueprint?.curriculum
-      ? `${blueprint.curriculum} · ${scopeLabel}`
-      : scopeLabel;
+  const displayScope = scopeLabel;
 
   function handleLaunchRanked() {
     const params = buildRankedParams(target, selectedSkillScope);

@@ -372,8 +372,6 @@ function filterEligibleAtomicModules(
     if (requireVerifiedOnly && mod.auditStatus !== "verified") return false;
     if (mod.category !== blueprint.category) return false;
     if (mod.level !== blueprint.level) return false;
-    if (blueprint.grade !== undefined && mod.grade !== blueprint.grade) return false;
-    if (blueprint.semester !== undefined && mod.semester !== blueprint.semester) return false;
     if (mod.compositionMode !== "atomic") return false;
     if (resolveSourceWeight(mod.source, dropProfile) === 0) return false;
 
@@ -413,8 +411,6 @@ function filterEligibleComposableQuestions(
     if (requireVerifiedOnly && q.auditStatus !== "verified") return false;
     if (q.category !== blueprint.category) return false;
     if (q.level !== blueprint.level) return false;
-    if (blueprint.grade !== undefined && q.grade !== blueprint.grade) return false;
-    if (blueprint.semester !== undefined && q.semester !== blueprint.semester) return false;
     if (q.compositionMode !== "composable") return false;
     if (resolveSourceWeight(q.source, dropProfile) === 0) return false;
 
@@ -1213,13 +1209,6 @@ export function compileExamFromBlueprint(
   const resolvedExam: ExamData = {
     id: generatedId,
     level: effectiveBlueprint.level,
-    category: effectiveBlueprint.category,
-    ...(effectiveBlueprint.category === "school" && effectiveBlueprint.grade
-      ? { grade: effectiveBlueprint.grade }
-      : {}),
-    ...(effectiveBlueprint.category === "school" && effectiveBlueprint.semester
-      ? { semester: effectiveBlueprint.semester }
-      : {}),
     title: options.title ?? effectiveBlueprint.title,
     durationMin: effectiveBlueprint.durationMin,
     ...(resolvedExamAudioPath ? { audioPath: resolvedExamAudioPath } : {}),

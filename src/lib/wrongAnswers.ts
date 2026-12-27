@@ -1,14 +1,11 @@
+import { isCertificateLevelId } from "@/lib/category";
+import { isQuestionCorrect } from "@/lib/grading";
 import type {
-  ExamCategory,
+  CertificateLevelId,
   ExamData,
-  LevelId,
   Question,
-  SchoolGrade,
-  SchoolSemester,
   UserAnswersMap,
 } from "@/types/exam";
-import { resolveExamCategory } from "@/lib/category";
-import { isQuestionCorrect } from "@/lib/grading";
 
 /**
  * Local Wrong Answer Review storage (`localStorage`).
@@ -21,10 +18,7 @@ const STORAGE_KEY = "nexis_wrong_answers";
 export interface WrongAnswerRecord {
   /** Composite key `${level}:${examId}:${questionId}`. */
   key: string;
-  category: ExamCategory;
-  level: LevelId;
-  grade?: SchoolGrade;
-  semester?: SchoolSemester;
+  level: CertificateLevelId;
   examId: string;
   examTitle: string;
   questionId: string;
@@ -49,7 +43,7 @@ function getStorage(): Storage | null {
 }
 
 export function wrongAnswerKey(
-  level: LevelId,
+  level: CertificateLevelId,
   examId: string,
   questionId: string,
 ): string {
@@ -62,8 +56,7 @@ function isValidRecord(value: unknown): value is WrongAnswerRecord {
   return (
     typeof candidate.key === "string" &&
     candidate.key.length > 0 &&
-    (candidate.category === "certificate" || candidate.category === "school") &&
-    typeof candidate.level === "string" &&
+    isCertificateLevelId(candidate.level) &&
     typeof candidate.examId === "string" &&
     typeof candidate.examTitle === "string" &&
     typeof candidate.questionId === "string" &&
@@ -136,14 +129,13 @@ export function subscribeWrongAnswers(onChange: () => void): () => void {
 
 /** Records a single incorrect question attempt without PII. */
 export function recordWrongQuestion(
-  exam: Pick<ExamData, "id" | "level" | "category" | "grade" | "semester" | "title">,
+  exam: Pick<ExamData, "id" | "level" | "title">,
   question: Pick<Question, "id">,
   now = Date.now(),
 ): void {
   const key = wrongAnswerKey(exam.level, exam.id, question.id);
   const current = [...readWrongAnswers()];
   const existingIndex = current.findIndex((item) => item.key === key);
-  const category = resolveExamCategory(exam);
 
   if (existingIndex >= 0) {
     const existing = current[existingIndex];
@@ -156,12 +148,7 @@ export function recordWrongQuestion(
   } else {
     current.push({
       key,
-      category,
       level: exam.level,
-      ...(category === "school" && exam.grade ? { grade: exam.grade } : {}),
-      ...(category === "school" && exam.semester
-        ? { semester: exam.semester }
-        : {}),
       examId: exam.id,
       examTitle: exam.title,
       questionId: question.id,
@@ -181,7 +168,6 @@ export function recordWrongAnswersFromExam(
 ): void {
   const current = [...readWrongAnswers()];
   const byKey = new Map(current.map((item) => [item.key, item]));
-  const category = resolveExamCategory(exam);
   let changed = false;
 
   for (const part of exam.parts) {
@@ -200,12 +186,7 @@ export function recordWrongAnswersFromExam(
       } else {
         byKey.set(key, {
           key,
-          category,
           level: exam.level,
-          ...(category === "school" && exam.grade ? { grade: exam.grade } : {}),
-          ...(category === "school" && exam.semester
-            ? { semester: exam.semester }
-            : {}),
           examId: exam.id,
           examTitle: exam.title,
           questionId: question.id,

@@ -14,24 +14,14 @@ export interface RankedAvailabilityState {
 }
 
 function scopeKey(target: LeaderboardTarget, skillScope: SkillScope): string {
-  return target.category === "school"
-    ? `school:${target.grade}:${target.semester}:full`
-    : `certificate:${target.level}:${skillScope}`;
+  return `certificate:${target.level}:${skillScope}`;
 }
 
 export function buildRankedParams(
   target: LeaderboardTarget,
   skillScope: SkillScope = "full",
 ): URLSearchParams {
-  if (target.category === "school") {
-    return new URLSearchParams({
-      category: "school",
-      grade: String(target.grade),
-      semester: String(target.semester),
-    });
-  }
   const params = new URLSearchParams({
-    category: "certificate",
     level: target.level,
   });
   if (skillScope !== "full") {
@@ -42,15 +32,13 @@ export function buildRankedParams(
 
 /**
  * Fetches Ranked Test availability and active Blueprint metadata for the
- * current Hub selection (and Certificate skill scope). Re-queries immediately
- * whenever the Hub scope or skill scope changes.
+ * current certificate level (and skill scope).
  */
 export function useRankedAvailability(
   target: LeaderboardTarget,
   skillScope: SkillScope = "full",
 ): RankedAvailabilityState {
-  const effectiveSkillScope: SkillScope =
-    target.category === "school" ? "full" : skillScope;
+  const effectiveSkillScope: SkillScope = skillScope;
   const key = scopeKey(target, effectiveSkillScope);
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{

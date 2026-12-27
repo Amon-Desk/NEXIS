@@ -1,9 +1,5 @@
 import { revalidateTag } from "next/cache";
-import {
-  isCertificateLevelId,
-  parseSchoolGrade,
-  parseSchoolSemester,
-} from "@/lib/category";
+import { isCertificateLevelId } from "@/lib/category";
 import {
   requireAuthenticatedTeacher,
   studioUnauthorizedResponse,
@@ -23,18 +19,8 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const filter: VocabularyScopeFilter = {};
-    const category = searchParams.get("category");
-    if (category === "certificate") {
-      filter.category = "certificate";
-      const level = searchParams.get("level");
-      if (isCertificateLevelId(level)) filter.certificateLevel = level;
-    } else if (category === "school") {
-      filter.category = "school";
-      const grade = parseSchoolGrade(searchParams.get("grade"));
-      const semester = parseSchoolSemester(searchParams.get("semester"));
-      if (grade) filter.grade = grade;
-      if (semester) filter.semester = semester;
-    }
+    const level = searchParams.get("level");
+    if (isCertificateLevelId(level)) filter.certificateLevel = level;
     const status = searchParams.get("status");
     if (status === "draft" || status === "published") {
       filter.status = status;
@@ -56,26 +42,19 @@ export async function POST(request: Request) {
     if (!body) {
       return Response.json({ ok: false, error: "Invalid request body." }, { status: 400 });
     }
+    if (!isCertificateLevelId(body.certificateLevel)) {
+      return Response.json(
+        { ok: false, error: "Valid certificateLevel is required." },
+        { status: 400 },
+      );
+    }
     const created = await supabaseVocabularyRepository.createSet(
       {
         title: String(body.title ?? ""),
         description: typeof body.description === "string" ? body.description : null,
-        category: body.category === "school" ? "school" : "certificate",
-        certificateLevel: isCertificateLevelId(body.certificateLevel)
-          ? body.certificateLevel
-          : null,
+        certificateLevel: body.certificateLevel,
         topic: typeof body.topic === "string" ? body.topic : null,
         subtopic: typeof body.subtopic === "string" ? body.subtopic : null,
-        grade:
-          body.grade !== undefined && body.grade !== null
-            ? parseSchoolGrade(String(body.grade))
-            : null,
-        curriculum: typeof body.curriculum === "string" ? body.curriculum : null,
-        semester:
-          body.semester !== undefined && body.semester !== null
-            ? parseSchoolSemester(String(body.semester))
-            : null,
-        unit: typeof body.unit === "string" ? body.unit : null,
         displayOrder:
           typeof body.displayOrder === "number" ? body.displayOrder : 0,
       },
@@ -114,15 +93,6 @@ export async function PATCH(request: Request) {
         ...(status ? { status } : {}),
         ...(body.topic !== undefined
           ? { topic: typeof body.topic === "string" ? body.topic : null }
-          : {}),
-        ...(body.curriculum !== undefined
-          ? {
-              curriculum:
-                typeof body.curriculum === "string" ? body.curriculum : null,
-            }
-          : {}),
-        ...(body.unit !== undefined
-          ? { unit: typeof body.unit === "string" ? body.unit : null }
           : {}),
       },
       teacher.id,

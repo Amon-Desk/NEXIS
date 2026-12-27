@@ -2,12 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { revalidateTag } from "next/cache";
 import { CATALOG_CACHE_TAG } from "@/lib/catalog";
-import {
-  isCertificateLevelId,
-  isSchoolGrade,
-  isSchoolSemester,
-  resolveExamCategory,
-} from "@/lib/category";
+import { isCertificateLevelId } from "@/lib/category";
 import { examCacheTag, isExamData } from "@/lib/exams";
 import { buildExamHealthReport } from "@/lib/pipeline/healthReport";
 import {
@@ -16,7 +11,6 @@ import {
 } from "@/lib/server/studioAuth";
 import {
   createExamFile,
-  isLevelId,
   isSafeExamId,
   listExamFiles,
 } from "@/lib/server/exams";
@@ -61,31 +55,14 @@ export async function POST(request: Request) {
       return badRequest("Dữ liệu đề thi không hợp lệ.");
     }
 
-    if (!isLevelId(rawExam.level) || !isSafeExamId(rawExam.id)) {
-      return badRequest("Mã đề hoặc cấp độ không hợp lệ.");
+    if (!isCertificateLevelId(rawExam.level) || !isSafeExamId(rawExam.id)) {
+      return badRequest("Mã đề hoặc cấp độ chứng chỉ không hợp lệ.");
     }
 
-    const category = resolveExamCategory(rawExam);
     const normalized: ExamData = {
       ...rawExam,
-      category,
-      level: category === "school" ? "school" : rawExam.level,
+      level: rawExam.level,
     };
-
-    if (category === "certificate") {
-      if (!isCertificateLevelId(normalized.level)) {
-        return badRequest("Cấp độ chứng chỉ không hợp lệ.");
-      }
-      delete normalized.grade;
-      delete normalized.semester;
-    } else {
-      if (
-        !isSchoolGrade(normalized.grade) ||
-        !isSchoolSemester(normalized.semester)
-      ) {
-        return badRequest("Đề ôn thi ở trường cần chọn lớp (1–12) và học kỳ (HK1/HK2).");
-      }
-    }
 
     const health = buildExamHealthReport(normalized, {
       assetExists: localAssetExists,

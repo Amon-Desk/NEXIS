@@ -2,19 +2,19 @@
 
 import SlidingTabs from "@/components/ui/SlidingTabs";
 import { getHubDictionary, type HubLocale } from "@/lib/i18n";
-import type { ExamCategory } from "@/types/exam";
+import type { WorkspaceMode } from "@/types/exam";
 
 interface CategorySwitchProps {
-  value: ExamCategory;
-  onChange: (category: ExamCategory) => void;
+  value: WorkspaceMode;
+  onChange: (mode: WorkspaceMode) => void;
   /** Defaults to `"vi"` so STUDIO keeps its existing Vietnamese chrome unchanged. */
   locale?: HubLocale;
   className?: string;
 }
 
 /**
- * Compact horizontal two-option segmented control shared by Hub and Studio.
- * Directly below the main page heading & description on both pages.
+ * Compact horizontal two-option mode switch shared by Hub and Studio:
+ * Assessment (`exam` — Thi thử) vs Vocabulary (`vocabulary` — Học từ vựng).
  */
 export default function CategorySwitch({
   value,
@@ -23,9 +23,9 @@ export default function CategorySwitch({
   className = "",
 }: CategorySwitchProps) {
   const t = getHubDictionary(locale);
-  const items: readonly { id: ExamCategory; label: string }[] = [
-    { id: "certificate", label: t.domains.certificate },
-    { id: "school", label: t.domains.school },
+  const items: readonly { id: WorkspaceMode; label: string }[] = [
+    { id: "exam", label: t.modes.exam },
+    { id: "vocabulary", label: t.modes.vocabulary },
   ];
 
   return (
@@ -34,7 +34,7 @@ export default function CategorySwitch({
         items={items}
         value={value}
         onChange={onChange}
-        ariaLabel={t.domains.ariaLabel}
+        ariaLabel={t.modes.ariaLabel}
         role="toggle"
         size="sm"
         bleed={false}

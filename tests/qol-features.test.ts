@@ -95,7 +95,6 @@ test("buildAnswerReview exposes accepted alternatives and verified explanations 
   const exam: ExamData = {
     id: "practice-review-01",
     level: "movers",
-    category: "certificate",
     title: "Practice Review Integrity Test",
     durationMin: 20,
     parts: [
@@ -164,10 +163,7 @@ test("buildAnswerReview exposes accepted alternatives and verified explanations 
 test("buildRankedAnswerReview returns student responses and status only, stripping keys and explanations", () => {
   const exam: ExamData = {
     id: "ranked-review-01",
-    level: "school",
-    category: "school",
-    grade: 7,
-    semester: 1,
+    level: "ket",
     title: "Ranked Review Policy Test",
     durationMin: 45,
     parts: [

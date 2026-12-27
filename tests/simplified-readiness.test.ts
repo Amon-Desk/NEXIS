@@ -16,7 +16,7 @@ import {
 } from "@/lib/modular/skillScopes";
 import { loadAllAuthoritativeExams } from "@/lib/server/modularRuntime";
 
-test("1. All 8 built-in blueprints have valid configurations and cover Starters, Movers, Flyers, KET, IELTS, and School G7/G8", () => {
+test("1. All 5 built-in certificate blueprints have valid configurations and cover Starters, Movers, Flyers, KET, and IELTS", () => {
   const ids = BUILTIN_BLUEPRINTS.map((bp) => bp.blueprintId);
   for (const requiredId of [
     "starters-full-modular",
@@ -24,9 +24,6 @@ test("1. All 8 built-in blueprints have valid configurations and cover Starters,
     "flyers-full-modular",
     "ket-full-modular",
     "ielts-full-modular",
-    "school-g7-hk1-standard",
-    "school-g7-hk2-standard",
-    "school-g8-hk1-standard",
   ]) {
     assert.ok(ids.includes(requiredId), `Missing blueprint ${requiredId}`);
   }
@@ -44,16 +41,7 @@ test("2. Single-source sufficiency: ONE eligible source exam satisfies every bui
   const allSources = await loadAllAuthoritativeExams({ publishedOnly: false });
 
   for (const bp of BUILTIN_BLUEPRINTS) {
-    const singleSource = allSources.find((entry) => {
-      if (bp.category === "school") {
-        return (
-          entry.exam.level === "school" &&
-          entry.exam.grade === bp.grade &&
-          entry.exam.semester === bp.semester
-        );
-      }
-      return entry.exam.level === bp.level;
-    });
+    const singleSource = allSources.find((entry) => entry.exam.level === bp.level);
     assert.ok(singleSource, `Expected at least 1 source exam for ${bp.blueprintId}`);
 
     // Build a registry containing ONLY that single source exam and mark it verified

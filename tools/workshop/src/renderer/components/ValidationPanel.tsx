@@ -110,21 +110,12 @@ export function ValidationPanel({
                       </div>
                     </td>
                     <td>
-                      <span
-                        className={`badge ${
-                          item.category === "school" ? "badge-school" : "badge-cert"
-                        }`}
-                      >
+                      <span className="badge badge-cert">
                         {item.level}
                       </span>
                       {item.templateId && (
                         <div className="mono muted" style={{ fontSize: 10, marginTop: 3 }}>
                           {item.templateId}
-                        </div>
-                      )}
-                      {item.category === "school" && (
-                        <div className="mono muted" style={{ fontSize: 11, marginTop: 3 }}>
-                          G{item.grade ?? "?"} · HK{item.semester ?? "?"}
                         </div>
                       )}
                     </td>

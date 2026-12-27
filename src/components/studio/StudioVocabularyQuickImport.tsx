@@ -13,29 +13,17 @@ import {
   swissTagMutedClass,
   swissTagWarnClass,
 } from "@/components/ui/swissStyles";
-import {
-  CERTIFICATE_LEVELS,
-  formatSchoolScope,
-} from "@/lib/category";
+import { CERTIFICATE_LEVELS } from "@/lib/category";
 import {
   VOCABULARY_QUICK_IMPORT_TEMPLATE,
   type DuplicateCandidateStatus,
   type VocabularyDryRunReport,
   type VocabularyImportCandidate,
 } from "@/lib/vocab/types";
-import type {
-  CertificateLevelId,
-  ExamCategory,
-  SchoolGrade,
-  SchoolSemester,
-} from "@/types/exam";
+import type { CertificateLevelId } from "@/types/exam";
 
 interface StudioVocabularyQuickImportProps {
-  category: ExamCategory;
   certificateLevel: CertificateLevelId;
-  grade: SchoolGrade;
-  semester: SchoolSemester;
-  defaultCurriculum: string;
   onClose: () => void;
   onImported: (message: string) => Promise<void>;
 }
@@ -126,29 +114,13 @@ function statusBadge(status: DuplicateCandidateStatus): {
 }
 
 export default function StudioVocabularyQuickImport({
-  category,
   certificateLevel,
-  grade,
-  semester,
-  defaultCurriculum,
   onClose,
   onImported,
 }: StudioVocabularyQuickImportProps) {
   const [setTitle, setSetTitle] = useState("");
   const [topic, setTopic] = useState("");
   const [subtopic, setSubtopic] = useState("");
-  const scopeKey = `${category}:${certificateLevel}:${grade}:${semester}:${defaultCurriculum}`;
-  const [curriculumEdit, setCurriculumEdit] = useState<{
-    scopeKey: string;
-    value: string;
-  } | null>(null);
-  const curriculum =
-    curriculumEdit && curriculumEdit.scopeKey === scopeKey
-      ? curriculumEdit.value
-      : category === "school"
-        ? defaultCurriculum
-        : "";
-  const [unit, setUnit] = useState("");
   const [rawText, setRawText] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [copiedTemplate, setCopiedTemplate] = useState(false);
@@ -163,39 +135,20 @@ export default function StudioVocabularyQuickImport({
   const rowSeqRef = useRef(1);
 
   const scopeLabel = useMemo(() => {
-    if (category === "certificate") {
-      const label =
-        CERTIFICATE_LEVELS.find((l) => l.id === certificateLevel)?.label ??
-        certificateLevel.toUpperCase();
-      return `Chứng chỉ · ${label}`;
-    }
-    const base = `Ôn thi ở trường · ${formatSchoolScope(grade, semester)}`;
-    return curriculum.trim() ? `${base} · ${curriculum.trim()}` : base;
-  }, [category, certificateLevel, grade, semester, curriculum]);
+    const label =
+      CERTIFICATE_LEVELS.find((l) => l.id === certificateLevel)?.label ??
+      certificateLevel.toUpperCase();
+    return `Chứng chỉ · ${label}`;
+  }, [certificateLevel]);
 
   const batchPayload = useMemo(
     () => ({
-      category,
-      certificateLevel: category === "certificate" ? certificateLevel : null,
+      certificateLevel,
       topic: topic.trim() || null,
-      subtopic: category === "certificate" ? subtopic.trim() || null : null,
-      grade: category === "school" ? grade : null,
-      curriculum: category === "school" ? curriculum.trim() || null : null,
-      semester: category === "school" ? semester : null,
-      unit: category === "school" ? unit.trim() || null : null,
+      subtopic: subtopic.trim() || null,
       setTitle: setTitle.trim(),
     }),
-    [
-      category,
-      certificateLevel,
-      topic,
-      subtopic,
-      grade,
-      curriculum,
-      semester,
-      unit,
-      setTitle,
-    ],
+    [certificateLevel, topic, subtopic, setTitle],
   );
 
   async function handleCopyTemplate() {
@@ -454,7 +407,7 @@ export default function StudioVocabularyQuickImport({
         </p>
       )}
 
-      {/* Step 1: Set metadata (auto-inherits category / level / grade / semester / curriculum) */}
+      {/* Step 1: Set metadata (auto-inherits selected certificate level) */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-1 sm:col-span-2">
           <label className={swissLabelClass}>Tên bộ từ *</label>
@@ -463,58 +416,27 @@ export default function StudioVocabularyQuickImport({
             className={swissInputClass}
             value={setTitle}
             onChange={(e) => setSetTitle(e.target.value)}
-            placeholder={
-              category === "school"
-                ? "VD: Unit 3 - Teenagers"
-                : "VD: Travel & Public Transport"
-            }
+            placeholder="VD: Travel & Public Transport"
           />
         </div>
-        {category === "certificate" ? (
-          <>
-            <div className="space-y-1">
-              <label className={swissLabelClass}>Chủ đề (Topic)</label>
-              <input
-                className={swissInputClass}
-                value={topic}
-                onChange={(e) => setTopic(e.target.value)}
-                placeholder="VD: Travel"
-              />
-            </div>
-            <div className="space-y-1">
-              <label className={swissLabelClass}>Chủ đề con (Subtopic)</label>
-              <input
-                className={swissInputClass}
-                value={subtopic}
-                onChange={(e) => setSubtopic(e.target.value)}
-                placeholder="Tùy chọn"
-              />
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="space-y-1">
-              <label className={swissLabelClass}>Giáo trình (Curriculum)</label>
-              <input
-                className={swissInputClass}
-                value={curriculum}
-                onChange={(e) =>
-                  setCurriculumEdit({ scopeKey, value: e.target.value })
-                }
-                placeholder="VD: Global Success"
-              />
-            </div>
-            <div className="space-y-1">
-              <label className={swissLabelClass}>Bài học (Unit)</label>
-              <input
-                className={swissInputClass}
-                value={unit}
-                onChange={(e) => setUnit(e.target.value)}
-                placeholder="VD: Unit 3"
-              />
-            </div>
-          </>
-        )}
+        <div className="space-y-1">
+          <label className={swissLabelClass}>Chủ đề (Topic)</label>
+          <input
+            className={swissInputClass}
+            value={topic}
+            onChange={(e) => setTopic(e.target.value)}
+            placeholder="VD: Travel"
+          />
+        </div>
+        <div className="space-y-1">
+          <label className={swissLabelClass}>Chủ đề con (Subtopic)</label>
+          <input
+            className={swissInputClass}
+            value={subtopic}
+            onChange={(e) => setSubtopic(e.target.value)}
+            placeholder="Tùy chọn"
+          />
+        </div>
       </div>
 
       {/* Step 2: Copy Template + Direct Paste + File Upload */}

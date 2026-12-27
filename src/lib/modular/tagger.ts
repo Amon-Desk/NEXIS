@@ -1,9 +1,4 @@
 import crypto from "node:crypto";
-import {
-  isSchoolGrade,
-  isSchoolSemester,
-  resolveExamCategory,
-} from "@/lib/category";
 import { isImageQuestion, questionPointCount } from "@/lib/imageScoring";
 import { resolvePartLayout } from "@/lib/partLayout";
 import { isYleLevel, validateYlePartFormat } from "@/lib/yle";
@@ -28,7 +23,6 @@ import type {
   PaperModuleRecord,
   PartModuleRecord,
   QuestionBankRecord,
-  SchoolMetadataProfile,
   SourceOrigin,
 } from "./types";
 
@@ -337,276 +331,6 @@ function classifyCertificatePart(
   };
 }
 
-/* -------------------------------------------------------------------------
- * School semantic classification (content-driven, controlled taxonomy)
- * ---------------------------------------------------------------------- */
-
-function detectSchoolCurriculum(exam: ExamData): string | null {
-  if (/global\s+success/i.test(exam.title)) return "Global Success";
-  if (/friends\s+plus/i.test(exam.title)) return "Friends Plus";
-  if (/i-learn\s+smart\s+world/i.test(exam.title)) return "i-Learn Smart World";
-  return null;
-}
-
-function detectExplicitUnit(text: string): string | null {
-  const match = /\bunit\s+(\d{1,2})\b/i.exec(text);
-  return match ? `Unit ${match[1]}` : null;
-}
-
-type SchoolSectionKind =
-  | "pronunciation"
-  | "word-stress"
-  | "vocab-grammar"
-  | "verb-forms"
-  | "word-forms"
-  | "cloze-reading"
-  | "reading-comprehension"
-  | "rearrangement"
-  | "transformation"
-  | "unknown";
-
-function detectSchoolSectionKind(part: ExamPart): SchoolSectionKind {
-  const combined = `${part.id} ${part.title} ${part.instruction}`.toLowerCase();
-  if (combined.includes("pronunciation") || combined.includes("pronounced differently")) {
-    return "pronunciation";
-  }
-  if (combined.includes("word stress") || combined.includes("stress pattern")) {
-    return "word-stress";
-  }
-  if (combined.includes("cloze") || (Boolean(part.passage) && part.questions.every((q) => q.type === "fill_blank"))) {
-    return "cloze-reading";
-  }
-  if (combined.includes("reading comprehension") || Boolean(part.passage)) {
-    return "reading-comprehension";
-  }
-  if (combined.includes("verb form")) return "verb-forms";
-  if (combined.includes("word form")) return "word-forms";
-  if (combined.includes("rearrangement") || combined.includes("rearrange") || combined.includes("order the words")) {
-    return "rearrangement";
-  }
-  if (combined.includes("transformation") || combined.includes("rewrite")) {
-    return "transformation";
-  }
-  if (combined.includes("vocab") || combined.includes("grammar") || combined.includes("complete each sentence")) {
-    return "vocab-grammar";
-  }
-  return "unknown";
-}
-
-function classifySchoolQuestionSemantics(
-  sectionKind: SchoolSectionKind,
-  question: Question,
-): {
-  skill: TaxonomyDomain;
-  topic: string;
-  subtopic: string | null;
-  tags: string[];
-  difficulty: EditorialDifficulty;
-} {
-  const prompt = question.prompt.toLowerCase();
-  const optionTexts =
-    question.type === "mcq"
-      ? question.options.map((o) => o.text.toLowerCase()).join(" ")
-      : "";
-  const answerTexts =
-    question.type === "fill_blank"
-      ? question.acceptedAnswers.join(" ").toLowerCase()
-      : "";
-  const fullText = `${prompt} ${optionTexts} ${answerTexts}`;
-
-  switch (sectionKind) {
-    case "pronunciation": {
-      if (prompt.includes("-ed") || /\[ed\]/.test(optionTexts)) {
-        return {
-          skill: "phonetics",
-          topic: "phonetics.pronunciation",
-          subtopic: "phonetics.pronunciation.ed-ending",
-          tags: ["phonetics.pronunciation.ed-ending"],
-          difficulty: "easy",
-        };
-      }
-      if (prompt.includes("-s") || /\[e?s\]/.test(optionTexts)) {
-        return {
-          skill: "phonetics",
-          topic: "phonetics.pronunciation",
-          subtopic: "phonetics.pronunciation.s-es-ending",
-          tags: ["phonetics.pronunciation.s-es-ending"],
-          difficulty: "easy",
-        };
-      }
-      if (/\[[aeiouy]{1,3}r?\]/.test(optionTexts)) {
-        return {
-          skill: "phonetics",
-          topic: "phonetics.pronunciation",
-          subtopic: "phonetics.pronunciation.vowel",
-          tags: ["phonetics.pronunciation.vowel"],
-          difficulty: "easy",
-        };
-      }
-      return {
-        skill: "phonetics",
-        topic: "phonetics.pronunciation",
-        subtopic: "phonetics.pronunciation.consonant",
-        tags: ["phonetics.pronunciation.consonant"],
-        difficulty: "easy",
-      };
-    }
-
-    case "word-stress":
-      return {
-        skill: "phonetics",
-        topic: "phonetics.word-stress",
-        subtopic: null,
-        tags: ["phonetics.word-stress"],
-        difficulty: "easy",
-      };
-
-    case "word-forms":
-      return {
-        skill: "grammar",
-        topic: "grammar.word-form",
-        subtopic: null,
-        tags: ["grammar.word-form", "vocabulary.lexical-choice"],
-        difficulty: "medium",
-      };
-
-    case "rearrangement":
-      return {
-        skill: "grammar",
-        topic: "grammar.sentence-structure",
-        subtopic: "grammar.sentence-structure.rearrangement",
-        tags: ["grammar.sentence-structure.rearrangement"],
-        difficulty: "medium",
-      };
-
-    case "transformation": {
-      const tags = ["grammar.sentence-structure.transformation"];
-      if (/\b(as\s+\w+\s+as|different from|the same as|not as)\b/.test(fullText)) {
-        tags.push("grammar.comparison.equality");
-      } else if (/\b(although|though|however|despite|in spite of)\b/.test(fullText)) {
-        tags.push("grammar.connector");
-      } else if (/\b(should|shouldn't|ought to|must)\b/.test(fullText)) {
-        tags.push("grammar.modal");
-      } else if (/\b(enjoy|love|like|hate|fond of|interested in)\b/.test(fullText)) {
-        tags.push("grammar.sentence-structure.gerund-infinitive");
-      }
-      return {
-        skill: "grammar",
-        topic: "grammar.sentence-structure",
-        subtopic: "grammar.sentence-structure.transformation",
-        tags,
-        difficulty: "hard",
-      };
-    }
-
-    case "cloze-reading":
-      return {
-        skill: "reading",
-        topic: "reading.cloze",
-        subtopic: null,
-        tags: ["reading.cloze"],
-        difficulty: "medium",
-      };
-
-    case "reading-comprehension":
-      return {
-        skill: "reading",
-        topic: "reading.comprehension",
-        subtopic: question.type === "true_false" ? "reading.true-false" : null,
-        tags:
-          question.type === "true_false"
-            ? ["reading.comprehension", "reading.true-false"]
-            : ["reading.comprehension"],
-        difficulty: "medium",
-      };
-
-    case "verb-forms": {
-      if (/\b(yesterday|last\s+\w+|ago|in\s+19\d\d|in\s+20[0-2]\d)\b/.test(prompt)) {
-        return { skill: "grammar", topic: "grammar.tense", subtopic: "grammar.tense.past-simple", tags: ["grammar.tense.past-simple"], difficulty: "medium" };
-      }
-      if (/\b(now|at the moment|right now|look!|listen!)\b/.test(prompt)) {
-        return { skill: "grammar", topic: "grammar.tense", subtopic: "grammar.tense.present-continuous", tags: ["grammar.tense.present-continuous"], difficulty: "medium" };
-      }
-      if (/\b(tomorrow|next\s+\w+|in\s+20[3-9]\d|will)\b/.test(fullText)) {
-        return { skill: "grammar", topic: "grammar.tense", subtopic: "grammar.tense.future-simple", tags: ["grammar.tense.future-simple"], difficulty: "medium" };
-      }
-      if (/\b(enjoy|love|hate|like|dislike|spend|finish|avoid|mind|prefer)\b/.test(prompt)) {
-        return { skill: "grammar", topic: "grammar.sentence-structure", subtopic: "grammar.sentence-structure.gerund-infinitive", tags: ["grammar.sentence-structure.gerund-infinitive"], difficulty: "medium" };
-      }
-      return { skill: "grammar", topic: "grammar.tense", subtopic: "grammar.tense.present-simple", tags: ["grammar.tense.present-simple"], difficulty: "medium" };
-    }
-
-    case "vocab-grammar": {
-      // Short dialogue / everyday communication exchange
-      if (/^["“]?[a-z]+\s*:\s*/i.test(question.prompt.trim()) || prompt.includes("\n") && prompt.includes(":")) {
-        return {
-          skill: "communication",
-          topic: "communication.everyday-exchange",
-          subtopic: null,
-          tags: ["communication.everyday-exchange"],
-          difficulty: "easy",
-        };
-      }
-      if (/\b(how much|how many|some|any|a lot of|lots of|few|little)\b/.test(optionTexts)) {
-        return { skill: "grammar", topic: "grammar.quantifier", subtopic: null, tags: ["grammar.quantifier"], difficulty: "medium" };
-      }
-      if (/\b(as\s+\w+\s+as|different from|the same as|like)\b/.test(fullText) && /\b(from|as|like)\b/.test(optionTexts)) {
-        return { skill: "grammar", topic: "grammar.comparison", subtopic: "grammar.comparison.equality", tags: ["grammar.comparison.equality"], difficulty: "medium" };
-      }
-      if (/\b(although|however|because|so|but|and|therefore|nevertheless)\b/.test(optionTexts)) {
-        return { skill: "grammar", topic: "grammar.connector", subtopic: null, tags: ["grammar.connector"], difficulty: "medium" };
-      }
-      if (/\b(should|shouldn't|must|mustn't|can|could|might|may)\b/.test(optionTexts)) {
-        return { skill: "grammar", topic: "grammar.modal", subtopic: null, tags: ["grammar.modal"], difficulty: "easy" };
-      }
-      if (/\b(in|on|at|between|opposite|behind|next to|under)\b/.test(optionTexts) && optionTexts.split(/\s+/).length <= 8) {
-        return { skill: "grammar", topic: "grammar.preposition", subtopic: null, tags: ["grammar.preposition"], difficulty: "easy" };
-      }
-      if (/\b(yesterday|last\s+\w+|ago)\b/.test(prompt)) {
-        return { skill: "grammar", topic: "grammar.tense", subtopic: "grammar.tense.past-simple", tags: ["grammar.tense.past-simple"], difficulty: "medium" };
-      }
-      if (/\b(mine|yours|his|hers|ours|theirs|my|your|our|their)\b/.test(optionTexts)) {
-        return { skill: "grammar", topic: "grammar.pronoun", subtopic: null, tags: ["grammar.pronoun"], difficulty: "easy" };
-      }
-      if (/\b(a|an|the)\b/.test(optionTexts) && optionTexts.split(/\s+/).length <= 6) {
-        return { skill: "grammar", topic: "grammar.article", subtopic: null, tags: ["grammar.article"], difficulty: "easy" };
-      }
-      if (/\b(do|does|did|is|are|was|were)\b/.test(optionTexts) && prompt.includes("?")) {
-        return { skill: "grammar", topic: "grammar.question-form", subtopic: null, tags: ["grammar.question-form"], difficulty: "easy" };
-      }
-      if (/\b(doing|making|taking|having|playing|going)\b/.test(optionTexts)) {
-        return { skill: "vocabulary", topic: "vocabulary.collocation", subtopic: null, tags: ["vocabulary.collocation"], difficulty: "easy" };
-      }
-      return {
-        skill: "vocabulary",
-        topic: "vocabulary.lexical-choice",
-        subtopic: null,
-        tags: ["vocabulary.lexical-choice"],
-        difficulty: "medium",
-      };
-    }
-
-    default:
-      return {
-        skill: "vocabulary",
-        topic: "vocabulary",
-        subtopic: null,
-        tags: ["vocabulary"],
-        difficulty: "unclassified",
-      };
-  }
-}
-
-const COMPOSABLE_SCHOOL_SECTIONS = new Set<SchoolSectionKind>([
-  "pronunciation",
-  "word-stress",
-  "vocab-grammar",
-  "verb-forms",
-  "word-forms",
-  "rearrangement",
-  "transformation",
-]);
-
 /**
  * Retroactively tags an entire ExamData into PaperModuleRecords, PartModuleRecords,
  * and QuestionBankRecords without mutating or duplicating the source JSON.
@@ -621,12 +345,8 @@ export function tagExam(
   questions: QuestionBankRecord[];
 } {
   const sourceHash = computeExamSourceHash(exam);
-  const category = resolveExamCategory(exam);
-  const grade = category === "school" && isSchoolGrade(exam.grade) ? exam.grade : null;
-  const semester =
-    category === "school" && isSchoolSemester(exam.semester) ? exam.semester : null;
-  const curriculum = category === "school" ? detectSchoolCurriculum(exam) : null;
-  const examUnit = category === "school" ? detectExplicitUnit(exam.title) : null;
+  const category = "certificate" as const;
+  const qualification = exam.level as CertificateLevelId;
 
   const listeningParts = exam.parts.filter((part) => isListeningOrAudioPart(part));
   const listeningPaperModuleId =
@@ -650,197 +370,83 @@ export function tagExam(
     const isListening = isListeningOrAudioPart(part);
     const instructionFingerprint = fingerprintInstruction(part.instruction);
 
-    if (category === "certificate") {
-      const qualification = exam.level as CertificateLevelId;
-      const { spec, auditStatus: baseStatus, notes: baseNotes } =
-        classifyCertificatePart(qualification, part);
-      const { valid: partTags } = validateControlledTags(spec.tags);
+    const { spec, auditStatus: baseStatus, notes: baseNotes } =
+      classifyCertificatePart(qualification, part);
+    const { valid: partTags } = validateControlledTags(spec.tags);
 
-      const partMedia = collectMediaDependencies(
-        exam,
-        part,
-        listeningParts,
-        "part",
-      );
-      const dependencyScope: DependencyScope = isListening ? "paper" : "part";
-      const paperModuleId = isListening ? listeningPaperModuleId : null;
-
-      const notes = [...baseNotes];
-      let auditStatus: MetadataAuditStatus = baseStatus;
-      if (isListening && partMedia.audioDependencyType === "uncertain") {
-        auditStatus = "needs_review";
-        notes.push(
-          "Listening part has missing or uncertain audio; locked to paper-level atomicity.",
-        );
-      }
-
-      // Certificate parts with shared audio, scenes, passages, or book spreads stay atomic.
-      const compositionMode: CompositionMode = "atomic";
-      const certProfile: CertificateMetadataProfile = {
-        profile: "certificate",
-        category: "certificate",
-        qualification,
-        paper: spec.paper,
-        canonicalPartType: spec.canonicalPartType,
-        taskType: spec.taskType,
-        difficulty: spec.difficulty,
-        compositionMode,
-        blueprintCompatibility: [spec.canonicalPartType],
-      };
-
-      const modRecord: PartModuleRecord = {
-        moduleId,
-        source: {
-          origin,
-          level: exam.level,
-          examId: exam.id,
-          partId: part.id,
-          sourceHash,
-        },
-        category,
-        level: exam.level,
-        grade: null,
-        semester: null,
-        title: part.title,
-        instructionFingerprint,
-        layout,
-        optionStyle: part.optionStyle ?? null,
-        questionTypes,
-        questionCount: part.questions.length,
-        totalPoints,
-        compositionMode,
-        dependencyScope,
-        paperModuleId,
-        compatibilityKey: null,
-        mediaDependencies: partMedia,
-        taxonomyTags: partTags,
-        profile: certProfile,
-        auditStatus,
-        auditNotes: notes,
-      };
-      modules.push(modRecord);
-      if (isListening) {
-        listeningPartModules.push(modRecord);
-      }
-
-      for (const question of part.questions) {
-        const qMedia = collectMediaDependencies(
-          exam,
-          part,
-          listeningParts,
-          "part",
-          question,
-        );
-        questions.push({
-          bankId: `${moduleId}:${question.id}`,
-          moduleId,
-          source: {
-            origin,
-            level: exam.level,
-            examId: exam.id,
-            partId: part.id,
-            questionId: question.id,
-            sourceHash,
-          },
-          category,
-          level: exam.level,
-          grade: null,
-          semester: null,
-          questionType: question.type,
-          points: questionPointCount(question),
-          compositionMode,
-          dependencyScope,
-          paperModuleId,
-          compatibilityKey: null,
-          mediaDependencies: qMedia,
-          skill: spec.skill,
-          taxonomyTags: partTags,
-          difficulty: spec.difficulty,
-          profile: certProfile,
-          auditStatus,
-          auditNotes: notes,
-        });
-      }
-      continue;
-    }
-
-    // School exam classification
-    const sectionKind = detectSchoolSectionKind(part);
-    const provisionalMedia = collectMediaDependencies(
+    const partMedia = collectMediaDependencies(
       exam,
       part,
       listeningParts,
       "part",
     );
-    const hasSharedContext =
-      provisionalMedia.hasPassage ||
-      provisionalMedia.hasCoordinates ||
-      provisionalMedia.audioPaths.length > 0 ||
-      provisionalMedia.imagePaths.length > 0 ||
-      isListening;
-    const uniformQuestionType = questionTypes.length === 1;
-    const isComposable =
-      !hasSharedContext &&
-      uniformQuestionType &&
-      COMPOSABLE_SCHOOL_SECTIONS.has(sectionKind);
-
-    const compositionMode: CompositionMode = isComposable ? "composable" : "atomic";
-    const dependencyScope: DependencyScope = isListening
-      ? "paper"
-      : isComposable
-        ? "question"
-        : "part";
+    const dependencyScope: DependencyScope = isListening ? "paper" : "part";
     const paperModuleId = isListening ? listeningPaperModuleId : null;
-    const partMedia = collectMediaDependencies(
-      exam,
-      part,
-      listeningParts,
+
+    const notes = [...baseNotes];
+    let auditStatus: MetadataAuditStatus = baseStatus;
+    if (isListening && partMedia.audioDependencyType === "uncertain") {
+      auditStatus = "needs_review";
+      notes.push(
+        "Listening part has missing or uncertain audio; locked to paper-level atomicity.",
+      );
+    }
+
+    // Certificate parts with shared audio, scenes, passages, or book spreads stay atomic.
+    const compositionMode: CompositionMode = "atomic";
+    const certProfile: CertificateMetadataProfile = {
+      profile: "certificate",
+      category: "certificate",
+      qualification,
+      paper: spec.paper,
+      canonicalPartType: spec.canonicalPartType,
+      taskType: spec.taskType,
+      difficulty: spec.difficulty,
+      compositionMode,
+      blueprintCompatibility: [spec.canonicalPartType],
+    };
+
+    const modRecord: PartModuleRecord = {
+      moduleId,
+      source: {
+        origin,
+        level: exam.level,
+        examId: exam.id,
+        partId: part.id,
+        sourceHash,
+      },
+      category,
+      level: exam.level,
+      title: part.title,
+      instructionFingerprint,
+      layout,
+      optionStyle: part.optionStyle ?? null,
+      questionTypes,
+      questionCount: part.questions.length,
+      totalPoints,
+      compositionMode,
       dependencyScope,
-    );
-
-    const auditStatus: MetadataAuditStatus =
-      sectionKind === "unknown" ||
-      (isListening && partMedia.audioDependencyType === "uncertain")
-        ? "needs_review"
-        : "classified";
-    const auditNotes: string[] =
-      sectionKind === "unknown"
-        ? [`Unrecognized school section "${part.title}"; defaulted to atomic.`]
-        : [];
-
-    const scopePrefix = `school:g${grade ?? "x"}:s${semester ?? "x"}`;
-    const primaryType = questionTypes[0] ?? "mcq";
-    const compatibilityKey = isComposable
-      ? `${scopePrefix}:${sectionKind}:${primaryType}`
-      : null;
-    const atomicBlueprintKey = `${scopePrefix}:${sectionKind}:atomic`;
-
-    const partTagSet = new Set<string>();
-    const partUnit = detectExplicitUnit(`${part.title} ${part.instruction}`) ?? examUnit;
+      paperModuleId,
+      compatibilityKey: null,
+      mediaDependencies: partMedia,
+      taxonomyTags: partTags,
+      profile: certProfile,
+      auditStatus,
+      auditNotes: notes,
+    };
+    modules.push(modRecord);
+    if (isListening) {
+      listeningPartModules.push(modRecord);
+    }
 
     for (const question of part.questions) {
-      const sem = classifySchoolQuestionSemantics(sectionKind, question);
-      const { valid: validTags } = validateControlledTags(sem.tags);
-      for (const t of validTags) partTagSet.add(t);
-
-      const qProfile: SchoolMetadataProfile = {
-        profile: "school",
-        category: "school",
-        curriculum,
-        grade,
-        semester,
-        unit: partUnit,
-        skill: sem.skill,
-        topic: sem.topic,
-        subtopic: sem.subtopic,
-        taskType: `${sectionKind}:${question.type}`,
-        difficulty: sem.difficulty,
-        compositionMode,
-        blueprintCompatibility: [
-          compatibilityKey ?? atomicBlueprintKey,
-        ],
-      };
-
+      const qMedia = collectMediaDependencies(
+        exam,
+        part,
+        listeningParts,
+        "part",
+        question,
+      );
       questions.push({
         bankId: `${moduleId}:${question.id}`,
         moduleId,
@@ -854,89 +460,20 @@ export function tagExam(
         },
         category,
         level: exam.level,
-        grade,
-        semester,
         questionType: question.type,
         points: questionPointCount(question),
         compositionMode,
         dependencyScope,
         paperModuleId,
-        compatibilityKey,
-        mediaDependencies: collectMediaDependencies(
-          exam,
-          part,
-          listeningParts,
-          dependencyScope,
-          question,
-        ),
-        skill: sem.skill,
-        taxonomyTags: validTags,
-        difficulty: sem.difficulty,
-        profile: qProfile,
+        compatibilityKey: null,
+        mediaDependencies: qMedia,
+        skill: spec.skill,
+        taxonomyTags: partTags,
+        difficulty: spec.difficulty,
+        profile: certProfile,
         auditStatus,
-        auditNotes,
+        auditNotes: notes,
       });
-    }
-
-    const partTags = [...partTagSet];
-    const partSkill: TaxonomyDomain =
-      sectionKind === "pronunciation" || sectionKind === "word-stress"
-        ? "phonetics"
-        : sectionKind === "cloze-reading" || sectionKind === "reading-comprehension"
-          ? "reading"
-          : sectionKind === "vocab-grammar"
-            ? "vocabulary"
-            : "grammar";
-
-    const partProfile: SchoolMetadataProfile = {
-      profile: "school",
-      category: "school",
-      curriculum,
-      grade,
-      semester,
-      unit: partUnit,
-      skill: partSkill,
-      topic: partTags[0] ?? partSkill,
-      subtopic: partTags[1] ?? null,
-      taskType: `${sectionKind}:${primaryType}`,
-      difficulty: sectionKind === "transformation" ? "hard" : "medium",
-      compositionMode,
-      blueprintCompatibility: [compatibilityKey ?? atomicBlueprintKey],
-    };
-
-    const schoolMod: PartModuleRecord = {
-      moduleId,
-      source: {
-        origin,
-        level: exam.level,
-        examId: exam.id,
-        partId: part.id,
-        sourceHash,
-      },
-      category,
-      level: exam.level,
-      grade,
-      semester,
-      title: part.title,
-      instructionFingerprint,
-      layout,
-      optionStyle: part.optionStyle ?? null,
-      questionTypes,
-      questionCount: part.questions.length,
-      totalPoints,
-      compositionMode,
-      dependencyScope,
-      paperModuleId,
-      compatibilityKey,
-      mediaDependencies: partMedia,
-      taxonomyTags: partTags,
-      profile: partProfile,
-      auditStatus,
-      auditNotes,
-    };
-    modules.push(schoolMod);
-    if (isListening) {
-      listeningPartModules.push(schoolMod);
     }
   }
 

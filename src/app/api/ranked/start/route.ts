@@ -1,8 +1,4 @@
-import {
-  isCertificateLevelId,
-  parseSchoolGrade,
-  parseSchoolSemester,
-} from "@/lib/category";
+import { isCertificateLevelId } from "@/lib/category";
 import { normalizeLobbyField, parseTestModeStudentFields } from "@/lib/examLobby";
 import { stripAnswerKeysForClient } from "@/lib/modular/sanitize";
 import {
@@ -106,51 +102,15 @@ export async function POST(request: Request) {
     }
 
     // Resolve strict Blueprint scope — never generate outside active Hub selection.
-    const category = body.category === "school" ? "school" : "certificate";
-    let blueprint = null;
-    let scopeKey = "";
-    if (category === "school") {
-      const grade = parseSchoolGrade(
-        body.grade !== undefined ? String(body.grade) : null,
+    const level = typeof body.level === "string" ? body.level : null;
+    if (!isCertificateLevelId(level)) {
+      return Response.json(
+        { ok: false, error: "Cấp độ chứng chỉ không hợp lệ." },
+        { status: 400 },
       );
-      const semester = parseSchoolSemester(
-        body.semester !== undefined ? String(body.semester) : null,
-      );
-      if (!grade || !semester) {
-        return Response.json(
-          { ok: false, error: "Khối lớp hoặc học kỳ không hợp lệ." },
-          { status: 400 },
-        );
-      }
-      blueprint = await resolveBlueprintForScope({
-        category: "school",
-        level: "school",
-        grade,
-        semester,
-      });
-      scopeKey = buildDropProfileScopeKey({
-        category: "school",
-        level: "school",
-        grade,
-        semester,
-      });
-    } else {
-      const level = typeof body.level === "string" ? body.level : null;
-      if (!isCertificateLevelId(level)) {
-        return Response.json(
-          { ok: false, error: "Cấp độ chứng chỉ không hợp lệ." },
-          { status: 400 },
-        );
-      }
-      blueprint = await resolveBlueprintForScope({
-        category: "certificate",
-        level,
-      });
-      scopeKey = buildDropProfileScopeKey({
-        category: "certificate",
-        level,
-      });
     }
+    const blueprint = await resolveBlueprintForScope({ level });
+    const scopeKey = buildDropProfileScopeKey({ level });
 
     if (!blueprint || !blueprint.enabledForGeneration) {
       return Response.json(
@@ -162,8 +122,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const skillScope: SkillScope =
-      category === "school" ? "full" : parseSkillScope(body.skillScope);
+    const skillScope: SkillScope = parseSkillScope(body.skillScope);
     const scopedBlueprint = deriveScopedBlueprint(blueprint, skillScope);
     if (!scopedBlueprint) {
       return Response.json(

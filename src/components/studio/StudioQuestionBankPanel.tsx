@@ -28,22 +28,13 @@ import type {
   PartModuleRecord,
   QuestionBankRecord,
 } from "@/lib/modular/types";
-import type {
-  CertificateLevelId,
-  ExamCategory,
-  ExamData,
-  SchoolGrade,
-  SchoolSemester,
-} from "@/types/exam";
+import type { CertificateLevelId, ExamData } from "@/types/exam";
 import StudioDropProfilePanel from "./StudioDropProfilePanel";
 
 type Subview = "questions" | "modules" | "blueprints" | "drop-profile";
 
 interface StudioQuestionBankPanelProps {
-  category: ExamCategory;
   certificateLevel: CertificateLevelId;
-  grade: SchoolGrade;
-  semester: SchoolSemester;
 }
 
 interface QuestionRow extends QuestionBankRecord {
@@ -67,9 +58,6 @@ interface SourceApprovalRow {
   sourceKey: string;
   examId: string;
   level: string;
-  category: ExamCategory;
-  grade: number | null;
-  semester: number | null;
   title: string;
   status: "draft" | "published";
   moduleCount: number;
@@ -125,10 +113,7 @@ function statusLabel(status: MetadataAuditStatus): string {
 
 /** Studio "Ngân hàng câu hỏi" workspace: Questions, Part Modules, Blueprints, and Phạm vi sinh đề. */
 export default function StudioQuestionBankPanel({
-  category,
   certificateLevel,
-  grade,
-  semester,
 }: StudioQuestionBankPanelProps) {
   const [subview, setSubview] = useState<Subview>("questions");
   const [data, setData] = useState<QuestionBankPayload | null>(null);
@@ -137,7 +122,6 @@ export default function StudioQuestionBankPanel({
 
   // Questions filters & selection
   const [qSearch, setQSearch] = useState("");
-  const [qCategory, setQCategory] = useState<"all" | "certificate" | "school">("all");
   const [qDomain, setQDomain] = useState<"all" | TaxonomyDomain>("all");
   const [qStatus, setQStatus] = useState<"all" | MetadataAuditStatus>("all");
   const [selectedBankId, setSelectedBankId] = useState<string | null>(null);
@@ -153,7 +137,6 @@ export default function StudioQuestionBankPanel({
   const [metaFeedback, setMetaFeedback] = useState("");
 
   // Part Modules filters & selection
-  const [mCategory, setMCategory] = useState<"all" | "certificate" | "school">("all");
   const [mMode, setMMode] = useState<"all" | "atomic" | "composable">("all");
   const [selectedModuleId, setSelectedModuleId] = useState<string | null>(null);
 
@@ -203,7 +186,6 @@ export default function StudioQuestionBankPanel({
     if (!data) return [];
     const query = qSearch.trim().toLowerCase();
     return data.questions.filter((item) => {
-      if (qCategory !== "all" && item.category !== qCategory) return false;
       if (qDomain !== "all" && item.skill !== qDomain) return false;
       if (qStatus !== "all" && item.auditStatus !== qStatus) return false;
       if (query) {
@@ -212,7 +194,7 @@ export default function StudioQuestionBankPanel({
       }
       return true;
     });
-  }, [data, qSearch, qCategory, qDomain, qStatus]);
+  }, [data, qSearch, qDomain, qStatus]);
 
   const selectedQuestion = useMemo(
     () =>
@@ -253,11 +235,10 @@ export default function StudioQuestionBankPanel({
   const filteredModules = useMemo(() => {
     if (!data) return [];
     return data.modules.filter((mod) => {
-      if (mCategory !== "all" && mod.category !== mCategory) return false;
       if (mMode !== "all" && mod.compositionMode !== mMode) return false;
       return true;
     });
-  }, [data, mCategory, mMode]);
+  }, [data, mMode]);
 
   const selectedModule = useMemo(
     () =>
@@ -310,13 +291,7 @@ export default function StudioQuestionBankPanel({
   const activeBlueprintSources = useMemo(() => {
     if (!data?.sources || !activeBlueprintEntry) return [];
     const bp = activeBlueprintEntry.blueprint;
-    return data.sources.filter((src) => {
-      if (src.category !== bp.category || src.level !== bp.level) return false;
-      if (bp.category === "school") {
-        return src.grade === bp.grade && src.semester === bp.semester;
-      }
-      return true;
-    });
+    return data.sources.filter((src) => src.level === bp.level);
   }, [data, activeBlueprintEntry]);
 
   async function handleApproveSourceExam(sourceKey: string, approved: boolean) {
@@ -546,16 +521,6 @@ export default function StudioQuestionBankPanel({
                 className={`${swissInputClass} !min-h-[32px] min-w-[180px] flex-1 !py-1 text-xs`}
               />
               <select
-                aria-label="Lọc danh mục"
-                value={qCategory}
-                onChange={(e) => setQCategory(e.target.value as "all" | "certificate" | "school")}
-                className="h-8 border border-hub-border bg-hub-bg px-2 font-mono text-[11px] text-hub-text"
-              >
-                <option value="all">Tất cả danh mục</option>
-                <option value="school">School</option>
-                <option value="certificate">Certificate</option>
-              </select>
-              <select
                 aria-label="Lọc kỹ năng"
                 value={qDomain}
                 onChange={(e) => setQDomain(e.target.value as "all" | TaxonomyDomain)}
@@ -753,16 +718,6 @@ export default function StudioQuestionBankPanel({
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           <div className={`${swissPanelClass} flex min-w-0 flex-col lg:col-span-8`}>
             <div className="flex flex-wrap items-center gap-2 border-b border-hub-border p-3">
-              <select
-                aria-label="Lọc danh mục module"
-                value={mCategory}
-                onChange={(e) => setMCategory(e.target.value as "all" | "certificate" | "school")}
-                className="h-8 border border-hub-border bg-hub-bg px-2 font-mono text-[11px] text-hub-text"
-              >
-                <option value="all">Tất cả danh mục</option>
-                <option value="school">School</option>
-                <option value="certificate">Certificate</option>
-              </select>
               <select
                 aria-label="Lọc chế độ ghép"
                 value={mMode}
@@ -1202,12 +1157,7 @@ export default function StudioQuestionBankPanel({
 
       {/* SUBVIEW 4: TEACHER DROP PROFILE (Phạm vi sinh đề) */}
       {subview === "drop-profile" && (
-        <StudioDropProfilePanel
-          category={category}
-          certificateLevel={certificateLevel}
-          grade={grade}
-          semester={semester}
-        />
+        <StudioDropProfilePanel certificateLevel={certificateLevel} />
       )}
     </div>
   );

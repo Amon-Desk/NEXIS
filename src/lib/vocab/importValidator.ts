@@ -1,8 +1,4 @@
-import {
-  isCertificateLevelId,
-  isSchoolGrade,
-  isSchoolSemester,
-} from "@/lib/category";
+import { isCertificateLevelId } from "@/lib/category";
 import { classifyVocabularyCandidate } from "./dedupe";
 import {
   buildVocabularySetSlug,
@@ -39,16 +35,8 @@ function validateBatchClassification(
   if (!normalizeVocabText(batch.setTitle)) {
     errors.push("Batch setTitle is required.");
   }
-  if (batch.category === "certificate") {
-    if (!isCertificateLevelId(batch.certificateLevel)) {
-      errors.push("Certificate batch requires a valid certificateLevel.");
-    }
-  } else if (batch.category === "school") {
-    if (!isSchoolGrade(batch.grade) || !isSchoolSemester(batch.semester)) {
-      errors.push("School batch requires valid grade (1–12) and semester (1 or 2).");
-    }
-  } else {
-    errors.push('Batch category must be "certificate" or "school".');
+  if (!isCertificateLevelId(batch.certificateLevel)) {
+    errors.push("Certificate batch requires a valid certificateLevel.");
   }
   return errors;
 }
@@ -75,7 +63,7 @@ export function buildVocabularyDryRunReport(input: {
       rowNumber: 0,
       field: "batch_classification",
       problem: err,
-      guidance: "Provide valid domain, level/grade/semester, and set title before importing.",
+      guidance: "Provide a valid certificate level and set title before importing.",
     });
   }
 
@@ -129,7 +117,7 @@ export function buildVocabularyDryRunReport(input: {
     const rowTopic = normalizeOptionalText(row.fields.topic) ?? normalizeOptionalText(batch.topic);
     const rowSubtopic =
       normalizeOptionalText(row.fields.subtopic) ?? normalizeOptionalText(batch.subtopic);
-    const rowUnit = normalizeOptionalText(row.fields.unit) ?? normalizeOptionalText(batch.unit);
+    const rowUnit = normalizeOptionalText(row.fields.unit);
 
     if (!word) {
       rowErrors.push({
@@ -166,31 +154,19 @@ export function buildVocabularyDryRunReport(input: {
 
     // Resolve target set title & deterministic slug (batch-level, honoring explicit per-row overrides).
     const baseTitle = normalizeVocabText(batch.setTitle);
-    const hasPerRowUnitOverride =
-      batch.category === "school" &&
-      Boolean(normalizeOptionalText(row.fields.unit)) &&
-      normalizeOptionalText(row.fields.unit) !== normalizeOptionalText(batch.unit);
     const hasPerRowTopicOverride =
-      batch.category === "certificate" &&
       Boolean(normalizeOptionalText(row.fields.topic)) &&
       normalizeOptionalText(row.fields.topic) !== normalizeOptionalText(batch.topic);
 
-    const targetSetTitle = hasPerRowUnitOverride
-      ? `${baseTitle} · ${rowUnit}`
-      : hasPerRowTopicOverride
-        ? `${baseTitle} · ${rowTopic}`
-        : baseTitle;
+    const targetSetTitle = hasPerRowTopicOverride
+      ? `${baseTitle} · ${rowTopic}`
+      : baseTitle;
 
     const targetSetSlug = buildVocabularySetSlug(
       {
-        category: batch.category,
-        certificateLevel: batch.certificateLevel ?? null,
+        certificateLevel: batch.certificateLevel,
         topic: rowTopic,
         subtopic: rowSubtopic,
-        grade: batch.grade ?? null,
-        curriculum: normalizeOptionalText(batch.curriculum),
-        semester: batch.semester ?? null,
-        unit: rowUnit,
       },
       targetSetTitle,
     );
@@ -238,14 +214,9 @@ export function buildVocabularyDryRunReport(input: {
         setKey: targetSetSlug,
         slug: targetSetSlug,
         title: targetSetTitle,
-        category: batch.category,
-        certificateLevel: batch.category === "certificate" ? (batch.certificateLevel ?? null) : null,
+        certificateLevel: batch.certificateLevel,
         topic: rowTopic,
-        subtopic: batch.category === "certificate" ? rowSubtopic : null,
-        grade: batch.category === "school" ? (batch.grade ?? null) : null,
-        curriculum: batch.category === "school" ? normalizeOptionalText(batch.curriculum) : null,
-        semester: batch.category === "school" ? (batch.semester ?? null) : null,
-        unit: batch.category === "school" ? rowUnit : null,
+        subtopic: rowSubtopic,
         itemCount: 1,
       });
     }

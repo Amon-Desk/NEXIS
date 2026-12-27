@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { resolveExamCategory } from "@/lib/category";
 import { isAnonymousPracticeSession } from "@/lib/lobbyMode";
 import { buildSubmitPayload, createSubmissionId } from "@/lib/submit";
 import type {
@@ -332,13 +331,11 @@ export default function ExamShell({ exam }: ExamShellProps) {
     teacherName,
   });
 
-  const examCategory = resolveExamCategory(exam);
-
   return (
     <div
       ref={shellRef}
       className="exam-shell flex min-h-screen flex-1 flex-col"
-      data-category={examCategory}
+      data-mode="exam"
     >
       {phase === "start" ? (
         <StartScreen

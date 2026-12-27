@@ -1,12 +1,9 @@
-import { readFile, readdir } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { cacheLife, cacheTag } from "next/cache";
 import { countQuestions } from "@/lib/answers";
 import {
   CERTIFICATE_LEVELS,
-  isSchoolGrade,
-  isSchoolSemester,
-  resolveExamCategory,
   type CertificateLevelOption,
 } from "@/lib/category";
 import { isExamData } from "@/lib/exams";
@@ -31,24 +28,17 @@ function catalogFilePath(level: LevelId): string {
 }
 
 function examToCatalogItem(exam: ExamData, existing?: CatalogItem): CatalogItem {
-  const category = resolveExamCategory(exam);
   const hasAudio =
     Boolean(exam.audioPath) || exam.parts.some((part) => Boolean(part.audioPath));
 
   const item: CatalogItem = {
     id: exam.id,
     level: exam.level,
-    category,
     title: exam.title,
     durationMin: exam.durationMin,
     questionCount: countQuestions(exam),
     hasAudio,
   };
-
-  if (category === "school") {
-    if (isSchoolGrade(exam.grade)) item.grade = exam.grade;
-    if (isSchoolSemester(exam.semester)) item.semester = exam.semester;
-  }
 
   if (existing?.tags && existing.tags.length > 0) {
     item.tags = existing.tags;
@@ -68,34 +58,6 @@ async function readCatalogFile(level: LevelId): Promise<CatalogItem[]> {
     if (code !== "ENOENT") {
       console.error(`[catalog] Could not read catalog for "${level}":`, error);
     }
-    return [];
-  }
-}
-
-/** Reads bundled school exams directly when data/catalog/school.json has not been generated yet. */
-async function readBundledSchoolExams(): Promise<CatalogItem[]> {
-  const dir = path.join(process.cwd(), "data", "exams", "school");
-  try {
-    const entries = await readdir(dir, { withFileTypes: true });
-    const files = entries
-      .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
-      .map((entry) => entry.name)
-      .sort();
-
-    const items: CatalogItem[] = [];
-    for (const fileName of files) {
-      try {
-        const raw = await readFile(path.join(dir, fileName), "utf8");
-        const parsed: unknown = JSON.parse(raw);
-        if (!isExamData(parsed)) continue;
-        if (parsed.status === "draft") continue;
-        items.push(examToCatalogItem(parsed));
-      } catch {
-        // Skip unreadable exam files.
-      }
-    }
-    return items;
-  } catch {
     return [];
   }
 }
@@ -127,8 +89,8 @@ async function mergeOverrides(
 }
 
 /**
- * Loads the exam catalog for one level. Cached with `use cache` so the hub
- * page can include the list in its prerendered shell under cacheComponents.
+ * Loads the exam catalog for one certificate level. Cached with `use cache` so
+ * the hub page can include the list in its prerendered shell under cacheComponents.
  */
 export async function getCatalogByLevel(
   level: LevelId,
@@ -160,16 +122,4 @@ export async function getAllCatalogs(): Promise<
     CertificateLevelId,
     CatalogItem[]
   >;
-}
-
-/** Loads all published School exams (catalog file, disk folder, and overrides). */
-export async function getSchoolCatalog(): Promise<CatalogItem[]> {
-  "use cache";
-  cacheLife("days");
-  cacheTag(CATALOG_CACHE_TAG);
-
-  const fromCatalog = await readCatalogFile("school");
-  const fromDisk = fromCatalog.length > 0 ? [] : await readBundledSchoolExams();
-  const base = fromCatalog.length > 0 ? fromCatalog : fromDisk;
-  return mergeOverrides("school", base);
 }

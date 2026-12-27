@@ -14,8 +14,8 @@ import type { CertificateLevelId } from "@/types/exam";
 
 interface LevelTabsProps {
   levels: readonly CertificateLevelOption[];
-  /** Real exam count per level, shown as mono digits on every tab. */
-  counts: Record<CertificateLevelId, number>;
+  /** Optional real item count per level, shown as mono digits on every tab. */
+  counts?: Partial<Record<CertificateLevelId, number>>;
   activeLevel: CertificateLevelId;
   onSelect: (level: CertificateLevelId) => void;
   /** Defaults to `"vi"` so STUDIO keeps its existing Vietnamese chrome unchanged. */
@@ -23,9 +23,8 @@ interface LevelTabsProps {
 }
 
 /**
- * Responsive certificate level selector sharing the border-collapsed grid
- * pattern used by `SchoolNav`: 3×2 grid on mobile (all 6 levels visible with
- * no horizontal scroll) and 6 equal-width columns from `sm` upward.
+ * Responsive certificate level selector: 3×2 grid on mobile (all 6 levels
+ * visible with no horizontal scroll) and 6 equal-width columns from `sm` upward.
  */
 export default function LevelTabs({
   levels,
@@ -58,9 +57,9 @@ export default function LevelTabs({
         className={`${swissSelectorGridClass} grid-cols-3 sm:grid-cols-6`}
       >
         {levels.map((level, index) => {
-          const count = counts[level.id] ?? 0;
+          const count = counts?.[level.id];
           const active = level.id === activeLevel;
-          const dim = count === 0 && !active;
+          const dim = count !== undefined && count === 0 && !active;
 
           return (
             <button
@@ -85,9 +84,11 @@ export default function LevelTabs({
                 }`}
               >
                 <span className="truncate">{level.label}</span>
-                <span className="shrink-0 font-mono text-[10px] leading-none tabular-nums sm:text-[11px]">
-                  {pad2(count)}
-                </span>
+                {count !== undefined && (
+                  <span className="shrink-0 font-mono text-[10px] leading-none tabular-nums sm:text-[11px]">
+                    {pad2(count)}
+                  </span>
+                )}
               </span>
             </button>
           );

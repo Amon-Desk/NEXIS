@@ -1,12 +1,9 @@
 import type {
   CertificateLevelId,
-  ExamCategory,
   ExamData,
   LevelId,
   OptionStyle,
   Question,
-  SchoolGrade,
-  SchoolSemester,
   SectionLayout,
 } from "@/types/exam";
 import type { TaxonomyDomain } from "./taxonomy";
@@ -95,36 +92,14 @@ export interface CertificateMetadataProfile {
   blueprintCompatibility: string[];
 }
 
-export interface SchoolMetadataProfile {
-  profile: "school";
-  category: "school";
-  /** Identified curriculum name (e.g. "Global Success") or null if not explicitly stated. */
-  curriculum: string | null;
-  /** Derived directly from authoritative ExamData.grade. */
-  grade: SchoolGrade | null;
-  /** Derived directly from authoritative ExamData.semester. */
-  semester: SchoolSemester | null;
-  /** Only populated when explicitly identifiable; never guessed. */
-  unit: string | null;
-  skill: TaxonomyDomain;
-  topic: string;
-  subtopic: string | null;
-  taskType: string;
-  difficulty: EditorialDifficulty;
-  compositionMode: CompositionMode;
-  blueprintCompatibility: string[];
-}
-
-export type ClassificationProfile =
-  | CertificateMetadataProfile
-  | SchoolMetadataProfile;
+export type ClassificationProfile = CertificateMetadataProfile;
 
 /** Indivisible Paper-Level Module (e.g. a complete Listening paper sharing audio). */
 export interface PaperModuleRecord {
   /** Stable paper module ID: `${level}:${examId}:paper:${paper}`. */
   paperModuleId: string;
   source: SourceReference;
-  category: ExamCategory;
+  category: "certificate";
   level: LevelId;
   paper: CertificateMetadataProfile["paper"];
   /** Canonical paper type (e.g. `movers.listening.full-paper`). */
@@ -154,10 +129,8 @@ export interface PartModuleRecord {
   /** Stable module ID: `${level}:${examId}:${partId}`. */
   moduleId: string;
   source: SourceReference;
-  category: ExamCategory;
+  category: "certificate";
   level: LevelId;
-  grade: SchoolGrade | null;
-  semester: SchoolSemester | null;
   title: string;
   instructionFingerprint: string;
   layout: SectionLayout;
@@ -185,10 +158,8 @@ export interface QuestionBankRecord {
   bankId: string;
   moduleId: string;
   source: SourceReference;
-  category: ExamCategory;
+  category: "certificate";
   level: LevelId;
-  grade: SchoolGrade | null;
-  semester: SchoolSemester | null;
   questionType: Question["type"];
   points: number;
   compositionMode: CompositionMode;
@@ -245,11 +216,8 @@ export interface ExamBlueprint {
   version: number;
   title: string;
   description: string;
-  category: ExamCategory;
+  category: "certificate";
   level: LevelId;
-  grade?: SchoolGrade;
-  semester?: SchoolSemester;
-  curriculum?: string;
   durationMin: number;
   /**
    * True when this blueprint is approved for live generated exams.
@@ -386,20 +354,13 @@ export function resolveAssessmentOrigin(input: {
 
 /** Builds the canonical scope key for Teacher Drop Profile storage and lookup. */
 export function buildDropProfileScopeKey(scope: {
-  category: ExamCategory;
   level: string;
-  grade?: number | null;
-  semester?: number | null;
 }): string {
-  if (scope.category === "school") {
-    return `school:g${scope.grade ?? 0}:s${scope.semester ?? 0}`;
-  }
   return `certificate:${scope.level}`;
 }
 
 /**
- * Certificate-exclusive examination skill scope.
- * School examinations are strictly `"full"` only.
+ * Certificate examination skill scope.
  */
 export type SkillScope =
   | "full"
@@ -411,7 +372,7 @@ export type SkillScope =
 export interface GeneratedExamProvenance {
   blueprintId: string;
   blueprintVersion: number;
-  /** Selected skill scope; defaults to `"full"` (always `"full"` for School). */
+  /** Selected skill scope; defaults to `"full"`. */
   skillScope?: SkillScope;
   /** Explicit generation policy (`"default"` global pool vs `"teacher_controlled"` allowlist). */
   generationPolicy?: GenerationPolicy;
@@ -429,7 +390,7 @@ export interface GeneratedExamProvenance {
 export interface GeneratedExamInstance {
   generatedId: string;
   level: LevelId;
-  category: ExamCategory;
+  category: "certificate";
   blueprintId: string;
   blueprintVersion: number;
   provenance: GeneratedExamProvenance;

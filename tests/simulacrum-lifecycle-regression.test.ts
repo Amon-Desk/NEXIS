@@ -69,13 +69,13 @@ test("SIMULACRUM lifecycle: Full Exam (A) -> Reading (B) -> Reading (C) -> Liste
 
   const attemptIdA = createSimulacrumAttemptId();
   const scopeKeyFull = buildSimulacrumScopeKey(
-    { category: "certificate", level: "ielts" },
+    { level: "ielts" },
     "full",
   );
   const activeA: SimulacrumActiveAttempt = {
     status: "active",
     attemptId: attemptIdA,
-    scope: { category: "certificate", level: "ielts" },
+    scope: { level: "ielts" },
     scopeKey: scopeKeyFull,
     skillScope: "full",
     simulationMode: "anonymous",
@@ -111,7 +111,7 @@ test("SIMULACRUM lifecycle: Full Exam (A) -> Reading (B) -> Reading (C) -> Liste
     {
       status: "completed",
       attemptId: attemptIdA,
-      scope: { category: "certificate", level: "ielts" },
+      scope: { level: "ielts" },
       scopeKey: scopeKeyFull,
       skillScope: "full",
       simulationMode: "anonymous",
@@ -178,7 +178,7 @@ test("SIMULACRUM lifecycle: Full Exam (A) -> Reading (B) -> Reading (C) -> Liste
   const attemptIdB = createSimulacrumAttemptId();
   assert.notEqual(attemptIdB, attemptIdA);
   const scopeKeyReading = buildSimulacrumScopeKey(
-    { category: "certificate", level: "ielts" },
+    { level: "ielts" },
     "reading",
   );
   assert.equal(
@@ -213,7 +213,7 @@ test("SIMULACRUM lifecycle: Full Exam (A) -> Reading (B) -> Reading (C) -> Liste
     {
       status: "completed",
       attemptId: attemptIdB,
-      scope: { category: "certificate", level: "ielts" },
+      scope: { level: "ielts" },
       scopeKey: scopeKeyReading,
       skillScope: "reading",
       simulationMode: "anonymous",
@@ -303,7 +303,7 @@ test("SIMULACRUM teacher-code workflow & explicit discard preserve lifecycle iso
   const exam = readingTeacher.instance.resolvedExam;
   const attemptId = createSimulacrumAttemptId();
   const scopeKey = buildSimulacrumScopeKey(
-    { category: "certificate", level: "ielts" },
+    { level: "ielts" },
     "reading",
   );
   const now = Date.now();
@@ -312,7 +312,7 @@ test("SIMULACRUM teacher-code workflow & explicit discard preserve lifecycle iso
     {
       status: "active",
       attemptId,
-      scope: { category: "certificate", level: "ielts" },
+      scope: { level: "ielts" },
       scopeKey,
       skillScope: "reading",
       simulationMode: "teacher",
@@ -353,7 +353,7 @@ test("SIMULACRUM teacher-code workflow & explicit discard preserve lifecycle iso
     {
       status: "completed",
       attemptId: "att_teacher_done",
-      scope: { category: "certificate", level: "ielts" },
+      scope: { level: "ielts" },
       scopeKey,
       skillScope: "reading",
       simulationMode: "teacher",

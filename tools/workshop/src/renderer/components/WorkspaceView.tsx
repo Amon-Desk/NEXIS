@@ -261,20 +261,14 @@ export function WorkspaceView({
             <h1 className="view-title" style={{ overflow: "hidden", textOverflow: "ellipsis" }}>
               {project.name}
             </h1>
-            <span
-              className={`badge ${
-                project.category === "school" ? "badge-school" : "badge-cert"
-              }`}
-            >
-              {project.category === "school"
-                ? `SCHOOL · G${project.grade ?? "?"} HK${project.semester ?? "?"}`
-                : `CERTIFICATE · ${project.level.toUpperCase()}`}
+            <span className="badge badge-cert">
+              {`CERTIFICATE · ${project.level.toUpperCase()}`}
             </span>
             {isVocab && <span className="badge badge-warn">VOCABULARY</span>}
           </div>
           <div className="view-subtitle">
             {isVocab
-              ? `Set: ${project.vocabMeta?.setTitle || project.name}${project.vocabMeta?.unit ? ` · ${project.vocabMeta.unit}` : ""}${project.vocabMeta?.topic ? ` · ${project.vocabMeta.topic}` : ""}`
+              ? `Set: ${project.vocabMeta?.setTitle || project.name}${project.vocabMeta?.topic ? ` · ${project.vocabMeta.topic}` : ""}`
               : `${project.qualification} · adapter: ${project.bookAdapter}${project.sourceExamIds.length > 0 ? ` · IDs: ${project.sourceExamIds.join(", ")}` : ""}`}
           </div>
         </div>
@@ -374,9 +368,7 @@ export function WorkspaceView({
                 <div className="muted" style={{ fontSize: 11, marginTop: 3 }}>
                   {isVocab
                     ? "Vocabulary .csv, .xlsx, or .json spreadsheets"
-                    : project.category === "school"
-                      ? "ExamData .json, .meta.json, or .zip packages"
-                      : "PDFs, audio, answer keys, .manifest.json, or authored .json/.zip"}
+                    : "PDFs, audio, answer keys, .manifest.json, or authored .json/.zip"}
                 </div>
               </div>
             </div>

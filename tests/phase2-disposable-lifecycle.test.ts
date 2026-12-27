@@ -17,7 +17,6 @@ function makeSampleExam(level: "ket" | "ielts"): ExamData {
   return {
     id: `gen-${level}-test-01`,
     level,
-    category: "certificate",
     title: `${level.toUpperCase()} Mock Exam`,
     durationMin: 60,
     parts: [

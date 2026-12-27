@@ -20,34 +20,30 @@ test("Unicode NFC normalization and safe media validation preserve Vietnamese & 
   assert.equal(isSafeMediaRef("data:text/html,hi"), false);
 });
 
-test("Vocabulary Bank supports Certificate & School classification, shared entries, distinct senses, draft isolation, and delete protection", async () => {
+test("Vocabulary Bank supports Certificate levels, shared entries, distinct senses, draft isolation, and delete protection", async () => {
   const repo = createInMemoryVocabularyRepository();
 
-  // Create draft sets across Certificate (PET) and School (Grade 8 S1)
+  // Create draft sets across Certificate levels (PET and KET)
   const petSet = await repo.createSet(
     {
       title: "Public Transport",
-      category: "certificate",
       certificateLevel: "pet",
       topic: "Travel and Transport",
     },
     "teacher-1",
   );
-  const schoolSet = await repo.createSet(
+  const ketSet = await repo.createSet(
     {
-      title: "Teenagers",
-      category: "school",
-      grade: 8,
-      curriculum: "Global Success",
-      semester: 1,
-      unit: "Unit 3",
+      title: "Daily Commute",
+      certificateLevel: "ket",
+      topic: "Travel",
     },
     "teacher-1",
   );
 
   // Draft sets must never appear in published HUB queries
   assert.equal(
-    (await repo.listSets({ category: "certificate", certificateLevel: "pet", status: "published" })).length,
+    (await repo.listSets({ certificateLevel: "pet", status: "published" })).length,
     0,
   );
   assert.equal(await repo.getSetDetail(petSet.id, { publishedOnly: true }), null);
@@ -62,8 +58,8 @@ test("Vocabulary Bank supports Certificate & School classification, shared entri
   assert.equal(ticket.ipa, null);
   assert.equal(ticket.audioPath, null);
 
-  // Reuse same entry in School set without duplicating row
-  const attached = await repo.attachEntriesToSet(schoolSet.id, [ticket.id]);
+  // Reuse same entry in KET set without duplicating row
+  const attached = await repo.attachEntriesToSet(ketSet.id, [ticket.id]);
   assert.equal(attached, 1);
   assert.equal((await repo.listAllEntries()).length, 1);
 
@@ -88,24 +84,24 @@ test("Vocabulary Bank supports Certificate & School classification, shared entri
   );
   assert.equal(conflictCheck.status, "linguistic_conflict");
 
-  // Publish PET set -> visible to HUB; School set remains draft -> hidden
+  // Publish PET set -> visible to HUB; KET set remains draft -> hidden
   await repo.updateSet(petSet.id, { status: "published" }, "teacher-1");
   assert.equal(
-    (await repo.listSets({ category: "certificate", certificateLevel: "pet", status: "published" })).length,
+    (await repo.listSets({ certificateLevel: "pet", status: "published" })).length,
     1,
   );
   assert.equal(
-    (await repo.listSets({ category: "school", grade: 8, semester: 1, status: "published" })).length,
+    (await repo.listSets({ certificateLevel: "ket", status: "published" })).length,
     0,
   );
 
   // Shared entry global deletion is blocked while referenced by sets
   await assert.rejects(() => repo.deleteEntrySafely(ticket.id), /Cannot delete entry/);
 
-  // Removing entry from PET set must NOT delete it from School set
+  // Removing entry from PET set must NOT delete it from KET set
   await repo.removeEntriesFromSet(petSet.id, [ticket.id]);
-  const schoolDetail = await repo.getSetDetail(schoolSet.id);
-  assert.equal(schoolDetail?.entries.some((e) => e.id === ticket.id), true);
+  const ketDetail = await repo.getSetDetail(ketSet.id);
+  assert.equal(ketDetail?.entries.some((e) => e.id === ticket.id), true);
 
   // Unpublishing removes set from HUB while preserving all entries
   await repo.updateSet(petSet.id, { status: "draft" }, "teacher-1");
