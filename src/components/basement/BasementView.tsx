@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import { useLocale } from "@/components/shared/LocaleContext";
 import { swissFocusRing } from "@/components/ui/swissStyles";
 
-/** Static single-file game module vendored under `public/` (see swarm.LICENSE.txt). */
-const GAME_HTML_PATH = "/basement/swarm.html";
+/** Static single-file game module vendored under `public/arcade/` (see LICENSE). */
+const GAME_HTML_PATH = "/arcade/swarm.html";
 
 /**
  * NEXIS · The Basement — hidden Easter egg route that hosts the SWARM game.

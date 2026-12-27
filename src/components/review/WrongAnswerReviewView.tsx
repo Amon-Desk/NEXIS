@@ -302,14 +302,12 @@ export default function WrongAnswerReviewView() {
       </main>
 
       <footer className="mx-auto w-full max-w-6xl px-4 pb-6 sm:px-6">
+        {/* Hidden Easter egg entry: plain text at ~30% opacity, no border, no icon, no glow. */}
         <Link
           href="/basement"
           prefetch={false}
-          className={`inline-flex min-h-[36px] items-center gap-2 rounded-[2px] border border-hub-border bg-hub-surface px-3 font-mono text-[11px] font-medium tracking-[0.08em] text-hub-muted uppercase opacity-50 transition duration-300 hover:border-hub-accent hover:text-hub-accent hover:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none ${swissFocusRing}`}
+          className={`inline-flex min-h-[36px] items-center px-1 font-mono text-[11px] tracking-[0.08em] text-hub-muted uppercase opacity-30 transition-opacity duration-300 hover:opacity-80 focus-visible:opacity-90 motion-reduce:transition-none ${swissFocusRing}`}
         >
-          <svg aria-hidden="true" viewBox="0 0 12 12" className="h-3 w-3 fill-current">
-            <path d="M3 1.5 10.5 6 3 10.5z" />
-          </svg>
           {t.basement.entryLabel}
         </Link>
       </footer>

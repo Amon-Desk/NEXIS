@@ -2,12 +2,16 @@
 <!--
   Swarm — Survivors PoC
   Source: https://github.com/Mirator/roguelite-arcade/blob/main/games/swarm.html
-  Copyright (c) 2026 Miroslav Pavelek — MIT License (see swarm.LICENSE.txt).
+  Revision: commit cfc675431d473ef0dbb779861e08dd26448653d5 (2026-07-13),
+            git blob sha 66698f3f3970847ab2257bbfe082b8b4a058d7a2.
+  Copyright (c) 2026 Miroslav Pavelek — MIT License (see LICENSE).
 
   Vendored as an isolated static module for NEXIS · The Basement (/basement).
-  Gameplay, progression, visuals and the "swarm_*" localStorage keys are
-  unchanged. The only adaptations are the two original arcade back links
-  (now target="_top" to /review) and a noindex meta tag.
+  Gameplay now follows docs/basement/GAMEPLAY_SPEC.md (magazine system, evolution and
+  ascension tiers, enemy roster, supply drops). Progress is stored under the versioned
+  "nexis_basement_v1" namespace; the original "swarm_*" keys are read once for migration.
+  Remaining adaptations: the two original arcade back links (now target="_top" to
+  /review) and a noindex meta tag.
 -->
 <html lang="en">
 <head>
@@ -16,196 +20,227 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Swarm — Survivors PoC</title>
 <style>
+  :root {
+    /* NEXIS design tokens mirrored from src/app/globals.css so the game shell matches the hub. */
+    --nx-bg: #0B0C0D;
+    --nx-surface: #121416;
+    --nx-surface-hover: #181B1E;
+    --nx-border: #24272B;
+    --nx-text: #EDEFF0;
+    --nx-muted: #8A9099;
+    --nx-accent: #00E599;
+    --nx-accent-hover: #33EEB0;
+    --nx-accent-2: #00B87A;
+    --nx-accent-surface: #0D231C;
+    --nx-accent-fg: #0B0C0D;
+    --nx-amber: #F5A524;
+    --nx-amber-surface: #231A08;
+    --nx-danger: #FF5449;
+    --nx-danger-surface: #2A0D0B;
+    --nx-radius: 2px;
+    --nx-font: "Geist", "Geist Sans", "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --nx-mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
   html, body {
     margin: 0; padding: 0; height: 100%; overflow: hidden;
-    background: #0b0e14; color: #cdd6e4;
-    font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--nx-bg); color: var(--nx-text);
+    font-family: var(--nx-font);
     -webkit-user-select: none; user-select: none;
   }
-  #game { display: block; position: absolute; inset: 0; cursor: crosshair; touch-action:none; }
+  #game { display: block; position: absolute; inset: 0; cursor: crosshair; touch-action: none; }
   .overlay {
     position: absolute; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center; text-align: center;
-    background: rgba(6, 8, 12, 0.80); z-index: 10;
+    z-index: 10; background-color: rgba(11, 12, 13, 0.95);
+    background-image:
+      radial-gradient(circle at center, rgba(237, 239, 240, 0.055) 1px, transparent 1px),
+      linear-gradient(to right, rgba(237, 239, 240, 0.02) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(237, 239, 240, 0.02) 1px, transparent 1px);
+    background-size: 24px 24px, 96px 96px, 96px 96px;
+    box-shadow: inset 0 0 260px rgba(0, 229, 153, 0.05);
   }
   .hidden { display: none !important; }
   h1 {
-    font-size: 52px; margin: 0 0 4px; letter-spacing: 6px; font-weight: 800;
-    color: #e8eefb; text-shadow: 0 0 24px rgba(90, 160, 255, 0.55);
+    font-size: 44px; margin: 0 0 8px; letter-spacing: 0.16em; font-weight: 800;
+    color: var(--nx-text); text-transform: uppercase;
   }
-  .sub { color: #7f8ca3; font-size: 14px; margin-bottom: 16px; letter-spacing: 2px; }
+  .sub {
+    color: var(--nx-muted); font-size: 12px; margin-bottom: 18px;
+    letter-spacing: 0.22em; text-transform: uppercase; font-family: var(--nx-mono);
+  }
   .panel {
-    background: rgba(20, 26, 38, 0.92); border: 1px solid #2b3649; border-radius: 12px;
-    padding: 16px 22px; max-width: 430px; line-height: 1.55; font-size: 14px;
-    box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+    background: var(--nx-surface); border: 1px solid var(--nx-border); border-radius: var(--nx-radius);
+    padding: 16px 20px; max-width: 430px; line-height: 1.6; font-size: 13.5px;
+    color: var(--nx-muted); text-align: left;
   }
-  .panel b { color: #8fc2ff; }
+  .panel b { color: var(--nx-accent); font-weight: 600; }
   .titlecols { display: flex; gap: 26px; align-items: flex-start; flex-wrap: wrap; justify-content: center; max-width: 1040px; }
   .titleleft { display: flex; flex-direction: column; align-items: center; gap: 14px; }
   .shoppanel {
-    background: rgba(16, 21, 32, 0.94); border: 1px solid #2b3649; border-radius: 12px;
+    background: var(--nx-surface); border: 1px solid var(--nx-border); border-radius: var(--nx-radius);
     padding: 14px 16px; width: 470px; max-width: 92vw;
   }
-  .shoptitle { font-size: 13px; letter-spacing: 3px; color: #ffd166; margin-bottom: 2px; font-weight: 700; }
-  .coins { font-size: 14px; color: #ffd166; margin-bottom: 10px; }
-  .coins b { font-size: 17px; }
+  .shoptitle { font-size: 12px; letter-spacing: 0.22em; color: var(--nx-amber); margin-bottom: 2px; font-weight: 700; text-transform: uppercase; font-family: var(--nx-mono); }
+  .coins { font-size: 13px; color: var(--nx-amber); margin-bottom: 10px; font-family: var(--nx-mono); }
+  .coins b { font-size: 16px; }
   #treeBoxFull { position: relative; width: 760px; max-width: 94vw; height: 596px; margin: 0 auto; }
   #treeSvgFull { position: absolute; left: 0; top: 0; }
   #treeNodesFull { position: absolute; inset: 0; }
   .tnode {
-    position: absolute; width: 58px; height: 58px; border-radius: 13px;
-    background: #141b29; border: 1.5px solid #2b3649;
+    position: absolute; width: 58px; height: 58px; border-radius: var(--nx-radius);
+    background: var(--nx-surface); border: 1px solid var(--nx-border);
     display: flex; align-items: center; justify-content: center; cursor: pointer;
-    transition: box-shadow .1s, border-color .1s;
+    transition: background-color .12s, border-color .12s;
   }
-  .tnode .ti { font-size: 23px; color: #93a1ba; }
-  .tnode .tc { position: absolute; bottom: -18px; font-size: 11px; color: #ffd166; width: 100%; text-align: center; left: 0; }
-  .tnode .tc.own { color: #57e6b7; }
-  .tnode.owned { border-color: #6ea8ff; background: #1a2740; box-shadow: 0 0 10px rgba(110,168,255,.3); }
-  .tnode.owned .ti { color: #cfe3ff; }
-  .tnode.avail { border-color: #b08a2e; }
-  .tnode.avail .ti { color: #ffd166; }
-  .tnode.avail:hover { box-shadow: 0 0 12px rgba(255,209,102,.4); }
-  .tnode.locked { opacity: 0.38; }
-  .tnode.sel { outline: 2px solid #8fc2ff; }
+  .tnode .ti { font-size: 22px; color: var(--nx-muted); }
+  .tnode .tc { position: absolute; bottom: -18px; font-size: 10.5px; color: var(--nx-amber); width: 100%; text-align: center; left: 0; font-family: var(--nx-mono); }
+  .tnode .tc.own { color: var(--nx-accent); }
+  .tnode.owned { border-color: var(--nx-accent-2); background: var(--nx-accent-surface); }
+  .tnode.owned .ti { color: var(--nx-accent); }
+  .tnode.avail { border-color: var(--nx-amber); background: var(--nx-amber-surface); }
+  .tnode.avail .ti { color: var(--nx-amber); }
+  .tnode.avail:hover { background: var(--nx-surface-hover); }
+  .tnode.locked { opacity: 0.4; }
+  .tnode.sel { outline: 2px solid var(--nx-accent); outline-offset: 2px; }
   .tnode.root { width: 48px; height: 48px; border-radius: 50%; cursor: default; }
-  .brlabel { position: absolute; font-size: 11.5px; letter-spacing: 3px; color: #66748e; width: 130px; text-align: center; }
+  .brlabel { position: absolute; font-size: 10.5px; letter-spacing: 0.2em; color: var(--nx-muted); width: 130px; text-align: center; font-family: var(--nx-mono); text-transform: uppercase; }
   #nodeInfoFull {
     min-height: 46px; font-size: 13px; line-height: 1.55; padding: 10px 14px;
-    background: #10151f; border: 1px solid #232d42; border-radius: 8px; margin: 12px auto 0; max-width: 620px;
+    background: var(--nx-surface); border: 1px solid var(--nx-border); border-radius: var(--nx-radius);
+    margin: 12px auto 0; max-width: 620px; color: var(--nx-muted);
   }
-  #nodeInfoFull b { color: #dbe6f5; }
+  #nodeInfoFull b { color: var(--nx-text); }
   #treeScreen { overflow-y: auto; padding: 18px 0; }
   .treeBack { position: absolute; left: 18px; top: 18px; }
   .treeTitleRow { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
   .coinbadge {
-    display: inline-flex; align-items: center; gap: 4px; background: rgba(255, 209, 102, 0.12);
-    border: 1px solid rgba(255, 209, 102, 0.4); color: #ffd166; border-radius: 20px;
-    padding: 3px 11px; font-size: 12px; font-weight: 700; margin-left: 8px; vertical-align: middle;
+    display: inline-flex; align-items: center; gap: 4px; background: var(--nx-amber-surface);
+    border: 1px solid rgba(245, 165, 36, 0.5); color: var(--nx-amber); border-radius: var(--nx-radius);
+    padding: 2px 9px; font-size: 11px; font-weight: 700; margin-left: 8px; vertical-align: middle;
+    font-family: var(--nx-mono);
   }
   .shopgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .shopitem {
-    background: #141b29; border: 1px solid #263349; border-radius: 8px;
-    padding: 8px 10px; text-align: left; cursor: pointer; transition: border-color .1s, background .1s;
+    background: var(--nx-surface); border: 1px solid var(--nx-border); border-radius: var(--nx-radius);
+    padding: 8px 10px; text-align: left; cursor: pointer; transition: border-color .12s, background-color .12s;
   }
-  .shopitem:hover { border-color: #6ea8ff; background: #182238; }
-  .shopitem.maxed, .shopitem.poor { cursor: default; opacity: 0.55; }
-  .shopitem.maxed:hover, .shopitem.poor:hover { border-color: #263349; background: #141b29; }
-  .shopitem .sname { font-size: 12.5px; font-weight: 700; color: #dbe6f5; }
-  .shopitem .sdesc { font-size: 10.5px; color: #8394ad; margin: 2px 0 4px; line-height: 1.35; }
+  .shopitem:hover { border-color: var(--nx-accent); background: var(--nx-surface-hover); }
+  .shopitem.maxed, .shopitem.poor { cursor: default; opacity: 0.5; }
+  .shopitem.maxed:hover, .shopitem.poor:hover { border-color: var(--nx-border); background: var(--nx-surface); }
+  .shopitem .sname { font-size: 12px; font-weight: 700; color: var(--nx-text); }
+  .shopitem .sdesc { font-size: 10.5px; color: var(--nx-muted); margin: 2px 0 4px; line-height: 1.35; }
   .shopitem .srow { display: flex; justify-content: space-between; font-size: 11px; }
-  .shopitem .slvl { color: #6ea8ff; }
-  .shopitem .scost { color: #ffd166; font-weight: 700; }
+  .shopitem .slvl { color: var(--nx-accent); }
+  .shopitem .scost { color: var(--nx-amber); font-weight: 700; }
   .startrow { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
   .startw {
-    border: 1px solid #2b3649; border-radius: 8px; background: #141b29;
-    padding: 7px 13px; font-size: 12.5px; color: #b9c6dc; cursor: pointer; font-family: inherit;
+    border: 1px solid var(--nx-border); border-radius: var(--nx-radius); background: var(--nx-surface);
+    padding: 8px 13px; font-size: 11.5px; color: var(--nx-muted); cursor: pointer; font-family: var(--nx-mono);
+    letter-spacing: 0.08em; text-transform: uppercase; transition: border-color .12s, color .12s, background-color .12s;
   }
-  .startw.sel { border-color: #6ea8ff; color: #e8eefb; background: #1a2740; box-shadow: 0 0 12px rgba(110,168,255,.25); }
-  .startw.locked { opacity: 0.45; cursor: default; }
-  .cards { display: flex; gap: 16px; margin-top: 18px; flex-wrap: wrap; justify-content: center; }
+  .startw.sel { border-color: var(--nx-accent); color: var(--nx-accent); background: var(--nx-accent-surface); }
+  .startw.locked { opacity: 0.45; cursor: not-allowed; }
+  .cards { display: flex; gap: 14px; margin-top: 18px; flex-wrap: wrap; justify-content: center; }
   .card {
     font:inherit; color:inherit;
-    width: 190px; min-height: 216px; background: linear-gradient(170deg, #182031, #10151f);
-    border: 1px solid #2e3c55; border-radius: 12px; padding: 16px 15px;
-    cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    width: 196px; min-height: 224px; background: var(--nx-surface);
+    border: 1px solid var(--nx-border); border-radius: var(--nx-radius); padding: 16px 15px;
+    cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
     display: flex; flex-direction: column; align-items: center;
   }
-  .card:hover {
-    transform: translateY(-6px); border-color: #6ea8ff;
-    box-shadow: 0 10px 30px rgba(70, 130, 255, 0.25);
-  }
-  .card.evo { border-color: #b08a2e; background: linear-gradient(170deg, #2a2410, #16120a); }
-  .card.evo:hover { border-color: #ffd166; box-shadow: 0 10px 30px rgba(255, 209, 102, 0.3); }
-  .card.asc { border-color: #8a4fd0; background: linear-gradient(170deg, #241634, #130a1c); }
-  .card.asc:hover { border-color: #c08aff; box-shadow: 0 10px 30px rgba(160, 100, 255, 0.35); }
-  .card .icon { font-size: 38px; line-height: 1; margin: 4px 0 8px; }
-  .card .name { font-weight: 700; font-size: 15.5px; color: #e8eefb; margin-bottom: 6px; }
-  .card .lvl { font-size: 11px; color: #57e6b7; margin-bottom: 6px; font-weight: 700; letter-spacing: 1px; }
-  .card .desc { font-size: 12.5px; color: #93a1ba; line-height: 1.45; }
-  .card .hint { font-size: 10.5px; color: #b08a2e; margin-top: 8px; line-height: 1.35; }
+  .card:hover { transform: translateY(-4px); border-color: var(--nx-accent); background: var(--nx-surface-hover); }
+  .card.evo { border-color: rgba(245, 165, 36, 0.65); background: var(--nx-amber-surface); }
+  .card.evo:hover { border-color: var(--nx-amber); }
+  .card.asc { border-color: rgba(0, 229, 153, 0.5); background: var(--nx-accent-surface); }
+  .card.asc:hover { border-color: var(--nx-accent); }
+  .card .icon { font-size: 34px; line-height: 1; margin: 4px 0 10px; }
+  .card .name { font-weight: 700; font-size: 14.5px; color: var(--nx-text); margin-bottom: 6px; letter-spacing: 0.02em; }
+  .card .lvl { font-size: 10.5px; color: var(--nx-accent); margin-bottom: 6px; font-weight: 700; letter-spacing: 0.14em; font-family: var(--nx-mono); text-transform: uppercase; }
+  .card .desc { font-size: 12.5px; color: var(--nx-muted); line-height: 1.45; }
+  .card .hint { font-size: 10.5px; color: var(--nx-amber); margin-top: 8px; line-height: 1.35; }
   .card .tag {
-    font-size: 10.5px; letter-spacing: 1.5px; color: #6ea8ff; text-transform: uppercase;
-    margin-top: auto; padding-top: 10px;
+    font-size: 10px; letter-spacing: 0.16em; color: var(--nx-muted); text-transform: uppercase;
+    margin-top: auto; padding-top: 10px; font-family: var(--nx-mono);
   }
-  .card.newweapon .tag { color: #57e6b7; }
-  .card.evo .tag { color: #ffd166; }
-  .card.asc .tag { color: #c08aff; }
-  h2 { font-size: 32px; margin: 0 0 6px; color: #e8eefb; letter-spacing: 3px; }
-  .stats { font-size: 16px; line-height: 1.9; margin: 12px 0 4px; }
-  .stats span { color: #8fc2ff; font-weight: 700; }
-  .best { color: #ffd166; font-size: 14px; margin-bottom: 6px; }
+  .card.newweapon .tag { color: var(--nx-accent); }
+  .card.evo .tag { color: var(--nx-amber); }
+  .card.asc .tag { color: var(--nx-accent); }
+  h2 { font-size: 28px; margin: 0 0 6px; color: var(--nx-text); letter-spacing: 0.14em; text-transform: uppercase; }
+  .stats { font-size: 15px; line-height: 1.9; margin: 12px 0 4px; color: var(--nx-muted); }
+  .stats span { color: var(--nx-accent); font-weight: 700; }
+  .best { color: var(--nx-amber); font-size: 13px; margin-bottom: 6px; font-family: var(--nx-mono); }
   .dmgtable { margin: 8px 0 8px; width: 340px; max-width: 88vw; }
   .dmgrow { display: flex; align-items: center; gap: 8px; font-size: 12px; margin: 3px 0; }
-  .dmgrow .dn { width: 118px; text-align: right; color: #b9c6dc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dmgrow .db { flex: 1; height: 10px; background: #141b29; border-radius: 5px; overflow: hidden; }
-  .dmgrow .db i { display: block; height: 100%; background: #6ea8ff; border-radius: 5px; }
-  .dmgrow .dv { width: 62px; text-align: left; color: #7f8ca3; }
+  .dmgrow .dn { width: 118px; text-align: right; color: var(--nx-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dmgrow .db { flex: 1; height: 8px; background: var(--nx-surface); border: 1px solid var(--nx-border); overflow: hidden; }
+  .dmgrow .db i { display: block; height: 100%; background: var(--nx-accent); }
+  .dmgrow .dv { width: 62px; text-align: left; color: var(--nx-muted); font-family: var(--nx-mono); }
   .sparkwrap { margin: 4px 0 14px; }
-  .sparkwrap canvas { background: rgba(15, 20, 30, 0.7); border: 1px solid #232d42; border-radius: 6px; }
-  .sparklabel { font-size: 10px; color: #6d7d97; letter-spacing: 2px; margin-top: 3px; text-transform: uppercase; }
+  .sparkwrap canvas { background: var(--nx-surface); border: 1px solid var(--nx-border); }
+  .sparklabel { font-size: 10px; color: var(--nx-muted); letter-spacing: 0.2em; margin-top: 3px; text-transform: uppercase; font-family: var(--nx-mono); }
   button.big {
-    font: inherit; font-size: 17px; font-weight: 700; letter-spacing: 2px;
-    color: #0b0e14; background: #6ea8ff; border: none; border-radius: 10px;
-    padding: 13px 42px; cursor: pointer; transition: transform 0.1s, background 0.1s;
+    font: inherit; font-size: 15px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--nx-accent-fg); background: var(--nx-accent); border: none; border-radius: var(--nx-radius);
+    padding: 13px 42px; cursor: pointer; transition: background-color 0.12s, transform 0.12s;
   }
-  button.big:hover { background: #9cc4ff; transform: scale(1.04); }
+  button.big:hover { background: var(--nx-accent-hover); transform: translateY(-1px); }
   button.small {
-    font: inherit; font-size: 12.5px; font-weight: 600; letter-spacing: 1px;
-    color: #b9c6dc; background: #1a2233; border: 1px solid #2e3c55; border-radius: 8px;
-    padding: 8px 18px; cursor: pointer; margin-top: 18px;
+    font: inherit; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--nx-text); background: var(--nx-surface); border: 1px solid var(--nx-border);
+    border-radius: var(--nx-radius); padding: 9px 18px; cursor: pointer; margin-top: 18px;
+    font-family: var(--nx-mono);
   }
-  button.small:hover { border-color: #6ea8ff; color: #e8eefb; }
+  button.small:hover { border-color: var(--nx-accent); color: var(--nx-accent); }
   button.small:disabled { opacity: 0.4; cursor: default; }
-  button.small:disabled:hover { border-color: #2e3c55; color: #b9c6dc; }
+  button.small:disabled:hover { border-color: var(--nx-border); color: var(--nx-text); }
   .dpsPanel {
     position: absolute; right: 18px; bottom: 18px; z-index: 6;
-    background: rgba(16, 21, 32, 0.92); border: 1px solid #2b3649; border-radius: 10px;
-    padding: 8px 10px; font-size: 11.5px; min-width: 140px; text-align: left;
+    background: var(--nx-surface); border: 1px solid var(--nx-border); border-radius: var(--nx-radius);
+    padding: 8px 10px; font-size: 11.5px; min-width: 150px; text-align: left;
   }
-  .dpsPanel .dpsTitle { font-size: 9.5px; letter-spacing: 2px; color: #66748e; text-transform: uppercase; margin-bottom: 4px; }
+  .dpsPanel .dpsTitle { font-size: 9.5px; letter-spacing: 0.2em; color: var(--nx-muted); text-transform: uppercase; margin-bottom: 4px; font-family: var(--nx-mono); }
   .dpsPanel .dpsrow { display: flex; align-items: center; gap: 7px; padding: 1.5px 0; }
-  .dpsPanel .dpsrow .wi { color: #8fc2ff; width: 14px; text-align: center; flex: none; }
-  .dpsPanel .dpsrow .wn { flex: 1; color: #b9c6dc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .dpsPanel .dpsrow .wv { color: #ffd166; font-weight: 700; flex: none; }
-  .lvltitle { font-size: 25px; letter-spacing: 4px; color: #ffd166; margin: 0; text-shadow: 0 0 18px rgba(255, 209, 102, 0.4); }
-  .chesttitle { font-size: 25px; letter-spacing: 4px; color: #57e6b7; margin: 0; text-shadow: 0 0 18px rgba(87, 230, 183, 0.4); }
+  .dpsPanel .dpsrow .wi { color: var(--nx-accent); width: 14px; text-align: center; flex: none; }
+  .dpsPanel .dpsrow .wn { flex: 1; color: var(--nx-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dpsPanel .dpsrow .wv { color: var(--nx-amber); font-weight: 700; flex: none; font-family: var(--nx-mono); }
+  .lvltitle { font-size: 22px; letter-spacing: 0.2em; color: var(--nx-amber); margin: 0; text-transform: uppercase; }
+  .chesttitle { font-size: 22px; letter-spacing: 0.2em; color: var(--nx-accent); margin: 0; text-transform: uppercase; }
   .topbtn {
     position: absolute; top: 14px; z-index: 5;
-    width: 38px; height: 38px; border-radius: 9px;
-    background: rgba(15, 20, 30, 0.75); border: 1px solid #2e3c55;
-    color: #9db3d0; font-size: 13px; cursor: pointer; letter-spacing: 1px;
+    width: 38px; height: 38px; border-radius: var(--nx-radius);
+    background: var(--nx-surface); border: 1px solid var(--nx-border);
+    color: var(--nx-muted); font-size: 12px; cursor: pointer; letter-spacing: 0.06em;
+    transition: border-color .12s, color .12s;
   }
-  .topbtn:hover { border-color: #6ea8ff; color: #e8eefb; }
-  #homeBtn { right: 14px; z-index: 20; font-size: 16px; }
+  .topbtn:hover { border-color: var(--nx-accent); color: var(--nx-accent); }
+  #homeBtn { right: 14px; z-index: 20; font-size: 15px; }
   #pauseBtn { right: 58px; }
-  #muteBtn { right: 102px; font-size: 15px; }
-  #dmgBtn { right: 146px; font-size: 10px; font-weight: 700; }
+  #muteBtn { right: 102px; font-size: 14px; }
+  #dmgBtn { right: 146px; font-size: 9.5px; font-weight: 700; font-family: var(--nx-mono); }
   .topbtn.off { opacity: 0.45; }
-  .clickhint { margin-top: 14px; font-size: 14px; color: #8fa0bd; animation: pulse 1.6s ease-in-out infinite; }
+  .clickhint { margin-top: 14px; font-size: 12.5px; color: var(--nx-muted); animation: pulse 1.6s ease-in-out infinite; font-family: var(--nx-mono); }
   @keyframes pulse { 0%,100% { opacity: 0.45; } 50% { opacity: 1; } }
-  .sectlabel { font-size: 10px; letter-spacing: 3px; color: #66748e; text-transform: uppercase; margin: 2px 0 -6px; }
+  .sectlabel { font-size: 10px; letter-spacing: 0.22em; color: var(--nx-muted); text-transform: uppercase; margin: 2px 0 -6px; font-family: var(--nx-mono); }
   #startBtn { animation: btnglow 2.2s ease-in-out infinite; }
   @keyframes btnglow {
-    0%, 100% { box-shadow: 0 0 14px rgba(110, 168, 255, 0.25); }
-    50% { box-shadow: 0 0 30px rgba(110, 168, 255, 0.55); }
+    0%, 100% { box-shadow: 0 0 0 rgba(0, 229, 153, 0); }
+    50% { box-shadow: 0 0 24px rgba(0, 229, 153, 0.3); }
   }
   .btnrow { display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; }
   .btnrow button.small { margin-top: 0; }
-  .pausemenu { display: flex; flex-direction: column; gap: 10px; width: 240px; margin-top: 18px; }
-  .pausemenu button.small { margin-top: 0; padding: 11px 18px; font-size: 13px; }
-  .startw:hover:not(.locked):not(.sel) { border-color: #3d5d9e; color: #e8eefb; }
-  .startw.locked { cursor: not-allowed; }
-  .tnode:hover:not(.locked):not(.owned):not(.root) { border-color: #6ea8ff; }
+  .pausemenu { display: flex; flex-direction: column; gap: 10px; width: 260px; margin-top: 18px; }
+  .pausemenu button.small { margin-top: 0; padding: 11px 18px; font-size: 12px; }
+  .startw:hover:not(.locked):not(.sel) { border-color: var(--nx-accent); color: var(--nx-text); }
+  .tnode:hover:not(.locked):not(.owned):not(.root) { border-color: var(--nx-accent); }
   .tnode.locked { cursor: not-allowed; }
-  button:focus-visible,a:focus-visible,.card:focus-visible,.tnode:focus-visible{outline:3px solid #8fc2ff;outline-offset:3px}
-  .arcadeLink{left:14px;display:inline-flex;align-items:center;justify-content:center;color:#b9c6dc;text-decoration:none}
+  button:focus-visible,a:focus-visible,.card:focus-visible,.tnode:focus-visible{outline:2px solid var(--nx-accent);outline-offset:3px}
+  .arcadeLink{left:14px;display:inline-flex;align-items:center;justify-content:center;color:var(--nx-muted);text-decoration:none}
   .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
   .icon,.topbtn{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji","Segoe UI",sans-serif}
   @media (pointer:coarse){.topbtn{width:44px;height:44px;top:10px}.arcadeLink{left:10px}#homeBtn{right:10px}#pauseBtn{right:60px}#muteBtn{right:110px}#dmgBtn{right:160px}}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
-  .gamehint{position:fixed;z-index:30;left:50%;bottom:24px;transform:translateX(-50%);width:min(420px,calc(100vw - 24px));box-sizing:border-box;background:#141b29f2;border:1px solid #6ea8ff;border-radius:12px;padding:12px 14px;box-shadow:0 12px 34px #0009;text-align:left;font-size:13px;line-height:1.45}
-  .gamehint button{float:right;margin:0 0 0 12px;background:#6ea8ff;color:#0b0e14;border:0;border-radius:8px;padding:8px 12px;font-weight:800}
+  .gamehint{position:fixed;z-index:30;left:50%;bottom:24px;transform:translateX(-50%);width:min(420px,calc(100vw - 24px));box-sizing:border-box;background:rgba(18,20,22,.97);border:1px solid var(--nx-accent);border-radius:var(--nx-radius);padding:12px 14px;box-shadow:0 12px 34px #0009;text-align:left;font-size:12.5px;line-height:1.5;color:var(--nx-muted)}
+  .gamehint button{float:right;margin:0 0 0 12px;background:var(--nx-accent);color:var(--nx-accent-fg);border:0;border-radius:var(--nx-radius);padding:8px 12px;font-weight:800;font-family:var(--nx-mono);letter-spacing:.08em;text-transform:uppercase}
   @media(max-width:600px){
     .overlay{justify-content:flex-start;overflow-y:auto;padding:76px 12px 24px;box-sizing:border-box}
     h1{font-size:40px;letter-spacing:4px}.panel{padding:13px 15px;font-size:13px;max-width:calc(100vw - 24px)}
@@ -226,20 +261,21 @@
 <button id="homeBtn" class="topbtn" title="Title screen" aria-label="Game title">⌂</button>
 <a href="/review" target="_top" id="arcadeBtn" class="topbtn arcadeLink" title="Back to NEXIS" aria-label="Back to NEXIS">←</a>
 <div id="liveStatus" class="sr-only" aria-live="polite" aria-atomic="true"></div>
-<div id="steerHint" class="gamehint hidden" role="status"><button id="steerHintClose">Got it</button><b>Steer to survive:</b> move the pointer, or drag on touch. Weapons auto-fire; avoid red danger zones, collect gems for level-up choices, then spend banked death coins in the upgrade tree.</div>
+<div id="steerHint" class="gamehint hidden" role="status"><button id="steerHintClose">Got it</button><b>Steer to survive:</b> move the pointer, or drag on touch. Your weapons auto-fire and reload; avoid red danger zones, collect gems for level-up choices, grab supply drops, then spend banked death coins in the upgrade tree.</div>
 
 <div id="titleScreen" class="overlay">
-  <h1>SWARM</h1>
-  <div class="sub">A SURVIVORS PROOF-OF-CONCEPT</div>
+  <h1>THE BASEMENT</h1>
+  <div class="sub">NEXIS · SURVIVORS PROTOCOL</div>
   <div class="titlecols">
     <div class="titleleft">
       <div class="panel">
-        Your hero <b>chases your cursor</b>. Weapons <b>fire on their own</b>.<br>
-        Collect gems, level up, evolve — then <b>ascend</b> your arsenal.
+        Your operator <b>chases your cursor</b>. Weapons <b>fire on their own</b> — each with a
+        <b>magazine</b> that reloads while you dodge.<br>
+        Collect gems, level up, then run <b>supply drops</b> to evolve and <b>ascend</b> your arsenal.
         A <b>boss</b> comes every 2½ minutes. Survive 30 minutes to win.<br>
         You <b>will</b> die fast at first — every death banks <b>coins</b> for
         the upgrade tree. Die, buy, go again.<br>
-        <span style="color:#7f8ca3;font-size:12px">Move the pointer or drag to steer; tap/click for menus and upgrade choices.</span>
+        <span style="color:var(--nx-muted);font-size:12px">Move the pointer or drag to steer; tap/click for menus and upgrade choices.</span>
       </div>
       <div class="sectlabel">Loadout — starting weapon</div>
       <div class="startrow" id="startRow"></div>
@@ -279,8 +315,8 @@
 </div>
 
 <div id="chestScreen" class="overlay hidden">
-  <p class="chesttitle">TREASURE CHEST</p>
-  <div class="sub">Pick a reward</div>
+  <p class="chesttitle" id="chestTitle">SUPPLY DROP</p>
+  <div class="sub" id="chestSub">Pick a reward</div>
   <div class="cards" id="chestCards"></div>
   <div class="dpsPanel" id="dpsPanelChest"></div>
 </div>
@@ -302,7 +338,7 @@
   <h2>YOU WERE CONSUMED</h2>
   <div class="stats" id="deathStats"></div>
   <div class="best" id="bestLine"></div>
-  <div class="best" id="coinLine" style="color:#57e6b7"></div>
+  <div class="best" id="coinLine" style="color:var(--nx-accent)"></div>
   <div class="dmgtable" id="dmgTable"></div>
   <div class="sparkwrap"><canvas id="dpsCanvas" width="340" height="56"></canvas><div class="sparklabel">damage per second</div></div>
   <div class="btnrow">
@@ -311,7 +347,7 @@
 </div>
 
 <div id="winScreen" class="overlay hidden">
-  <h2 style="color:#ffd166">YOU SURVIVED THE SWARM</h2>
+  <h2 style="color:var(--nx-amber)">YOU SURVIVED THE SWARM</h2>
   <div class="stats" id="winStats"></div>
   <div class="dmgtable" id="winDmgTable"></div>
   <div class="sparkwrap"><canvas id="winDpsCanvas" width="340" height="56"></canvas><div class="sparklabel">damage per second</div></div>
@@ -351,22 +387,94 @@ const BIOMES = [
   { bg: "#120b0a", grid: "rgba(150, 95, 70, 0.10)",  border: "rgba(190, 110, 60, 0.5)",  rock: "#33241d", rockEdge: "#503a2c" },
 ];
 
-// ---------- Persistence ----------
-function loadJSON(k, fallback) {
-  try {
-    const raw = localStorage.getItem(k);
-    if (raw === null) return fallback;
-    const v = JSON.parse(raw);
-    return typeof v === typeof fallback && v !== null ? v : fallback;
-  } catch (e) { return fallback; }
+// ---------- Persistence (§17) ----------
+// Everything The Basement keeps lives in one versioned namespace. The original SWARM keys are
+// read exactly once, during migration, and are never rewritten, deleted or reused afterwards.
+// Unrelated localStorage entries are never touched.
+const SAVE_KEY = "nexis_basement_v1";
+const SAVE_VERSION = 1;
+const SAVE_LEGACY = {
+  best: "swarm_best", coins: "swarm_coins", tree: "swarm_tree", startw: "swarm_startw",
+  mute: "swarm_mute", dmgnums: "swarm_dmgnums", tutorial: "swarm_tutorial_seen_v1",
+};
+let saveCache = null;
+function freshSave() {
+  return { version: SAVE_VERSION, best: 0, coins: 0, tree: {}, startw: "bolt", mute: false, dmgnums: true, tutorial: false };
 }
-function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-let bestTime = loadJSON("swarm_best", 0);
-let coins = loadJSON("swarm_coins", 0);
-const treeOwned = loadJSON("swarm_tree", {});
-let startWeapon = loadJSON("swarm_startw", "bolt");
-let muted = loadJSON("swarm_mute", false);
-let showDmgNums = loadJSON("swarm_dmgnums", true);
+// Rejects invalid or foreign payloads field by field instead of trusting the stored value.
+function sanitizeSave(src) {
+  const out = freshSave();
+  if (!src || typeof src !== "object") return out;
+  const num = (v, def, min) => (typeof v === "number" && isFinite(v) && v >= min ? v : def);
+  out.best = num(src.best, 0, 0);
+  out.coins = Math.floor(num(src.coins, 0, 0));
+  if (src.tree && typeof src.tree === "object" && !Array.isArray(src.tree)) {
+    for (const k in src.tree) if (src.tree[k] === true) out.tree[k] = true;
+  }
+  out.startw = typeof src.startw === "string" && src.startw ? src.startw : "bolt";
+  out.mute = src.mute === true;
+  out.dmgnums = src.dmgnums !== false;
+  out.tutorial = src.tutorial === true;
+  return out;
+}
+function readLegacySave() {
+  const out = freshSave();
+  try {
+    const b = JSON.parse(localStorage.getItem(SAVE_LEGACY.best) || "null");
+    if (typeof b === "number" && isFinite(b) && b > 0) out.best = b;
+    const c = JSON.parse(localStorage.getItem(SAVE_LEGACY.coins) || "null");
+    if (typeof c === "number" && isFinite(c) && c > 0) out.coins = Math.floor(c);
+    const t = JSON.parse(localStorage.getItem(SAVE_LEGACY.tree) || "null");
+    if (t && typeof t === "object" && !Array.isArray(t)) for (const k in t) if (t[k] === true) out.tree[k] = true;
+    const w = JSON.parse(localStorage.getItem(SAVE_LEGACY.startw) || "null");
+    if (typeof w === "string" && w) out.startw = w;
+    const m = JSON.parse(localStorage.getItem(SAVE_LEGACY.mute) || "null");
+    if (typeof m === "boolean") out.mute = m;
+    const d = JSON.parse(localStorage.getItem(SAVE_LEGACY.dmgnums) || "null");
+    if (typeof d === "boolean") out.dmgnums = d;
+    out.tutorial = localStorage.getItem(SAVE_LEGACY.tutorial) === "1";
+  } catch (e) { /* unreadable legacy data is simply ignored */ }
+  return out;
+}
+function loadSave() {
+  if (saveCache) return saveCache;
+  let raw = null;
+  try { raw = localStorage.getItem(SAVE_KEY); } catch (e) {}
+  if (raw) {
+    let parsed = null;
+    try { parsed = JSON.parse(raw); } catch (e) {}
+    // A save from a newer/unknown version is never overwritten or trusted blindly.
+    if (parsed && typeof parsed === "object" && parsed.version === SAVE_VERSION) {
+      saveCache = sanitizeSave(parsed);
+      return saveCache;
+    }
+  }
+  // No usable namespaced save: migrate the original SWARM progress once and persist it,
+  // so a second load can never migrate (or reward) the same data again.
+  saveCache = readLegacySave();
+  saveStore();
+  return saveCache;
+}
+function saveStore() {
+  if (!saveCache) return;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveCache)); } catch (e) {}
+}
+function loadJSON(k, fallback) {
+  const s = loadSave();
+  const v = s[k];
+  return typeof v === typeof fallback && v !== null ? v : fallback;
+}
+function saveJSON(k, v) {
+  const s = loadSave();
+  s[k] = v;
+  saveStore();
+}
+let bestTime = loadJSON("best", 0);
+let coins = loadJSON("coins", 0);
+const treeOwned = loadJSON("tree", {});
+let startWeapon = loadJSON("startw", "bolt");
+let muted = loadJSON("mute", false);
+let showDmgNums = loadJSON("dmgnums", true);
 
 // ---------- Audio (synthesized, no external files) ----------
 let actx = null, master = null;
@@ -463,19 +571,41 @@ const player = {
 };
 
 // ---------- Weapons ----------
+// §8 Arsenal — the nine internal IDs are stable. `cat` splits the six magazine weapons
+// (ammo + reload state machine, §7) from the three equipment systems (§10).
 const WEAPON_DEFS = {
-  bolt:      { name: "Bolt",      glyph: "➳", max: 8, pair: "rate",   pairName: "Overclock",   evoName: "Seeking Barrage", evoDesc: "A hail of homing bolts hunts the swarm on its own", ascName: "Singularity Volley" },
-  orbit:     { name: "Blades",    glyph: "❂", max: 6, pair: "speed",  pairName: "Swift Boots", evoName: "Blade Storm",     evoDesc: "Twice the blades, wider and hungrier",              ascName: "Maelstrom" },
-  beam:      { name: "Beam",      glyph: "≡", max: 6, pair: "dmg",    pairName: "Sharpen",     evoName: "Prism Sweep",     evoDesc: "Three beams lance out in a rotating prism",         ascName: "Solar Lance" },
-  aura:      { name: "Aura",      glyph: "◎", max: 6, pair: "magnet", pairName: "Magnet",      evoName: "Winter Field",    evoDesc: "A vast field that chills and slows everything",     ascName: "Absolute Zero" },
-  nova:      { name: "Nova",      glyph: "✳", max: 6, pair: "rate",   pairName: "Overclock",   evoName: "Supernova",       evoDesc: "A double shockwave ring of shards",                  ascName: "Big Bang" },
-  glaive:    { name: "Glaive",    glyph: "↯", max: 6, pair: "speed",  pairName: "Swift Boots", evoName: "Storm Glaive",    evoDesc: "Twin returning glaives carve long wounds",           ascName: "Tempest Twins" },
-  mines:     { name: "Mines",     glyph: "◈", max: 6, pair: "hp",     pairName: "Vitality",    evoName: "Cluster Mines",   evoDesc: "Bigger blasts that shower the swarm in shrapnel",    ascName: "MIRV Payload" },
-  lightning: { name: "Lightning", glyph: "⌁", max: 6, pair: "crit",   pairName: "Keen Edge",   evoName: "Judgement",       evoDesc: "More strikes, wider thunder, from a darker sky",     ascName: "Wrath of Heaven" },
-  scatter:   { name: "Scatter",   glyph: "Ж", max: 6, pair: "armor",  pairName: "Plating",     evoName: "Dragonbreath",    evoDesc: "A roaring cone of piercing shrapnel",                ascName: "Sunfire Cannon" },
+  bolt:      { name: "R-03 Interval",     cat: "magazine",  glyph: "➳", max: 8, pair: "rate",   pairName: "Overclock",   evoName: "Seeking Barrage", evoDesc: "A hail of homing bolts hunts the swarm on its own", ascName: "Singularity Volley" },
+  orbit:     { name: "D-02 Sentinel",     cat: "equipment", glyph: "❂", max: 6, pair: "speed",  pairName: "Swift Boots", evoName: "Blade Storm",     evoDesc: "Twice the blades, wider and hungrier",              ascName: "Maelstrom" },
+  beam:      { name: "L-01 Monolith",     cat: "magazine",  glyph: "≡", max: 6, pair: "dmg",    pairName: "Sharpen",     evoName: "Prism Sweep",     evoDesc: "Three beams lance out in a rotating prism",         ascName: "Solar Lance" },
+  aura:      { name: "F-01 Cortex",       cat: "equipment", glyph: "◎", max: 6, pair: "magnet", pairName: "Magnet",      evoName: "Winter Field",    evoDesc: "A vast field that chills and slows everything",     ascName: "Absolute Zero" },
+  nova:      { name: "P-04 Discharge",    cat: "equipment", glyph: "✳", max: 6, pair: "rate",   pairName: "Overclock",   evoName: "Supernova",       evoDesc: "A double shockwave ring of shards",                  ascName: "Big Bang" },
+  glaive:    { name: "V-12 Recursion",    cat: "magazine",  glyph: "↯", max: 6, pair: "speed",  pairName: "Swift Boots", evoName: "Storm Glaive",    evoDesc: "Twin returning glaives carve long wounds",           ascName: "Tempest Twins" },
+  mines:     { name: "M-09 Deferred",     cat: "magazine",  glyph: "◈", max: 6, pair: "hp",     pairName: "Vitality",    evoName: "Cluster Mines",   evoDesc: "Bigger blasts that shower the swarm in shrapnel",    ascName: "MIRV Payload" },
+  lightning: { name: "E-08 Parallel",     cat: "magazine",  glyph: "⌁", max: 6, pair: "crit",   pairName: "Keen Edge",   evoName: "Judgement",       evoDesc: "More strikes, wider thunder, from a darker sky",     ascName: "Wrath of Heaven" },
+  scatter:   { name: "S-06 Counterweight", cat: "magazine", glyph: "Ж", max: 6, pair: "armor",  pairName: "Plating",     evoName: "Dragonbreath",    evoDesc: "A roaring cone of piercing shrapnel",                ascName: "Sunfire Cannon" },
 };
+// §7 Magazine system — every weapon carries the full state machine
+// READY → FIRING → RELOADING → READY. Equipment weapons (§10) never consume
+// ammunition, so their magazine fields simply stay unused.
+//   magSize / mag      magazine capacity and remaining rounds
+//   fireInt / cd       firing interval and current firing cooldown
+//   reloadDur / reloadLeft  reload duration and remaining reload time
+//   magNum / shotIdx   magazine counter and current shot index inside it
+//   reloading          true while RELOADING
+//   st                 weapon-specific temporary state (cleared per magazine)
+const MAG_IDS = ["bolt", "scatter", "beam", "lightning", "glaive", "mines"];
+const isMagazine = (k) => MAG_IDS.indexOf(k) >= 0;
+function initWeaponState(w) {
+  w.level = 0; w.cd = 0; w.angle = 0; w.tick = 0; w.evolved = false; w.ascended = false;
+  w.mag = 0; w.magSize = 0; w.magNum = 0; w.shotIdx = 0;
+  w.reloading = false; w.reloadLeft = 0; w.reloadDur = 0; w.fireInt = 0;
+  w.st = {};
+  w.nextBonus = 0;      // §9 Recursion: ascension carry-over earned during a reload
+  w.reloadTravel = 0;   // §9 Monolith: distance moved while reloading
+  w.lastTrace = null;   // §9 Monolith: geometry of the newest beam trace
+}
 const weapons = {};
-for (const k in WEAPON_DEFS) weapons[k] = { level: 0, cd: 0, angle: 0, tick: 0, evolved: false, ascended: false };
+for (const k in WEAPON_DEFS) { weapons[k] = {}; initWeaponState(weapons[k]); }
 const passives = { dmg: 0, rate: 0, speed: 0, hp: 0, magnet: 0, crit: 0, armor: 0 };
 const dmgDealt = { bolt: 0, orbit: 0, beam: 0, aura: 0, nova: 0, glaive: 0, mines: 0, lightning: 0, scatter: 0 };
 
@@ -493,6 +623,8 @@ const banners = [];
 const explosions = [];
 const strikes = [];      // lightning strikes
 const shells = [];       // artillery telegraphed AoE shells
+const traces = [];       // §9 Monolith lingering beam traces
+const arcs = [];         // §9 Parallel discharge connections
 const flashes = [];      // muzzle flashes / small glows
 const rocks = [];        // arena obstacles
 const pendingMinis = []; // splitter offspring, spawned after sweep
@@ -554,6 +686,22 @@ function gridQuery(x, y, r) {
   }
   return queryOut;
 }
+// Copy of the shared query buffer: safe when a caller may trigger another query while looping.
+function gridQueryCopy(x, y, r) {
+  const q = gridQuery(x, y, r);
+  const out = new Array(q.length);
+  for (let i = 0; i < q.length; i++) out[i] = q[i];
+  return out;
+}
+// Distance from a point to a line segment (used by §9 Parallel connection checks).
+function segDist(x1, y1, x2, y2, px, py) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = dx * dx + dy * dy;
+  if (len <= 0.0001) return Math.hypot(px - x1, py - y1);
+  let t = ((px - x1) * dx + (py - y1) * dy) / len;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - (x1 + dx * t), py - (y1 + dy * t));
+}
 
 // ---------- Rocks (block movement, not shots) ----------
 function genRocks() {
@@ -610,25 +758,37 @@ function hitsRock(x, y, rad) {
 }
 
 // ---------- Enemies ----------
-// kind: 0 chaser, 1 tank, 2 spitter, 3 elite, 4 boss, 5 splitter, 6 dasher
+// kind: 0 Scout(chaser), 1 Bulwark(tank), 2 Marksman(spitter), 3 Custodian(elite),
+// 4 boss, 5 Carrier(splitter), 6 Interceptor(dasher), 7 Mortar(artillery), 8 Striker(bomber)
+// §13 roster: the internal kind ids and base HP budgets are unchanged.
+//   Bulwark 60 = 42 body HP + 18 non-regenerating frontal shield HP.
+//   Custodian 520 effective HP is preserved while it alternates guard/open stances:
+//   CUSTODIAN_EHP_FACTOR compensates the guard damage reduction inside that budget.
+const CUSTODIAN_GUARD_DR = 0.25;      // damage reduction while guarding
+const CUSTODIAN_GUARD_T = 2.4;        // guard window
+const CUSTODIAN_OPEN_T = 3.6;         // offensive window (40% guard duty cycle)
+const CUSTODIAN_EHP_FACTOR = 1 - CUSTODIAN_GUARD_DR * (CUSTODIAN_GUARD_T / (CUSTODIAN_GUARD_T + CUSTODIAN_OPEN_T));
+const BULWARK_BODY_HP = 42, BULWARK_SHIELD_HP = 18;
+const FRONTAL_ARC = Math.PI / 3;       // 120° frontal shield arc (±60°)
 const E_DEF = [
-  { hp: 12,  spd: 108, r: 10, dmg: 7,  xp: 1, hue: 350 },
-  { hp: 60,  spd: 56,  r: 18, dmg: 16, xp: 4, hue: 280 },
-  { hp: 26,  spd: 72,  r: 12, dmg: 6,  xp: 3, hue: 120 },
-  { hp: 520, spd: 64,  r: 27, dmg: 26, xp: 0, hue: 45  },
-  { hp: 2600, spd: 88, r: 44, dmg: 30, xp: 0, hue: 15  },
-  { hp: 34,  spd: 64,  r: 14, dmg: 10, xp: 2, hue: 200 },
-  { hp: 20,  spd: 96,  r: 11, dmg: 12, xp: 2, hue: 60  },
-  { hp: 90,  spd: 42,  r: 16, dmg: 10, xp: 5, hue: 30  },
-  { hp: 18,  spd: 132, r: 10, dmg: 8,  xp: 2, hue: 5   },
+  { hp: 12,  spd: 108, r: 10, dmg: 7,  xp: 1, hue: 350, name: "Scout" },
+  { hp: 60,  spd: 56,  r: 18, dmg: 16, xp: 4, hue: 280, name: "Bulwark" },
+  { hp: 26,  spd: 72,  r: 12, dmg: 6,  xp: 3, hue: 120, name: "Marksman" },
+  { hp: 520, spd: 64,  r: 27, dmg: 26, xp: 0, hue: 45,  name: "Custodian" },
+  { hp: 2600, spd: 88, r: 44, dmg: 30, xp: 0, hue: 15,  name: "boss" },
+  { hp: 34,  spd: 64,  r: 14, dmg: 10, xp: 2, hue: 200, name: "Carrier" },
+  { hp: 20,  spd: 96,  r: 11, dmg: 12, xp: 2, hue: 60,  name: "Interceptor" },
+  { hp: 90,  spd: 42,  r: 16, dmg: 10, xp: 5, hue: 30,  name: "Mortar" },
+  { hp: 18,  spd: 132, r: 10, dmg: 8,  xp: 2, hue: 5,   name: "Striker" },
 ];
 function makeEnemy(kind, x, y) {
   const def = E_DEF[kind];
   const hpScale = (1 + elapsed / 60 * 0.55 + Math.pow(Math.max(0, elapsed - 480) / 60, 1.7) * 0.45) * Math.pow(1.09, Math.max(0, elapsed - 600) / 60);
   const spdScale = 1 + Math.min(0.4, elapsed / 500);
-  return {
+  const comp = kind === 3 ? CUSTODIAN_EHP_FACTOR : 1;   // §13: same effective health with a guard stance
+  const e = {
     kind, x, y, r: def.r,
-    hp: def.hp * hpScale, maxHp: def.hp * hpScale,
+    hp: def.hp * hpScale * comp, maxHp: def.hp * hpScale * comp,
     spd: def.spd * spdScale * (0.9 + Math.random() * 0.2),
     dmg: def.dmg * (1 + Math.min(3, elapsed / 600)), xp: def.xp, hue: def.hue,
     flash: 0, kbx: 0, kby: 0, dead: false, slow: 0,
@@ -636,8 +796,15 @@ function makeEnemy(kind, x, y) {
     wob: Math.random() * Math.PI * 2,
     mode: "chase", mt: 0, dirx: 0, diry: 0, nextPat: 0, name: "",
     dashCd: 1 + Math.random() * 1.5, emitT: 0, spiralA: 0,
+    shield: 0, shieldMax: 0, overkill: 0,
+    stance: kind === 3 ? "guard" : "", stT: kind === 3 ? CUSTODIAN_GUARD_T : 0,
     apprOff: (Math.random() * 2 - 1) * (25 * Math.PI / 180), // persistent per-enemy approach-angle offset, keeps chasers from collapsing onto one point
   };
+  if (kind === 1) {   // §13 Bulwark: 42 body HP + 18 non-regenerating shield HP, scaled proportionally
+    e.hp = BULWARK_BODY_HP * hpScale; e.maxHp = BULWARK_BODY_HP * hpScale;
+    e.shield = BULWARK_SHIELD_HP * hpScale; e.shieldMax = e.shield;
+  }
+  return e;
 }
 function spawnEnemy(kind, forcedDist) {
   if (enemies.length >= MAX_ENEMIES && kind !== 3 && kind !== 4) return null;
@@ -659,7 +826,8 @@ function spawnEnemyAt(kind, x, y) {
 }
 
 // ---------- Boss ----------
-const BOSS_NAMES = ["SUNDERER", "THE MAW", "HIVE TYRANT", "VOID CROWN", "OMEGA SWARM"];
+// §14 five stages, spawn schedule, HP scaling and functional patterns are preserved.
+const BOSS_NAMES = ["REGISTRAR", "MULTIPLEX", "FOUNDRY", "PRISM", "NULL"];
 const BOSS_PATTERNS = ["charge", "burst", "spiral", "summon"];
 let bossIdx = 0, nextBossAt = 150;
 function spawnBoss() {
@@ -783,21 +951,83 @@ function dropPickup(x, y, kind, v) {
   if (pickups.length >= MAX_PICKUPS) pickups.shift();
   pickups.push({ x, y, kind, v, t: Math.random() * Math.PI * 2, pull: false });
 }
-function dropChest(x, y) {
-  const c = { x: Math.max(60, Math.min(WORLD - 60, x)), y: Math.max(60, Math.min(WORLD - 60, y)), t: 0, r: 0 };
+// ---------- §12 Supply Drops and Prototype Caches ----------
+// One reward pipeline, two containers: a Supply Drop carries Evolution opportunities, a
+// Prototype Cache carries Ascension opportunities. Neither adds new reward events.
+const CHEST_DROP = "drop", CHEST_CACHE = "cache";
+const CHEST_REACH_MUL = 1;                 // §12 reachable placement distance multiplier
+function chestClearOfTerrain(c) {
+  c.x = Math.max(60, Math.min(WORLD - 60, c.x));
+  c.y = Math.max(60, Math.min(WORLD - 60, c.y));
   nudgeOutOfRocks(c, 26);
+  return c;
+}
+// §12: never inside terrain, directly atop the player, or within an enemy contact radius.
+function placeChest(x, y) {
+  const c = chestClearOfTerrain({ x, y, t: 0, r: 0 });
+  for (let pass = 0; pass < 4; pass++) {
+    let moved = false;
+    for (let i = 0; i < enemies.length; i++) {
+      const e = enemies[i];
+      if (e.dead) continue;
+      const dx = c.x - e.x, dy = c.y - e.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const min = e.r + 46;
+      if (d < min) { c.x = e.x + dx / d * min; c.y = e.y + dy / d * min; moved = true; }
+    }
+    if (!moved) break;
+    chestClearOfTerrain(c);
+  }
+  // keep the reward about 1–2 seconds of travel away from the player when it would land on top
+  const px = c.x - player.x, py = c.y - player.y;
+  const pd = Math.hypot(px, py);
+  const want = 190 * CHEST_REACH_MUL;
+  if (pd < want) {
+    const a = pd > 0.001 ? Math.atan2(py, px) : Math.random() * Math.PI * 2;
+    c.x = player.x + Math.cos(a) * want;
+    c.y = player.y + Math.sin(a) * want;
+    chestClearOfTerrain(c);
+  }
+  return c;
+}
+function dropChest(x, y, kind) {
+  const c = placeChest(x, y);
+  c.kind = kind === CHEST_CACHE ? CHEST_CACHE : CHEST_DROP;
   chests.push(c);
+  return c;
 }
 
 // ---------- Damage / kill ----------
 function hitEnemy(e, dmg, kx, ky, kb, src) {
   let crit = false;
   if (player.critCh > 0 && Math.random() < player.critCh) { dmg *= 2; crit = true; }
-  e.hp -= dmg;
+  // §13 Custodian: alternating guard stance applies a bounded damage reduction that is
+  // already compensated inside its 520 effective-health budget (CUSTODIAN_EHP_FACTOR).
+  if (e.kind === 3 && e.stance === "guard") dmg *= 1 - CUSTODIAN_GUARD_DR;
+  let body = dmg;
+  // §13 Bulwark: a 120° frontal shield soaks damage first; overflow enters body HP.
+  if (e.shield > 0) {
+    const toPlayer = Math.atan2(player.y - e.y, player.x - e.x);
+    const from = (kx || ky) ? Math.atan2(-ky, -kx) : toPlayer;
+    let diff = Math.abs(from - toPlayer);
+    while (diff > Math.PI) diff = Math.abs(diff - Math.PI * 2);
+    if (diff <= FRONTAL_ARC) {
+      const absorbed = Math.min(e.shield, body);
+      e.shield -= absorbed;
+      body -= absorbed;
+    }
+  }
+  if (body > 0) e.hp -= body;
+  // §9 Interval ascension transfers only the real remaining overkill of this hit.
+  e.overkill = e.hp < 0 ? -e.hp : 0;
   e.flash = 0.09;
   if (src) dmgDealt[src] += dmg;
   dmgThisSec += dmg;
-  if (kb && e.kind !== 4) { e.kbx += kx * kb; e.kby += ky * kb; }
+  // §9/§13: bosses cannot be displaced, elites resist most of it.
+  if (kb && e.kind !== 4) {
+    const kbm = e.kind === 3 ? 0.35 : 1;
+    e.kbx += kx * kb * kbm; e.kby += ky * kb * kbm;
+  }
   spawnDmgNum(e.x, e.y - e.r, dmg, crit || dmg >= 80);
   sfx("hit");
   if (e.hp <= 0 && !e.dead) {
@@ -817,13 +1047,13 @@ function hitEnemy(e, dmg, kx, ky, kb, src) {
       explosions.push({ x: e.x, y: e.y, r: 190, life: 0.5, max: 0.5 });
       for (let g = 0; g < 10; g++) dropGem(e.x + (Math.random() - 0.5) * 90, e.y + (Math.random() - 0.5) * 90, 5);
       for (let c = 0; c < 8; c++) dropPickup(e.x + (Math.random() - 0.5) * 110, e.y + (Math.random() - 0.5) * 110, "coin", 5);
-      dropChest(e.x, e.y);
+      dropChest(e.x, e.y, CHEST_CACHE);   // §12 boss rewards use the Prototype Cache container
     } else if (e.kind === 3) {   // elite
       shake = Math.max(shake, 9);
       hitStop = Math.max(hitStop, 0.07);
       for (let g = 0; g < 7; g++) dropGem(e.x + (Math.random() - 0.5) * 50, e.y + (Math.random() - 0.5) * 50, 4);
       for (let c = 0; c < 4; c++) dropPickup(e.x + (Math.random() - 0.5) * 60, e.y + (Math.random() - 0.5) * 60, "coin", 3);
-      if (Math.random() < 0.35) dropChest(e.x, e.y);
+      if (Math.random() < 0.35) dropChest(e.x, e.y, CHEST_DROP);
     } else {
       if (e.kind === 5) {        // splitter: spawn minis after sweep
         for (let s = 0; s < 3; s++) {
@@ -843,6 +1073,7 @@ function hitEnemy(e, dmg, kx, ky, kb, src) {
       else if ((e.kind === 5 || e.kind === 6) && r < 0.14 * taper * comboMul) dropPickup(e.x, e.y, "coin", 2);
     }
   }
+  return dmg;   // effective damage dealt (after crit); §9 overkill lives on e.overkill
 }
 function hurtPlayer(dmg) {
   if (player.invuln > 0 || state !== ST_PLAY) return;
@@ -894,13 +1125,23 @@ function nearestEnemyTo(x, y, maxDist, metrics) {
 }
 
 // ---------- Weapon stats (tier: base → evolved ×1 → ascended ×2) ----------
+// §8 anchors each magazine weapon to its exact level 1 numbers and then keeps the
+// original per-level damage and cadence curves as ratios, so run-long progression is
+// preserved instead of flattening the weapon:
+//   Interval 12 / 0.50s / 1.20s / 14      Counterweight 4 / 0.98s / 1.50s / 6 × 9
+//   Monolith 1 / 1.05s / 1.50s / 25       Parallel 8 / 0.30s / 1.00s / 56 + 18 discharge
+//   Recursion 6 / 0.60s / 1.10s / 6       Deferred 3 / 0.65s / 1.30s / 14 per explosion
+// cadence(): scales a level 1 fire interval by the weapon's original cadence curve and
+// applies the attack-speed multiplier, never dropping below `floor`.
+function cadence(base, curve, baseCurve, floor) {
+  return Math.max(floor, base * (curve / baseCurve)) / player.rateMul;
+}
 function boltStats() {
   const w = weapons.bolt, l = w.level;
-  const t2 = w.ascended ? 1.55 : 1;
   return {
-    dmg: (10 + l * 4) * player.dmgMul * (w.evolved ? 1.3 : 1) * t2,
-    count: 1 + (l >= 3 ? 1 : 0) + (l >= 5 ? 1 : 0) + (l >= 7 ? 1 : 0) + (w.evolved ? 2 : 0) + (w.ascended ? 2 : 0),
-    cd: Math.max(0.2, 0.6 * Math.pow(0.93, l)) / player.rateMul * (w.evolved ? 0.85 : 1),
+    dmg: (10 + l * 4) * player.dmgMul * (w.evolved ? 1.3 : 1) * (w.ascended ? 1.55 : 1),
+    mag: 12, reload: 1.2,
+    fireInt: cadence(0.5, Math.max(0.2, 0.6 * Math.pow(0.93, l)), 0.558, 0.18) * (w.evolved ? 0.85 : 1),
     spd: 560, homing: w.evolved, pierce: (l >= 6 ? 1 : 0) + (w.ascended ? 1 : 0),
   };
 }
@@ -913,13 +1154,22 @@ function orbitStats() {
     rad: 66 + l * 7 + (w.evolved ? 30 : 0) + (w.ascended ? 34 : 0),
     speed: (2.7 + l * 0.22) * (w.evolved ? 1.4 : 1),
     r: w.ascended ? 20 : w.evolved ? 17 : 13,
+    // §10 Sentinel: evolution sends one device to intercept a nearby hostile and return;
+    // ascension lets that device strike one extra target on the way back.
+    intercept: w.evolved,
+    intCd: 2.6,
+    intRange: 430,
+    intSpd: 620,
+    intHits: w.ascended ? 2 : 1,
   };
 }
 function beamStats() {
   const w = weapons.beam, l = w.level;
   return {
     dmg: (16 + l * 9) * player.dmgMul * (w.evolved ? 1.25 : 1) * (w.ascended ? 1.55 : 1),
-    cd: Math.max(1.0, 2.8 - l * 0.25) / player.rateMul,
+    mag: 1, reload: 1.5,
+    // §8: charge 1.05s at level 1 — the original full cycle minus the 1.5s reload.
+    fireInt: Math.max(0.3, Math.max(1.0, 2.8 - l * 0.25) - 1.5) / player.rateMul,
     len: 560 + l * 40 + (w.ascended ? 160 : 0),
     width: (13 + l * 1.5) * (w.ascended ? 1.5 : 1),
     rays: w.ascended ? 4 : w.evolved ? 3 : 1,
@@ -931,42 +1181,64 @@ function auraStats() {
     dmg: (5 + l * 3.5) * player.dmgMul * (w.evolved ? 1.3 : 1) * (w.ascended ? 1.6 : 1),
     rad: (78 + l * 16) * (w.evolved ? 1.45 : 1) * (w.ascended ? 1.3 : 1),
     tick: 0.5, slows: w.evolved,
+    linger: w.ascended ? 1.4 : 0.6,   // §10 Cortex: bound slow, briefly persisting after leaving
+    slowMul: 0.55,                    // bounded: never stacks into immobilisation
   };
 }
 function novaStats() {
   const w = weapons.nova, l = w.level;
   return {
-    dmg: (7 + l * 3) * player.dmgMul * (w.evolved ? 1.3 : 1) * (w.ascended ? 1.55 : 1),
-    count: Math.round((8 + l * 2) * (w.evolved ? 1.8 : 1)) + (w.ascended ? 6 : 0),
+    dmg: (7 + l * 3) * player.dmgMul * (w.evolved ? 1.3 : 1),
+    count: Math.round((8 + l * 2) * (w.evolved ? 1.8 : 1)),
     cd: Math.max(1.1, 2.4 - l * 0.18) / player.rateMul,
-    spd: 400, life: (w.evolved ? 1.05 : 0.8) * (w.ascended ? 1.2 : 1),
+    spd: 400,
+    // §10 Discharge ascension widens pulse coverage inside the evolved damage budget:
+    // no extra damage, only reach (longer lived shards) and a wider shard body.
+    life: (w.evolved ? 1.05 : 0.8) * (w.ascended ? 1.35 : 1),
+    r: w.ascended ? 7 : 4,
+    secondary: w.evolved ? 0.55 : 0,   // share of the primary pulse repeated as the evolved second pulse
   };
 }
 function glaiveStats() {
   const w = weapons.glaive, l = w.level;
   return {
-    dmg: (12 + l * 6) * player.dmgMul * (w.evolved ? 1.4 : 1) * (w.ascended ? 1.55 : 1),
-    cd: Math.max(0.9, 2.2 - l * 0.15) / player.rateMul,
+    // §8: 6 damage per projectile per travel phase at level 1, grown by the 12 + 6l curve.
+    dmg: 6 * ((12 + l * 6) / 18) * player.dmgMul * (w.evolved ? 1.4 : 1) * (w.ascended ? 1.55 : 1),
+    mag: 6, reload: 1.1,
+    fireInt: cadence(0.6, Math.max(0.9, 2.2 - l * 0.15), 2.05, 0.2),
     count: 1 + (l >= 4 ? 1 : 0) + (w.evolved ? 1 : 0) + (w.ascended ? 1 : 0),
     spd: 490, r: (w.ascended ? 25 : w.evolved ? 21 : 16),
+    life: 7.0,          // §9: a projectile that expires can no longer be recovered
+    recallSpd: 540,
   };
 }
 function minesStats() {
   const w = weapons.mines, l = w.level;
   return {
-    dmg: (20 + l * 10) * player.dmgMul * (w.evolved ? 1.4 : 1) * (w.ascended ? 1.55 : 1),
-    cd: Math.max(0.8, 2.0 - l * 0.15) / player.rateMul,
+    // §8: 14 damage per explosion at level 1, grown by the 20 + 10l curve.
+    dmg: 14 * ((20 + l * 10) / 30) * player.dmgMul * (w.evolved ? 1.4 : 1) * (w.ascended ? 1.55 : 1),
+    mag: 3, reload: 1.3,
+    fireInt: cadence(0.65, Math.max(0.8, 2.0 - l * 0.15), 1.85, 0.25),
     radius: (72 + l * 7) * (w.evolved ? 1.5 : 1) * (w.ascended ? 1.25 : 1),
     cap: 8 + (w.evolved ? 4 : 0) + (w.ascended ? 4 : 0),
+    flight: 460,        // §9: payload flight speed while homing for a carrier
   };
 }
 function lightningStats() {
   const w = weapons.lightning, l = w.level;
+  const growth = (18 + l * 8) / 26;                    // original per-hit damage curve, anchored at level 1
+  const tier = player.dmgMul * (w.evolved ? 1.3 : 1) * (w.ascended ? 1.5 : 1);
   return {
-    dmg: (18 + l * 8) * player.dmgMul * (w.evolved ? 1.3 : 1) * (w.ascended ? 1.5 : 1),
-    count: 1 + Math.ceil(l / 2) + (w.evolved ? 2 : 0) + (w.ascended ? 2 : 0),
-    cd: Math.max(1.0, 2.3 - l * 0.16) / player.rateMul,
+    // §8/§9: per-round nominal budget 7 + 18 / 8 — eight rounds of 7 direct damage (56) plus one
+    // 18-damage discharge budget paid out at reload start, never 18 to each marked target.
+    dmg: 7 * growth * tier,
+    discharge: 18 * growth * tier,
+    count: Math.ceil(l / 2) + (w.evolved ? 2 : 0) + (w.ascended ? 2 : 0),
+    mag: 8, reload: 1.0,
+    fireInt: cadence(0.3, Math.max(1.0, 2.3 - l * 0.16), 2.14, 0.12),
     radius: (58 + l * 4) * (w.evolved ? 1.35 : 1),
+    marks: 8,      // §9: at most eight unique conductive marks per magazine
+    link: 210,     // range at which two marked enemies connect
   };
 }
 function scatterStats() {
@@ -974,53 +1246,499 @@ function scatterStats() {
   return {
     dmg: (6 + l * 3) * player.dmgMul * (w.evolved ? 1.3 : 1) * (w.ascended ? 1.5 : 1),
     pellets: 5 + l + (w.evolved ? 4 : 0) + (w.ascended ? 3 : 0),
-    cd: Math.max(0.45, 1.25 - l * 0.09) / player.rateMul,
+    mag: 4, reload: 1.5,
+    fireInt: cadence(0.98, Math.max(0.45, 1.25 - l * 0.09), 1.16, 0.3),
     spread: 0.55, spd: 540,
     life: (w.evolved ? 0.42 : 0.32),
     pierce: (w.evolved ? 1 : 0) + (w.ascended ? 1 : 0),
   };
 }
 
+// ---------- §7 Magazine system ----------
+// One independent state machine per magazine weapon: READY → FIRING → RELOADING → READY.
+// Automatic aiming and firing, automatic reload at zero ammunition, unlimited reserve,
+// no manual or partial reload, ammunition spent only on a shot that really fired against
+// a valid target, and every timer frozen while the game is not in play.
+const MAG_STAT_FN = {
+  bolt: boltStats, scatter: scatterStats, beam: beamStats,
+  lightning: lightningStats, glaive: glaiveStats, mines: minesStats,
+};
+function magazineStats(id) {
+  const fn = MAG_STAT_FN[id];
+  return fn ? fn() : null;
+}
+// Weapon-specific temporary state, cleared at the start of every magazine.
+function resetMagazineState(id) {
+  const w = weapons[id];
+  if (id === "bolt") w.st = { distinct: new Set() };                 // §9 Interval evolution counter
+  else if (id === "scatter") w.st = { hitSet: new Set() };           // §9 Counterweight magazine contacts
+  else if (id === "beam") {
+    // §9 Monolith: the previous reload's movement grants the next beam up to +20% range.
+    const travel = w.reloadTravel || 0;
+    w.st = { rangeMul: Math.min(MONOLITH_RANGE_MUL, travel / MONOLITH_TRAVEL_FOR_MAX) };
+    w.reloadTravel = 0;
+  }
+  else if (id === "lightning") w.st = { marks: new Set(), transferred: new Set() };   // §9 Parallel
+  else if (id === "glaive") {
+    // §9 Recursion ascension: recoveries during the last reload pay out on this magazine only.
+    w.st = { bonus: Math.min(GLAIVE_BONUS_CAP, w.nextBonus || 0), saved: 0 };
+    w.nextBonus = 0;
+  }
+  else if (id === "mines") w.st = { payouts: 0 };
+  else w.st = {};
+}
+// Newly acquired weapons begin with a full magazine (upgrades never refill one).
+function fillMagazine(id) {
+  const w = weapons[id];
+  const s = magazineStats(id);
+  if (!w || !s || w.level <= 0) return;
+  w.magSize = Math.max(1, s.mag | 0);
+  w.reloadDur = Math.max(0.05, s.reload);
+  w.fireInt = Math.max(0.05, s.fireInt);
+  w.mag = w.magSize;
+  w.shotIdx = 0;
+  w.magNum = 1;
+  w.cd = 0;
+  w.reloading = false;
+  w.reloadLeft = 0;
+  resetMagazineState(id);
+}
+// FINISHED → enter RELOADING. Called exactly once per emptied magazine.
+function startReload(id) {
+  const w = weapons[id];
+  if (w.reloading) return;
+  w.reloading = true;
+  w.reloadLeft = Math.max(0.05, w.reloadDur || 0.05);
+  w.cd = 0;   // a reload never carries a leftover firing cooldown on top of its own duration
+  onReloadStart(id);
+}
+// Advance one magazine weapon; fireFn() performs the shot and reports whether it happened.
+function tickMagazine(id, dt, fireFn) {
+  const w = weapons[id];
+  if (w.level <= 0) return;
+  if (state !== ST_PLAY) return;   // pause, level-up and reward screens freeze every timer
+  const s = magazineStats(id);
+  if (!s) return;
+  w.magSize = Math.max(1, s.mag | 0);
+  w.reloadDur = Math.max(0.05, s.reload);
+  w.fireInt = Math.max(0.05, s.fireInt);
+  if (w.mag > w.magSize) w.mag = w.magSize;   // keep ammunition valid after a capacity change
+  if (w.magNum < 1) w.magNum = 1;
+
+  if (w.reloading) {
+    w.reloadLeft -= dt;
+    if (w.reloadLeft > 0) return;
+    // RELOADING → READY: the magazine is refilled exactly once per cycle.
+    w.reloading = false;
+    w.reloadLeft = 0;
+    w.mag = w.magSize;
+    w.shotIdx = 0;
+    w.magNum++;
+    w.cd = 0;
+    resetMagazineState(id);
+    onReloadComplete(id);
+    return;
+  }
+  if (w.mag <= 0) { startReload(id); return; }   // guard: an empty magazine can never stall
+  w.cd -= dt;
+  if (w.cd > 0) return;
+  // Ammunition is consumed only after a shot actually fired; no target costs nothing.
+  if (!fireFn()) { w.cd = 0; return; }
+  w.mag = Math.max(0, w.mag - 1);
+  w.shotIdx = Math.min(w.magSize, w.shotIdx + 1);
+  if (w.mag <= 0) startReload(id);
+  else w.cd = w.fireInt;
+}
+// Compact magazine snapshot for tests and the debug handle.
+function magSummary() {
+  const out = {};
+  for (let i = 0; i < MAG_IDS.length; i++) {
+    const id = MAG_IDS[i], w = weapons[id];
+    out[id] = {
+      lvl: w.level, mag: w.mag, magSize: w.magSize, reloading: w.reloading,
+      reloadLeft: +w.reloadLeft.toFixed(3), magNum: w.magNum, shotIdx: w.shotIdx,
+    };
+  }
+  return out;
+}
+
+// ---------- §9 Weapon mechanics helpers ----------
+// Interval evolution: final rounds gain up to +20% damage from the distinct enemies hit
+// during the current magazine. INTERVAL_EVO_STEP is each enemy's share of that bonus.
+const INTERVAL_EVO_STEP = 0.02;
+// §9 Interval: the highest-health enemy inside targeting range (final rounds' priority pick).
+function highestHpEnemy(maxDist) {
+  let best = null, bhp = -1;
+  const md = maxDist * maxDist;
+  for (let i = 0; i < enemies.length; i++) {
+    const e = enemies[i];
+    if (e.dead) continue;
+    const dx = e.x - player.x, dy = e.y - player.y;
+    if (dx * dx + dy * dy > md) continue;
+    if (e.hp > bhp) { bhp = e.hp; best = e; }
+  }
+  return best;
+}
+// §9 Interval evolution: remember every distinct enemy this magazine's rounds have struck.
+function noteIntervalHit(e) {
+  const st = weapons.bolt.st;
+  if (st && st.distinct) st.distinct.add(e);
+}
+// §9 Interval ascension: leftover overkill from a final round jumps to one nearby enemy.
+function transferOverkill(from, amount) {
+  if (amount <= 0) return;
+  const t = nearestEnemyTo(from.x, from.y, 240);
+  if (!t || t === from) return;
+  const dx = t.x - from.x, dy = t.y - from.y;
+  const d = Math.hypot(dx, dy) || 1;
+  hitEnemy(t, amount, dx / d, dy / d, 60, "bolt");   // applied directly, so it never chains
+}
+// §9 Counterweight: the final shot drags every enemy already hit this magazine toward the
+// centre line of the projectile cone.
+function counterweightPull(base) {
+  const st = weapons.scatter.st;
+  if (!st || !st.hitSet) return;
+  const cx = Math.cos(base), cy = Math.sin(base);
+  let pulled = 0;
+  st.hitSet.forEach((e) => {
+    if (e.dead) return;
+    const dx = e.x - player.x, dy = e.y - player.y;
+    const d = Math.hypot(dx, dy);
+    if (d < 1 || d > 460) return;               // only nearby enemies are dragged
+    const along = dx * cx + dy * cy;            // distance along the cone axis
+    if (along <= 0) return;                     // enemies behind the shooter are ignored
+    const px = player.x + cx * along - e.x, py = player.y + cy * along - e.y;
+    const pd = Math.hypot(px, py) || 1;
+    e.kbx += (px / pd) * 430; e.kby += (py / pd) * 430;
+    pulled++;
+  });
+  if (pulled) sfx("hit");
+}
+// §9 Counterweight evolution: an enemy shoved into another one deals collision damage equal to
+// 25% of the current pellet damage — at most one event per affected enemy per shot.
+// Ascension lets that collision propagate once to one adjacent enemy at 50%.
+const SCATTER_COLLISION_SHARE = 0.25;
+const SCATTER_COLLISION_CHAIN = 0.5;
+function scatterCollision(src, pelletDmg, dx, dy) {
+  const w = weapons.scatter, st = w.st;
+  if (!w.evolved || !st) return;
+  if (!st.collided) st.collided = new Set();
+  if (st.collided.has(src)) return;
+  const reach = src.r * 2 + 26;
+  const pick = (x, y, r, skip) => {
+    let best = null, bd = r;
+    const near = gridQueryCopy(x, y, r + 60);
+    for (let i = 0; i < near.length; i++) {
+      const o = enemies[near[i]];
+      if (!o || o.dead || skip.has(o)) continue;
+      const ox = o.x - x, oy = o.y - y;
+      const d = Math.hypot(ox, oy);
+      if (d > r) continue;
+      if (d < bd) { bd = d; best = o; }
+    }
+    return best;
+  };
+  // the collision partner must lie in the shove direction, never behind the enemy
+  let victim = null, vd = reach;
+  const near = gridQueryCopy(src.x, src.y, reach + 60);
+  for (let i = 0; i < near.length; i++) {
+    const o = enemies[near[i]];
+    if (!o || o.dead || o === src || st.collided.has(o)) continue;
+    const ox = o.x - src.x, oy = o.y - src.y;
+    const d = Math.hypot(ox, oy);
+    if (d > reach || d < 0.001) continue;
+    if ((ox * dx + oy * dy) / d < 0.35) continue;
+    if (d < vd) { vd = d; victim = o; }
+  }
+  if (!victim) return;
+  st.collided.add(src); st.collided.add(victim);
+  const dmg = pelletDmg * SCATTER_COLLISION_SHARE;
+  hitEnemy(victim, dmg, dx, dy, 90, "scatter");
+  if (!w.ascended) return;
+  const next = pick(victim.x, victim.y, victim.r * 2 + 26, st.collided);
+  if (!next) return;
+  st.collided.add(next);
+  hitEnemy(next, dmg * SCATTER_COLLISION_CHAIN, dx, dy, 60, "scatter");
+}
+
+// ---------- §9 Monolith (L-01) ----------
+// One round per magazine: 1.05s charge, 1.50s reload. Moving during the reload widens the
+// next beam by up to 20% range (no damage bonus). Traces linger 0.75s and hit once per enemy.
+const MONOLITH_RANGE_MUL = 0.2;
+const MONOLITH_TRAVEL_FOR_MAX = 380;
+const MONOLITH_TRACE_LIFE = 0.75;
+const MONOLITH_TRACE_SHARE = 0.25;
+const MONOLITH_REACTIVATE_SHARE = 0.5;
+// §9 Monolith evolution: a beam leaves a short-lived trace along its path.
+function beamTrace(x, y, a, len, wdt, dmg, reactivated) {
+  if (traces.length > 10) traces.shift();
+  traces.push({
+    x, y, a, len, w: wdt, dmg, reactivated: !!reactivated,
+    life: MONOLITH_TRACE_LIFE, max: MONOLITH_TRACE_LIFE, hit: new Set(),
+  });
+}
+// §9 Monolith: every trace damages crossing enemies once per enemy per trace.
+function tickTraces(dt) {
+  for (let i = traces.length - 1; i >= 0; i--) {
+    const tr = traces[i];
+    tr.life -= dt;
+    if (tr.life <= 0) { traces.splice(i, 1); continue; }
+    const ca = Math.cos(tr.a), sa = Math.sin(tr.a);
+    const near = gridQueryCopy(tr.x + ca * tr.len * 0.5, tr.y + sa * tr.len * 0.5, tr.len * 0.5 + 60);
+    for (let j = 0; j < near.length; j++) {
+      const e = enemies[near[j]];
+      if (!e || e.dead || tr.hit.has(e)) continue;
+      const dx = e.x - tr.x, dy = e.y - tr.y;
+      const along = dx * ca + dy * sa;
+      if (along < 0 || along > tr.len) continue;
+      if (Math.abs(-dx * sa + dy * ca) > tr.w + e.r) continue;
+      tr.hit.add(e);
+      hitEnemy(e, tr.dmg, ca, sa, 0, "beam");
+    }
+  }
+}
+
+// ---------- §9 Parallel (E-08) ----------
+// §9 Parallel: struck enemies carry a conductive mark (max 8 unique per magazine).
+function markEnemy(e) {
+  const st = weapons.lightning.st;
+  if (!st || !st.marks || weapons.lightning.level <= 0) return;
+  if (st.marks.has(e) || st.marks.size >= lightningStats().marks) return;
+  st.marks.add(e);
+}
+// §9 Parallel ascension: a mark transfers once to a nearby unmarked enemy when its carrier dies.
+function syncParallelMarks() {
+  const w = weapons.lightning, st = w.st;
+  if (!w.ascended || !st || !st.marks || st.marks.size === 0) return;
+  const dead = [];
+  st.marks.forEach((e) => { if (e.dead) dead.push(e); });
+  if (!dead.length) return;
+  const cap = lightningStats().marks;
+  for (let i = 0; i < dead.length; i++) {
+    const src = dead[i];
+    st.marks.delete(src);
+    if (st.transferred && st.transferred.has(src)) continue;   // a transferred mark never chains
+    if (st.marks.size >= cap) continue;                        // preserve the original mark limit
+    let best = null, bd = 260 * 260;
+    const near = gridQueryCopy(src.x, src.y, 260);
+    for (let k = 0; k < near.length; k++) {
+      const e = enemies[near[k]];
+      if (!e || e.dead || st.marks.has(e)) continue;
+      const d = (e.x - src.x) * (e.x - src.x) + (e.y - src.y) * (e.y - src.y);
+      if (d < bd) { bd = d; best = e; }
+    }
+    if (best) { st.marks.add(best); if (st.transferred) st.transferred.add(best); }
+  }
+}
+// §9 Parallel: at reload start the connected marks share one discharge budget, then clear.
+function dischargeParallel() {
+  const w = weapons.lightning, st = w.st;
+  if (!w || w.level <= 0 || !st || !st.marks) return 0;
+  const marked = [];
+  st.marks.forEach((e) => { if (!e.dead) marked.push(e); });
+  st.marks.clear();
+  if (!marked.length) return 0;
+  const s = lightningStats();
+  const pairs = [];
+  const linked = [];
+  for (let i = 0; i < marked.length; i++) {
+    for (let j = i + 1; j < marked.length; j++) {
+      const a = marked[i], b = marked[j];
+      if (Math.hypot(a.x - b.x, a.y - b.y) > s.link) continue;
+      pairs.push([a, b]);
+      linked.push(a); linked.push(b);
+    }
+  }
+  const recipients = [];
+  const seen = new Set();
+  const push = (e) => {
+    if (!e || e.dead || seen.has(e)) return;
+    seen.add(e); recipients.push(e);
+  };
+  for (let i = 0; i < linked.length; i++) push(linked[i]);
+  // §9 evolution: unmarked enemies crossing an active connection join the same budget.
+  if (w.evolved && pairs.length) {
+    for (let i = 0; i < pairs.length; i++) {
+      const a = pairs[i][0], b = pairs[i][1];
+      const half = Math.hypot(b.x - a.x, b.y - a.y) * 0.5;
+      const near = gridQueryCopy((a.x + b.x) * 0.5, (a.y + b.y) * 0.5, half + 40);
+      for (let k = 0; k < near.length; k++) {
+        const e = enemies[near[k]];
+        if (!e || e.dead || seen.has(e)) continue;
+        if (segDist(a.x, a.y, b.x, b.y, e.x, e.y) <= 26 + e.r) push(e);
+      }
+    }
+  }
+  if (!recipients.length) for (let i = 0; i < marked.length; i++) push(marked[i]);
+  if (!recipients.length) return 0;
+  // §9: no connection means the lone remaining mark discharges at 50% efficiency.
+  const efficiency = linked.length ? 1 : 0.5;
+  const share = (s.discharge * efficiency) / recipients.length;
+  for (let i = 0; i < recipients.length; i++) {
+    const e = recipients[i];
+    hitEnemy(e, share, 0, 0, 60, "lightning");
+  }
+  for (let i = 0; i < pairs.length; i++) {
+    const a = pairs[i][0], b = pairs[i][1];
+    arcs.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y, life: 0.28, max: 0.28 });
+  }
+  sfx("hit");
+  return recipients.length;
+}
+
+// ---------- §9 Recursion (V-12) ----------
+// Six persistent projectiles per magazine. Reload start recalls the survivors, which damage
+// enemies on the way back; expired projectiles can no longer return.
+const GLAIVE_RECOVER_SAVE = 0.04;   // §9 evolution: reload time saved per recovered projectile
+const GLAIVE_RECOVER_CAP = 0.25;    // §9 evolution: cap on total reload reduction
+const GLAIVE_BONUS_STEP = 0.1;      // §9 ascension: +10% damage per recovery
+const GLAIVE_BONUS_CAP = 0.3;       // §9 ascension: +30% damage ceiling (next magazine only)
+function recallGlaives() {
+  for (let i = 0; i < glaives.length; i++) {
+    const g = glaives[i];
+    if (g.phase === 0) { g.phase = 1; g.recalled = true; }
+  }
+}
+function recoverGlaive() {
+  const w = weapons.glaive, st = w.st || (w.st = {});
+  if (w.evolved && w.reloading) {   // §9 evolution: shorter remaining reload, capped
+    const cap = w.reloadDur * GLAIVE_RECOVER_CAP;
+    const used = st.saved || 0;
+    const cut = Math.min(GLAIVE_RECOVER_SAVE, cap - used);
+    if (cut > 0) {
+      st.saved = used + cut;
+      w.reloadLeft = Math.max(0.05, w.reloadLeft - cut);
+    }
+  }
+  if (w.ascended) w.nextBonus = Math.min(GLAIVE_BONUS_CAP, (w.nextBonus || 0) + GLAIVE_BONUS_STEP);
+}
+
+// ---------- §9 Deferred (M-09) ----------
+// Payloads attach to carriers and only detonate when the magazine reloads.
+const PAYLOAD_FLIGHT_MAX = 2.5;
+// §9 Deferred: one explosion with a fixed radius and damage value.
+function explodePayload(x, y, radius, dmg) {
+  explosions.push({ x, y, r: radius, life: 0.32, max: 0.32 });
+  burst(x, y, 26, 11, 210, 3);
+  sfx("boom");
+  shake = Math.max(shake, 2.5);
+  const near = gridQueryCopy(x, y, radius + 50);
+  for (let i = 0; i < near.length; i++) {
+    const e = enemies[near[i]];
+    if (!e || e.dead) continue;
+    const dx = e.x - x, dy = e.y - y;
+    const d = Math.hypot(dx, dy) || 1;
+    if (d < radius + e.r) hitEnemy(e, dmg, dx / d, dy / d, 190, "mines");
+  }
+}
+// §9 Deferred: every payload of the magazine detonates once at reload start.
+function detonatePayloads() {
+  const w = weapons.mines;
+  if (!w || w.level <= 0 || !mines.length) return 0;
+  const booms = [];
+  for (let i = mines.length - 1; i >= 0; i--) {
+    const m = mines[i];
+    const on = m.carrier && !m.carrier.dead;
+    const x = on ? m.carrier.x : m.x, y = on ? m.carrier.y : m.y;
+    booms.push({ x, y, r: m.radius, dmg: m.dmg });
+    explodePayload(x, y, m.radius, m.dmg);
+    mines.splice(i, 1);
+  }
+  // §9 ascension: overlapping explosions add one intersection blast per magazine,
+  // at 25% of the payload damage, with no further chaining.
+  if (w.ascended) {
+    let hit = null;
+    for (let i = 0; i < booms.length && !hit; i++) {
+      for (let j = i + 1; j < booms.length; j++) {
+        const a = booms[i], b = booms[j];
+        if (Math.hypot(a.x - b.x, a.y - b.y) >= a.r + b.r) continue;
+        hit = { x: (a.x + b.x) * 0.5, y: (a.y + b.y) * 0.5, r: Math.min(a.r, b.r) * 0.8, dmg: a.dmg * 0.25 };
+        break;
+      }
+    }
+    if (hit) explodePayload(hit.x, hit.y, hit.r, hit.dmg);
+  }
+  return booms.length;
+}
+
+// §7 reload events: each fires exactly once per magazine cycle (pausing never re-enters them).
+function onReloadStart(id) {
+  if (id === "lightning") dischargeParallel();
+  else if (id === "glaive") recallGlaives();
+  else if (id === "mines") detonatePayloads();
+}
+// §7 reload completion: resetMagazineState() has already run for this weapon.
+function onReloadComplete(id) {
+  const w = weapons[id];
+  // §9 Monolith ascension: the newest trace reactivates once for 50% of its normal damage.
+  if (id === "beam" && w.ascended && w.lastTrace && !w.lastTrace.reactivated) {
+    const lt = w.lastTrace;
+    lt.reactivated = true;
+    beamTrace(lt.x, lt.y, lt.a, lt.len, lt.w, lt.dmg * MONOLITH_REACTIVATE_SHARE, true);
+  }
+}
+
 // ---------- Weapon firing ----------
 function fireBolt() {
-  const s = boltStats();
-  const t = nearestEnemy(900);
+  const w = weapons.bolt, s = boltStats();
+  // §9: the first nine rounds of the magazine take the nearest target; the final three
+  // hunt the highest-health enemy in range and fall back to ordinary targeting.
+  const finalRound = s.mag > 3 && w.shotIdx >= s.mag - 3;
+  let t = finalRound ? highestHpEnemy(900) : null;
+  if (!t) t = nearestEnemy(900);
   if (!t) return false;
   const base = Math.atan2(t.y - player.y, t.x - player.x);
-  for (let i = 0; i < s.count; i++) {
-    const off = (i - (s.count - 1) / 2) * 0.15;
-    projectiles.push({
-      x: player.x, y: player.y,
-      vx: Math.cos(base + off) * s.spd, vy: Math.sin(base + off) * s.spd,
-      dmg: s.dmg, life: 1.7, r: 5, pierce: s.pierce, src: "bolt", homing: s.homing, spd: s.spd,
-      hitTargets: new Set(),
-    });
+  let dmg = s.dmg;
+  if (finalRound && w.evolved) {
+    const distinct = w.st.distinct ? w.st.distinct.size : 0;
+    dmg *= 1 + Math.min(0.2, distinct * INTERVAL_EVO_STEP);
   }
+  projectiles.push({
+    x: player.x, y: player.y,
+    vx: Math.cos(base) * s.spd, vy: Math.sin(base) * s.spd,
+    dmg, life: 1.7, r: 5,
+    pierce: s.pierce + (finalRound ? 1 : 0),      // §9: final rounds penetrate one extra enemy
+    src: "bolt", homing: s.homing, spd: s.spd,
+    hitTargets: new Set(),
+    transfer: finalRound && w.ascended,           // §9 ascension: single overkill transfer
+  });
   sfx("shoot");
   return true;
 }
 function fireNova() {
   const s = novaStats();
   if (!nearestEnemy(700)) return false;
+  novaPulse(s, s.dmg, s.count);
+  return true;
+}
+// §10 Discharge evolution: the secondary pulse repeats at a reduced damage share.
+function fireNovaSecondary() {
+  const s = novaStats();
+  novaPulse(s, s.dmg * s.secondary, Math.max(1, Math.round(s.count * 0.5)));
+  return true;
+}
+function novaPulse(s, dmg, count) {
   const off = Math.random() * Math.PI * 2;
-  for (let i = 0; i < s.count; i++) {
-    const a = off + (i / s.count) * Math.PI * 2;
+  for (let i = 0; i < count; i++) {
+    const a = off + (i / count) * Math.PI * 2;
     projectiles.push({
       x: player.x, y: player.y,
       vx: Math.cos(a) * s.spd, vy: Math.sin(a) * s.spd,
-      dmg: s.dmg, life: s.life, r: 4, pierce: 0, src: "nova", homing: false, spd: s.spd,
+      dmg, life: s.life, r: s.r, pierce: 0, src: "nova", homing: false, spd: s.spd,
       hitTargets: new Set(),
     });
   }
   addFlash(player.x, player.y, 26, 190);
   sfx("shoot");
-  return true;
 }
 function fireBeam() {
-  const s = beamStats();
+  const w = weapons.beam, s = beamStats();
   const t = nearestEnemy(s.len);
   if (!t) return false;
   const base = Math.atan2(t.y - player.y, t.x - player.x);
+  // §9: movement during the reload widens the next beam by up to +20% range (no extra damage).
+  const len = s.len * (1 + ((w.st && w.st.rangeMul) || 0));
+  const traceDmg = s.dmg * MONOLITH_TRACE_SHARE;
   for (let ray = 0; ray < s.rays; ray++) {
     const a = base + ray * (Math.PI * 2 / s.rays);
     const ca = Math.cos(a), sa = Math.sin(a);
@@ -1029,26 +1747,31 @@ function fireBeam() {
       if (e.dead) continue;
       const dx = e.x - player.x, dy = e.y - player.y;
       const along = dx * ca + dy * sa;
-      if (along < 0 || along > s.len) continue;
+      if (along < 0 || along > len) continue;
       const perp = Math.abs(-dx * sa + dy * ca);
       if (perp < s.width + e.r) hitEnemy(e, s.dmg, ca, sa, 120, "beam");
     }
-    beams.push({ x: player.x, y: player.y, a, len: s.len, w: s.width, life: 0.18, max: 0.18 });
+    beams.push({ x: player.x, y: player.y, a, len, w: s.width, life: 0.18, max: 0.18 });
+    if (w.evolved) beamTrace(player.x, player.y, a, len, s.width, traceDmg, false);
   }
+  // §9 ascension reserves the newest trace geometry so it can reactivate once after the reload.
+  w.lastTrace = w.evolved ? { x: player.x, y: player.y, a: base, len, w: s.width, dmg: traceDmg, reactivated: false } : null;
   sfx("shoot");
   return true;
 }
 function fireGlaive() {
-  const s = glaiveStats();
+  const w = weapons.glaive, s = glaiveStats();
   const t = nearestEnemy(800);
   if (!t) return false;
   const base = Math.atan2(t.y - player.y, t.x - player.x);
+  const bonus = 1 + ((w.st && w.st.bonus) || 0);   // §9 ascension carry-over from the last reload
   for (let i = 0; i < s.count; i++) {
     const a = base + (i - (s.count - 1) / 2) * 0.5;
     glaives.push({
       x: player.x, y: player.y,
       vx: Math.cos(a) * s.spd, vy: Math.sin(a) * s.spd,
-      dmg: s.dmg, r: s.r, phase: 0, t: 0, spin: 0,
+      dmg: s.dmg * bonus, r: s.r, phase: 0, t: 0, spin: 0, life: s.life,
+      hitOut: new Set(), hitBack: new Set(),
     });
   }
   sfx("shoot");
@@ -1072,10 +1795,14 @@ function fireLightning() {
   return true;
 }
 function fireScatter() {
-  const s = scatterStats();
+  const w = weapons.scatter, s = scatterStats();
   const t = nearestEnemy(360);
   if (!t) return false;
   const base = Math.atan2(t.y - player.y, t.x - player.x);
+  if (w.st) w.st.collided = new Set();   // §9 evolution: collision bookkeeping is per shot
+  // §9: the first three shots shove enemies outward, the final shot drags them inward.
+  const finalShot = s.mag > 1 && w.shotIdx >= s.mag - 1;
+  const kb = finalShot ? 0 : 260;
   for (let i = 0; i < s.pellets; i++) {
     const a = base + (Math.random() - 0.5) * s.spread;
     const sp = s.spd * (0.85 + Math.random() * 0.3);
@@ -1083,33 +1810,26 @@ function fireScatter() {
       x: player.x, y: player.y,
       vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
       dmg: s.dmg, life: s.life, r: 3, pierce: s.pierce, src: "scatter", homing: false, spd: sp,
-      hitTargets: new Set(),
+      hitTargets: new Set(), kb,
     });
   }
+  if (finalShot) counterweightPull(base);
   sfx("shoot");
   return true;
 }
-function dropMine() {
+// §9 Deferred: launch one payload. It homes onto a valid target, attaches on contact and
+// waits for the magazine reload to detonate (it never explodes on proximity).
+function firePayload() {
   const s = minesStats();
   if (mines.length >= s.cap) return false;
-  mines.push({ x: player.x, y: player.y, arm: 0.4, life: 12, dmg: s.dmg, radius: s.radius });
+  const t = nearestEnemy(560);
+  if (!t) return false;
+  mines.push({
+    x: player.x, y: player.y, vx: 0, vy: 0,
+    dmg: s.dmg, radius: s.radius, spd: s.flight,
+    carrier: null, target: t, t: 0, dropped: false,
+  });
   return true;
-}
-function explodeMine(m) {
-  explosions.push({ x: m.x, y: m.y, r: m.radius, life: 0.28, max: 0.28 });
-  burst(m.x, m.y, 30, 12, 220, 3);
-  sfx("boom");
-  const near = gridQuery(m.x, m.y, m.radius + 50);
-  for (let j = 0; j < near.length; j++) {
-    const e = enemies[near[j]];
-    if (e.dead) continue;
-    const d = Math.hypot(e.x - m.x, e.y - m.y);
-    if (d < m.radius + e.r) {
-      const nx = (e.x - m.x) / (d || 1), ny = (e.y - m.y) / (d || 1);
-      hitEnemy(e, m.dmg, nx, ny, 200, "mines");
-    }
-  }
-  shake = Math.max(shake, 2.5);
 }
 
 // ---------- Upgrade pool ----------
@@ -1129,21 +1849,21 @@ function ownedWeaponCount() {
 }
 function newWeaponDesc(k) {
   return {
-    bolt: "Fires at the nearest enemy on its own",
+    bolt: "Magazine rifle · 12 rounds, final rounds hunt the toughest target",
     orbit: "Blades circle you, shredding anything they touch",
-    beam: "Periodically lances through the horde in a line",
+    beam: "One charged beam per magazine, lancing straight through the horde",
     aura: "A cold field that damages everything near you",
     nova: "Blasts a ring of shards in all directions",
     glaive: "A returning blade that carves out and back",
-    mines: "Drops mines behind you that blast the swarm",
-    lightning: "Bolts from above smite marked enemies",
-    scatter: "A short-range shotgun cone of shrapnel",
+    mines: "Drops mines that blast the swarm when it closes in",
+    lightning: "Rapid strikes from above smite marked enemies",
+    scatter: "Close-range cone · 4 shells, the last one drags enemies inward",
   }[k];
 }
 function upgradeDesc(k) {
   const l = weapons[k].level;
   return {
-    bolt: (l === 2 || l === 4 || l === 6) ? "+1 projectile, more damage" : "More damage, faster firing",
+    bolt: "More damage, faster firing",
     orbit: l % 2 === 0 ? "+1 blade, wider orbit" : "More damage, wider orbit",
     beam: "Longer, wider, harder-hitting beam",
     aura: "Bigger radius, more damage per pulse",
@@ -1168,7 +1888,12 @@ function weaponUpgradeCard(k) {
       : "Evolves into " + def.evoName + " (needs " + def.pairName + ")",
     tag: isNew ? "New Weapon" : "Weapon Upgrade",
     cls: isNew ? "newweapon" : "",
-    apply: () => { w.level++; },
+    apply: () => {
+      const isNewWeapon = w.level === 0;
+      w.level++;
+      // §7: a newly acquired weapon starts full; upgrades keep whatever ammunition is left.
+      if (isNewWeapon) fillMagazine(k);
+    },
   };
 }
 function evolveCard(k) {
@@ -1212,16 +1937,13 @@ function ascendCard(k) {
 function coinCard() {
   return {
     kind: "coin", id: "coin", icon: "◉", name: "Coin Cache", lvl: "", desc: "+30 coins for the workshop", hint: "", tag: "Bonus", cls: "",
-    apply: () => { addRunCoins(30, ST_LEVELUP); },
+    // works from both the level-up screen and a container reward screen
+    apply: () => { addRunCoins(30, state); },
   };
 }
 function buildUpgradeChoices() {
-  const specials = [];
-  for (const k in weapons) {
-    const w = weapons[k], def = WEAPON_DEFS[k];
-    if (w.level >= def.max && !w.evolved && passives[def.pair] > 0) specials.push(evolveCard(k));
-    else if (w.evolved && !w.ascended && passives[def.pair] >= 3) specials.push(ascendCard(k));
-  }
+  // §12: Evolution and Ascension are never granted by ordinary level-ups — they require
+  // physically collecting a Supply Drop or a Prototype Cache.
   const pool = [];
   const wCount = ownedWeaponCount();
   for (const k in weapons) {
@@ -1237,7 +1959,6 @@ function buildUpgradeChoices() {
     });
   }
   const picks = [];
-  if (specials.length) picks.push(specials[(Math.random() * specials.length) | 0]);
   while (picks.length < 3 && pool.length) {
     const i = (Math.random() * pool.length) | 0;
     picks.push(pool.splice(i, 1)[0]);
@@ -1347,21 +2068,59 @@ const CHEST_REWARDS = [
   { icon: "⚑", name: "War Paint", desc: "+10% damage for the rest of this run", can: () => true, apply: () => { player.dmgMul *= 1.10; } },
   { icon: "▣", name: "Bulwark", desc: "+20 max HP for this run (and heal 20)", can: () => true, apply: () => { player.maxHp += 20; player.hp = Math.min(player.maxHp, player.hp + 20); } },
 ];
-function openChest() {
-  const pool = CHEST_REWARDS.filter(r => r.can());
+// §12 eligibility: the original Evolution / Ascension gates stay untouched.
+function eligibleEvolutions() {
+  const out = [];
+  for (const k in weapons) {
+    const w = weapons[k], def = WEAPON_DEFS[k];
+    if (w.level >= def.max && !w.evolved && passives[def.pair] > 0) out.push(k);
+  }
+  return out;
+}
+function eligibleAscensions() {
+  const out = [];
+  for (const k in weapons) {
+    const w = weapons[k], def = WEAPON_DEFS[k];
+    if (w.evolved && !w.ascended && passives[def.pair] >= 3) out.push(k);
+  }
+  return out;
+}
+// §12: collect by contact, grant exactly one choice, never waste a cache or bypass a gate.
+function openChest(kind) {
+  const cache = kind === CHEST_CACHE;
   const picks = [];
-  while (picks.length < player.chestChoices && pool.length) picks.push(pool.splice((Math.random() * pool.length) | 0, 1)[0]);
+  const asc = eligibleAscensions();
+  const evo = eligibleEvolutions();
+  if (cache && asc.length) {
+    // Prototype Cache: every eligible Ascension is offered; fall back to an Evolution when none.
+    for (const k of asc) { const c = ascendCard(k); c.tag = "Ascension"; picks.push(c); }
+  } else if (evo.length) {
+    for (const k of evo) { const c = evolveCard(k); c.tag = "Evolution"; picks.push(c); }
+  }
+  if (!picks.length) {
+    // No eligible cache upgrade: offer the ordinary rewards instead of wasting the cache.
+    const pool = CHEST_REWARDS.filter(r => r.can());
+    while (picks.length < player.chestChoices && pool.length) picks.push(pool.splice((Math.random() * pool.length) | 0, 1)[0]);
+    for (const c of picks) { c.tag = cache ? "Prototype Cache" : "Supply Drop"; c.cls = ""; }
+  }
   chestCardsEl.innerHTML = "";
+  // §12: the container announces itself and the tier of the offered choices
+  const kindTag = picks[0] && picks[0].kind === "ascend" ? "ascension"
+    : picks[0] && picks[0].kind === "evolve" ? "evolution" : "reward";
+  el("chestTitle").textContent = cache ? "PROTOTYPE CACHE" : "SUPPLY DROP";
+  el("chestSub").textContent = kindTag === "ascension" ? "Choose an Ascension"
+    : kindTag === "evolution" ? "Choose an Evolution" : "Pick a reward";
   for (const r of picks) {
     const div = document.createElement("button");
     div.type = "button";
-    div.className = "card";
+    div.className = "card " + (r.cls || "");
     div.setAttribute("aria-label", r.name + ". " + r.desc);
     div.innerHTML =
       '<div class="icon">' + r.icon + '</div>' +
       '<div class="name">' + r.name + '</div>' +
       '<div class="desc">' + r.desc + '</div>' +
-      '<div class="tag">Chest Reward</div>';
+      (r.hint ? '<div class="hint">' + r.hint + '</div>' : "") +
+      '<div class="tag">' + (r.tag || "Chest Reward") + '</div>';
     div.addEventListener("click", (ev) => {
       ev.stopPropagation();
       if (state !== ST_CHEST) return;
@@ -1489,8 +2248,8 @@ function buyNode(id) {
   if (!n || own(id) || !nodeUnlocked(n) || coins < n.cost) return false;
   coins -= n.cost;
   treeOwned[id] = true;
-  saveJSON("swarm_coins", coins);
-  saveJSON("swarm_tree", treeOwned);
+  saveJSON("coins", coins);
+  saveJSON("tree", treeOwned);
   sfx("coin");
   selNode = id;
   renderTree();
@@ -1503,8 +2262,8 @@ function respecTree() {
   if (!spent) return;
   for (const n of TREE_NODES) delete treeOwned[n.id];
   coins += Math.floor(spent * 0.5);
-  saveJSON("swarm_coins", coins);
-  saveJSON("swarm_tree", treeOwned);
+  saveJSON("coins", coins);
+  saveJSON("tree", treeOwned);
   selNode = null;
   renderTree();
   renderStartRow();
@@ -1532,7 +2291,7 @@ function renderStartRow() {
     b.textContent = WEAPON_DEFS[s.k].glyph + " " + WEAPON_DEFS[s.k].name + (unlocked ? "" : " ✕");
     if (unlocked) b.addEventListener("click", () => {
       startWeapon = s.k;
-      saveJSON("swarm_startw", startWeapon);
+      saveJSON("startw", startWeapon);
       renderStartRow();
     });
     row.appendChild(b);
@@ -1633,9 +2392,9 @@ function endRun() {
   lastSalvage = Math.round((8 + Math.floor(elapsed / 12) * 4) * (player.coinMul || 1));
   runCoins = Math.min(RUN_COIN_CAP, runCoins + lastSalvage);
   coins += runCoins;
-  saveJSON("swarm_coins", coins);
+  saveJSON("coins", coins);
   let newBest = false;
-  if (elapsed > bestTime) { bestTime = elapsed; newBest = true; saveJSON("swarm_best", bestTime); }
+  if (elapsed > bestTime) { bestTime = elapsed; newBest = true; saveJSON("best", bestTime); }
   return newBest;
 }
 function die() {
@@ -1686,11 +2445,9 @@ function resetGame() {
   player.level = 1; player.xp = 0; player.xpNext = xpFor(1);
   player.vx = 0; player.vy = 0;
   player.rerolls = TB.rerolls;
-  for (const k in weapons) {
-    weapons[k].level = 0; weapons[k].cd = 0; weapons[k].angle = 0; weapons[k].tick = 0;
-    weapons[k].evolved = false; weapons[k].ascended = false;
-  }
+  for (const k in weapons) initWeaponState(weapons[k]);
   weapons[startWeapon].level = 1;
+  fillMagazine(startWeapon);   // §7: a newly acquired weapon starts with a full magazine
   for (const k in passives) passives[k] = 0;
   for (const k in dmgDealt) dmgDealt[k] = 0;
   enemies.length = 0; projectiles.length = 0; spits.length = 0;
@@ -1698,6 +2455,7 @@ function resetGame() {
   glaives.length = 0; mines.length = 0; chests.length = 0;
   banners.length = 0; explosions.length = 0; strikes.length = 0; shells.length = 0;
   flashes.length = 0; pendingMinis.length = 0;
+  traces.length = 0; arcs.length = 0;
   for (let i = 0; i < P_MAX; i++) particles[i].life = 0;
   for (let i = 0; i < DN_MAX; i++) dmgNums[i].life = 0;
   genRocks();
@@ -1711,7 +2469,7 @@ function startRun() {
   initAudio();
   resetGame();
   setState(ST_PLAY);
-  let seen = false; try{ seen = localStorage.getItem("swarm_tutorial_seen_v1") === "1"; }catch(e){}
+  const seen = loadJSON("tutorial", false);
   if(!seen) el("steerHint").classList.remove("hidden");
   if (player.startLevel > 1) { player.xp += player.xpNext; maybeLevelUp(); } // Head Start: free pick
 }
@@ -1724,13 +2482,13 @@ pauseScreen.addEventListener("click", () => { if (state === ST_PAUSE) setState(S
 muteBtn.addEventListener("click", (e) => {
   e.stopPropagation();
   muted = !muted;
-  saveJSON("swarm_mute", muted);
+  saveJSON("mute", muted);
   refreshToggleBtns();
 });
 dmgBtn.addEventListener("click", (e) => {
   e.stopPropagation();
   showDmgNums = !showDmgNums;
-  saveJSON("swarm_dmgnums", showDmgNums);
+  saveJSON("dmgnums", showDmgNums);
   refreshToggleBtns();
 });
 el("buyBtnFull").addEventListener("click", (e) => { e.stopPropagation(); if (selNode) buyNode(selNode); });
@@ -1755,12 +2513,12 @@ el("pauseHomeBtn").addEventListener("click", (e) => { e.stopPropagation(); goHom
 el("pauseMuteBtn").addEventListener("click", (e) => {
   e.stopPropagation();
   muted = !muted;
-  saveJSON("swarm_mute", muted);
+  saveJSON("mute", muted);
   refreshToggleBtns();
   syncPauseMenu();
 });
 el("pauseHelpBtn").addEventListener("click", (e) => { e.stopPropagation(); el("steerHint").classList.remove("hidden"); setState(ST_PLAY); });
-el("steerHintClose").addEventListener("click", (e) => { e.stopPropagation(); el("steerHint").classList.add("hidden"); try{localStorage.setItem("swarm_tutorial_seen_v1","1");}catch(err){} });
+el("steerHintClose").addEventListener("click", (e) => { e.stopPropagation(); el("steerHint").classList.add("hidden"); saveJSON("tutorial", true); });
 let newRunArmed = false;
 el("pauseNewRunBtn").addEventListener("click", (e) => {
   e.stopPropagation();
@@ -1873,10 +2631,15 @@ function update(dt) {
   const accel = 9;
   player.vx += (dx * want - player.vx) * Math.min(1, accel * dt);
   player.vy += (dy * want - player.vy) * Math.min(1, accel * dt);
+  const px0 = player.x, py0 = player.y;
   player.x += player.vx * dt;
   player.y += player.vy * dt;
   player.x = Math.max(player.r, Math.min(WORLD - player.r, player.x));
   player.y = Math.max(player.r, Math.min(WORLD - player.r, player.y));
+  // §9 Monolith: distance covered while the beam reloads widens the next beam.
+  if (weapons.beam.level > 0 && weapons.beam.reloading) {
+    weapons.beam.reloadTravel = (weapons.beam.reloadTravel || 0) + Math.hypot(player.x - px0, player.y - py0);
+  }
   collideRocks(player);
   if (player.invuln > 0) player.invuln -= dt;
   if (player.flash > 0) player.flash -= dt;
@@ -1907,6 +2670,15 @@ function update(dt) {
     if (e.glaiveCd > 0) e.glaiveCd -= dt;
     if (e.slow > 0) e.slow -= dt;
     const slowMul = e.slow > 0 ? 0.55 : 1;
+    // §13 Custodian: readable defensive/offensive alternation (guard = reduced damage taken,
+    // open = full damage taken and a faster approach). Effective health is unchanged.
+    if (e.kind === 3) {
+      e.stT -= dt;
+      if (e.stT <= 0) {
+        e.stance = e.stance === "guard" ? "open" : "guard";
+        e.stT = e.stance === "guard" ? CUSTODIAN_GUARD_T : CUSTODIAN_OPEN_T;
+      }
+    }
 
     if (e.kind === 4) {
       bossUpdate(e, dt * slowMul, ex, ey);
@@ -1944,6 +2716,7 @@ function update(dt) {
       }
     } else {
       let mvx = ex * e.spd, mvy = ey * e.spd;
+      if (e.kind === 3 && e.stance === "open") { mvx *= 1.2; mvy *= 1.2; }
       if (e.kind === 7) { // artillery: keeps range, lobs telegraphed shells
         if (ed < 430) { mvx = -ex * e.spd; mvy = -ey * e.spd; }
         else if (ed < 640) { mvx = ey * e.spd * 0.4; mvy = -ex * e.spd * 0.4; }
@@ -1955,10 +2728,18 @@ function update(dt) {
       } else if (e.kind === 2) {
         if (ed < 230) { mvx = -ex * e.spd; mvy = -ey * e.spd; }
         else if (ed < 330) { mvx = ey * e.spd * 0.5; mvy = -ex * e.spd * 0.5; }
-        e.shootCd -= dt;
-        if (e.shootCd <= 0 && ed < 480) {
-          e.shootCd = 2.6;
-          spits.push({ x: e.x, y: e.y, vx: ex * 260, vy: ey * 260, life: 2.6, dmg: e.dmg + 4, r: 6, hue: 95 });
+        // §13 readable preparation state: hold still and charge before every shot
+        if (e.mode === "tele") {
+          mvx = 0; mvy = 0;
+          e.mt -= dt;
+          if (e.mt <= 0) {
+            e.mode = "chase";
+            e.shootCd = 2.6;
+            spits.push({ x: e.x, y: e.y, vx: e.dirx * 260, vy: e.diry * 260, life: 2.6, dmg: e.dmg + 4, r: 6, hue: 95 });
+          }
+        } else {
+          e.shootCd -= dt;
+          if (e.shootCd <= 0 && ed < 480) { e.mode = "tele"; e.mt = 0.45; e.dirx = ex; e.diry = ey; }
         }
       }
       // separation — wider lookahead + stronger push so chasers fan out instead of collapsing onto one spot
@@ -1984,9 +2765,10 @@ function update(dt) {
     e.y = Math.max(e.r, Math.min(WORLD - e.r, e.y));
     if (e.kind !== 4) collideRocks(e);
 
-    // contact with player
+    // contact with player — §13 Striker: an arming bomber deals only its blast, never both.
     const pd = Math.hypot(player.x - e.x, player.y - e.y);
-    if (pd < e.r + player.r + 2) hurtPlayer(e.dmg);
+    const arming = e.kind === 8 && e.mode === "arm";
+    if (!arming && pd < e.r + player.r + 2) hurtPlayer(e.dmg);
   }
   if (state !== ST_PLAY) return;
 
@@ -2001,39 +2783,78 @@ function update(dt) {
   }
 
   // --- weapons ---
-  if (weapons.bolt.level > 0) {
-    weapons.bolt.cd -= dt;
-    if (weapons.bolt.cd <= 0) weapons.bolt.cd = fireBolt() ? boltStats().cd : 0.12;
-  }
+  // §7: each magazine weapon advances its own READY → FIRING → RELOADING → READY cycle;
+  // equipment weapons keep their continuous tick. No reload cycles are ever synchronised.
+  tickMagazine("bolt", dt, fireBolt);
+  tickMagazine("scatter", dt, fireScatter);
+  tickMagazine("beam", dt, fireBeam);
+  tickMagazine("lightning", dt, fireLightning);
+  tickMagazine("glaive", dt, fireGlaive);
+  tickMagazine("mines", dt, firePayload);
+  tickTraces(dt);          // §9 Monolith lingering traces
+  syncParallelMarks();     // §9 Parallel ascension mark transfer
   if (weapons.nova.level > 0) {
-    weapons.nova.cd -= dt;
-    if (weapons.nova.cd <= 0) weapons.nova.cd = fireNova() ? novaStats().cd : 0.2;
-  }
-  if (weapons.beam.level > 0) {
-    weapons.beam.cd -= dt;
-    if (weapons.beam.cd <= 0) weapons.beam.cd = fireBeam() ? beamStats().cd : 0.2;
-  }
-  if (weapons.glaive.level > 0) {
-    weapons.glaive.cd -= dt;
-    if (weapons.glaive.cd <= 0) weapons.glaive.cd = fireGlaive() ? glaiveStats().cd : 0.2;
-  }
-  if (weapons.lightning.level > 0) {
-    weapons.lightning.cd -= dt;
-    if (weapons.lightning.cd <= 0) weapons.lightning.cd = fireLightning() ? lightningStats().cd : 0.25;
-  }
-  if (weapons.scatter.level > 0) {
-    weapons.scatter.cd -= dt;
-    if (weapons.scatter.cd <= 0) weapons.scatter.cd = fireScatter() ? scatterStats().cd : 0.15;
-  }
-  if (weapons.mines.level > 0) {
-    weapons.mines.cd -= dt;
-    if (weapons.mines.cd <= 0) weapons.mines.cd = dropMine() ? minesStats().cd : 0.3;
+    const w = weapons.nova;
+    const st = w.st || (w.st = { second: 0 });
+    // §10 Discharge evolution: a reduced-damage secondary pulse follows the primary ring.
+    if (st.second > 0) {
+      st.second -= dt;
+      if (st.second <= 0) { st.second = 0; fireNovaSecondary(); }
+    }
+    w.cd -= dt;
+    if (w.cd <= 0) {
+      if (fireNova()) {
+        w.cd = novaStats().cd;
+        if (w.evolved) st.second = 0.22;
+      } else w.cd = 0.2;
+    }
   }
   if (weapons.orbit.level > 0) {
     const s = orbitStats();
-    weapons.orbit.angle += s.speed * dt;
+    const w = weapons.orbit;
+    const st = w.st || (w.st = { intCd: 0, int: null });
+    w.angle += s.speed * dt;
+    // §10 Sentinel evolution: one device breaks off to intercept and comes back.
+    if (st.intCd > 0) st.intCd -= dt;
+    if (s.intercept && !st.int && st.intCd <= 0) {
+      const t = nearestEnemyTo(player.x, player.y, s.intRange);
+      if (t) {
+        st.int = {
+          x: player.x + Math.cos(w.angle) * s.rad, y: player.y + Math.sin(w.angle) * s.rad,
+          phase: "out", target: t, hit: new Set(),
+        };
+        st.intCd = s.intCd;
+      }
+    }
+    if (st.int) {
+      const it = st.int;
+      if (it.phase === "out") {
+        const tx = it.target && !it.target.dead ? it.target.x : it.x;
+        const ty = it.target && !it.target.dead ? it.target.y : it.y;
+        const dx = tx - it.x, dy = ty - it.y, d = Math.hypot(dx, dy) || 1;
+        if (d < 26) it.phase = "back";
+        else { it.x += (dx / d) * s.intSpd * dt; it.y += (dy / d) * s.intSpd * dt; }
+      } else {
+        const hx = player.x + Math.cos(w.angle) * s.rad, hy = player.y + Math.sin(w.angle) * s.rad;
+        const dx = hx - it.x, dy = hy - it.y, d = Math.hypot(dx, dy) || 1;
+        if (d < 22) st.int = null;
+        else { it.x += (dx / d) * s.intSpd * dt; it.y += (dy / d) * s.intSpd * dt; }
+      }
+      if (st.int) {
+        const nearI = gridQueryCopy(it.x, it.y, s.r + 50);
+        for (let j = 0; j < nearI.length && it.hit.size < s.intHits; j++) {
+          const e = enemies[nearI[j]];
+          if (!e || e.dead || it.hit.has(e)) continue;
+          if (Math.hypot(e.x - it.x, e.y - it.y) >= s.r + e.r) continue;
+          it.hit.add(e);
+          const dd = Math.hypot(e.x - player.x, e.y - player.y) || 1;
+          hitEnemy(e, s.dmg, (e.x - player.x) / dd, (e.y - player.y) / dd, 170, "orbit");
+        }
+      }
+    }
     for (let b = 0; b < s.n; b++) {
-      const a = weapons.orbit.angle + (b / s.n) * Math.PI * 2;
+      if (b === 0 && st.int) continue;   // the interceptor is away from the orbit
+      const a = w.angle + (b / s.n) * Math.PI * 2;
       const bx = player.x + Math.cos(a) * s.rad;
       const by = player.y + Math.sin(a) * s.rad;
       const near = gridQuery(bx, by, s.r + 50);
@@ -2060,7 +2881,8 @@ function update(dt) {
         const d = Math.hypot(e.x - player.x, e.y - player.y);
         if (d < s.rad + e.r) {
           hitEnemy(e, s.dmg, 0, 0, 0, "aura");
-          if (s.slows) e.slow = 0.6;
+          // §10 Cortex: bounded slow inside the field; ascension lets it linger after leaving.
+          if (s.slows) e.slow = Math.max(e.slow, s.linger);
         }
       }
     }
@@ -2089,11 +2911,14 @@ function update(dt) {
       sfx("zap");
       addFlash(st.x, st.y, st.r * 0.7, 55);
       burst(st.x, st.y, 55, 8, 200, 2.5);
-      const near = gridQuery(st.x, st.y, st.r + 50);
+      const near = gridQueryCopy(st.x, st.y, st.r + 50);
       for (let j = 0; j < near.length; j++) {
         const e = enemies[near[j]];
-        if (e.dead) continue;
-        if (Math.hypot(e.x - st.x, e.y - st.y) < st.r + e.r) hitEnemy(e, st.dmg, 0, 0, 60, "lightning");
+        if (!e || e.dead) continue;
+        if (Math.hypot(e.x - st.x, e.y - st.y) < st.r + e.r) {
+          hitEnemy(e, st.dmg, 0, 0, 60, "lightning");
+          markEnemy(e);   // §9 Parallel: struck enemies carry a conductive mark
+        }
       }
     }
     if (st.t < -0.16) { strikes[i] = strikes[strikes.length - 1]; strikes.pop(); }
@@ -2121,7 +2946,7 @@ function update(dt) {
       spawnParticle(p.x, p.y, 40, 70, 2);
     }
     if (!dead) {
-      const near = gridQuery(p.x, p.y, p.r + 50);
+      const near = gridQueryCopy(p.x, p.y, p.r + 50);
       for (let j = 0; j < near.length; j++) {
         const e = enemies[near[j]];
         if (e.dead || p.hitTargets.has(e)) continue;
@@ -2129,7 +2954,20 @@ function update(dt) {
         if (d < e.r + p.r) {
           p.hitTargets.add(e);
           const md = Math.hypot(p.vx, p.vy) || 1;
-          hitEnemy(e, p.dmg, p.vx / md, p.vy / md, 150, p.src);
+          hitEnemy(e, p.dmg, p.vx / md, p.vy / md, p.kb === undefined ? 150 : p.kb, p.src);
+          if (p.src === "bolt") {
+            noteIntervalHit(e);   // §9 Interval evolution counts distinct enemies per magazine
+            // §9 Interval ascension: one transfer per final round, using only real overkill.
+            if (p.transfer && e.overkill > 0) { transferOverkill(e, e.overkill); p.transfer = false; }
+          }
+          if (p.src === "scatter") {
+            const st = weapons.scatter.st;        // §9 Counterweight remembers this magazine's contacts
+            if (st && st.hitSet) {
+              st.hitSet.add(e);
+              // §9 evolution: only the outward-shoving shots can drive one enemy into another
+              if (p.kb) scatterCollision(e, p.dmg, p.vx / md, p.vy / md);
+            }
+          }
           spawnParticle(p.x, p.y, 200, 120, 2);
           if (p.pierce > 0) { p.pierce--; } else { dead = true; }
           break;
@@ -2139,33 +2977,39 @@ function update(dt) {
     if (dead) { projectiles[i] = projectiles[projectiles.length - 1]; projectiles.pop(); }
   }
 
-  // --- glaives ---
+  // --- §9 glaives (persistent out, recalled by the reload, damage on both travel phases) ---
   for (let i = glaives.length - 1; i >= 0; i--) {
     const g = glaives[i];
-    g.t += dt; g.spin += dt * 14;
+    g.t += dt; g.spin += dt * 14; g.life -= dt;
     let remove = false;
     if (g.phase === 0) {
+      // Outward: decelerate to a hover and wait out there until the magazine reloads.
       g.vx *= Math.pow(0.14, dt); g.vy *= Math.pow(0.14, dt);
       g.x += g.vx * dt; g.y += g.vy * dt;
-      if (g.t > 0.62) g.phase = 1;
+      if (g.life <= 0) remove = true;   // §9: an expired projectile can no longer be recovered
     } else {
+      // Reload started: fly back to the moving operator and recover there.
       const dx2 = player.x - g.x, dy2 = player.y - g.y;
       const d = Math.hypot(dx2, dy2) || 1;
-      g.x += dx2 / d * 540 * dt; g.y += dy2 / d * 540 * dt;
-      if (d < 24) remove = true;
+      g.x += dx2 / d * glaiveStats().recallSpd * dt;
+      g.y += dy2 / d * glaiveStats().recallSpd * dt;
+      if (d < 24) { recoverGlaive(); remove = true; }
+      if (g.life <= 0) remove = true;
     }
     if (!remove && hitsRock(g.x, g.y, g.r)) {
       remove = true;
       spawnParticle(g.x, g.y, 40, 70, 2);
     }
     if (!remove) {
-      const near = gridQuery(g.x, g.y, g.r + 50);
+      // §9: one hit per enemy per projectile per travel phase.
+      const hitSet = g.phase === 0 ? g.hitOut : g.hitBack;
+      const near = gridQueryCopy(g.x, g.y, g.r + 50);
       for (let j = 0; j < near.length; j++) {
         const e = enemies[near[j]];
-        if (e.dead || e.glaiveCd > 0) continue;
+        if (!e || e.dead || hitSet.has(e)) continue;
         const d = Math.hypot(e.x - g.x, e.y - g.y);
         if (d < g.r + e.r) {
-          e.glaiveCd = 0.5;
+          hitSet.add(e);
           const dd = d || 1;
           hitEnemy(e, g.dmg, (e.x - g.x) / dd, (e.y - g.y) / dd, 130, "glaive");
         }
@@ -2174,21 +3018,28 @@ function update(dt) {
     if (remove) { glaives[i] = glaives[glaives.length - 1]; glaives.pop(); }
   }
 
-  // --- mines ---
-  for (let i = mines.length - 1; i >= 0; i--) {
+  // --- §9 Deferred payloads (fly to a carrier, attach, wait for the reload to detonate) ---
+  for (let i = 0; i < mines.length; i++) {
     const m = mines[i];
-    if (m.arm > 0) { m.arm -= dt; continue; }
-    m.life -= dt;
-    let boom = m.life <= 0;
-    if (!boom) {
-      const near = gridQuery(m.x, m.y, 76);
-      for (let j = 0; j < near.length; j++) {
-        const e = enemies[near[j]];
-        if (e.dead) continue;
-        if (Math.hypot(e.x - m.x, e.y - m.y) < 26 + e.r) { boom = true; break; }
+    m.t += dt;
+    if (m.carrier) {
+      if (m.carrier.dead) {
+        // §9 evolution: a carrier that dies drops the payload where it fell; it still detonates.
+        m.x = m.carrier.x; m.y = m.carrier.y;
+        m.carrier = null; m.dropped = true;
+        continue;
       }
+      m.x = m.carrier.x; m.y = m.carrier.y;
+      continue;
     }
-    if (boom) { explodeMine(m); mines[i] = mines[mines.length - 1]; mines.pop(); }
+    if (m.dropped) continue;
+    if (!m.target || m.target.dead) m.target = nearestEnemyTo(m.x, m.y, 560);
+    if (!m.target) { m.dropped = true; continue; }
+    const dx = m.target.x - m.x, dy = m.target.y - m.y;
+    const d = Math.hypot(dx, dy) || 1;
+    m.x += (dx / d) * m.spd * dt; m.y += (dy / d) * m.spd * dt;
+    if (d < m.target.r + 14) { m.carrier = m.target; m.x = m.target.x; m.y = m.target.y; }
+    else if (m.t > PAYLOAD_FLIGHT_MAX) m.dropped = true;
   }
 
   // --- enemy spits / boss bullets ---
@@ -2247,7 +3098,7 @@ function update(dt) {
     c.t += dt * 3;
     if (Math.hypot(c.x - player.x, c.y - player.y) < player.r + 18) {
       chests.splice(i, 1);
-      openChest();
+      openChest(c.kind);
       return;
     }
   }
@@ -2266,6 +3117,10 @@ function update(dt) {
   for (let i = beams.length - 1; i >= 0; i--) {
     beams[i].life -= dt;
     if (beams[i].life <= 0) { beams[i] = beams[beams.length - 1]; beams.pop(); }
+  }
+  for (let i = arcs.length - 1; i >= 0; i--) {
+    arcs[i].life -= dt;
+    if (arcs[i].life <= 0) { arcs[i] = arcs[arcs.length - 1]; arcs.pop(); }
   }
   for (let i = explosions.length - 1; i >= 0; i--) {
     explosions[i].life -= dt;
@@ -2351,15 +3206,37 @@ function draw() {
     ctx.beginPath(); ctx.arc(sh.x, sh.y, sh.r * p, 0, Math.PI * 2); ctx.fill();
   }
 
-  // mines
+  // §10 Deferred payloads: flying out, attached to a carrier, or dropped where a carrier fell
   for (let i = 0; i < mines.length; i++) {
     const m = mines[i];
-    if (!onScreen(m.x, m.y, 12)) continue;
-    const armed = m.arm <= 0;
-    ctx.fillStyle = armed ? (Math.sin(m.life * 8) > 0 ? "#ff7043" : "#c94f2e") : "#7a4636";
+    if (!onScreen(m.x, m.y, 16)) continue;
+    if (m.carrier) {
+      // attached: a pulsing ring hugging the carrier until the magazine reloads
+      const pulse = 1 + Math.sin(m.t * 12) * 0.18;
+      ctx.strokeStyle = "rgba(255, 130, 70, " + (0.55 + 0.25 * Math.sin(m.t * 12)) + ")";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(m.x, m.y, (m.carrier.r + 6) * pulse, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = "#ff7043";
+      ctx.beginPath();
+      ctx.moveTo(m.x, m.y - 5); ctx.lineTo(m.x + 5, m.y); ctx.lineTo(m.x, m.y + 5); ctx.lineTo(m.x - 5, m.y);
+      ctx.closePath(); ctx.fill();
+      continue;
+    }
+    const armed = !m.dropped;
+    ctx.fillStyle = armed ? (Math.sin(m.t * 10) > 0 ? "#ff7043" : "#c94f2e") : "#6e5148";
     ctx.beginPath();
-    ctx.moveTo(m.x, m.y - 8); ctx.lineTo(m.x + 8, m.y); ctx.lineTo(m.x, m.y + 8); ctx.lineTo(m.x - 8, m.y);
-    ctx.closePath(); ctx.fill();
+    if (armed) {
+      // in flight: a small dart pointing at its target
+      const a = m.target && !m.target.dead ? Math.atan2(m.target.y - m.y, m.target.x - m.x) : 0;
+      ctx.save();
+      ctx.translate(m.x, m.y); ctx.rotate(a);
+      ctx.moveTo(8, 0); ctx.lineTo(-5, 4.5); ctx.lineTo(-5, -4.5);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    } else {
+      ctx.moveTo(m.x, m.y - 8); ctx.lineTo(m.x + 8, m.y); ctx.lineTo(m.x, m.y + 8); ctx.lineTo(m.x - 8, m.y);
+      ctx.closePath(); ctx.fill();
+    }
   }
 
   // gems (with glow)
@@ -2397,19 +3274,62 @@ function draw() {
     }
   }
 
-  // chests
+  // chests — §12: two distinct containers, both with an off-screen direction indicator
   for (let i = 0; i < chests.length; i++) {
     const c = chests[i];
-    if (!onScreen(c.x, c.y, 24)) continue;
+    const isCache = c.kind === CHEST_CACHE;
+    if (!onScreen(c.x, c.y, 26)) {
+      // unobtrusive edge arrow pointing towards the container
+      const sx = c.x - cam.x, sy = c.y - cam.y;
+      const cx = W / 2, cy = H / 2;
+      const a = Math.atan2(sy - cy, sx - cx);
+      const pad = 34;
+      const rx = (W / 2 - pad) / Math.max(0.0001, Math.abs(Math.cos(a)));
+      const ry = (H / 2 - pad) / Math.max(0.0001, Math.abs(Math.sin(a)));
+      const r = Math.min(rx, ry);
+      const ix = cx + Math.cos(a) * r, iy = cy + Math.sin(a) * r;
+      ctx.save();
+      ctx.translate(ix, iy);
+      ctx.rotate(a);
+      ctx.fillStyle = isCache ? "rgba(140, 240, 210, " + (0.5 + 0.25 * Math.sin(c.t * 2)) + ")" : "rgba(255, 209, 102, " + (0.5 + 0.25 * Math.sin(c.t * 2)) + ")";
+      ctx.beginPath();
+      ctx.moveTo(11, 0); ctx.lineTo(-6, -7); ctx.lineTo(-6, 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      continue;
+    }
     const bob = Math.sin(c.t) * 2;
-    ctx.fillStyle = "#8a6a1e";
-    ctx.fillRect(c.x - 14, c.y - 9 + bob, 28, 18);
-    ctx.fillStyle = "#ffd166";
-    ctx.fillRect(c.x - 14, c.y - 3 + bob, 28, 4);
-    ctx.fillRect(c.x - 3, c.y - 9 + bob, 6, 18);
-    ctx.strokeStyle = "rgba(255, 209, 102, " + (0.3 + 0.25 * Math.sin(c.t * 2)) + ")";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(c.x - 17, c.y - 12 + bob, 34, 24);
+    if (isCache) {
+      // Prototype Cache: hexagonal prototype housing with a cyan core
+      ctx.save();
+      ctx.translate(c.x, c.y + bob);
+      ctx.beginPath();
+      for (let s = 0; s < 6; s++) {
+        const a = (s / 6) * Math.PI * 2 + Math.PI / 6;
+        const px = Math.cos(a) * 17, py = Math.sin(a) * 17;
+        if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = "#12312e";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(140, 240, 210, " + (0.45 + 0.3 * Math.sin(c.t * 2)) + ")";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = "#8cf0d2";
+      ctx.beginPath(); ctx.arc(0, 0, 5.5 + Math.sin(c.t * 3) * 0.8, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else {
+      // Supply Drop: industrial crate with hazard stripes
+      ctx.fillStyle = "#5c4a20";
+      ctx.fillRect(c.x - 15, c.y - 10 + bob, 30, 20);
+      ctx.fillStyle = "#ffd166";
+      ctx.fillRect(c.x - 15, c.y - 3 + bob, 30, 5);
+      ctx.fillRect(c.x - 4, c.y - 10 + bob, 8, 20);
+      ctx.strokeStyle = "rgba(255, 209, 102, " + (0.3 + 0.25 * Math.sin(c.t * 2)) + ")";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(c.x - 18, c.y - 13 + bob, 36, 26);
+    }
   }
 
   // aura
@@ -2473,6 +3393,17 @@ function draw() {
       ctx.strokeStyle = "rgba(255, 70, 40, " + (0.35 + 0.3 * Math.sin(e.wob * 14)) + ")";
       ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.arc(e.x, e.y, 120, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (e.kind === 2 && e.mode === "tele") {
+      // §13 Marksman telegraph: a charging reticle line shows exactly where the shot will go
+      const charge = 1 - Math.max(0, e.mt) / 0.45;
+      ctx.strokeStyle = "rgba(130, 230, 120, " + (0.25 + 0.4 * charge) + ")";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(e.x, e.y);
+      ctx.lineTo(e.x + e.dirx * (60 + 70 * charge), e.y + e.diry * (60 + 70 * charge));
+      ctx.stroke();
+      ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 6 + 4 * charge, 0, Math.PI * 2); ctx.stroke();
     }
     if (e.kind === 6 && e.mode === "tele") {
       ctx.save();
@@ -2552,12 +3483,37 @@ function draw() {
       ctx.fillStyle = "#2a0f0a";
       ctx.beginPath(); ctx.arc(e.x, e.y, e.r * 0.4, 0, Math.PI * 2); ctx.fill();
     }
+    // §13 Bulwark: a visible frontal shield arc (120° facing the player) backed by real HP
+    if (e.kind === 1 && e.shieldMax > 0 && e.shield > 0) {
+      const a = Math.atan2(player.y - e.y, player.x - e.x);
+      const sr = e.r + 7;
+      const tint = Math.max(0.15, e.shield / e.shieldMax);
+      ctx.strokeStyle = "rgba(110, 210, 255, " + (0.35 + 0.5 * tint) + ")";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, sr, a - FRONTAL_ARC, a + FRONTAL_ARC);
+      ctx.stroke();
+    }
+    // §13 Custodian: closed guard shell vs. exposed open stance
     if (e.kind === 3) {
+      if (e.stance === "guard") {
+        ctx.strokeStyle = "rgba(120, 200, 255, " + (0.45 + 0.15 * Math.sin(e.wob * 4)) + ")";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 8, 0, Math.PI * 2); ctx.stroke();
+      } else {
+        ctx.fillStyle = "rgba(255, 120, 90, " + (0.5 + 0.25 * Math.sin(e.wob * 8)) + ")";
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.r * 0.35, 0, Math.PI * 2); ctx.fill();
+      }
       const w = 64;
       ctx.fillStyle = "rgba(0,0,0,0.6)";
       ctx.fillRect(e.x - w / 2, e.y - e.r - 16, w, 6);
       ctx.fillStyle = "#ffd166";
       ctx.fillRect(e.x - w / 2, e.y - e.r - 16, w * Math.max(0, e.hp / e.maxHp), 6);
+    }
+    // §9 Parallel: conductive mark indicator
+    if (weapons.lightning.level > 0 && weapons.lightning.st && weapons.lightning.st.marks && weapons.lightning.st.marks.has(e)) {
+      ctx.fillStyle = "rgba(255, 245, 150, " + (0.55 + 0.35 * Math.sin(e.wob * 9)) + ")";
+      ctx.beginPath(); ctx.arc(e.x, e.y - e.r - 9, 3.4, 0, Math.PI * 2); ctx.fill();
     }
   }
 
@@ -2587,6 +3543,37 @@ function draw() {
     ctx.fillStyle = "rgba(255, 255, 255, " + (0.7 * t) + ")";
     ctx.fillRect(0, -b.w * t * 0.3, b.len, b.w * t * 0.6);
     ctx.restore();
+  }
+
+  // §9 Monolith lingering traces
+  for (let i = 0; i < traces.length; i++) {
+    const tr = traces[i];
+    const t = tr.life / tr.max;
+    ctx.save();
+    ctx.translate(tr.x, tr.y); ctx.rotate(tr.a);
+    ctx.fillStyle = "rgba(190, 130, 255, " + (0.3 * t) + ")";
+    ctx.fillRect(0, -tr.w * 0.7, tr.len, tr.w * 1.4);
+    ctx.fillStyle = "rgba(255, 255, 255, " + (0.35 * t) + ")";
+    ctx.fillRect(0, -tr.w * 0.2, tr.len, tr.w * 0.4);
+    ctx.restore();
+  }
+
+  // §9 Parallel discharge arcs
+  for (let i = 0; i < arcs.length; i++) {
+    const ar = arcs[i];
+    const t = ar.life / ar.max;
+    ctx.strokeStyle = "rgba(255, 240, 140, " + (0.85 * t) + ")";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    const segs = 6;
+    ctx.moveTo(ar.x1, ar.y1);
+    for (let sgm = 1; sgm < segs; sgm++) {
+      const p = sgm / segs;
+      const jx = (Math.random() - 0.5) * 16, jy = (Math.random() - 0.5) * 16;
+      ctx.lineTo(ar.x1 + (ar.x2 - ar.x1) * p + jx, ar.y1 + (ar.y2 - ar.y1) * p + jy);
+    }
+    ctx.lineTo(ar.x2, ar.y2);
+    ctx.stroke();
   }
 
   // glaives
@@ -2623,8 +3610,10 @@ function draw() {
   // orbit blades
   if (weapons.orbit.level > 0 && state !== ST_TITLE) {
     const s = orbitStats();
+    const intl = weapons.orbit.st && weapons.orbit.st.int;
     ctx.fillStyle = weapons.orbit.ascended ? "#ffc4f0" : weapons.orbit.evolved ? "#ffe9a8" : "#ffd166";
     for (let b = 0; b < s.n; b++) {
+      if (b === 0 && intl) continue;   // §10 Sentinel: this device is away intercepting
       const a = weapons.orbit.angle + (b / s.n) * Math.PI * 2;
       const bx = player.x + Math.cos(a) * s.rad;
       const by = player.y + Math.sin(a) * s.rad;
@@ -2632,6 +3621,18 @@ function draw() {
       ctx.translate(bx, by); ctx.rotate(a + weapons.orbit.angle * 2);
       ctx.beginPath();
       ctx.moveTo(0, -s.r); ctx.lineTo(s.r * 0.55, 0); ctx.lineTo(0, s.r); ctx.lineTo(-s.r * 0.55, 0);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    if (intl) {
+      ctx.strokeStyle = "rgba(255, 225, 150, 0.5)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(player.x, player.y); ctx.lineTo(intl.x, intl.y); ctx.stroke();
+      ctx.save();
+      ctx.translate(intl.x, intl.y); ctx.rotate(weapons.orbit.angle * 3);
+      ctx.fillStyle = "#fff0c2";
+      ctx.beginPath();
+      ctx.moveTo(0, -s.r * 1.15); ctx.lineTo(s.r * 0.6, 0); ctx.lineTo(0, s.r * 1.15); ctx.lineTo(-s.r * 0.6, 0);
       ctx.closePath(); ctx.fill();
       ctx.restore();
     }
@@ -2829,6 +3830,44 @@ function drawHUD() {
     ctx.fillStyle = "#ffd166";
     ctx.font = "bold 10px system-ui, sans-serif";
     ctx.fillText(w.ascended ? "★★" : w.evolved ? "★" : String(w.level), ix + (w.ascended ? 15 : 22), iy + 30);
+    // §16 ammunition / reload / equipment cooldown strip under each icon
+    const sy = iy + 36;
+    if (isMagazine(k)) {
+      const size = Math.max(1, w.magSize | 0);
+      if (w.reloading) {
+        const p = 1 - Math.max(0, w.reloadLeft) / Math.max(0.05, w.reloadDur || 0.05);
+        ctx.fillStyle = "rgba(0,0,0,0.55)";
+        ctx.fillRect(ix, sy, 32, 4);
+        ctx.fillStyle = "#ffb347";   // amber: reloading
+        ctx.fillRect(ix, sy, 32 * Math.min(1, Math.max(0, p)), 4);
+      } else if (size <= 8) {
+        // compact segments for small magazines: jade = live rounds, muted = spent
+        const gap = 1, pw = Math.max(1.5, (32 - (size - 1) * gap) / size);
+        for (let s = 0; s < size; s++) {
+          ctx.fillStyle = s < w.mag ? "#3fd47f" : "rgba(120, 135, 160, 0.4)";
+          ctx.fillRect(ix + s * (pw + gap), sy, pw, 4);
+        }
+      } else {
+        ctx.fillStyle = "rgba(0,0,0,0.55)";
+        ctx.fillRect(ix, sy, 32, 4);
+        ctx.fillStyle = "#3fd47f";
+        ctx.fillRect(ix, sy, 32 * Math.min(1, w.mag / size), 4);
+        ctx.font = "8px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#9db3d0";
+        ctx.fillText(w.mag + "/" + size, ix + 16, sy + 14);
+        ctx.textAlign = "left";
+      }
+    } else {
+      // equipment never shows fictitious ammunition — only its own cooldown readiness
+      let ratio = 1;
+      if (k === "nova") ratio = 1 - Math.max(0, w.cd) / Math.max(0.1, novaStats().cd);
+      else if (k === "aura") ratio = 1 - Math.max(0, w.tick) / Math.max(0.05, auraStats().tick);
+      ctx.fillStyle = "rgba(0,0,0,0.55)";
+      ctx.fillRect(ix, sy, 32, 4);
+      ctx.fillStyle = "#8fd0ff";
+      ctx.fillRect(ix, sy, 32 * Math.min(1, Math.max(0, ratio)), 4);
+    }
     ix += 40;
   }
 }
@@ -2897,6 +3936,7 @@ window.__swarm = {
   gainXp, hurtPlayer, spawnEnemy, spawnBoss, triggerEvent, openChest, dropChest,
   testing: {
     update, startRun, coinCard, chestRewards: CHEST_REWARDS, fireBolt, fireScatter, gridRebuild, nearestEnemyTo,
+    magazine: { tick: tickMagazine, fill: fillMagazine, reload: startReload, stats: magazineStats, summary: magSummary, ids: MAG_IDS },
     setState: (name) => {
       const next = ST_NAMES.indexOf(name);
       if (next < 0) throw new Error("Unknown Swarm state: " + name);
@@ -2906,11 +3946,12 @@ window.__swarm = {
   get coins() { return coins; },
   get combo() { return combo; },
   get muted() { return muted; },
-  addCoins: (v) => { coins += v; saveJSON("swarm_coins", coins); renderTree(); },
+  addCoins: (v) => { coins += v; saveJSON("coins", coins); renderTree(); },
   stats: () => ({
     state: ST_NAMES[state], elapsed, kills, runCoins, coins, combo,
     enemies: enemies.length, gems: gems.length, pickups: pickups.length,
     projectiles: projectiles.length, chests: chests.length, rocks: rocks.length,
+    magazines: magSummary(),
     boss: (() => { const b = bossAlive(); return b ? { name: b.name, hp: Math.round(b.hp), mode: b.mode } : null; })(),
   }),
 };

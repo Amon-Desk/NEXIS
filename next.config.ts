@@ -22,6 +22,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/basement", headers: [noIndex] },
       { source: "/basement/:path*", headers: [noIndex] },
+      { source: "/arcade", headers: [noIndex] },
+      { source: "/arcade/:path*", headers: [noIndex] },
     ];
   },
 };
