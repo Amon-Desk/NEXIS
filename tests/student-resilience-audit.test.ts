@@ -121,7 +121,7 @@ test("NAV-01: Browser Back closes active image viewer before leaving exam and pr
     "exam",
   );
 
-  // Student opens an exam image.
+  // Student opens an exam image -> pushes user-activated overlay entry on top of sentinel.
   imageOpen = true;
   controller.pushOverlay({
     id: "img-1",
@@ -129,16 +129,15 @@ test("NAV-01: Browser Back closes active image viewer before leaving exam and pr
       imageOpen = false;
     },
   });
-  // Single sentinel reused: history does not bloat.
-  assert.equal(history.length, 3);
+  assert.equal(history.length, 4);
 
-  // Student presses Back -> closes image, stays on exam, does NOT prompt leave.
+  // Student presses Back -> closes image, lands cleanly on exam sentinel (no pushState in popstate).
   history.back();
   assert.equal(imageOpen, false);
   assert.equal(leavePrompted, 0);
   assert.equal(history.href, "/exam/starters/st-01");
   assert.equal(fallbackNavigated, false);
-  assert.equal(history.length, 3);
+  assert.equal(history.index, 2);
 });
 
 test("NAV-01: Repeated image open/close (mixing Back and Close button) never bloats history or exits exam", () => {
@@ -176,12 +175,12 @@ test("NAV-01: Repeated image open/close (mixing Back and Close button) never blo
       open = false;
       controller.removeOverlay(id);
     }
-    assert.equal(history.length, 3, `history length stayed bounded on cycle ${i}`);
+    assert.equal(history.index, 2, `history index returns cleanly to exam sentinel on cycle ${i}`);
     assert.equal(leavePrompted, 0);
   }
 });
 
-test("NAV-01 & NAV-02: LIFO overlay order -> Back closes top overlay, then prompts leave, then confirms exit", () => {
+test("NAV-01 & NAV-02: LIFO overlay order -> Back closes top overlay, then prompts leave, then re-arms on stay or exits on confirm", () => {
   const history = new MockHistory([
     { state: null, url: "/" },
     { state: null, url: "/ranked?category=certificate&level=ket&attempt=att_1" },
@@ -199,12 +198,6 @@ test("NAV-01 & NAV-02: LIFO overlay order -> Back closes top overlay, then promp
 
   controller.armExamGuard(() => {
     leaveOpen = true;
-    controller.pushOverlay({
-      id: "leave-dialog",
-      onClose: () => {
-        leaveOpen = false;
-      },
-    });
   });
 
   controller.pushOverlay({
@@ -231,7 +224,7 @@ test("NAV-01 & NAV-02: LIFO overlay order -> Back closes top overlay, then promp
   assert.equal(navOpen, false);
   assert.equal(leaveOpen, false);
 
-  // 3rd Back (no overlays left) -> opens leave confirmation dialog.
+  // 3rd Back (no overlays left) -> pops exam sentinel and opens leave confirmation dialog.
   history.back();
   assert.equal(leaveOpen, true);
   assert.equal(
@@ -239,15 +232,12 @@ test("NAV-01 & NAV-02: LIFO overlay order -> Back closes top overlay, then promp
     "/ranked?category=certificate&level=ket&attempt=att_1",
   );
 
-  // 4th Back while leave dialog is open -> cancels leave dialog and stays in exam.
-  history.back();
-  assert.equal(leaveOpen, false);
-  assert.equal(
-    history.href,
-    "/ranked?category=certificate&level=ket&attempt=att_1",
-  );
+  // Student clicks "Continue exam" -> closes leave dialog and re-arms sentinel (user gesture).
+  leaveOpen = false;
+  controller.rearmExamGuard();
+  assert.equal(history.index, 2);
 
-  // 5th Back -> opens leave dialog again; student confirms leaving -> returns to Hub.
+  // 4th Back -> opens leave dialog again; student confirms leaving -> returns to Hub.
   history.back();
   assert.equal(leaveOpen, true);
   controller.confirmLeave();
