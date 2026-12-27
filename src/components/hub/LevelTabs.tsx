@@ -1,6 +1,12 @@
 "use client";
 
-import SlidingTabs from "@/components/ui/SlidingTabs";
+import { useRef, type KeyboardEvent } from "react";
+import {
+  swissSelectorCellActiveClass,
+  swissSelectorCellBaseClass,
+  swissSelectorCellInactiveClass,
+  swissSelectorGridClass,
+} from "@/components/ui/swissStyles";
 import type { CertificateLevelOption } from "@/lib/category";
 import { pad2 } from "@/lib/hubFormat";
 import { getHubDictionary, type HubLocale } from "@/lib/i18n";
@@ -17,10 +23,9 @@ interface LevelTabsProps {
 }
 
 /**
- * Unified level switcher: one bordered track, 1px dividers between levels and
- * a solid accent highlight that slides to the picked level. Empty levels are
- * dimmed so students see at a glance which levels have exams; the bar scrolls
- * horizontally on small screens instead of wrapping into detached pills.
+ * Responsive certificate level selector sharing the border-collapsed grid
+ * pattern used by `SchoolNav`: 3×2 grid on mobile (all 6 levels visible with
+ * no horizontal scroll) and 6 equal-width columns from `sm` upward.
  */
 export default function LevelTabs({
   levels,
@@ -30,26 +35,64 @@ export default function LevelTabs({
   locale = "vi",
 }: LevelTabsProps) {
   const t = getHubDictionary(locale);
-  const items = levels.map((level) => {
-    const count = counts[level.id] ?? 0;
-    return {
-      id: level.id,
-      label: level.label,
-      meta: pad2(count),
-      dim: count === 0,
-    };
-  });
+  const buttonsRef = useRef(new Map<CertificateLevelId, HTMLButtonElement>());
+
+  function handleKeyDown(
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    event.preventDefault();
+    const step = event.key === "ArrowRight" ? 1 : -1;
+    const next = levels[(index + step + levels.length) % levels.length];
+    if (!next) return;
+    onSelect(next.id);
+    buttonsRef.current.get(next.id)?.focus();
+  }
 
   return (
     <nav aria-label={t.academic.selectLevelAria}>
-      <SlidingTabs
-        items={items}
-        value={activeLevel}
-        onChange={onSelect}
-        ariaLabel={t.academic.levelListAria}
-        role="toggle"
-        size="md"
-      />
+      <div
+        role="group"
+        aria-label={t.academic.levelListAria}
+        className={`${swissSelectorGridClass} grid-cols-3 sm:grid-cols-6`}
+      >
+        {levels.map((level, index) => {
+          const count = counts[level.id] ?? 0;
+          const active = level.id === activeLevel;
+          const dim = count === 0 && !active;
+
+          return (
+            <button
+              key={level.id}
+              ref={(node) => {
+                if (node) buttonsRef.current.set(level.id, node);
+                else buttonsRef.current.delete(level.id);
+              }}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onSelect(level.id)}
+              onKeyDown={(event) => handleKeyDown(event, index)}
+              className={`${swissSelectorCellBaseClass} min-h-[42px] px-1.5 py-2 text-xs sm:min-h-[44px] sm:px-2 sm:text-[13px] ${
+                active
+                  ? swissSelectorCellActiveClass
+                  : swissSelectorCellInactiveClass
+              }`}
+            >
+              <span
+                className={`inline-flex min-w-0 items-baseline justify-center gap-1.5 ${
+                  dim ? "opacity-45" : ""
+                }`}
+              >
+                <span className="truncate">{level.label}</span>
+                <span className="shrink-0 font-mono text-[10px] leading-none tabular-nums sm:text-[11px]">
+                  {pad2(count)}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
     </nav>
   );
 }

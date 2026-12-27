@@ -12,8 +12,9 @@ import type {
   Question,
   TrueFalseQuestion,
 } from "@/types/exam";
+import { normalizeShortText } from "@/lib/imageScoring";
 import { findPartAsset, findPartAssets } from "./assetRegistry";
-import { getGoldenTemplate } from "./templates";
+import { getGoldenTemplate, resolveTemplateQuestionSpec } from "./templates";
 import type {
   ExamCompileResult,
   ExamCompilerInput,
@@ -222,6 +223,31 @@ function compileColorQuestion(params: {
   };
 }
 
+function resolveImportedMcqAnswer(
+  rawAnswer: string | undefined,
+  options: { id: string; text: string }[],
+  fallback: string,
+): string {
+  if (!rawAnswer || !rawAnswer.trim()) return fallback;
+  const trimmed = rawAnswer.trim();
+  const exactId = options.find((o) => o.id === trimmed);
+  if (exactId) return exactId.id;
+
+  const normalized = normalizeShortText(trimmed);
+  if (normalized) {
+    const byText = options.find(
+      (o) => o.text && normalizeShortText(o.text) === normalized,
+    );
+    if (byText) return byText.id;
+  }
+
+  const lower = trimmed.toLowerCase();
+  const caseInsensitiveId = options.find((o) => o.id.toLowerCase() === lower);
+  if (caseInsensitiveId) return caseInsensitiveId.id;
+
+  return lower;
+}
+
 function compileStandardQuestions(params: {
   partTemplate: GoldenPartTemplate;
   imported?: ImportedPartAnswers;
@@ -242,15 +268,24 @@ function compileStandardQuestions(params: {
   const questions: Question[] = [];
   for (let idx = 0; idx < partTemplate.questionCount; idx++) {
     const ordinal = idx + 1;
+    const spec = resolveTemplateQuestionSpec(partTemplate, ordinal);
     const id = canonicalQuestionId(partTemplate.id, ordinal);
     const prev = existingQuestions.find((q) => q.id === id) ?? existingQuestions[idx];
     const prompt =
-      content?.prompts?.[idx] ?? prev?.prompt ?? `Question ${ordinal}`;
+      content?.prompts?.[idx] ??
+      prev?.prompt ??
+      spec.defaultPrompt ??
+      `Question ${ordinal}`;
     const imagePath = questionAssets[idx] ?? prev?.imagePath;
     const importedAlts = imported?.items?.[idx];
+    const questionOptionStyle =
+      prev?.optionStyle ??
+      (spec.optionStyle && spec.optionStyle !== partTemplate.optionStyle
+        ? spec.optionStyle
+        : undefined);
 
-    if (partTemplate.questionType === "mcq") {
-      const optCount = partTemplate.mcqOptionCount ?? 3;
+    if (spec.questionType === "mcq") {
+      const optCount = spec.mcqOptionCount ?? 3;
       const prevMcq = prev?.type === "mcq" ? prev : undefined;
       const options = Array.from({ length: optCount }, (_, oIdx) => {
         const optId = String.fromCharCode(97 + oIdx);
@@ -265,14 +300,18 @@ function compileStandardQuestions(params: {
           ...(optImage ? { imagePath: optImage } : {}),
         };
       });
-      const answer =
-        importedAlts?.[0]?.trim().toLowerCase() ?? prevMcq?.answer ?? "";
+      const answer = resolveImportedMcqAnswer(
+        importedAlts?.[0],
+        options,
+        prevMcq?.answer ?? "",
+      );
       const q: McqQuestion = {
         id,
         number: ordinal,
         type: "mcq",
         prompt,
         ...(imagePath ? { imagePath } : {}),
+        ...(questionOptionStyle ? { optionStyle: questionOptionStyle } : {}),
         ...(prev?.sceneGroupId ? { sceneGroupId: prev.sceneGroupId } : {}),
         options,
         answer,
@@ -281,7 +320,7 @@ function compileStandardQuestions(params: {
       continue;
     }
 
-    if (partTemplate.questionType === "true_false") {
+    if (spec.questionType === "true_false") {
       const prevTf = prev?.type === "true_false" ? prev : undefined;
       const rawAns = importedAlts?.[0]?.trim().toLowerCase();
       const answer: "true" | "false" =
@@ -294,8 +333,9 @@ function compileStandardQuestions(params: {
         type: "true_false",
         prompt,
         ...(imagePath ? { imagePath } : {}),
-        ...(partTemplate.trueFalseLabels
-          ? { labels: partTemplate.trueFalseLabels }
+        ...(questionOptionStyle ? { optionStyle: questionOptionStyle } : {}),
+        ...(spec.trueFalseLabels
+          ? { labels: spec.trueFalseLabels }
           : prevTf?.labels
             ? { labels: prevTf.labels }
             : {}),
@@ -307,17 +347,33 @@ function compileStandardQuestions(params: {
 
     // Default: fill_blank
     const prevFb = prev?.type === "fill_blank" ? prev : undefined;
-    const acceptedAnswers =
-      importedAlts && importedAlts.length > 0
+    const isManual = spec.manualGrading === true;
+    const sampleFromImport =
+      isManual && importedAlts && importedAlts.length > 0
+        ? importedAlts[0]
+        : undefined;
+    const acceptedAnswers = isManual
+      ? []
+      : importedAlts && importedAlts.length > 0
         ? importedAlts
         : prevFb?.acceptedAnswers ?? [];
+    const mergedUi: Record<string, unknown> | undefined = isManual
+      ? {
+          ...(prev?.ui ?? {}),
+          manualGrading: true,
+          ...(spec.minWords ? { minWords: spec.minWords } : {}),
+          ...(sampleFromImport ? { sampleAnswer: sampleFromImport } : {}),
+        }
+      : prev?.ui;
     const q: FillBlankQuestion = {
       id,
       number: ordinal,
       type: "fill_blank",
       prompt,
       ...(imagePath ? { imagePath } : {}),
+      ...(questionOptionStyle ? { optionStyle: questionOptionStyle } : {}),
       ...(prev?.sceneGroupId ? { sceneGroupId: prev.sceneGroupId } : {}),
+      ...(mergedUi ? { ui: mergedUi } : {}),
       acceptedAnswers,
     };
     questions.push(q);

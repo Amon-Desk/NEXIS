@@ -47,7 +47,11 @@ function buildPerfectAnswers(exam: ExamData): UserAnswersMap {
           answers[q.id] = q.answer;
           break;
         case "fill_blank":
-          answers[q.id] = q.acceptedAnswers[0] ?? "";
+          answers[q.id] =
+            q.acceptedAnswers[0] ??
+            (typeof q.ui?.sampleAnswer === "string"
+              ? q.ui.sampleAnswer
+              : "Sample answer.");
           break;
         case "matching":
           answers[q.id] = { ...q.answers };
@@ -358,8 +362,11 @@ test("Regression fixture: Movers 1 Test 1 (mv1-01) health report, interactions, 
     assert.equal(getPartProgress(part, perfect).complete, true);
   }
   const graded = gradeExam(exam, perfect);
-  assert.equal(graded.score, 60);
-  assert.equal(graded.total, 60);
+  // 58 objective questions auto-graded + 2 guided writing sentences (rw-p6-q5, rw-p6-q6) pending manual grading
+  assert.equal(graded.objectiveScore, 58);
+  assert.equal(graded.objectiveTotal, 58);
+  assert.equal(graded.pendingManualCount, 2);
+  assert.equal(graded.hasPendingManual, true);
   assert.equal(graded.wrongQuestions, "");
 
   // Protected grading key extraction & student payload stripping
@@ -398,8 +405,11 @@ test("Regression fixture: Flyers 1 Test 1 (fl1-01) health report, warning gate, 
   const perfect = buildPerfectAnswers(exam);
   assert.equal(countAnswered(exam, perfect), 69);
   const graded = gradeExam(exam, perfect);
-  assert.equal(graded.score, 69);
-  assert.equal(graded.total, 69);
+  // 68 objective questions auto-graded + 1 story writing task (rw-p7-q1) pending manual grading
+  assert.equal(graded.objectiveScore, 68);
+  assert.equal(graded.objectiveTotal, 68);
+  assert.equal(graded.pendingManualCount, 1);
+  assert.equal(graded.hasPendingManual, true);
   assert.equal(graded.wrongQuestions, "");
 
   // Round-trip spatial annotation extraction

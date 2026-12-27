@@ -1,4 +1,8 @@
-import { DEFAULT_YLE_PALETTE, getGoldenTemplate } from "./templates";
+import {
+  DEFAULT_YLE_PALETTE,
+  getGoldenTemplate,
+  resolveTemplateQuestionSpec,
+} from "./templates";
 import type {
   AnswerKeyImportResult,
   GoldenExamTemplate,
@@ -181,16 +185,29 @@ function validateAndConvertPart(
     });
   }
 
-  // Validate MCQ / true_false types
-  if (partTemplate.questionType === "mcq") {
-    const maxCount = partTemplate.mcqOptionCount ?? 3;
-    const validLetters = new Set(
-      Array.from({ length: maxCount }, (_, i) =>
-        String.fromCharCode(97 + i),
-      ),
-    );
-    items.forEach((alts, idx) => {
-      const primary = alts[0]?.trim().toLowerCase() ?? "";
+  // Validate per-question types (supporting mixed question types within one part)
+  items.forEach((alts, idx) => {
+    const spec = resolveTemplateQuestionSpec(partTemplate, idx + 1);
+    if (spec.questionType === "mcq") {
+      const rawPrimary = alts[0]?.trim() ?? "";
+      if (spec.acceptTextAnswer) {
+        if (!rawPrimary) {
+          findings.push({
+            code: "IMPORT_INVALID_MCQ_OPTION",
+            severity: "BLOCKER",
+            path: `${partId}-q${idx + 1}`,
+            message: `${partId} Q${idx + 1}: MCQ answer is empty.`,
+          });
+        }
+        return;
+      }
+      const maxCount = spec.mcqOptionCount ?? 3;
+      const validLetters = new Set(
+        Array.from({ length: maxCount }, (_, i) =>
+          String.fromCharCode(97 + i),
+        ),
+      );
+      const primary = rawPrimary.toLowerCase();
       if (!validLetters.has(primary)) {
         findings.push({
           code: "IMPORT_INVALID_MCQ_OPTION",
@@ -200,9 +217,7 @@ function validateAndConvertPart(
         });
       }
       alts[0] = primary;
-    });
-  } else if (partTemplate.questionType === "true_false") {
-    items.forEach((alts, idx) => {
+    } else if (spec.questionType === "true_false") {
       const normalized = normalizeTrueFalse(alts[0] ?? "");
       if (!normalized) {
         findings.push({
@@ -214,8 +229,8 @@ function validateAndConvertPart(
       } else {
         alts[0] = normalized;
       }
-    });
-  }
+    }
+  });
 
   return { partId, items };
 }
@@ -275,7 +290,12 @@ export function parsePlainTextAnswerKey(
     }
 
     const sectionMatch = line.match(SECTION_ONLY_RE);
-    if (sectionMatch) {
+    // Avoid mistaking a lowercase answer word like "listening" inside an active
+    // part (e.g. Movers rw-p3 Q5) for a top-level section heading.
+    if (
+      sectionMatch &&
+      (currentPartId === null || /^[A-Z]/.test(line) || /\s|&/.test(line))
+    ) {
       currentSection = normalizeSection(sectionMatch[1]);
       currentPartId = null;
       continue;

@@ -1,6 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import AdmZip from "adm-zip";
+import { getDefaultTemplateForLevel } from "@/lib/pipeline/templates";
+import type { GoldenExamTemplate } from "@/lib/pipeline/types";
+import type { LevelId } from "@/types/exam";
 import type { ProjectManifest } from "../shared/types.ts";
 import {
   assertExistingFile,
@@ -8,6 +11,7 @@ import {
   resolveSafeZipEntryPath,
   sanitizeFileName,
 } from "./security.ts";
+import { formatCanonicalTemplateSummary } from "./yleIngestion.ts";
 
 const AUTHORING_KIT_CORE_FILES = [
   "AUTHORING_SPEC.md",
@@ -23,6 +27,7 @@ function buildGenerationInstructions(
   project: ProjectManifest,
   includedEntries: string[],
   omittedLargePdfs: string[],
+  canonicalTemplate?: GoldenExamTemplate,
 ): string {
   const lines = [
     `# NEXIS External AI Authoring Pack — ${project.name}`,
@@ -31,6 +36,9 @@ function buildGenerationInstructions(
     `Project ID: ${project.id}`,
     `Category: ${project.category}`,
     `Level: ${project.level}`,
+    ...(canonicalTemplate
+      ? [`Canonical Template: ${canonicalTemplate.id} (${canonicalTemplate.displayName})`]
+      : []),
     `Qualification / Curriculum: ${project.qualification}`,
     ...(project.category === "school"
       ? [
@@ -40,6 +48,9 @@ function buildGenerationInstructions(
       : []),
     `Target Source Exam ID(s): ${project.sourceExamIds.length > 0 ? project.sourceExamIds.join(", ") : "(assign safe IDs matching ^[a-z0-9][a-z0-9_-]*$)"}`,
     "",
+    ...(canonicalTemplate
+      ? [...formatCanonicalTemplateSummary(canonicalTemplate), ""]
+      : []),
     "## Mandatory Text-First Authoring Policy",
     "1. Prioritize structured native text extracted directly from source PDFs (`sources/extracted/text.txt` or `ai-pack/*/text.txt`).",
     "2. Use verified OCR text when direct extraction is unavailable.",
@@ -118,6 +129,11 @@ export function buildPortableAiPack(
   const omittedLargePdfs: string[] = [];
 
   // 1. Whitelisted NEXIS Authoring Kit files
+  const canonicalTemplate =
+    project.category === "certificate"
+      ? getDefaultTemplateForLevel(project.level as LevelId)
+      : undefined;
+
   if (repoPath) {
     const kitDir = path.join(repoPath, "docs", "nexis-authoring-kit");
     const exampleFile =
@@ -131,6 +147,15 @@ export function buildPortableAiPack(
         included.push(`authoring-kit/${fileName}`);
       }
     }
+  }
+
+  if (canonicalTemplate) {
+    const templateEntry = `authoring-kit/template-${canonicalTemplate.id}.json`;
+    zip.addFile(
+      templateEntry,
+      Buffer.from(`${JSON.stringify(canonicalTemplate, null, 2)}\n`, "utf8"),
+    );
+    included.push(templateEntry);
   }
 
   // 2. Extracted text, reports, ai-pack extracts, and essential visuals
@@ -222,6 +247,7 @@ export function buildPortableAiPack(
     project,
     included,
     omittedLargePdfs,
+    canonicalTemplate,
   );
   zip.addFile("README_INSTRUCTIONS.md", Buffer.from(readme, "utf8"));
   included.unshift("README_INSTRUCTIONS.md");

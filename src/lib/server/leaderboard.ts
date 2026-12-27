@@ -208,8 +208,18 @@ export function isLeaderboardCompatibleConfig(
   }
 
   if (!provenance || typeof provenance !== "object") return true;
-  const dropProfile = (provenance as { dropProfile?: unknown }).dropProfile;
-  if (!dropProfile || typeof dropProfile !== "object") return true;
+  const prov = provenance as {
+    generationPolicy?: unknown;
+    dropProfile?: unknown;
+  };
+  // Default-weight Teacher-Reported Runs and Anonymous Runs qualify for the shared leaderboard.
+  if (prov.generationPolicy === "default" && !prov.dropProfile) {
+    return true;
+  }
+  const dropProfile = prov.dropProfile;
+  if (!dropProfile || typeof dropProfile !== "object") {
+    return prov.generationPolicy !== "teacher_controlled";
+  }
 
   const rawWeights = (dropProfile as { sourceWeights?: unknown }).sourceWeights;
   if (!rawWeights || typeof rawWeights !== "object" || Array.isArray(rawWeights)) {

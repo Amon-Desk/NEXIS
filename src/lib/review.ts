@@ -1,3 +1,4 @@
+import { resolveMcqOptionId } from "@/lib/answers";
 import {
   countWords,
   getQuestionGradingStatus,
@@ -79,7 +80,8 @@ function trueFalseLabels(question: TrueFalseQuestion): [string, string] {
 }
 
 function describeOption(question: McqQuestion, optionId: string): string {
-  const option = question.options.find((item) => item.id === optionId);
+  const resolvedId = resolveMcqOptionId(question, optionId) ?? optionId;
+  const option = question.options.find((item) => item.id === resolvedId);
   if (!option) return optionId;
   return option.text.trim() || IMAGE_OPTION;
 }

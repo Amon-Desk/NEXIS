@@ -387,3 +387,567 @@ describe("NEXIS Workshop — Vocabulary Bulk Import Pipeline", () => {
     }
   });
 });
+
+describe("NEXIS Workshop — YLE Certificate Ingestion Audit (Starters, Movers, Flyers)", () => {
+  const YLE_KEYS: Record<"starters" | "movers" | "flyers", string> = {
+    starters: `
+TEST 1
+LISTENING
+Part 1
+Anna - girl with kite
+Ben - boy on bike
+Lucy - girl eating ice cream
+Tom - boy with dog
+May - girl painting
+
+Part 2
+Pat
+8
+Green
+12
+ball
+
+Part 3: 1A, 2C, 3B, 4A, 5C
+
+Part 4
+Red - duck in pond
+Blue - duck under tree
+Yellow - duck on boat
+Green - duck in bag
+Pink - duck on chair
+
+READING & WRITING
+Part 1
+tick
+cross
+tick
+cross
+tick
+
+Part 2
+yes
+no
+yes
+yes
+no
+
+Part 3
+apple
+chair
+tiger
+house
+train
+
+Part 4
+water
+legs
+tail
+trees
+milk
+
+Part 5
+garden
+three
+hat
+cake
+dog
+`,
+    movers: `
+TEST 1
+LISTENING
+Part 1
+Peter - boy swimming
+Jim - boy with towel
+Daisy - girl eating apple
+Jane - girl reading book
+Sally - girl on slide
+
+Part 2
+River
+14
+bus
+pancakes
+park
+
+Part 3: 1H, 2F, 3B, 4G, 5D
+Part 4: 1A, 2B, 3C, 4A, 5B
+
+Part 5
+Red - roof
+Blue - window
+SUN - sign
+Green - door
+Yellow - car
+
+READING & WRITING
+Part 1
+a library
+a whale
+cheese
+a balcony
+a kangaroo
+
+Part 2: 1B, 2A, 3C, 4B, 5A, 6C
+
+Part 3
+forest
+laughed
+carried
+bridge
+hungry
+A great day in the woods
+
+Part 4
+because
+some
+like
+every
+most
+
+Part 5
+their aunt
+ten o'clock
+mountain
+three hours
+sandwiches
+tired
+hot soup
+
+Part 6
+climbing
+blue
+tree
+dog
+The boy is holding a kite.
+The girl is smiling at the puppy.
+`,
+    flyers: `
+TEST 1
+LISTENING
+Part 1
+Katy - flower seller under umbrella
+David - man carrying shopping bag
+Richard - man reading newspaper at bus stop
+Paul - man with suitcases on bridge
+Clare - woman washing windows
+
+Part 2
+Cledon
+320
+film stars
+pancakes
+flags
+
+Part 3: 1G, 2E, 3C, 4F, 5H
+Part 4: 1C, 2B, 3C, 4A, 5B
+
+Part 5
+Orange - planet between two large stars
+SILVER - box
+ALIENS - robot's tablet
+Yellow - rocket in the sky
+Blue - smaller rock
+
+READING & WRITING
+Part 1
+factories
+police stations
+a pizza
+a bank
+a waiter
+stadiums
+cereal
+salt
+artists
+honey
+
+Part 2: 1B, 2F, 3D, 4H, 5A
+
+Part 3
+once
+foggy
+tried
+minutes
+believe
+The day the whales arrived
+
+Part 4
+because
+Some
+like
+Other
+them
+every
+feed
+there
+can't
+Most
+
+Part 5
+phoned / called / rang their school
+ten o'clock
+shoulder
+three hours
+biscuits / cookies
+cold / wet / tired
+hot chocolate
+
+Part 6
+in
+been
+could
+so
+will
+`,
+  };
+
+  it("ingests Starters, Movers, and Flyers end-to-end: key parsing, mixed-type compilation, AI Pack template contract, preview validation, and repo dry-run", async () => {
+    const cases: Array<{
+      level: "starters" | "movers" | "flyers";
+      templateId: string;
+      fixtureRel: string;
+      examId: string;
+      expectedParts: number;
+      expectedItems: number;
+    }> = [
+      {
+        level: "starters",
+        templateId: "starters-2018",
+        fixtureRel: "data/exams/starters/st-01.json",
+        examId: "st-workshop-audit-01",
+        expectedParts: 9,
+        expectedItems: 45,
+      },
+      {
+        level: "movers",
+        templateId: "movers-2018",
+        fixtureRel: "data/exams/movers/mv1-01.json",
+        examId: "mv-workshop-audit-01",
+        expectedParts: 11,
+        expectedItems: 60,
+      },
+      {
+        level: "flyers",
+        templateId: "flyers-2018",
+        fixtureRel: "data/exams/flyers/fl1-01.json",
+        examId: "fl-workshop-audit-01",
+        expectedParts: 12,
+        expectedItems: 69,
+      },
+    ];
+
+    for (const c of cases) {
+      const workspace = makeTempDir(`nexis-yle-${c.level}-ws-`);
+      const scratch = makeTempDir(`nexis-yle-${c.level}-src-`);
+      try {
+        const store = new ProjectStore(workspace);
+        const project = store.createProject({
+          name: `YLE ${c.level.toUpperCase()} Audit`,
+          category: "certificate",
+          level: c.level,
+          qualification: `Cambridge ${c.level}`,
+          sourceExamIds: [c.examId],
+          bookAdapter: "auto_pdf_prep",
+        });
+        const projectDir = store.getProjectDir(project.id);
+
+        // 1. Stage plain-text answer key
+        const keyFile = path.join(scratch, `${c.examId}-keys.txt`);
+        fs.writeFileSync(keyFile, YLE_KEYS[c.level], "utf8");
+        store.addSourceFiles(project.id, "keys", [keyFile]);
+
+        // 2. Export AI Pack and verify canonical Golden Template & mixed-type instructions
+        const pack = buildPortableAiPack(
+          store.getProject(project.id)!,
+          projectDir,
+          NEXIS_REPO,
+        );
+        const packZip = new AdmZip(pack.zipPath);
+        const entries = packZip.getEntries().map((e) => e.entryName);
+        assert.ok(
+          entries.includes(`authoring-kit/template-${c.templateId}.json`),
+          `${c.level} AI Pack must include canonical template JSON`,
+        );
+        const readme = packZip.readAsText("README_INSTRUCTIONS.md");
+        assert.ok(readme.includes(c.templateId));
+        if (c.level === "movers" || c.level === "flyers") {
+          assert.ok(
+            readme.includes("MIXED") && readme.includes("Q6=mcq"),
+            `${c.level} AI Pack README must document mixed-type rw-p3 (Q6=mcq)`,
+          );
+          assert.ok(
+            readme.includes("`rw-p4`") && readme.includes("type=mcq (3 options)"),
+            `${c.level} AI Pack README must document rw-p4 as 3-option mcq`,
+          );
+        }
+
+        // 3. Run ai_authoring stage -> parses plain-text key & compiles canonical YLE draft
+        const runner = new PipelineRunner(store, {
+          onLog: () => {},
+          onProjectUpdated: () => {},
+          onOperationState: () => {},
+        });
+        const authorRes = await runner.runStage(
+          project.id,
+          "ai_authoring",
+          NEXIS_REPO,
+        );
+        assert.ok(authorRes.ok, authorRes.message);
+
+        const keyReportPath = path.join(
+          projectDir,
+          "reports",
+          "yle-answer-key-report.json",
+        );
+        assert.ok(fs.existsSync(keyReportPath));
+        const keyReport = JSON.parse(fs.readFileSync(keyReportPath, "utf8")) as {
+          templateId: string;
+          blockerCount: number;
+        };
+        assert.equal(keyReport.templateId, c.templateId);
+        assert.equal(keyReport.blockerCount, 0);
+
+        const compiledPath = path.join(projectDir, "authored", `${c.examId}.json`);
+        assert.ok(fs.existsSync(compiledPath), `${c.level} draft must be compiled`);
+        const compiled = JSON.parse(fs.readFileSync(compiledPath, "utf8")) as {
+          templateId: string;
+          status: string;
+          parts: Array<{
+            id: string;
+            optionStyle?: string;
+            questions: Array<{ type: string; options?: Array<{ id: string }> }>;
+          }>;
+        };
+        assert.equal(compiled.templateId, c.templateId);
+        assert.equal(compiled.status, "draft");
+        assert.equal(compiled.parts.length, c.expectedParts);
+
+        if (c.level === "starters") {
+          const rwp1 = compiled.parts.find((p) => p.id === "rw-p1")!;
+          const rwp2 = compiled.parts.find((p) => p.id === "rw-p2")!;
+          assert.ok(rwp1.questions.every((q) => q.type === "true_false"));
+          assert.ok(rwp2.questions.every((q) => q.type === "true_false"));
+        } else {
+          // Verify mixed question types in rw-p3: Q1-Q5 fill_blank, Q6 mcq (3 options)
+          const rwp3 = compiled.parts.find((p) => p.id === "rw-p3")!;
+          assert.equal(rwp3.questions.length, 6);
+          for (let i = 0; i < 5; i++) {
+            assert.equal(
+              rwp3.questions[i].type,
+              "fill_blank",
+              `${c.level} rw-p3 Q${i + 1} must be fill_blank`,
+            );
+          }
+          assert.equal(
+            rwp3.questions[5].type,
+            "mcq",
+            `${c.level} rw-p3 Q6 must be mcq (mixed-type part)`,
+          );
+          assert.equal(rwp3.questions[5].options?.length, 3);
+
+          // Verify rw-p4 is compiled as 3-option mcq, NEVER fill_blank
+          const rwp4 = compiled.parts.find((p) => p.id === "rw-p4")!;
+          assert.equal(rwp4.optionStyle, "abc_horizontal");
+          assert.ok(
+            rwp4.questions.every(
+              (q) => q.type === "mcq" && q.options?.length === 3,
+            ),
+            `${c.level} rw-p4 must compile every question as 3-option mcq`,
+          );
+        }
+
+        // 4. Replace with fully calibrated canonical fixture (fresh ID) and run Workshop preview + repo dry-run
+        const fixture = JSON.parse(
+          fs.readFileSync(path.join(NEXIS_REPO, c.fixtureRel), "utf8"),
+        ) as Record<string, unknown>;
+        fixture.id = c.examId;
+        fixture.status = "draft";
+        const calibratedSrc = path.join(scratch, `${c.examId}-calibrated.json`);
+        fs.writeFileSync(calibratedSrc, JSON.stringify(fixture, null, 2), "utf8");
+        importAuthoredSources(projectDir, [calibratedSrc], `${c.examId}.json`);
+        const latestProj = store.getProject(project.id)!;
+        store.syncAllBuckets(latestProj);
+        store.writeManifestAtomic(latestProj);
+
+        const preview = inspectAuthoredExams(latestProj, projectDir, NEXIS_REPO);
+        assert.equal(preview.validFiles, 1, JSON.stringify(preview.items[0]?.errors));
+        assert.equal(preview.invalidFiles, 0);
+        assert.equal(preview.items[0].templateId, c.templateId);
+        assert.equal(preview.items[0].partCount, c.expectedParts);
+        assert.equal(preview.items[0].scorableItemCount, c.expectedItems);
+        assert.equal(preview.items[0].answerIntegrityOk, true);
+
+        // Execute real repo dry-run via compile_or_import (dryRunOnly: true)
+        const dryRunRes = await runner.runStage(
+          project.id,
+          "compile_or_import",
+          NEXIS_REPO,
+          { dryRunOnly: true },
+        );
+        assert.equal(dryRunRes.ok, true, dryRunRes.message);
+        assert.equal(dryRunRes.project.validation?.dryRunExecuted, true);
+        assert.equal(dryRunRes.project.validation?.dryRunPassed, true);
+
+        // Verify dry-run never mutates data/exams/
+        assert.equal(
+          fs.existsSync(
+            path.join(NEXIS_REPO, "data", "exams", c.level, `${c.examId}.json`),
+          ),
+          false,
+        );
+      } finally {
+        fs.rmSync(workspace, { recursive: true, force: true });
+        fs.rmSync(scratch, { recursive: true, force: true });
+      }
+    }
+  });
+
+  it("blocks YLE format mismatches in Workshop preview and dry-run (mixed-type rw-p3 Q6 as fill_blank, rw-p4 as fill_blank, Starters rw-p1 as mcq)", async () => {
+    const mutations: Array<{
+      label: string;
+      level: "starters" | "movers" | "flyers";
+      fixtureRel: string;
+      partId: string;
+      qIndex: number;
+      mutatedQuestion: Record<string, unknown>;
+    }> = [
+      {
+        label: "Movers rw-p3 Q6 compiled as fill_blank instead of mcq",
+        level: "movers",
+        fixtureRel: "data/exams/movers/mv1-01.json",
+        partId: "rw-p3",
+        qIndex: 5,
+        mutatedQuestion: {
+          id: "rw-p3-q6",
+          number: 6,
+          type: "fill_blank",
+          prompt: "Now choose the best name for the story.",
+          acceptedAnswers: ["A great day"],
+        },
+      },
+      {
+        label: "Movers rw-p4 Q1 compiled as fill_blank instead of mcq",
+        level: "movers",
+        fixtureRel: "data/exams/movers/mv1-01.json",
+        partId: "rw-p4",
+        qIndex: 0,
+        mutatedQuestion: {
+          id: "rw-p4-q1",
+          number: 1,
+          type: "fill_blank",
+          prompt: "Gap 1",
+          acceptedAnswers: ["because"],
+        },
+      },
+      {
+        label: "Flyers rw-p3 Q6 compiled as fill_blank instead of mcq",
+        level: "flyers",
+        fixtureRel: "data/exams/flyers/fl1-01.json",
+        partId: "rw-p3",
+        qIndex: 5,
+        mutatedQuestion: {
+          id: "rw-p3-q6",
+          number: 6,
+          type: "fill_blank",
+          prompt: "Now choose the best name for the story.",
+          acceptedAnswers: ["The day the whales arrived"],
+        },
+      },
+      {
+        label: "Flyers rw-p4 Q1 compiled as fill_blank instead of mcq",
+        level: "flyers",
+        fixtureRel: "data/exams/flyers/fl1-01.json",
+        partId: "rw-p4",
+        qIndex: 0,
+        mutatedQuestion: {
+          id: "rw-p4-q1",
+          number: 1,
+          type: "fill_blank",
+          prompt: "Gap 1",
+          acceptedAnswers: ["because"],
+        },
+      },
+      {
+        label: "Starters rw-p1 Q1 compiled as mcq instead of true_false",
+        level: "starters",
+        fixtureRel: "data/exams/starters/st-01.json",
+        partId: "rw-p1",
+        qIndex: 0,
+        mutatedQuestion: {
+          id: "rw-p1-q1",
+          number: 1,
+          type: "mcq",
+          prompt: "This is a boat.",
+          options: [
+            { id: "a", text: "Tick" },
+            { id: "b", text: "Cross" },
+          ],
+          answer: "a",
+        },
+      },
+    ];
+
+    for (const m of mutations) {
+      const workspace = makeTempDir("nexis-yle-mismatch-ws-");
+      try {
+        const store = new ProjectStore(workspace);
+        const project = store.createProject({
+          name: m.label,
+          category: "certificate",
+          level: m.level,
+          qualification: `Cambridge ${m.level}`,
+          sourceExamIds: [`${m.level}-mismatch-01`],
+          bookAdapter: "external_ai_authoring",
+        });
+        const projectDir = store.getProjectDir(project.id);
+        const exam = JSON.parse(
+          fs.readFileSync(path.join(NEXIS_REPO, m.fixtureRel), "utf8"),
+        ) as {
+          id: string;
+          status: string;
+          parts: Array<{ id: string; questions: Array<Record<string, unknown>> }>;
+        };
+        exam.id = `${m.level}-mismatch-01`;
+        exam.status = "draft";
+
+        const targetPart = exam.parts.find((p) => p.id === m.partId)!;
+        targetPart.questions[m.qIndex] = m.mutatedQuestion;
+
+        fs.writeFileSync(
+          path.join(projectDir, "authored", `${exam.id}.json`),
+          JSON.stringify(exam, null, 2),
+          "utf8",
+        );
+
+        const report = inspectAuthoredExams(project, projectDir, NEXIS_REPO);
+        assert.equal(report.invalidFiles, 1, `${m.label} must be rejected`);
+        assert.equal(report.items[0].answerIntegrityOk, false, m.label);
+        assert.ok(
+          report.items[0].errors.some(
+            (e) => e.includes("QUESTION_TYPE_MISMATCH") && e.includes(m.partId),
+          ),
+          `${m.label}: expected QUESTION_TYPE_MISMATCH for ${m.partId}, got ${JSON.stringify(report.items[0].errors)}`,
+        );
+
+        // Also confirm repo dry-run rejects the mismatched Movers exam cleanly
+        if (m.level === "movers" && m.partId === "rw-p3") {
+          const runner = new PipelineRunner(store, {
+            onLog: () => {},
+            onProjectUpdated: () => {},
+            onOperationState: () => {},
+          });
+          const dryRunRes = await runner.runStage(
+            project.id,
+            "compile_or_import",
+            NEXIS_REPO,
+            { dryRunOnly: true },
+          );
+          assert.equal(dryRunRes.project.validation?.dryRunExecuted, true);
+          assert.equal(dryRunRes.project.validation?.dryRunPassed, false);
+        }
+      } finally {
+        fs.rmSync(workspace, { recursive: true, force: true });
+      }
+    }
+  });
+});

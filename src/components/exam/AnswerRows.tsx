@@ -494,6 +494,74 @@ export function PictureMcqRow({
   // Text-only sections still use the A/B/C strip, so the option text stands in
   // for the missing picture. A shared page keeps the strip picture-only.
   const hasPicture = Boolean(media.path) || Boolean(media.sharedPage);
+  const redundant = isRedundantPrompt(question.prompt);
+  const hasTextOptions = question.options.some((opt, index) => {
+    const letter = PICTURE_LETTERS[index] ?? `${index + 1}`;
+    const trimmed = (opt.text || "").trim();
+    return (
+      trimmed.length > 0 && trimmed.toUpperCase() !== letter.toUpperCase()
+    );
+  });
+
+  const grid = (
+    <div className="grid min-w-0 flex-1 grid-cols-3 gap-2 sm:gap-3">
+      {question.options.map((option, index) => {
+        const selected = value === option.id;
+        const letter = PICTURE_LETTERS[index] ?? `${index + 1}`;
+        const optionImage = option.imagePath;
+        const showText =
+          !hasPicture && !optionImage && hasTextOptions && Boolean(option.text);
+        return (
+          <button
+            key={option.id}
+            type="button"
+            aria-pressed={selected}
+            aria-label={
+              hasPicture || optionImage
+                ? `Picture ${letter}`
+                : `${letter}: ${option.text || option.id}`
+            }
+            onClick={() => onChange(selected ? "" : option.id)}
+            className={`group relative flex flex-col items-center justify-center gap-1 border p-2 font-mono text-lg font-bold transition active:translate-y-px ${
+              optionImage
+                ? "min-h-[120px] sm:min-h-[140px]"
+                : "min-h-[48px] sm:min-h-[54px]"
+            } ${focusRingClass} ${
+              selected
+                ? "border-hub-accent bg-hub-accent/15 text-hub-accent"
+                : "border-hub-border bg-hub-surface text-hub-text hover:border-hub-muted/60 hover:bg-hub-surface-hover"
+            }`}
+          >
+            {optionImage && (
+              <MediaImage
+                path={optionImage}
+                alt={`Option ${letter}`}
+                className="max-h-48 w-full object-contain sm:max-h-56"
+              />
+            )}
+            <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm">
+              <span>{letter}</span>
+              {selected && <CheckIcon />}
+            </span>
+            {showText && (
+              <span className="font-sans text-sm font-medium text-hub-text">
+                {option.text}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  if (redundant && !media.path) {
+    return (
+      <li className="flex items-center gap-2.5 px-3 py-2.5 sm:px-4">
+        <span className={numberClass}>{ordinal}</span>
+        {grid}
+      </li>
+    );
+  }
 
   return (
     <li className="space-y-2.5 px-3 py-3 sm:px-4">
@@ -513,53 +581,7 @@ export function PictureMcqRow({
         />
       )}
 
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        {question.options.map((option, index) => {
-          const selected = value === option.id;
-          const letter = PICTURE_LETTERS[index] ?? `${index + 1}`;
-          const optionImage = option.imagePath;
-          return (
-            <button
-              key={option.id}
-              type="button"
-              aria-pressed={selected}
-              aria-label={
-                hasPicture || optionImage
-                  ? `Picture ${letter}`
-                  : `${letter}: ${option.text || option.id}`
-              }
-              onClick={() => onChange(selected ? "" : option.id)}
-              className={`group relative flex flex-col items-center justify-center gap-1.5 border p-2 font-mono text-lg font-bold transition active:translate-y-px ${
-                optionImage ? "min-h-[120px] sm:min-h-[140px]" : "min-h-[48px] sm:min-h-[54px]"
-              } ${focusRingClass} ${
-                selected
-                  ? "border-hub-accent bg-hub-accent/15 text-hub-accent"
-                  : "border-hub-border bg-hub-surface text-hub-text hover:border-hub-muted/60 hover:bg-hub-surface-hover"
-              }`}
-            >
-              {optionImage && (
-                <MediaImage
-                  path={optionImage}
-                  alt={`Option ${letter}`}
-                  className="max-h-48 w-full object-contain sm:max-h-56"
-                />
-              )}
-              <span className="inline-flex items-center gap-1.5 text-sm sm:text-base">
-                <span>{letter}</span>
-                {selected && <CheckIcon />}
-              </span>
-              {!hasPicture &&
-                !optionImage &&
-                option.text &&
-                option.text.trim().toUpperCase() !== letter.toUpperCase() && (
-                  <span className="font-sans text-sm font-medium text-hub-text">
-                    {option.text}
-                  </span>
-                )}
-            </button>
-          );
-        })}
-      </div>
+      {grid}
     </li>
   );
 }

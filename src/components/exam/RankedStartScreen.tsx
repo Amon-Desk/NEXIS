@@ -6,7 +6,7 @@ import SlideButton from "@/components/ui/SlideButton";
 import { cardClass, inputClass, labelClass } from "@/components/ui/styles";
 import { swissMonoClass } from "@/components/ui/swissStyles";
 import { pad2 } from "@/lib/hubFormat";
-import type { SkillScope } from "@/lib/modular/types";
+import type { GenerationPolicy, SkillScope } from "@/lib/modular/types";
 import type { SimulacrumActiveAttempt } from "@/lib/simulacrumAttempt";
 import type { RankedAvailabilityResponse } from "@/lib/types/hub";
 import type { PublicTeacher } from "@/lib/types/studio";
@@ -17,6 +17,7 @@ export interface RankedStartPayload {
   resumedAttemptId?: string;
   resumedDeadlineMs?: number;
   simulationMode: "anonymous" | "teacher";
+  generationPolicy?: GenerationPolicy;
   exam: ExamData;
   rankedSessionToken: string;
   anonymousSimulationToken: string;
@@ -54,6 +55,10 @@ export default function RankedStartScreen({
   const { evaluation } = lobby;
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState("");
+  const [canRetryDefaultPool, setCanRetryDefaultPool] = useState(false);
+  const [applyTeacherBias, setApplyTeacherBias] = useState(false);
+  const hasTeacherCode = evaluation.trimmedCode.length > 0;
+  const effectiveApplyTeacherBias = hasTeacherCode && applyTeacherBias;
 
   const blueprint = availability.blueprint;
   const isAnonymousIntent = evaluation.mode === "practice";
@@ -66,12 +71,12 @@ export default function RankedStartScreen({
 
   const hasResumableDraft = Boolean(unfinishedAttempt);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function startSimulation(useTeacherBias: boolean) {
     if (!canStartSimulation) return;
 
     setStarting(true);
     setStartError("");
+    setCanRetryDefaultPool(false);
     try {
       const response = await fetch("/api/ranked/start", {
         method: "POST",
@@ -87,12 +92,15 @@ export default function RankedStartScreen({
           studentName: evaluation.trimmedName,
           className: evaluation.trimmedClass,
           reportCode: evaluation.trimmedCode,
+          applyTeacherBias: hasTeacherCode && useTeacherBias,
         }),
       });
 
       const data = (await response.json().catch(() => null)) as {
         ok?: boolean;
         simulationMode?: "anonymous" | "teacher";
+        generationPolicy?: GenerationPolicy;
+        canRetryWithDefaultPool?: boolean;
         error?: string;
         details?: string[];
         rankedSessionToken?: string;
@@ -106,6 +114,7 @@ export default function RankedStartScreen({
           Array.isArray(data?.details) && data.details.length > 0
             ? ` (${data.details[0]})`
             : "";
+        setCanRetryDefaultPool(Boolean(data?.canRetryWithDefaultPool));
         setStartError(
           (data?.error ?? t.examChrome.rankedResultSubmitFailedFallback) +
             detailLine,
@@ -116,6 +125,7 @@ export default function RankedStartScreen({
       if (data.simulationMode === "anonymous" && data.anonymousSimulationToken) {
         onStart({
           simulationMode: "anonymous",
+          generationPolicy: "default",
           exam: data.exam,
           rankedSessionToken: "",
           anonymousSimulationToken: data.anonymousSimulationToken,
@@ -138,6 +148,9 @@ export default function RankedStartScreen({
       ) {
         onStart({
           simulationMode: "teacher",
+          generationPolicy:
+            data.generationPolicy ??
+            (useTeacherBias ? "teacher_controlled" : "default"),
           exam: data.exam,
           rankedSessionToken: data.rankedSessionToken,
           anonymousSimulationToken: "",
@@ -213,6 +226,11 @@ export default function RankedStartScreen({
       : isAnonymousIntent
         ? t.examChrome.rankedStartAnon
         : t.examChrome.rankedStartDefault;
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await startSimulation(effectiveApplyTeacherBias);
+  }
 
   return (
     <section className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-4 py-8 sm:px-6 sm:py-12">
@@ -339,11 +357,35 @@ export default function RankedStartScreen({
               value={lobby.submissionCode}
               onChange={(event) => {
                 lobby.setSubmissionCode(event.target.value);
+                if (!event.target.value.trim()) {
+                  setApplyTeacherBias(false);
+                }
+                setCanRetryDefaultPool(false);
                 setStartError("");
               }}
               onBlur={lobby.handleSubmissionCodeBlur}
               className={`${inputClass} tracking-[0.22em] uppercase placeholder:tracking-normal placeholder:normal-case`}
             />
+
+            {hasTeacherCode && (
+              <label
+                htmlFor="ranked-apply-teacher-bias"
+                className="flex cursor-pointer items-center gap-2 pt-1 text-xs text-hub-text select-none"
+              >
+                <input
+                  id="ranked-apply-teacher-bias"
+                  type="checkbox"
+                  checked={effectiveApplyTeacherBias}
+                  onChange={(event) => {
+                    setApplyTeacherBias(event.target.checked);
+                    setCanRetryDefaultPool(false);
+                    setStartError("");
+                  }}
+                  className="h-3.5 w-3.5 accent-hub-accent"
+                />
+                <span>Áp dụng cấu hình đề của giáo viên</span>
+              </label>
+            )}
 
             {evaluation.isCheckingCode && (
               <p role="status" className="text-xs text-hub-muted">
@@ -391,9 +433,22 @@ export default function RankedStartScreen({
           {startError && (
             <div
               role="alert"
-              className="border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+              className="space-y-2 border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
             >
-              {startError}
+              <p>{startError}</p>
+              {canRetryDefaultPool && effectiveApplyTeacherBias && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setApplyTeacherBias(false);
+                    setCanRetryDefaultPool(false);
+                    void startSimulation(false);
+                  }}
+                  className="border border-hub-border bg-hub-bg px-2.5 py-1 font-mono text-[10px] tracking-[0.08em] text-hub-accent uppercase hover:border-hub-accent"
+                >
+                  Bỏ chọn &amp; thử lại với nguồn mặc định
+                </button>
+              )}
             </div>
           )}
 

@@ -968,11 +968,23 @@
         {
           "id": "rw-p3-q6",
           "number": 6,
-          "type": "fill_blank",
-          "prompt": "Question 6",
-          "acceptedAnswers": [
-            "David wants a winter swim"
-          ]
+          "type": "mcq",
+          "prompt": "Now choose the best name for the story.",
+          "options": [
+            {
+              "id": "a",
+              "text": "David loses his swimming things"
+            },
+            {
+              "id": "b",
+              "text": "David wants a winter swim"
+            },
+            {
+              "id": "c",
+              "text": "Mum goes to the new swimming pool"
+            }
+          ],
+          "answer": "b"
         }
       ],
       "imageSize": {
@@ -990,92 +1002,212 @@
         {
           "id": "rw-p4-q1",
           "number": 1,
-          "type": "fill_blank",
+          "type": "mcq",
           "prompt": "Question 1",
-          "acceptedAnswers": [
-            "enough"
-          ]
+          "options": [
+            {
+              "id": "a",
+              "text": "each"
+            },
+            {
+              "id": "b",
+              "text": "enough"
+            },
+            {
+              "id": "c",
+              "text": "else"
+            }
+          ],
+          "answer": "b"
         },
         {
           "id": "rw-p4-q2",
           "number": 2,
-          "type": "fill_blank",
+          "type": "mcq",
           "prompt": "Question 2",
-          "acceptedAnswers": [
-            "The"
-          ]
+          "options": [
+            {
+              "id": "a",
+              "text": "The"
+            },
+            {
+              "id": "b",
+              "text": "A"
+            },
+            {
+              "id": "c",
+              "text": "Every"
+            }
+          ],
+          "answer": "a"
         },
         {
           "id": "rw-p4-q3",
           "number": 3,
-          "type": "fill_blank",
+          "type": "mcq",
           "prompt": "Question 3",
-          "acceptedAnswers": [
-            "called"
-          ]
+          "options": [
+            {
+              "id": "a",
+              "text": "call"
+            },
+            {
+              "id": "b",
+              "text": "calling"
+            },
+            {
+              "id": "c",
+              "text": "called"
+            }
+          ],
+          "answer": "c"
         },
         {
           "id": "rw-p4-q4",
           "number": 4,
-          "type": "fill_blank",
+          "type": "mcq",
           "prompt": "Question 4",
-          "acceptedAnswers": [
-            "but"
-          ]
+          "options": [
+            {
+              "id": "a",
+              "text": "when"
+            },
+            {
+              "id": "b",
+              "text": "after"
+            },
+            {
+              "id": "c",
+              "text": "but"
+            }
+          ],
+          "answer": "c"
         },
         {
           "id": "rw-p4-q5",
           "number": 5,
-          "type": "fill_blank",
+          "type": "mcq",
           "prompt": "Question 5",
-          "acceptedAnswers": [
-            "its"
-          ]
+          "options": [
+            {
+              "id": "a",
+              "text": "our"
+            },
+            {
+              "id": "b",
+              "text": "its"
+            },
+            {
+              "id": "c",
+              "text": "your"
+            }
+          ],
+          "answer": "b"
         },
         {
           "id": "rw-p4-q6",
           "number": 6,
-          "type": "fill_blank",
+          "type": "mcq",
           "prompt": "Question 6",
-          "acceptedAnswers": [
-            "think"
-          ]
+          "options": [
+            {
+              "id": "a",
+              "text": "think"
+            },
+            {
+              "id": "b",
+              "text": "thinks"
+            },
+            {
+              "id": "c",
+              "text": "thinking"
+            }
+          ],
+          "answer": "a"
         },
         {
           "id": "rw-p4-q7",
           "number": 7,
-          "type": "fill_blank",
+          "type": "mcq",
           "prompt": "Question 7",
-          "acceptedAnswers": [
-            "hearing"
-          ]
+          "options": [
+            {
+              "id": "a",
+              "text": "hearing"
+            },
+            {
+              "id": "b",
+              "text": "hears"
+            },
+            {
+              "id": "c",
+              "text": "hear"
+            }
+          ],
+          "answer": "a"
         },
         {
           "id": "rw-p4-q8",
           "number": 8,
-          "type": "fill_blank",
+          "type": "mcq",
           "prompt": "Question 8",
-          "acceptedAnswers": [
-            "up"
-          ]
+          "options": [
+            {
+              "id": "a",
+              "text": "with"
+            },
+            {
+              "id": "b",
+              "text": "up"
+            },
+            {
+              "id": "c",
+              "text": "until"
+            }
+          ],
+          "answer": "b"
         },
         {
           "id": "rw-p4-q9",
           "number": 9,
-          "type": "fill_blank",
+          "type": "mcq",
           "prompt": "Question 9",
-          "acceptedAnswers": [
-            "few"
-          ]
+          "options": [
+            {
+              "id": "a",
+              "text": "much"
+            },
+            {
+              "id": "b",
+              "text": "both"
+            },
+            {
+              "id": "c",
+              "text": "few"
+            }
+          ],
+          "answer": "c"
         },
         {
           "id": "rw-p4-q10",
           "number": 10,
-          "type": "fill_blank",
+          "type": "mcq",
           "prompt": "Question 10",
-          "acceptedAnswers": [
-            "where"
-          ]
+          "options": [
+            {
+              "id": "a",
+              "text": "why"
+            },
+            {
+              "id": "b",
+              "text": "where"
+            },
+            {
+              "id": "c",
+              "text": "what"
+            }
+          ],
+          "answer": "b"
         }
       ],
       "imagePath": "flyers/fl1-02/pages/rw-p4.jpg",
@@ -1083,7 +1215,8 @@
         "width": 1200,
         "height": 3517
       },
-      "zoomable": true
+      "zoomable": true,
+      "optionStyle": "abc_horizontal"
     },
     {
       "id": "rw-p5",
@@ -1242,9 +1375,13 @@
           "type": "fill_blank",
           "prompt": "Look at the three pictures. Write about this story. Write 20 or more words.",
           "sceneGroupId": "pic-1",
-          "acceptedAnswers": [
-            "George woke up late and missed his school bus. His mother decided to take him to the station by taxi. Luckily, they arrived before the bus, and George could join his school trip."
-          ]
+          "acceptedAnswers": [],
+          "optionStyle": "long_form_writing",
+          "ui": {
+            "manualGrading": true,
+            "minWords": 20,
+            "sampleAnswer": "George woke up late and missed his school bus. His mother decided to take him to the station by taxi. Luckily, they arrived before the bus, and George could join his school trip."
+          }
         }
       ],
       "imagePath": "flyers/fl1-02/pages/rw-p7.jpg",
@@ -1252,7 +1389,8 @@
         "width": 1200,
         "height": 1742
       },
-      "zoomable": true
+      "zoomable": true,
+      "optionStyle": "long_form_writing"
     }
   ],
   "schemaVersion": 2,

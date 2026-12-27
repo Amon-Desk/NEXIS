@@ -1,4 +1,4 @@
-import { isAnswerFilled } from "@/lib/answers";
+import { isAnswerFilled, resolveMcqOptionId } from "@/lib/answers";
 import { normalizeShortText, scoreImageQuestion } from "@/lib/imageScoring";
 import type {
   ExamData,
@@ -176,7 +176,11 @@ export function getSubjectiveScoringConfig(
       ? question.points
       : exam.level === "ket"
         ? 15
-        : 10;
+        : exam.level === "flyers"
+          ? 5
+          : exam.level === "movers"
+            ? 1
+            : 10;
   return {
     scoringFormat: "points",
     min: 0,
@@ -196,6 +200,8 @@ export function isQuestionCorrect(
 
   switch (question.type) {
     case "mcq":
+      return resolveMcqOptionId(question, answer) === question.answer;
+
     case "true_false":
       return typeof answer === "string" && answer === question.answer;
 

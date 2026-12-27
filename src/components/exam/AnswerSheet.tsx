@@ -279,8 +279,11 @@ export default function AnswerSheet({
   function renderRows(list: NumberedQuestion[], pagePath?: string) {
     const isWideGrid =
       part.layout === "question_list" &&
-      (part.optionStyle === "tick_cross_right" ||
-        part.optionStyle === "unscramble_side");
+      list.length > 0 &&
+      list.every(({ question }) => {
+        const style = resolveOptionStyle(question, part);
+        return style === "tick_cross_right" || style === "unscramble_side";
+      });
     return (
       <div
         role="list"

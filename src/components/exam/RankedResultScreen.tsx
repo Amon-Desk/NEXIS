@@ -15,7 +15,7 @@ import {
 import { formatScore, type QuestionGradingStatus } from "@/lib/grading";
 import { examCode } from "@/lib/hubFormat";
 import { isSkillScope } from "@/lib/modular/skillScopes";
-import type { SkillScope } from "@/lib/modular/types";
+import type { GenerationPolicy, SkillScope } from "@/lib/modular/types";
 import type { QuestionReview } from "@/lib/review";
 import type { SubmitStatus } from "@/lib/submit";
 import { formatTime } from "@/lib/time";
@@ -40,6 +40,7 @@ export interface AnonymousSimulationResult {
 
 interface RankedResultScreenProps {
   simulationMode: "anonymous" | "teacher";
+  generationPolicy?: GenerationPolicy;
   skillScope?: SkillScope;
   exam: ExamData;
   studentName: string;
@@ -93,6 +94,7 @@ function statusBorderClass(status: QuestionGradingStatus): string {
 
 export default function RankedResultScreen({
   simulationMode,
+  generationPolicy = "default",
   skillScope = "full",
   exam,
   studentName,
@@ -178,7 +180,10 @@ export default function RankedResultScreen({
     : [
         {
           label: t.examChrome.rankedResultHeader,
-          value: t.examChrome.rankedResultModeTeacher,
+          value:
+            generationPolicy === "teacher_controlled"
+              ? "SIMULACRUM · Giáo viên"
+              : "SIMULACRUM · Tiêu chuẩn",
           mono: false,
         },
         ...(attemptSkillScope !== "full"

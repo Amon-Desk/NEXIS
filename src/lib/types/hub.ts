@@ -1,4 +1,5 @@
 import type {
+  GenerationPolicy,
   SimulacrumAvailabilityState,
   SkillScope,
 } from "@/lib/modular/types";
@@ -48,6 +49,8 @@ export interface RankedAvailabilityResponse {
   blockingCode?: ReadinessBlockingCode;
   /** Active skill scope evaluated by this response (always "full" for School). */
   skillScope?: SkillScope;
+  /** Generation policy evaluated for this readiness check. */
+  generationPolicy?: GenerationPolicy;
   /** Supported skill scopes derived from the active blueprint (Certificate only). */
   supportedSkillScopes?: Array<{ id: SkillScope; label: string }>;
   reason?: string;

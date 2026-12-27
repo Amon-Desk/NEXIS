@@ -6,6 +6,7 @@ import {
 } from "@/lib/category";
 import { isImageQuestion, questionPointCount } from "@/lib/imageScoring";
 import { resolvePartLayout } from "@/lib/partLayout";
+import { isYleLevel, validateYlePartFormat } from "@/lib/yle";
 import type {
   CertificateLevelId,
   ExamData,
@@ -233,8 +234,8 @@ const CERTIFICATE_PART_MAP: Record<string, Record<string, CanonicalCertSpec>> = 
     "l-p5": { paper: "listening", canonicalPartType: "movers.listening.color-and-write", taskType: "image_color_drop", skill: "listening", tags: ["listening.color-and-write"], difficulty: "medium" },
     "rw-p1": { paper: "reading-writing", canonicalPartType: "movers.rw.definition-matching", taskType: "fill_blank", skill: "vocabulary", tags: ["vocabulary.definition-matching"], difficulty: "easy" },
     "rw-p2": { paper: "reading-writing", canonicalPartType: "movers.rw.dialogue-mcq", taskType: "mcq", skill: "communication", tags: ["communication.dialogue-completion"], difficulty: "medium" },
-    "rw-p3": { paper: "reading-writing", canonicalPartType: "movers.rw.story-cloze", taskType: "fill_blank", skill: "reading", tags: ["reading.cloze", "reading.story-completion"], difficulty: "medium" },
-    "rw-p4": { paper: "reading-writing", canonicalPartType: "movers.rw.vocabulary-cloze", taskType: "fill_blank", skill: "reading", tags: ["reading.cloze", "grammar"], difficulty: "medium" },
+    "rw-p3": { paper: "reading-writing", canonicalPartType: "movers.rw.story-cloze", taskType: "mixed", skill: "reading", tags: ["reading.cloze", "reading.story-completion"], difficulty: "medium" },
+    "rw-p4": { paper: "reading-writing", canonicalPartType: "movers.rw.vocabulary-cloze", taskType: "mcq", skill: "reading", tags: ["reading.cloze", "grammar"], difficulty: "medium" },
     "rw-p5": { paper: "reading-writing", canonicalPartType: "movers.rw.story-completion", taskType: "fill_blank", skill: "reading", tags: ["reading.story-completion", "reading.comprehension"], difficulty: "hard" },
     "rw-p6": { paper: "reading-writing", canonicalPartType: "movers.rw.guided-picture-writing", taskType: "fill_blank", skill: "writing", tags: ["writing.guided-response"], difficulty: "hard" },
   },
@@ -246,8 +247,8 @@ const CERTIFICATE_PART_MAP: Record<string, Record<string, CanonicalCertSpec>> = 
     "l-p5": { paper: "listening", canonicalPartType: "flyers.listening.color-and-write", taskType: "image_color_drop", skill: "listening", tags: ["listening.color-and-write"], difficulty: "hard" },
     "rw-p1": { paper: "reading-writing", canonicalPartType: "flyers.rw.definition-matching", taskType: "fill_blank", skill: "vocabulary", tags: ["vocabulary.definition-matching"], difficulty: "medium" },
     "rw-p2": { paper: "reading-writing", canonicalPartType: "flyers.rw.dialogue-completion", taskType: "mcq", skill: "communication", tags: ["communication.dialogue-completion"], difficulty: "medium" },
-    "rw-p3": { paper: "reading-writing", canonicalPartType: "flyers.rw.story-cloze", taskType: "fill_blank", skill: "reading", tags: ["reading.cloze", "reading.story-completion"], difficulty: "medium" },
-    "rw-p4": { paper: "reading-writing", canonicalPartType: "flyers.rw.grammar-cloze", taskType: "fill_blank", skill: "reading", tags: ["reading.cloze", "grammar"], difficulty: "medium" },
+    "rw-p3": { paper: "reading-writing", canonicalPartType: "flyers.rw.story-cloze", taskType: "mixed", skill: "reading", tags: ["reading.cloze", "reading.story-completion"], difficulty: "medium" },
+    "rw-p4": { paper: "reading-writing", canonicalPartType: "flyers.rw.grammar-cloze", taskType: "mcq", skill: "reading", tags: ["reading.cloze", "grammar"], difficulty: "medium" },
     "rw-p5": { paper: "reading-writing", canonicalPartType: "flyers.rw.story-completion", taskType: "fill_blank", skill: "reading", tags: ["reading.story-completion", "reading.comprehension"], difficulty: "hard" },
     "rw-p6": { paper: "reading-writing", canonicalPartType: "flyers.rw.open-cloze", taskType: "fill_blank", skill: "reading", tags: ["reading.cloze", "grammar"], difficulty: "hard" },
     "rw-p7": { paper: "reading-writing", canonicalPartType: "flyers.rw.picture-story", taskType: "fill_blank", skill: "writing", tags: ["writing.picture-story"], difficulty: "hard" },
@@ -299,6 +300,18 @@ function classifyCertificatePart(
 ): { spec: CanonicalCertSpec; auditStatus: MetadataAuditStatus; notes: string[] } {
   const mapped = CERTIFICATE_PART_MAP[qualification]?.[part.id];
   if (mapped) {
+    if (isYleLevel(qualification)) {
+      const yleBlockers = validateYlePartFormat(qualification, part).filter(
+        (f) => f.severity === "BLOCKER",
+      );
+      if (yleBlockers.length > 0) {
+        return {
+          spec: mapped,
+          auditStatus: "needs_review",
+          notes: yleBlockers.map((b) => `[${b.code}] ${b.message}`),
+        };
+      }
+    }
     return { spec: mapped, auditStatus: "classified", notes: [] };
   }
 

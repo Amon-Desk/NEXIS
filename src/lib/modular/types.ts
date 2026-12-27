@@ -331,15 +331,20 @@ export interface TeacherDropProfileConfig {
   sourceWeights: Record<string, SourceWeight>;
 }
 
+/** Generation policy decoupling teacher attribution from teacher-specific source weighting. */
+export type GenerationPolicy = "default" | "teacher_controlled";
+
 /** Trusted server-side assessment provenance distinguishing Standard vs SIMULACRUM Runs. */
 export type AssessmentOrigin =
   | "standard"
   | "simulacrum_anonymous"
+  | "simulacrum_reported"
   | "simulacrum_teacher";
 
 export const ASSESSMENT_ORIGIN_LABELS: Record<AssessmentOrigin, string> = {
   standard: "Đề cố định",
   simulacrum_anonymous: "SIMULACRUM · Tự luyện",
+  simulacrum_reported: "SIMULACRUM · Tiêu chuẩn",
   simulacrum_teacher: "SIMULACRUM · Giáo viên",
 };
 
@@ -349,15 +354,34 @@ export function resolveAssessmentOrigin(input: {
   session_mode?: "practice" | "test" | null;
   is_ranked?: boolean | null;
   exam_id?: string | null;
+  provenance?: unknown;
 }): AssessmentOrigin {
   const isGenerated =
     input.composition_mode === "generated" ||
     Boolean(input.is_ranked) ||
     Boolean(input.exam_id?.startsWith("gen-"));
   if (!isGenerated) return "standard";
-  return input.session_mode === "practice"
-    ? "simulacrum_anonymous"
-    : "simulacrum_teacher";
+  if (input.session_mode === "practice") return "simulacrum_anonymous";
+
+  const prov =
+    input.provenance && typeof input.provenance === "object"
+      ? (input.provenance as {
+          generationPolicy?: unknown;
+          dropProfile?: unknown;
+        })
+      : null;
+  if (prov?.generationPolicy === "teacher_controlled") {
+    return "simulacrum_teacher";
+  }
+  if (prov?.generationPolicy === "default") {
+    return "simulacrum_reported";
+  }
+  // Historical compatibility: rows written before `generationPolicy` used `dropProfile`
+  // when teacher-specific weighting was applied.
+  if (prov && prov.dropProfile != null) {
+    return "simulacrum_teacher";
+  }
+  return "simulacrum_reported";
 }
 
 /** Builds the canonical scope key for Teacher Drop Profile storage and lookup. */
@@ -389,13 +413,15 @@ export interface GeneratedExamProvenance {
   blueprintVersion: number;
   /** Selected skill scope; defaults to `"full"` (always `"full"` for School). */
   skillScope?: SkillScope;
+  /** Explicit generation policy (`"default"` global pool vs `"teacher_controlled"` allowlist). */
+  generationPolicy?: GenerationPolicy;
   seed: string;
   generatedAt: string;
   sourceExamIds: string[];
   sourcePaperModuleIds: string[];
   sourceModuleIds: string[];
   sourceQuestionBankIds: string[];
-  /** Applied Teacher Drop Profile snapshot when compiled for a teacher-associated simulation. */
+  /** Applied Teacher Drop Profile snapshot when `generationPolicy === "teacher_controlled"`. */
   dropProfile?: TeacherDropProfileConfig | null;
 }
 

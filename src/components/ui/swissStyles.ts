@@ -30,6 +30,25 @@ export const swissSegmentedTrackClass =
 export const swissActiveControlClass =
   "bg-hub-accent font-semibold text-hub-accent-fg swiss-active-glow";
 
+/**
+ * Shared border-collapsed responsive grid shell for academic selectors
+ * (Certificate levels and School grades): crisp 1px outer border and 1px
+ * internal dividers via `gap-px bg-hub-border`, sharp rectangular edges,
+ * zero horizontal overflow.
+ */
+export const swissSelectorGridClass =
+  "box-border grid w-full gap-px rounded-none border border-hub-border bg-hub-border";
+
+/** Shared base cell button inside a `swissSelectorGridClass` grid. */
+export const swissSelectorCellBaseClass = `${swissInsetFocusRing} relative box-border flex min-w-0 items-center justify-center rounded-none transition-colors duration-150 focus-visible:z-20 motion-reduce:transition-none`;
+
+/** Active cell state inside a `swissSelectorGridClass` grid (`z-10` lets glow clear 1px dividers). */
+export const swissSelectorCellActiveClass = `z-10 ${swissActiveControlClass}`;
+
+/** Inactive cell state inside a `swissSelectorGridClass` grid. */
+export const swissSelectorCellInactiveClass =
+  "z-0 bg-hub-surface text-hub-muted hover:bg-hub-surface-hover hover:text-hub-text";
+
 /** Flat panel: 1px border on the card surface, sharp 2px corners, no shadow. */
 export const swissPanelClass =
   "rounded-[2px] border border-hub-border bg-hub-surface";

@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { isSkillScope } from "@/lib/modular/skillScopes";
-import type { SkillScope } from "@/lib/modular/types";
+import type { GenerationPolicy, SkillScope } from "@/lib/modular/types";
 import type { QuestionReview } from "@/lib/review";
 import {
   buildSimulacrumScopeKey,
@@ -118,6 +118,8 @@ export default function RankedExamShell({
   const [simulationMode, setSimulationMode] = useState<"anonymous" | "teacher">(
     "teacher",
   );
+  const [generationPolicy, setGenerationPolicy] =
+    useState<GenerationPolicy>("default");
   const [activeExam, setActiveExam] = useState<ExamData | null>(null);
   const [attemptSkillScope, setAttemptSkillScope] =
     useState<SkillScope>(effectiveSkillScope);
@@ -566,6 +568,7 @@ export default function RankedExamShell({
     setAttemptId(nextAttemptId);
     setAttemptSkillScope(resolvedSkillScope);
     setSimulationMode(payload.simulationMode);
+    setGenerationPolicy(payload.generationPolicy ?? "default");
     setActiveExam(payload.exam);
     setRankedSessionToken(payload.rankedSessionToken);
     setAnonymousSimulationToken(payload.anonymousSimulationToken);
@@ -676,6 +679,7 @@ export default function RankedExamShell({
       ) : phase === "submitted" ? (
         <RankedResultScreen
           simulationMode={simulationMode}
+          generationPolicy={generationPolicy}
           skillScope={attemptSkillScope}
           exam={activeExam}
           studentName={studentName}

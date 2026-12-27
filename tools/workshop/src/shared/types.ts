@@ -123,6 +123,7 @@ export interface ExamPreviewItem {
   title: string;
   category: string;
   level: string;
+  templateId?: string;
   grade?: number;
   semester?: number;
   status: string;

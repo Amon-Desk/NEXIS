@@ -54,10 +54,28 @@ export async function GET(request: Request) {
       scope.category === "school"
         ? "full"
         : parseSkillScope(params.get("skillScope"));
+    const applyTeacherBias = params.get("applyTeacherBias") === "true";
     const globalResult = await evaluateRankedAvailability(scope, skillScope);
     const rawCode = params.get("reportCode")?.trim() ?? "";
+
     if (!rawCode) {
-      return Response.json(globalResult);
+      if (applyTeacherBias) {
+        return Response.json(
+          {
+            ...globalResult,
+            available: false,
+            state: "DISABLED",
+            generationPolicy: "teacher_controlled",
+            reason:
+              "Vui lòng nhập mã giáo viên hợp lệ để áp dụng cấu hình đề của giáo viên.",
+          },
+          { status: 400 },
+        );
+      }
+      return Response.json({
+        ...globalResult,
+        generationPolicy: "default",
+      });
     }
 
     const ip = getClientIp(request);
@@ -103,6 +121,15 @@ export async function GET(request: Request) {
       );
     }
 
+    // Decoupled policy: when Teacher Bias is NOT explicitly enabled, an empty
+    // teacher Controller must NOT block a Teacher-Reported Run.
+    if (!applyTeacherBias) {
+      return Response.json({
+        ...globalResult,
+        generationPolicy: "default",
+      });
+    }
+
     const scopeKey = buildDropProfileScopeKey(
       scope.category === "school"
         ? {
@@ -127,6 +154,7 @@ export async function GET(request: Request) {
       ...globalResult,
       available: teacherReadiness.available,
       state: teacherReadiness.state,
+      generationPolicy: "teacher_controlled",
       reason: teacherReadiness.reason,
       missingRequirements: teacherReadiness.missingRequirements,
       teacherReadiness: {

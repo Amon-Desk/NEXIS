@@ -2,11 +2,19 @@ import { isSchoolGrade, isSchoolSemester, resolveExamCategory } from "@/lib/cate
 import { validateColorQuestion } from "@/lib/examValidateColor";
 import { isNonEmptyString } from "@/lib/examValidateCommon";
 import { validatePinQuestion } from "@/lib/examValidatePin";
+import { isSubjectiveQuestion } from "@/lib/grading";
 import { questionPointCount } from "@/lib/imageScoring";
+import {
+  inferYleValidationMode,
+  isYleLevel,
+  validateYleExamFormat,
+  type YleValidationMode,
+} from "@/lib/yle";
 import type { ExamData, Question } from "@/types/exam";
 import {
   getDefaultTemplateForLevel,
   getGoldenTemplate,
+  resolveTemplateQuestionSpec,
 } from "./templates";
 import type {
   GoldenExamTemplate,
@@ -65,6 +73,11 @@ export interface ValidateExamOptions {
   templateId?: string;
   /** Optional set of verified asset keys/paths to check against. */
   knownAssets?: ReadonlySet<string>;
+  /**
+   * Validation mode for YLE exams: distinguishes full official papers from
+   * partial practice sets and randomized Simulacrum tests.
+   */
+  validationMode?: YleValidationMode;
 }
 
 /**
@@ -153,8 +166,13 @@ export function validateCanonicalExam(
     );
   }
 
+  const yleMode: YleValidationMode | undefined = isYleLevel(exam.level)
+    ? options.validationMode ?? inferYleValidationMode(exam)
+    : undefined;
+  const enforceFullExamCounts = !yleMode || yleMode === "full_official";
+
   const parts = Array.isArray(exam?.parts) ? exam.parts : [];
-  if (template && parts.length !== template.totalParts) {
+  if (template && enforceFullExamCounts && parts.length !== template.totalParts) {
     push(
       "BLOCKER",
       "TEMPLATE_PART_COUNT_MISMATCH",
@@ -271,13 +289,19 @@ export function validateCanonicalExam(
         return;
       }
 
-      if (templatePart && q.type !== templatePart.questionType) {
-        push(
-          "BLOCKER",
-          "QUESTION_TYPE_MISMATCH",
-          qPath,
-          `Template expects "${templatePart.questionType}" in "${part.id}", got "${q.type}".`,
+      if (templatePart) {
+        const expectedSpec = resolveTemplateQuestionSpec(
+          templatePart,
+          qIndex + 1,
         );
+        if (q.type !== expectedSpec.questionType) {
+          push(
+            "BLOCKER",
+            "QUESTION_TYPE_MISMATCH",
+            qPath,
+            `Template expects "${expectedSpec.questionType}" for question ${qIndex + 1} in "${part.id}", got "${q.type}".`,
+          );
+        }
       }
 
       if (!isNonEmptyString(q.prompt)) {
@@ -339,6 +363,9 @@ export function validateCanonicalExam(
           break;
         }
         case "fill_blank": {
+          if (isSubjectiveQuestion(q, part)) {
+            break;
+          }
           const validAnswers = Array.isArray(q.acceptedAnswers)
             ? q.acceptedAnswers.filter((a) => isNonEmptyString(a))
             : [];
@@ -441,13 +468,38 @@ export function validateCanonicalExam(
     }
   });
 
-  if (template && totalScorableItems !== template.totalScorableItems) {
+  if (template && enforceFullExamCounts && totalScorableItems !== template.totalScorableItems) {
     push(
       "BLOCKER",
       "EXAM_SCORABLE_COUNT_MISMATCH",
       "exam.parts",
       `Template "${template.id}" expects ${template.totalScorableItems} total scorable items, got ${totalScorableItems}.`,
     );
+  }
+
+  // 5. Canonical YLE question-level format registry validation
+  if (isYleLevel(exam.level)) {
+    const yleFindings = validateYleExamFormat(exam, { mode: yleMode });
+    for (const yf of yleFindings) {
+      // Avoid duplicating identical count/type blockers already emitted by template checks
+      const dup = findings.some(
+        (existing) =>
+          existing.path === yf.path &&
+          ((existing.code === "TEMPLATE_PART_COUNT_MISMATCH" &&
+            yf.code === "YLE_FULL_PART_COUNT_MISMATCH") ||
+            (existing.code === "PART_QUESTION_COUNT_MISMATCH" &&
+              yf.code === "YLE_PART_QUESTION_COUNT_MISMATCH") ||
+            (existing.code === "PART_SCORABLE_COUNT_MISMATCH" &&
+              yf.code === "YLE_PART_SCORABLE_COUNT_MISMATCH") ||
+            (existing.code === "EXAM_SCORABLE_COUNT_MISMATCH" &&
+              yf.code === "YLE_FULL_SCORABLE_COUNT_MISMATCH") ||
+            (existing.code === "QUESTION_TYPE_MISMATCH" &&
+              yf.code === "YLE_QUESTION_TYPE_MISMATCH")),
+      );
+      if (!dup) {
+        findings.push(yf);
+      }
+    }
   }
 
   const blockers = findings.filter((f) => f.severity === "BLOCKER");

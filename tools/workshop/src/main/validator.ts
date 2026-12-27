@@ -1,5 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
+import { isSubjectiveQuestion } from "@/lib/grading";
+import {
+  getDefaultTemplateForLevel,
+  getGoldenTemplate,
+} from "@/lib/pipeline/templates";
+import { validateCanonicalExam } from "@/lib/pipeline/validator";
+import type { ExamData, ExamPart, LevelId, Question } from "@/types/exam";
 import type {
   ExamPreviewItem,
   ProjectManifest,
@@ -25,6 +32,45 @@ const VALID_Q_TYPES = new Set([
   "image_color_drop",
 ]);
 const PLACEHOLDER_PROMPT = /^question\s+\d+$/i;
+
+/**
+ * Canonical validator codes already emitted by Workshop's own structural pass
+ * above, skipped when merging canonical findings to avoid duplicate messages.
+ */
+const CANONICAL_CODES_ALREADY_COVERED = new Set([
+  "EXAM_MISSING_ID",
+  "EXAM_MISSING_TITLE",
+  "EXAM_INVALID_DURATION",
+  "EXAM_NO_PARTS",
+  "EXAM_INVALID_GRADE",
+  "EXAM_INVALID_SEMESTER",
+  "PART_MISSING_ID",
+  "PART_DUPLICATE_ID",
+  "PART_MISSING_TITLE",
+  "PART_EMPTY",
+  "QUESTION_MISSING_ID",
+  "QUESTION_DUPLICATE_ID",
+  "QUESTION_INVALID_TYPE",
+  "QUESTION_EMPTY_PROMPT",
+  "QUESTION_PLACEHOLDER_PROMPT",
+  "MCQ_TOO_FEW_OPTIONS",
+  "MCQ_INVALID_ANSWER",
+  "FILL_BLANK_EMPTY_ANSWER",
+  "TRUE_FALSE_INVALID_ANSWER",
+  "MATCHING_EMPTY_LEFT",
+  "MATCHING_EMPTY_RIGHT",
+  "MATCHING_INVALID_ANSWER",
+  "PIN_MISSING_IMAGE",
+  "COLOR_MISSING_IMAGE",
+]);
+
+const CANONICAL_ANSWER_INTEGRITY_CODES = new Set([
+  "QUESTION_TYPE_MISMATCH",
+  "MCQ_OPTION_MISSING_ID",
+  "MCQ_DUPLICATE_OPTION_ID",
+  "PIN_INVALID_CONFIG",
+  "COLOR_INVALID_CONFIG",
+]);
 
 interface TaxonomyFile {
   nodes?: Array<{ id?: string }>;
@@ -388,12 +434,20 @@ export function inspectAuthoredExams(
             answerErrors += 1;
           }
         } else if (qType === "fill_blank") {
+          const isSubjective = isSubjectiveQuestion(
+            q as unknown as Question,
+            part as unknown as ExamPart,
+          );
           const acc = Array.isArray(q.acceptedAnswers)
             ? (q.acceptedAnswers as unknown[]).filter(
                 (a) => typeof a === "string" && a.trim().length > 0,
               )
             : [];
-          if (acc.length === 0) {
+          if (isSubjective) {
+            manualReviewReasons.push(
+              `Question "${qId}" is manual-grading / open-ended — review rubric in Studio.`,
+            );
+          } else if (acc.length === 0) {
             errors.push(
               `Question "${qId}": fill_blank requires at least one acceptedAnswer.`,
             );
@@ -449,6 +503,43 @@ export function inspectAuthoredExams(
           manualReviewReasons.push(
             `Question "${qId}" (image_color_drop): verify color zones in Teacher Studio.`,
           );
+        }
+      }
+    }
+
+    // Canonical Golden Template validation (Starters, Movers, Flyers, KET)
+    const requestedTemplateId =
+      typeof parsed.templateId === "string" && parsed.templateId.trim()
+        ? parsed.templateId.trim()
+        : undefined;
+    const canonicalTemplate = requestedTemplateId
+      ? getGoldenTemplate(requestedTemplateId)
+      : VALID_LEVELS.has(level)
+        ? getDefaultTemplateForLevel(level as LevelId)
+        : undefined;
+    const resolvedTemplateId = requestedTemplateId ?? canonicalTemplate?.id;
+
+    if (resolvedTemplateId) {
+      const canonicalReport = validateCanonicalExam(
+        parsed as unknown as ExamData,
+        { templateId: resolvedTemplateId },
+      );
+      for (const finding of canonicalReport.findings) {
+        if (CANONICAL_CODES_ALREADY_COVERED.has(finding.code)) continue;
+        const formatted = `[${finding.code}] ${finding.path}: ${finding.message}`;
+        if (finding.severity === "BLOCKER") {
+          errors.push(formatted);
+          if (CANONICAL_ANSWER_INTEGRITY_CODES.has(finding.code)) {
+            answerErrors += 1;
+          }
+        } else if (finding.severity === "WARNING") {
+          warnings.push(formatted);
+          if (
+            finding.code === "PIN_PLACEHOLDER_COORDS" ||
+            finding.code === "COLOR_PLACEHOLDER_COORDS"
+          ) {
+            manualReviewReasons.push(finding.message);
+          }
         }
       }
     }
@@ -524,6 +615,7 @@ export function inspectAuthoredExams(
       title: title || fileName,
       category,
       level: level || "(missing)",
+      ...(resolvedTemplateId ? { templateId: resolvedTemplateId } : {}),
       grade,
       semester,
       status,

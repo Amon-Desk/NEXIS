@@ -1,3 +1,4 @@
+import type { YleValidationMode } from "@/lib/yle";
 import type { ExamData } from "@/types/exam";
 import {
   extractAssetManifestFromExam,
@@ -19,6 +20,8 @@ export function warningKey(finding: Pick<ValidationFinding, "code" | "path">): s
 
 export interface HealthReportOptions {
   templateId?: string;
+  /** Optional YLE validation mode (defaults to inferred mode from exam metadata). */
+  validationMode?: YleValidationMode;
   /** Predicate verifying whether a storage key exists on disk or R2. */
   assetExists?: (objectKey: string) => boolean;
   /** Optional automated interaction test outcome; omitted means "skipped". */
@@ -84,6 +87,7 @@ export function buildExamHealthReport(
   const validation = validateCanonicalExam(exam, {
     templateId: templateId ?? undefined,
     knownAssets,
+    validationMode: options.validationMode,
   });
 
   // Partition validation findings into the 6 static health checks
@@ -98,6 +102,8 @@ export function buildExamHealthReport(
       "PART_MISSING_ID",
       "PART_DUPLICATE_ID",
       "PART_MISSING_TITLE",
+      "YLE_UNKNOWN_PART_ID",
+      "YLE_MISSING_CANONICAL_PART",
     ].includes(f.code),
   );
 
@@ -110,6 +116,10 @@ export function buildExamHealthReport(
       "EXAM_SCORABLE_COUNT_MISMATCH",
       "QUESTION_MISSING_ID",
       "QUESTION_DUPLICATE_ID",
+      "YLE_FULL_PART_COUNT_MISMATCH",
+      "YLE_PART_QUESTION_COUNT_MISMATCH",
+      "YLE_PART_SCORABLE_COUNT_MISMATCH",
+      "YLE_FULL_SCORABLE_COUNT_MISMATCH",
     ].includes(f.code),
   );
 
@@ -135,6 +145,10 @@ export function buildExamHealthReport(
       "MATCHING_EMPTY_LEFT",
       "MATCHING_EMPTY_RIGHT",
       "MATCHING_INVALID_ANSWER",
+      "YLE_MCQ_OPTION_COUNT_MISMATCH",
+      "YLE_OPEN_ENDED_EXACT_MATCH",
+      "YLE_OPEN_ENDED_HAS_EXACT_KEY",
+      "YLE_AUTO_MARKED_MANUAL",
     ].includes(f.code),
   );
 
@@ -144,6 +158,13 @@ export function buildExamHealthReport(
       "PIN_PLACEHOLDER_COORDS",
       "COLOR_INVALID_CONFIG",
       "COLOR_PLACEHOLDER_COORDS",
+      "YLE_PIN_COUNT_MISMATCH",
+      "YLE_MISSING_EXAMPLE_PIN",
+      "YLE_COLOR_ZONE_COUNT_MISMATCH",
+      "YLE_COLOR_ZONE_MISSING_COLOR",
+      "YLE_COLOR_ZONE_MISSING_TEXT",
+      "YLE_COLOR_ZONE_UNEXPECTED_TEXT",
+      "YLE_MISSING_EXAMPLE_ZONE",
     ].includes(f.code),
   );
 
@@ -154,6 +175,8 @@ export function buildExamHealthReport(
       "QUESTION_TYPE_MISMATCH",
       "QUESTION_EMPTY_PROMPT",
       "QUESTION_PLACEHOLDER_PROMPT",
+      "YLE_QUESTION_TYPE_MISMATCH",
+      "YLE_LONG_FORM_STYLE_MISSING",
     ].includes(f.code),
   );
 

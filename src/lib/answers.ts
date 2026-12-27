@@ -1,15 +1,51 @@
 import {
   filledNonExampleZones,
+  normalizeShortText,
   placedNonExampleLabels,
   questionPointCount,
 } from "@/lib/imageScoring";
 import type {
   ExamData,
   ExamPart,
+  McqQuestion,
   Question,
   UserAnswer,
   UserAnswersMap,
 } from "@/types/exam";
+
+/**
+ * Resolves a stored student answer for an MCQ question to its canonical option id.
+ * Supports:
+ * 1. Exact option id match (canonical UI selection, e.g. `"c"` or `"B"`).
+ * 2. Normalized option text match (backward compatibility for legacy exam attempts
+ *    and resumed drafts recorded before a question migrated from `fill_blank` to `mcq`).
+ * 3. Case-insensitive option id match (e.g. `"C"` -> `"c"`).
+ */
+export function resolveMcqOptionId(
+  question: McqQuestion,
+  answer: UserAnswer | undefined,
+): string | undefined {
+  if (typeof answer !== "string") return undefined;
+  const trimmed = answer.trim();
+  if (!trimmed) return undefined;
+
+  const exactId = question.options.find((opt) => opt.id === trimmed);
+  if (exactId) return exactId.id;
+
+  const normalized = normalizeShortText(trimmed);
+  if (normalized) {
+    const byText = question.options.find(
+      (opt) => opt.text && normalizeShortText(opt.text) === normalized,
+    );
+    if (byText) return byText.id;
+  }
+
+  const lower = trimmed.toLowerCase();
+  const caseInsensitiveId = question.options.find(
+    (opt) => opt.id.toLowerCase() === lower,
+  );
+  return caseInsensitiveId?.id;
+}
 
 /** True when an answer has content (non-empty text, list, map or colour zone). */
 export function isAnswerFilled(value: UserAnswer | undefined): boolean {

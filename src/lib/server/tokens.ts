@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { isSkillScope } from "@/lib/modular/skillScopes";
-import type { SkillScope } from "@/lib/modular/types";
+import type { GenerationPolicy, SkillScope } from "@/lib/modular/types";
 import { isUuid } from "@/lib/server/validation";
 
 export const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;
@@ -28,6 +28,7 @@ export interface RankedSessionTokenPayload {
   blueprintId: string;
   blueprintVersion: number;
   skillScope?: SkillScope;
+  generationPolicy?: GenerationPolicy;
   teacherId: string;
   studentName: string;
   studentClass: string;
@@ -271,11 +272,17 @@ export function verifyRankedSessionToken(
     }
     if (typeof p.exp !== "number" || p.exp * 1000 <= nowMs) return null;
 
+    const generationPolicy: GenerationPolicy | undefined =
+      p.generationPolicy === "default" || p.generationPolicy === "teacher_controlled"
+        ? p.generationPolicy
+        : undefined;
+
     return {
       generatedId: p.generatedId,
       blueprintId: p.blueprintId,
       blueprintVersion: p.blueprintVersion,
       ...(isSkillScope(p.skillScope) ? { skillScope: p.skillScope } : {}),
+      ...(generationPolicy ? { generationPolicy } : {}),
       teacherId: p.teacherId,
       studentName: p.studentName,
       studentClass: p.studentClass,

@@ -2,9 +2,11 @@
 
 import SlidingTabs from "@/components/ui/SlidingTabs";
 import {
-  swissActiveControlClass,
-  swissInsetFocusRing,
   swissMonoClass,
+  swissSelectorCellActiveClass,
+  swissSelectorCellBaseClass,
+  swissSelectorCellInactiveClass,
+  swissSelectorGridClass,
 } from "@/components/ui/swissStyles";
 import {
   SCHOOL_GRADES,
@@ -64,7 +66,7 @@ export default function SchoolNav({
         <div
           role="group"
           aria-label={t.academic.gradeListAria}
-          className="box-border grid grid-cols-4 gap-px rounded-none border border-hub-border bg-hub-border sm:grid-cols-6 xl:grid-cols-12"
+          className={`${swissSelectorGridClass} grid-cols-4 sm:grid-cols-6 xl:grid-cols-12`}
         >
           {SCHOOL_GRADES.map((g) => {
             const active = g === grade;
@@ -77,10 +79,10 @@ export default function SchoolNav({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onSelectGrade(g)}
-                className={`${swissInsetFocusRing} ${swissMonoClass} relative box-border flex min-h-[38px] items-center justify-center rounded-none px-1.5 py-2 text-[11px] tracking-[0.04em] transition-colors duration-150 focus-visible:z-20 motion-reduce:transition-none ${
+                className={`${swissSelectorCellBaseClass} ${swissMonoClass} min-h-[38px] px-1 py-2 text-[10px] tracking-[0.04em] whitespace-nowrap sm:px-1.5 sm:text-[11px] ${
                   active
-                    ? `z-10 ${swissActiveControlClass}`
-                    : "z-0 bg-hub-surface text-hub-muted hover:bg-hub-surface-hover hover:text-hub-text"
+                    ? swissSelectorCellActiveClass
+                    : swissSelectorCellInactiveClass
                 }`}
               >
                 <span className={dim ? "opacity-55" : undefined}>

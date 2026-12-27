@@ -14,6 +14,7 @@ await esbuild.build({
   platform: "node",
   target: "node20",
   format: "cjs",
+  tsconfig: path.join(ROOT, "tsconfig.json"),
   outfile: path.join(OUT_MAIN, "main.cjs"),
   external: ["electron"],
   sourcemap: false,

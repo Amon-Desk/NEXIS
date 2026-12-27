@@ -13,10 +13,16 @@ import {
   YesNoRow,
 } from "@/components/exam/AnswerRows";
 import { BookThumb } from "@/components/exam/BookMedia";
+import { resolveMcqOptionId } from "@/lib/answers";
 import { isPinAnswerMap } from "@/lib/imageScoring";
 import { cleanStem } from "@/lib/questionText";
 import type { RowMedia } from "@/lib/partLayout";
-import type { OptionStyle, Question, UserAnswer } from "@/types/exam";
+import type {
+  McqQuestion,
+  OptionStyle,
+  Question,
+  UserAnswer,
+} from "@/types/exam";
 import LongFormWritingRow from "./LongFormWritingRow";
 
 /**
@@ -49,6 +55,14 @@ function textValue(value: UserAnswer | undefined): string {
   return typeof value === "string" ? value : "";
 }
 
+/** Resolves stored MCQ answers (including legacy text answers) to option ids. */
+function mcqValue(
+  question: McqQuestion,
+  value: UserAnswer | undefined,
+): string {
+  return resolveMcqOptionId(question, value) ?? textValue(value);
+}
+
 /* -------------------------------------------------------------------------
  * Built-in adapters: thin wrappers around the existing row renderers
  * ---------------------------------------------------------------------- */
@@ -65,7 +79,7 @@ function PictureMcqWidget({
     <PictureMcqRow
       question={question}
       ordinal={ordinal}
-      value={textValue(value)}
+      value={mcqValue(question, value)}
       onChange={onChange}
       media={media}
     />
@@ -84,7 +98,7 @@ function TickCrossWidget({
     <TickCrossRow
       question={question}
       ordinal={ordinal}
-      value={textValue(value)}
+      value={mcqValue(question, value)}
       onChange={onChange}
       media={media}
     />
@@ -103,7 +117,7 @@ function YesNoWidget({
     <YesNoRow
       question={question}
       ordinal={ordinal}
-      value={textValue(value)}
+      value={mcqValue(question, value)}
       onChange={onChange}
       media={media}
     />
@@ -122,7 +136,7 @@ function McqChoiceWidget({
   const props = {
     question,
     ordinal,
-    value: textValue(value),
+    value: mcqValue(question, value),
     onChange,
     media,
   };

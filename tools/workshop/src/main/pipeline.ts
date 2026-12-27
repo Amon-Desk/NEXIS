@@ -13,6 +13,12 @@ import type {
 import { collectEnvSecretNeedles, runEnvironmentReadinessCheck } from "./envCheck.ts";
 import type { ProjectStore } from "./projectStore.ts";
 import { inspectAuthoredExams } from "./validator.ts";
+import {
+  compileYleDraftsFromAnswerKeys,
+  isYleLevel,
+  parseYleAnswerKeys,
+  validateRepoYleExams,
+} from "./yleIngestion.ts";
 
 export interface PipelineEventHandlers {
   onLog: (entry: ConsoleLogEntry & { projectId: string }) => void;
@@ -891,20 +897,66 @@ export class PipelineRunner {
     if (stageId === "ai_authoring") {
       this.store.syncAllBuckets(project);
       const bookSpec = BOOK_EXPORTER_MAP[project.bookAdapter];
+
+      // For YLE levels with plain-text answer keys and no authored JSON yet,
+      // compile canonical YLE draft(s) via NEXIS Web's Golden Template compiler.
+      if (
+        isYleLevel(project.level) &&
+        !bookSpec &&
+        project.files.authored.length === 0
+      ) {
+        const yleCompile = compileYleDraftsFromAnswerKeys(
+          project,
+          projectDir,
+          repoPath,
+        );
+        if (yleCompile) {
+          this.store.syncAllBuckets(project);
+          const artifacts = [yleCompile.reportRelativePath];
+
+          if (yleCompile.keyBlockerCount > 0 && yleCompile.compiledFiles.length === 0) {
+            return {
+              status: "requires_review",
+              summary: `YLE answer key parsing found ${yleCompile.keyBlockerCount} blocker(s) against ${yleCompile.templateId}. Inspect ${yleCompile.reportRelativePath} and fix key formatting before compiling.`,
+              artifactPaths: artifacts,
+            };
+          }
+
+          const report = inspectAuthoredExams(project, projectDir, repoPath);
+          project.validation = report;
+          artifacts.push("reports/validation-report.json");
+          return {
+            status:
+              report.invalidFiles > 0 || yleCompile.keyBlockerCount > 0
+                ? "requires_review"
+                : "completed",
+            summary: `Compiled ${yleCompile.compiledFiles.length} canonical ${yleCompile.templateId} draft(s) from answer keys (${report.validFiles} valid, ${report.invalidFiles} requiring review/coordinates).`,
+            artifactPaths: artifacts,
+          };
+        }
+      }
+
       if (project.files.authored.length > 0) {
+        const artifacts = ["reports/validation-report.json"];
+        if (isYleLevel(project.level)) {
+          const keyCheck = parseYleAnswerKeys(project, projectDir);
+          if (keyCheck) {
+            artifacts.unshift(keyCheck.reportRelativePath);
+          }
+        }
         const report = inspectAuthoredExams(project, projectDir, repoPath);
         project.validation = report;
         if (report.invalidFiles > 0) {
           return {
             status: "requires_review",
             summary: `${report.totalFiles} authored file(s) present, ${report.invalidFiles} have validation errors. Replace invalid files and re-validate.`,
-            artifactPaths: ["reports/validation-report.json"],
+            artifactPaths: artifacts,
           };
         }
         return {
           status: "completed",
           summary: `${report.validFiles} externally authored ExamData file(s) validated.`,
-          artifactPaths: ["reports/validation-report.json"],
+          artifactPaths: artifacts,
         };
       }
       if (bookSpec) {
@@ -1046,7 +1098,7 @@ export class PipelineRunner {
           : undefined;
 
       // Certificate deterministic compiler / manifest apply path (when no authored overrides)
-      if (bookSpec && project.files.authored.length === 0) {
+      if (bookSpec && project.files.authored.length === 0 && !options.dryRunOnly) {
         const manifests = findManifestFiles(projectDir, repoPath, project);
         const verifyStats = checkManifestsVerified(manifests);
         if (manifests.length === 0 || verifyStats.unverifiedAssets > 0) {
@@ -1082,6 +1134,36 @@ export class PipelineRunner {
             artifactPaths: [],
           };
         }
+
+        // Canonical YLE post-compile check to prevent format mismatches
+        if (isYleLevel(bookSpec.level)) {
+          const examIds = new Set<string>();
+          for (const manifestFile of manifests) {
+            try {
+              const m = JSON.parse(fs.readFileSync(manifestFile, "utf8")) as {
+                examId?: string;
+              };
+              if (m?.examId) examIds.add(m.examId);
+            } catch {
+              // Ignore unreadable manifest
+            }
+          }
+          const yleCheck = validateRepoYleExams(
+            bookSpec.level,
+            [...examIds],
+            repoPath,
+          );
+          if (yleCheck.blockers.length > 0) {
+            const first = yleCheck.blockers[0];
+            return {
+              status: "failed",
+              summary: `Canonical YLE validation failed after compilation (${yleCheck.blockers.length} blocker(s)).`,
+              errorMessage: `${first.examId} [${first.finding.code}] ${first.finding.path}: ${first.finding.message}`,
+              artifactPaths: [],
+            };
+          }
+        }
+
         return {
           status: "completed",
           summary: `Compiled/updated ${project.bookAdapter} exams using verified R2 manifests.`,
@@ -1089,7 +1171,7 @@ export class PipelineRunner {
         };
       }
 
-      // Authored JSON Draft Import via import:exams
+      // Authored JSON Dry-Run or Draft Import via import:exams
       const report = inspectAuthoredExams(project, projectDir, repoPath);
       project.validation = report;
       if (report.totalFiles === 0) {
@@ -1100,6 +1182,53 @@ export class PipelineRunner {
           artifactPaths: [],
         };
       }
+
+      const authoredDir = path.join(projectDir, "authored");
+
+      if (options.dryRunOnly) {
+        const dryRunArgs = [
+          "--env-file-if-exists=.env.local",
+          "--import",
+          "./tests/register-paths.mjs",
+          "scripts/import-exams.ts",
+          authoredDir,
+          "--dry-run",
+        ];
+        if (options.allowOverwrite) {
+          dryRunArgs.push("--overwrite");
+        }
+
+        const res = await this.runProcess(
+          node,
+          dryRunArgs,
+          repoPath,
+          project,
+          "import:exams --dry-run",
+          secretNeedles,
+        );
+
+        report.dryRunExecuted = true;
+        report.dryRunPassed = res.code === 0 && report.invalidFiles === 0;
+        report.dryRunSummary = report.dryRunPassed
+          ? `Dry-run passed for ${report.totalFiles} file(s).`
+          : `Dry-run reported issues (exit ${res.code}, invalid=${report.invalidFiles}). Inspect Preview & Console.`;
+        project.validation = report;
+
+        if (!report.dryRunPassed) {
+          return {
+            status: "requires_review",
+            summary: `Dry-run found ${report.errorCount} validation error(s) and ${report.duplicateCount} duplicate(s). Review before import.`,
+            artifactPaths: ["reports/validation-report.json"],
+          };
+        }
+
+        return {
+          status: "requires_review",
+          summary: `Dry-run passed: ${report.validFiles}/${report.totalFiles} exam(s) valid, ${report.warningCount} warning(s). Confirm Draft Import to write to data/exams/.`,
+          artifactPaths: ["reports/validation-report.json"],
+        };
+      }
+
       if (report.invalidFiles > 0) {
         return {
           status: "failed",
@@ -1109,7 +1238,6 @@ export class PipelineRunner {
         };
       }
 
-      const authoredDir = path.join(projectDir, "authored");
       const importArgs = [
         "--env-file-if-exists=.env.local",
         "--import",

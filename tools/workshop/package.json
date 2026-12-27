@@ -14,7 +14,7 @@
     "dev": "npm run build:main && node dev.mjs",
     "start": "npm run build && electron .",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/workshop.test.ts",
+    "test": "node --import ../../tests/register-paths.mjs --test tests/workshop.test.ts",
     "dist:dir": "npm run build && electron-builder --win dir",
     "dist:win": "npm run build && electron-builder --win"
   },

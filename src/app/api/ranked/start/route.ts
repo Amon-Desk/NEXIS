@@ -11,6 +11,7 @@ import {
 } from "@/lib/modular/skillScopes";
 import {
   buildDropProfileScopeKey,
+  type GenerationPolicy,
   type SkillScope,
   type TeacherDropProfileConfig,
 } from "@/lib/modular/types";
@@ -89,8 +90,20 @@ export async function POST(request: Request) {
       typeof body.reportCode === "string"
         ? normalizeLobbyField(body.reportCode)
         : "";
+    const applyTeacherBias = body.applyTeacherBias === true;
 
     const isAnonymous = !rawName && !rawClass && !rawCode;
+
+    if (isAnonymous && applyTeacherBias) {
+      return Response.json(
+        {
+          ok: false,
+          error:
+            "Không thể áp dụng cấu hình đề của giáo viên khi chưa nhập mã giáo viên.",
+        },
+        { status: 400 },
+      );
+    }
 
     // Resolve strict Blueprint scope — never generate outside active Hub selection.
     const category = body.category === "school" ? "school" : "certificate";
@@ -240,6 +253,7 @@ export async function POST(request: Request) {
       return Response.json({
         ok: true,
         simulationMode: "anonymous",
+        generationPolicy: "default" satisfies GenerationPolicy,
         skillScope,
         generatedId: instance.generatedId,
         blueprintId: instance.blueprintId,
@@ -290,27 +304,38 @@ export async function POST(request: Request) {
       );
     }
 
+    const generationPolicy: GenerationPolicy = applyTeacherBias
+      ? "teacher_controlled"
+      : "default";
+
     const [savedDropProfile, recentSourceExamIds]: [
       TeacherDropProfileConfig | null,
       string[],
     ] = await Promise.all([
-      readTeacherDropProfileFromSupabase(teacher.id, scopeKey),
+      applyTeacherBias
+        ? readTeacherDropProfileFromSupabase(teacher.id, scopeKey)
+        : Promise.resolve(null),
       fetchRecentGeneratedSourceExamIds(blueprint.blueprintId, teacher.id, 3),
     ]);
 
-    // Strict Teacher-Directed allowlist: missing profile means ALL sources OFF (weight 0).
-    // Never fall back to globally available sources when a teacher has no enabled sources.
-    const dropProfile: TeacherDropProfileConfig = savedDropProfile ?? {
-      scopeKey,
-      version: 0,
-      sourceWeights: {},
-    };
+    // Decoupled Teacher Attribution vs Teacher Bias:
+    // - Teacher-Reported Run (applyTeacherBias=false): uses global eligible pool,
+    //   default selection weights, and still routes completed results to teacher.id.
+    // - Teacher-Directed Run (applyTeacherBias=true): enforces strict sparse
+    //   default-OFF allowlist and never falls back to global sources.
+    const dropProfile: TeacherDropProfileConfig | null = applyTeacherBias
+      ? (savedDropProfile ?? {
+          scopeKey,
+          version: 0,
+          sourceWeights: {},
+        })
+      : null;
 
     const compiled = await compileAndPersistBlueprint(blueprint.blueprintId, {
       persist: true,
       requireVerifiedOnly: true,
       skillScope,
-      dropProfile,
+      ...(dropProfile ? { dropProfile } : {}),
       recentSourceExamIds,
       sessionLock: {
         sessionMode: "test",
@@ -320,22 +345,38 @@ export async function POST(request: Request) {
         studentClass: studentFields.className,
         startedAt,
         expiresAt,
-        dropProfile,
+        ...(dropProfile ? { dropProfile } : {}),
       },
     });
 
     if (!compiled.ok) {
-      const enabledCount = Object.values(dropProfile.sourceWeights).filter(
-        (w) => w === 1 || w === 3,
-      ).length;
+      if (applyTeacherBias && dropProfile) {
+        const enabledCount = Object.values(dropProfile.sourceWeights).filter(
+          (w) => w === 1 || w === 3,
+        ).length;
+        return Response.json(
+          {
+            ok: false,
+            code: "INSUFFICIENT_CONTENT",
+            generationPolicy,
+            canRetryWithDefaultPool: true,
+            error:
+              enabledCount === 0
+                ? "Giáo viên chưa bật đề nguồn nào trong cấu hình đề. Bạn có thể bỏ chọn \"Áp dụng cấu hình đề của giáo viên\" để thi với nguồn đề mặc định."
+                : "Cấu hình đề của giáo viên hiện không đủ nguồn câu hỏi hợp lệ. Bạn có thể bỏ chọn \"Áp dụng cấu hình đề của giáo viên\" để thử lại với nguồn đề mặc định.",
+            details: compiled.errors,
+          },
+          { status: 422 },
+        );
+      }
+
       return Response.json(
         {
           ok: false,
           code: "INSUFFICIENT_CONTENT",
+          generationPolicy,
           error:
-            enabledCount === 0
-              ? "Giáo viên chưa bật đề nguồn nào trong Bộ điều khiển SIMULACRUM cho phạm vi này. Vui lòng báo giáo viên bật nguồn đề."
-              : "Phạm vi sinh đề của giáo viên hiện không đủ nguồn câu hỏi hợp lệ để tạo đề theo khung đề chuẩn. Vui lòng báo giáo viên điều chỉnh Bộ điều khiển SIMULACRUM.",
+            "Ngân hàng câu hỏi đã xác minh chưa đủ để tạo đề thi mô phỏng lúc này.",
           details: compiled.errors,
         },
         { status: 422 },
@@ -359,6 +400,7 @@ export async function POST(request: Request) {
       blueprintId: instance.blueprintId,
       blueprintVersion: instance.blueprintVersion,
       skillScope,
+      generationPolicy,
       teacherId: teacher.id,
       studentName: studentFields.studentName,
       studentClass: studentFields.className,
@@ -370,6 +412,7 @@ export async function POST(request: Request) {
     return Response.json({
       ok: true,
       simulationMode: "teacher",
+      generationPolicy,
       skillScope,
       generatedId: instance.generatedId,
       blueprintId: instance.blueprintId,

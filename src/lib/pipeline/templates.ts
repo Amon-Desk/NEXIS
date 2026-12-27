@@ -1,5 +1,45 @@
-import type { ColorPaletteEntry, LevelId } from "@/types/exam";
-import type { GoldenExamTemplate } from "./types";
+import type { ColorPaletteEntry, LevelId, OptionStyle } from "@/types/exam";
+import type {
+  GoldenExamTemplate,
+  GoldenPartTemplate,
+  TemplateQuestionType,
+} from "./types";
+
+/** Resolved per-question specification derived from a GoldenPartTemplate. */
+export interface ResolvedTemplateQuestionSpec {
+  questionType: TemplateQuestionType;
+  optionStyle?: OptionStyle;
+  mcqOptionCount?: number;
+  acceptTextAnswer?: boolean;
+  trueFalseLabels?: [string, string];
+  defaultPrompt?: string;
+  manualGrading?: boolean;
+  minWords?: number;
+}
+
+/**
+ * Resolves the effective question specification for a 1-based question ordinal
+ * inside a GoldenPartTemplate. Mixed-type parts declare per-ordinal overrides
+ * in `partTemplate.questionSpecs`; all other ordinals inherit the part defaults.
+ */
+export function resolveTemplateQuestionSpec(
+  partTemplate: GoldenPartTemplate,
+  ordinal: number,
+): ResolvedTemplateQuestionSpec {
+  const override = partTemplate.questionSpecs?.[ordinal];
+  return {
+    questionType: override?.questionType ?? partTemplate.questionType,
+    optionStyle: override?.optionStyle ?? partTemplate.optionStyle,
+    mcqOptionCount: override?.mcqOptionCount ?? partTemplate.mcqOptionCount,
+    acceptTextAnswer:
+      override?.acceptTextAnswer ?? partTemplate.acceptTextAnswer,
+    trueFalseLabels: override?.trueFalseLabels ?? partTemplate.trueFalseLabels,
+    defaultPrompt: override?.defaultPrompt,
+    manualGrading:
+      override?.manualGrading ?? partTemplate.scoring === "open_ended",
+    minWords: override?.minWords,
+  };
+}
 
 /** Standard Cambridge YLE colour palette shared by Starters, Movers, and Flyers. */
 export const DEFAULT_YLE_PALETTE: ColorPaletteEntry[] = [
@@ -324,6 +364,14 @@ export const MOVERS_2018_TEMPLATE: GoldenExamTemplate = {
       questionType: "fill_blank",
       questionCount: 6,
       scorableItems: 6,
+      questionSpecs: {
+        6: {
+          questionType: "mcq",
+          mcqOptionCount: 3,
+          acceptTextAnswer: true,
+          defaultPrompt: "Now choose the best name for the story.",
+        },
+      },
       requiredAssets: [],
       examplesCount: 1,
       distractorsAllowed: true,
@@ -337,14 +385,17 @@ export const MOVERS_2018_TEMPLATE: GoldenExamTemplate = {
       title: "Reading & Writing - Part 4",
       defaultInstruction: "Read the text. Choose the right words and write them on the lines.",
       layout: "question_list",
-      questionType: "fill_blank",
+      optionStyle: "abc_horizontal",
+      questionType: "mcq",
       questionCount: 5,
       scorableItems: 5,
+      mcqOptionCount: 3,
+      acceptTextAnswer: true,
       requiredAssets: [],
       examplesCount: 1,
       distractorsAllowed: false,
       scoring: "per_question",
-      pdfFirst: false,
+      pdfFirst: true,
     },
     {
       id: "rw-p5",
@@ -372,6 +423,18 @@ export const MOVERS_2018_TEMPLATE: GoldenExamTemplate = {
       questionType: "fill_blank",
       questionCount: 6,
       scorableItems: 6,
+      questionSpecs: {
+        5: {
+          questionType: "fill_blank",
+          manualGrading: true,
+          defaultPrompt: "Write sentence 1 about the picture.",
+        },
+        6: {
+          questionType: "fill_blank",
+          manualGrading: true,
+          defaultPrompt: "Write sentence 2 about the picture.",
+        },
+      },
       requiredAssets: ["part_scene"],
       examplesCount: 2,
       distractorsAllowed: false,
@@ -521,6 +584,14 @@ export const FLYERS_2018_TEMPLATE: GoldenExamTemplate = {
       questionType: "fill_blank",
       questionCount: 6,
       scorableItems: 6,
+      questionSpecs: {
+        6: {
+          questionType: "mcq",
+          mcqOptionCount: 3,
+          acceptTextAnswer: true,
+          defaultPrompt: "Now choose the best name for the story.",
+        },
+      },
       requiredAssets: ["word_bank"],
       examplesCount: 1,
       distractorsAllowed: true,
@@ -534,14 +605,17 @@ export const FLYERS_2018_TEMPLATE: GoldenExamTemplate = {
       title: "Reading & Writing - Part 4",
       defaultInstruction: "Read the text. Choose the right words and write them on the lines.",
       layout: "question_list",
-      questionType: "fill_blank",
+      optionStyle: "abc_horizontal",
+      questionType: "mcq",
       questionCount: 10,
       scorableItems: 10,
+      mcqOptionCount: 3,
+      acceptTextAnswer: true,
       requiredAssets: [],
       examplesCount: 1,
       distractorsAllowed: false,
       scoring: "per_question",
-      pdfFirst: false,
+      pdfFirst: true,
     },
     {
       id: "rw-p5",
@@ -581,11 +655,22 @@ export const FLYERS_2018_TEMPLATE: GoldenExamTemplate = {
       partNumber: 7,
       title: "Reading & Writing - Part 7",
       defaultInstruction: "Look at the three pictures. Write about this story. Write 20 or more words.",
-      layout: "paired_scenes",
+      layout: "split_media_left",
+      optionStyle: "long_form_writing",
       questionType: "fill_blank",
       questionCount: 1,
       scorableItems: 1,
-      requiredAssets: ["question_image"],
+      questionSpecs: {
+        1: {
+          questionType: "fill_blank",
+          optionStyle: "long_form_writing",
+          manualGrading: true,
+          minWords: 20,
+          defaultPrompt:
+            "Look at the three pictures. Write about this story. Write 20 or more words.",
+        },
+      },
+      requiredAssets: ["part_scene"],
       examplesCount: 0,
       distractorsAllowed: false,
       scoring: "open_ended",

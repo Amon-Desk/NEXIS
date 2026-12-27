@@ -8,6 +8,7 @@ import {
   resolveExamCategory,
 } from "@/lib/category";
 import { validateExamQuestions } from "@/lib/examValidate";
+import { isSubjectiveQuestion } from "@/lib/grading";
 import { tagExam } from "@/lib/modular/tagger";
 import { validateControlledTags } from "@/lib/modular/taxonomy";
 import { isExamDataShape } from "@/lib/modular/types";
@@ -81,8 +82,9 @@ function validateQuestionAnswerIntegrity(exam: ExamData): string[] {
         }
       } else if (q.type === "fill_blank") {
         if (
-          !Array.isArray(q.acceptedAnswers) ||
-          q.acceptedAnswers.filter((a) => typeof a === "string" && a.trim()).length === 0
+          !isSubjectiveQuestion(q, part) &&
+          (!Array.isArray(q.acceptedAnswers) ||
+            q.acceptedAnswers.filter((a) => typeof a === "string" && a.trim()).length === 0)
         ) {
           errors.push(
             `Question "${q.id}": fill_blank requires at least one non-empty acceptedAnswer.`,

@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { validateExamQuestions } from "@/lib/examValidate";
 import { questionPointCount } from "@/lib/imageScoring";
+import { isYleLevel, validateYleExamFormat } from "@/lib/yle";
 import type { ExamData, ExamPart, Question } from "@/types/exam";
 import { deriveScopedBlueprint } from "./skillScopes";
 import { isListeningOrAudioPart } from "./tagger";
@@ -1229,6 +1230,14 @@ export function compileExamFromBlueprint(
 
   // Guarantee 100% compatibility with the existing Exam Engine & grading rules.
   const validationErrors = validateExamQuestions(resolvedExam);
+  if (isYleLevel(resolvedExam.level)) {
+    const yleBlockers = validateYleExamFormat(resolvedExam, {
+      mode: "simulacrum",
+    }).filter((f) => f.severity === "BLOCKER");
+    for (const blocker of yleBlockers) {
+      validationErrors.push(`[${blocker.code}] ${blocker.message}`);
+    }
+  }
   if (validationErrors.length > 0) {
     return {
       ok: false,
@@ -1260,6 +1269,7 @@ export function compileExamFromBlueprint(
         blueprintId: effectiveBlueprint.blueprintId,
         blueprintVersion: effectiveBlueprint.version,
         skillScope,
+        generationPolicy: dropProfile ? "teacher_controlled" : "default",
         seed,
         generatedAt: new Date().toISOString(),
         sourceExamIds: [...sourceExamIds],

@@ -51,6 +51,27 @@ export type PartAssetRole =
   | "question_image"
   | "option_images";
 
+/** Per-question type and option overrides for parts with mixed question types. */
+export interface GoldenQuestionSpec {
+  questionType: TemplateQuestionType;
+  optionStyle?: OptionStyle;
+  /** Number of MCQ options when questionType === "mcq" (e.g. 3 or 8). */
+  mcqOptionCount?: number;
+  /**
+   * When true on an MCQ item, plain-text answer imports accept either an option
+   * letter (A/B/C) or the option text and resolve it during compilation.
+   */
+  acceptTextAnswer?: boolean;
+  /** Default true/false labels when questionType === "true_false". */
+  trueFalseLabels?: [string, string];
+  /** Default prompt when no extracted or existing prompt is present. */
+  defaultPrompt?: string;
+  /** True when the question is open-ended and requires manual teacher grading. */
+  manualGrading?: boolean;
+  /** Minimum word count guidance for extended writing tasks (e.g. Flyers Part 7 = 20). */
+  minWords?: number;
+}
+
 /** Specification for one part inside a versioned Golden Template. */
 export interface GoldenPartTemplate {
   /** Canonical part id, e.g. "l-p1", "rw-p4". */
@@ -68,8 +89,19 @@ export interface GoldenPartTemplate {
   scorableItems: number;
   /** Number of MCQ options when questionType === "mcq" (e.g. 3 or 8). */
   mcqOptionCount?: number;
+  /**
+   * When true on an MCQ part, plain-text answer imports accept either an option
+   * letter (A/B/C) or the option text and resolve it during compilation.
+   */
+  acceptTextAnswer?: boolean;
   /** Default true/false labels when questionType === "true_false". */
   trueFalseLabels?: [string, string];
+  /**
+   * Optional per-question overrides keyed by 1-based ordinal within the part
+   * (e.g. `{ 6: { questionType: "mcq", mcqOptionCount: 3 } }`) for parts that
+   * mix multiple question types. Unlisted ordinals inherit the part defaults.
+   */
+  questionSpecs?: Record<number, GoldenQuestionSpec>;
   /** Expected image/asset roles for this part. */
   requiredAssets: PartAssetRole[];
   /** Whether spatial annotations are required for this part. */

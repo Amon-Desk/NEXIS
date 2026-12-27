@@ -845,11 +845,23 @@
         {
           "id": "rw-p3-q6",
           "number": 6,
-          "type": "fill_blank",
-          "prompt": "Question 6",
-          "acceptedAnswers": [
-            "The sisters' game"
-          ]
+          "type": "mcq",
+          "prompt": "Now choose the best name for the story.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Daisy is not well"
+            },
+            {
+              "id": "b",
+              "text": "Vicky sees a nurse"
+            },
+            {
+              "id": "c",
+              "text": "The sisters' game"
+            }
+          ],
+          "answer": "c"
         }
       ],
       "imagePath": "movers/mv1-03/pages/rw-p3.jpg",
@@ -868,47 +880,107 @@
         {
           "id": "rw-p4-q1",
           "number": 1,
-          "type": "fill_blank",
+          "type": "mcq",
           "prompt": "Question 1",
-          "acceptedAnswers": [
-            "that"
-          ]
+          "options": [
+            {
+              "id": "a",
+              "text": "that"
+            },
+            {
+              "id": "b",
+              "text": "what"
+            },
+            {
+              "id": "c",
+              "text": "who"
+            }
+          ],
+          "answer": "a"
         },
         {
           "id": "rw-p4-q2",
           "number": 2,
-          "type": "fill_blank",
+          "type": "mcq",
           "prompt": "Question 2",
-          "acceptedAnswers": [
-            "too"
-          ]
+          "options": [
+            {
+              "id": "a",
+              "text": "very"
+            },
+            {
+              "id": "b",
+              "text": "only"
+            },
+            {
+              "id": "c",
+              "text": "too"
+            }
+          ],
+          "answer": "c"
         },
         {
           "id": "rw-p4-q3",
           "number": 3,
-          "type": "fill_blank",
+          "type": "mcq",
           "prompt": "Question 3",
-          "acceptedAnswers": [
-            "from"
-          ]
+          "options": [
+            {
+              "id": "a",
+              "text": "from"
+            },
+            {
+              "id": "b",
+              "text": "of"
+            },
+            {
+              "id": "c",
+              "text": "round"
+            }
+          ],
+          "answer": "a"
         },
         {
           "id": "rw-p4-q4",
           "number": 4,
-          "type": "fill_blank",
+          "type": "mcq",
           "prompt": "Question 4",
-          "acceptedAnswers": [
-            "They"
-          ]
+          "options": [
+            {
+              "id": "a",
+              "text": "We"
+            },
+            {
+              "id": "b",
+              "text": "They"
+            },
+            {
+              "id": "c",
+              "text": "It"
+            }
+          ],
+          "answer": "b"
         },
         {
           "id": "rw-p4-q5",
           "number": 5,
-          "type": "fill_blank",
+          "type": "mcq",
           "prompt": "Question 5",
-          "acceptedAnswers": [
-            "know"
-          ]
+          "options": [
+            {
+              "id": "a",
+              "text": "know"
+            },
+            {
+              "id": "b",
+              "text": "knowing"
+            },
+            {
+              "id": "c",
+              "text": "knew"
+            }
+          ],
+          "answer": "a"
         }
       ],
       "imagePath": "movers/mv1-03/pages/rw-p4.jpg",
@@ -916,7 +988,8 @@
         "width": 1158,
         "height": 3333
       },
-      "zoomable": true
+      "zoomable": true,
+      "optionStyle": "abc_horizontal"
     },
     {
       "id": "rw-p5",
@@ -1054,19 +1127,25 @@
           "id": "rw-p6-q5",
           "number": 5,
           "type": "fill_blank",
-          "prompt": "Question 5",
-          "acceptedAnswers": [
-            "The teacher is standing."
-          ]
+          "prompt": "Write sentence 1 about the picture.",
+          "acceptedAnswers": [],
+          "points": 1,
+          "ui": {
+            "manualGrading": true,
+            "sampleAnswer": "The teacher is standing."
+          }
         },
         {
           "id": "rw-p6-q6",
           "number": 6,
           "type": "fill_blank",
-          "prompt": "Question 6",
-          "acceptedAnswers": [
-            "The children are sitting at their desks."
-          ]
+          "prompt": "Write sentence 2 about the picture.",
+          "acceptedAnswers": [],
+          "points": 1,
+          "ui": {
+            "manualGrading": true,
+            "sampleAnswer": "The children are sitting at their desks."
+          }
         }
       ],
       "imageSize": {

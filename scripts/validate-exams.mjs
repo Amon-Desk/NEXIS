@@ -58,6 +58,57 @@ function checkAsset(relPath, where, field, errors) {
   }
 }
 
+const MANUAL_GRADING_RE = /manual\s+(?:teacher\s+)?grading|teacher\s+review/i;
+
+function isManualOpenEnded(q, part) {
+  if (q.type !== "fill_blank") return false;
+  if (
+    q.ui?.manualGrading === true ||
+    part.ui?.manualGrading === true ||
+    q.optionStyle === "long_form_writing" ||
+    part.optionStyle === "long_form_writing"
+  ) {
+    return true;
+  }
+  return Array.isArray(q.acceptedAnswers) && q.acceptedAnswers.some((a) => MANUAL_GRADING_RE.test(a));
+}
+
+function validateYlePartRules(level, part, pWhere, errors) {
+  const qs = Array.isArray(part.questions) ? part.questions : [];
+  if ((level === "movers" || level === "flyers") && part.id === "rw-p3") {
+    if (qs.length === 6) {
+      for (let i = 0; i < 5; i++) {
+        if (qs[i].type !== "fill_blank") {
+          errors.push(`${pWhere} > ${qs[i].id}: YLE rw-p3 Q${i + 1} must be fill_blank`);
+        }
+      }
+      if (qs[5].type !== "mcq" || !Array.isArray(qs[5].options) || qs[5].options.length !== 3) {
+        errors.push(`${pWhere} > ${qs[5].id}: YLE rw-p3 Q6 must be 3-option mcq title selection`);
+      }
+    }
+  }
+  if (level === "movers" && part.id === "rw-p6" && qs.length === 6) {
+    for (const idx of [4, 5]) {
+      if (!isManualOpenEnded(qs[idx], part)) {
+        errors.push(`${pWhere} > ${qs[idx].id}: Movers rw-p6 Q${idx + 1} is open-ended and must use manualGrading`);
+      }
+    }
+  }
+  if (level === "flyers" && part.id === "rw-p7" && qs.length === 1) {
+    if (!isManualOpenEnded(qs[0], part) || (qs[0].optionStyle !== "long_form_writing" && part.optionStyle !== "long_form_writing")) {
+      errors.push(`${pWhere} > ${qs[0].id}: Flyers rw-p7 Q1 must use manualGrading and optionStyle "long_form_writing"`);
+    }
+  }
+  if ((level === "movers" || level === "flyers") && part.id === "l-p5" && qs[0]?.type === "image_color_drop") {
+    const scorable = (qs[0].zones ?? []).filter((z) => !z.isExample && !z.isDistractor);
+    const hasColor = scorable.some((z) => z.kind === "color" || z.kind === "both");
+    const hasText = scorable.some((z) => z.kind === "text" || z.kind === "both");
+    if (!hasColor || !hasText) {
+      errors.push(`${pWhere} > ${qs[0].id}: YLE ${level} l-p5 must include both colour and text zones`);
+    }
+  }
+}
+
 function validateExamFile(filePath) {
   const rel = path.relative(EXAMS_ROOT, filePath).replace(/\\/g, "/");
   const errors = [];
@@ -128,8 +179,13 @@ function validateExamFile(filePath) {
           if (o.imagePath) checkAsset(o.imagePath, qWhere, `option(${o.id}).imagePath`, errors);
         }
       } else if (q.type === "fill_blank") {
+        const isManualWriting =
+          q.ui?.manualGrading === true ||
+          part.ui?.manualGrading === true ||
+          q.optionStyle === "long_form_writing" ||
+          part.optionStyle === "long_form_writing";
         const acc = Array.isArray(q.acceptedAnswers) ? q.acceptedAnswers.filter((a) => a && a.trim()) : [];
-        if (acc.length === 0) errors.push(`${qWhere} [acceptedAnswers]: empty answer key`);
+        if (acc.length === 0 && !isManualWriting) errors.push(`${qWhere} [acceptedAnswers]: empty answer key`);
       } else if (q.type === "true_false") {
         if (q.answer !== "true" && q.answer !== "false") {
           errors.push(`${qWhere} [answer]: expected "true" or "false", got "${q.answer}"`);
@@ -145,6 +201,7 @@ function validateExamFile(filePath) {
         if (!Array.isArray(q.zones) || q.zones.length === 0) errors.push(`${qWhere} [zones]: empty`);
       }
     }
+    validateYlePartRules(exam.level, part, pWhere, errors);
   }
 
   if (expected && totalItems !== expected.items) {

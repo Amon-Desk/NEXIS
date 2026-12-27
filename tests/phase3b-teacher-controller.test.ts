@@ -239,9 +239,21 @@ test("7. SIMULACRUM result identity distinguishes Standard, Anonymous, and Teach
       session_mode: "test",
       is_ranked: true,
       exam_id: "gen-school-g7-hk1-standard-12345678",
+      provenance: { generationPolicy: "default" },
+    }),
+    "simulacrum_reported",
+  );
+  assert.equal(
+    resolveAssessmentOrigin({
+      composition_mode: "generated",
+      session_mode: "test",
+      is_ranked: true,
+      exam_id: "gen-school-g7-hk1-standard-12345678",
+      provenance: { generationPolicy: "teacher_controlled" },
     }),
     "simulacrum_teacher",
   );
+  assert.equal(ASSESSMENT_ORIGIN_LABELS.simulacrum_reported, "SIMULACRUM · Tiêu chuẩn");
   assert.equal(ASSESSMENT_ORIGIN_LABELS.simulacrum_teacher, "SIMULACRUM · Giáo viên");
 });
 
