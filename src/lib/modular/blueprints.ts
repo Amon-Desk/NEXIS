@@ -393,7 +393,7 @@ export const BUILTIN_BLUEPRINTS: readonly ExamBlueprint[] = [
     semester: 1,
     curriculum: "Global Success",
     durationMin: 60,
-    enabledForGeneration: false,
+    enabledForGeneration: true,
     parts: [
       {
         id: "part-1-pronunciation",
