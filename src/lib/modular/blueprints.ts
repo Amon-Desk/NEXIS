@@ -16,7 +16,7 @@ export const BUILTIN_BLUEPRINTS: readonly ExamBlueprint[] = [
     category: "certificate",
     level: "movers",
     durationMin: 60,
-    enabledForGeneration: false,
+    enabledForGeneration: true,
     parts: [
       {
         id: "listening-paper",
@@ -51,7 +51,7 @@ export const BUILTIN_BLUEPRINTS: readonly ExamBlueprint[] = [
     category: "certificate",
     level: "ket",
     durationMin: 90,
-    enabledForGeneration: false,
+    enabledForGeneration: true,
     parts: [
       { id: "rw-p1", title: "Reading & Writing - Part 1", compositionMode: "atomic", dependencyScope: "part", count: 1, canonicalPartTypes: ["ket.rw.notice-sign-mcq"] },
       { id: "rw-p2", title: "Reading & Writing - Part 2", compositionMode: "atomic", dependencyScope: "part", count: 1, canonicalPartTypes: ["ket.rw.multiple-matching"] },
@@ -87,7 +87,7 @@ export const BUILTIN_BLUEPRINTS: readonly ExamBlueprint[] = [
     category: "certificate",
     level: "starters",
     durationMin: 40,
-    enabledForGeneration: false,
+    enabledForGeneration: true,
     parts: [
       {
         id: "listening-paper",
@@ -120,7 +120,7 @@ export const BUILTIN_BLUEPRINTS: readonly ExamBlueprint[] = [
     category: "certificate",
     level: "flyers",
     durationMin: 65,
-    enabledForGeneration: false,
+    enabledForGeneration: true,
     parts: [
       {
         id: "listening-paper",
@@ -156,7 +156,7 @@ export const BUILTIN_BLUEPRINTS: readonly ExamBlueprint[] = [
     category: "certificate",
     level: "ielts",
     durationMin: 150,
-    enabledForGeneration: false,
+    enabledForGeneration: true,
     parts: [
       {
         id: "listening-paper",
