@@ -163,54 +163,50 @@ export default function ViewportFittedStage({
 
   return (
     <div
-      className={`flex min-h-0 flex-col border border-hub-border bg-hub-bg ${className}`.trim()}
+      className={`relative flex min-h-0 flex-col border border-hub-border bg-hub-bg ${className}`.trim()}
     >
-      {/* Compact zoom & reset toolbar outside the gesture surface so pinch/pan
-          never blocks exam controls. */}
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hub-border bg-hub-surface px-2.5 py-1.5">
-        <span className="font-mono text-[10px] tracking-[0.12em] text-hub-muted uppercase">
-          {zoomed ? "Drag to pan · Pinch or use controls" : "Fit to viewport"}
-        </span>
-
-        <div
-          role="group"
-          aria-label="Image zoom controls"
-          className="flex items-center gap-1"
+      {/* Floating zoom & reset pill in the top-right corner frees vertical
+          height for the image while staying outside the gesture surface. */}
+      <div
+        role="group"
+        aria-label="Image zoom controls"
+        className="absolute top-2 right-2 z-20 flex items-center gap-0.5 rounded-md border border-hub-border/90 bg-hub-surface/90 p-0.5 shadow-sm backdrop-blur-sm"
+      >
+        <button
+          type="button"
+          aria-label="Zoom out"
+          disabled={!canZoomOut}
+          onClick={zoomOut}
+          className={`inline-flex h-7 w-7 items-center justify-center rounded-sm font-sans text-xs font-semibold text-hub-text transition hover:bg-hub-surface-hover hover:text-hub-accent disabled:cursor-not-allowed disabled:opacity-40 sm:h-6 sm:w-6 ${focusRingClass}`}
         >
-          <button
-            type="button"
-            aria-label="Zoom out"
-            disabled={!canZoomOut}
-            onClick={zoomOut}
-            className={`inline-flex h-8 w-8 items-center justify-center border border-hub-border bg-hub-bg font-mono text-xs text-hub-text transition hover:border-hub-accent hover:text-hub-accent disabled:cursor-not-allowed disabled:opacity-40 sm:h-7 sm:w-7 ${focusRingClass}`}
-          >
-            −
-          </button>
-          <span
-            aria-live="polite"
-            className="min-w-[40px] text-center font-mono text-[11px] text-hub-muted tabular-nums"
-          >
-            {scalePercent}%
-          </span>
-          <button
-            type="button"
-            aria-label="Zoom in"
-            disabled={!canZoomIn}
-            onClick={zoomIn}
-            className={`inline-flex h-8 w-8 items-center justify-center border border-hub-border bg-hub-bg font-mono text-xs text-hub-text transition hover:border-hub-accent hover:text-hub-accent disabled:cursor-not-allowed disabled:opacity-40 sm:h-7 sm:w-7 ${focusRingClass}`}
-          >
-            +
-          </button>
+          −
+        </button>
+        <span
+          aria-live="polite"
+          className="min-w-[36px] text-center font-mono text-[10px] font-medium text-hub-muted tabular-nums"
+        >
+          {scalePercent}%
+        </span>
+        <button
+          type="button"
+          aria-label="Zoom in"
+          disabled={!canZoomIn}
+          onClick={zoomIn}
+          className={`inline-flex h-7 w-7 items-center justify-center rounded-sm font-sans text-xs font-semibold text-hub-text transition hover:bg-hub-surface-hover hover:text-hub-accent disabled:cursor-not-allowed disabled:opacity-40 sm:h-6 sm:w-6 ${focusRingClass}`}
+        >
+          +
+        </button>
+        {zoomed && (
           <button
             type="button"
             aria-label="Reset zoom to fit"
             disabled={!canReset}
             onClick={reset}
-            className={`inline-flex h-8 items-center justify-center border border-hub-border bg-hub-bg px-2.5 font-mono text-[10px] tracking-[0.08em] text-hub-text uppercase transition hover:border-hub-accent hover:text-hub-accent disabled:cursor-not-allowed disabled:opacity-40 sm:h-7 sm:px-2 ${focusRingClass}`}
+            className={`inline-flex h-7 items-center justify-center rounded-sm border-l border-hub-border/80 px-2 font-sans text-[10px] font-semibold tracking-[0.04em] text-hub-accent uppercase transition hover:bg-hub-surface-hover disabled:cursor-not-allowed disabled:opacity-40 sm:h-6 ${focusRingClass}`}
           >
             Fit
           </button>
-        </div>
+        )}
       </div>
 
       {/* Centered contain viewport: letterbox space sits outside `stageRef`,

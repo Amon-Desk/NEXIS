@@ -15,6 +15,7 @@ import {
   secondaryButtonClass,
 } from "@/components/ui/styles";
 import { isZoneFilled, scorableColorZones } from "@/lib/imageScoring";
+import { computeSmartHorizontalRatio } from "@/lib/viewportFit";
 import type {
   ColorDropAnswer,
   ColorPaletteEntry,
@@ -685,8 +686,8 @@ export default function ImageColorDropInput({
   return (
     <DualPaneLayout
       primaryOverflow="hidden"
-      initialHorizontalRatio={64}
-      initialVerticalRatio={56}
+      initialHorizontalRatio={computeSmartHorizontalRatio(imageSize, 56)}
+      initialVerticalRatio={54}
       primaryLabel="Hình ảnh tô màu"
       secondaryLabel="Bảng màu và nhãn chữ"
       primary={

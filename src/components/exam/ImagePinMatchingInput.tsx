@@ -4,6 +4,7 @@ import { useEffect, useState, type DragEvent } from "react";
 import { focusRingClass } from "@/components/ui/styles";
 import { swissActiveGlowClass } from "@/components/ui/swissStyles";
 import { scorablePinLabels, targetLetter } from "@/lib/imageScoring";
+import { computeSmartHorizontalRatio } from "@/lib/viewportFit";
 import type {
   ImagePinMatchingQuestion,
   ImagePinTarget,
@@ -237,8 +238,8 @@ export default function ImagePinMatchingInput({
   return (
     <DualPaneLayout
       primaryOverflow="hidden"
-      initialHorizontalRatio={64}
-      initialVerticalRatio={56}
+      initialHorizontalRatio={computeSmartHorizontalRatio(imageSize, 56)}
+      initialVerticalRatio={54}
       primaryLabel="Hình ảnh tương tác"
       secondaryLabel="Danh sách tên"
       primary={

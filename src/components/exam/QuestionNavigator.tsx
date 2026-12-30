@@ -16,6 +16,8 @@ interface QuestionNavigatorProps {
   flaggedQuestionIds: string[];
   activeQuestionId: string | null;
   onJumpToQuestion: (partIndex: number, questionId: string) => void;
+  /** Compact single-row mode showing only the active part's questions. */
+  compact?: boolean;
 }
 
 interface NavItem {
@@ -35,6 +37,7 @@ export default function QuestionNavigator({
   flaggedQuestionIds,
   activeQuestionId,
   onJumpToQuestion,
+  compact = false,
 }: QuestionNavigatorProps) {
   const { t } = useLocale();
   const flaggedSet = useMemo(
@@ -72,14 +75,39 @@ export default function QuestionNavigator({
     return result;
   }, [exam.parts, answers, flaggedSet, activeQuestionId, currentPartIndex]);
 
+  const visibleItems = compact
+    ? items.filter((item) => item.partIndex === currentPartIndex)
+    : items;
+
   return (
     <div
       aria-label={t.examChrome.navAria}
-      className="shrink-0 border-b border-hub-border bg-hub-surface/95"
+      className={
+        compact
+          ? "shrink-0 border-b border-hub-border bg-hub-surface/90"
+          : "shrink-0 border-b border-hub-border bg-hub-surface/95 shadow-lg"
+      }
     >
-      <div className="exam-container space-y-2 px-2 py-2.5 sm:px-4">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {items.map((item) => {
+      <div
+        className={`exam-container ${
+          compact
+            ? "flex items-center gap-2 overflow-x-auto px-2.5 py-1.5 sm:px-6"
+            : "space-y-2 px-2 py-2.5 sm:px-4"
+        }`}
+      >
+        {compact && (
+          <span className="shrink-0 font-sans text-[10px] font-semibold tracking-[0.06em] text-hub-muted uppercase">
+            {t.examChrome.partLabel(currentPartIndex)}
+          </span>
+        )}
+        <div
+          className={
+            compact
+              ? "flex shrink-0 items-center gap-1"
+              : "flex flex-wrap items-center gap-1.5"
+          }
+        >
+          {visibleItems.map((item) => {
             const stateTags = [
               t.examChrome.partLabel(item.partNumber - 1),
               item.answered
@@ -131,28 +159,30 @@ export default function QuestionNavigator({
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] text-hub-muted">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-2.5 border border-hub-border bg-hub-bg" />
-            {t.examChrome.navUnanswered}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="relative inline-block h-2.5 w-2.5 border border-hub-accent/45 bg-hub-accent/15">
-              <span className="absolute right-0 bottom-0 left-0 h-0.5 bg-hub-accent/70" />
+        {!compact && (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-sans text-[11px] text-hub-muted">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2.5 w-2.5 rounded-sm border border-hub-border bg-hub-bg" />
+              {t.examChrome.navUnanswered}
             </span>
-            {t.examChrome.navAnswered}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-2.5 border-2 border-hub-accent bg-hub-surface" />
-            {t.examChrome.navCurrent}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="inline-flex h-2.5 w-2.5 items-center justify-center bg-amber-400 text-zinc-950">
-              <FlagIcon filled className="h-2 w-2" />
+            <span className="inline-flex items-center gap-1.5">
+              <span className="relative inline-block h-2.5 w-2.5 rounded-sm border border-hub-accent/45 bg-hub-accent/15">
+                <span className="absolute right-0 bottom-0 left-0 h-0.5 bg-hub-accent/70" />
+              </span>
+              {t.examChrome.navAnswered}
             </span>
-            {t.examChrome.navFlagged}
-          </span>
-        </div>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2.5 w-2.5 rounded-sm border-2 border-hub-accent bg-hub-surface" />
+              {t.examChrome.navCurrent}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-flex h-2.5 w-2.5 items-center justify-center rounded-sm bg-amber-400 text-zinc-950">
+                <FlagIcon filled className="h-2 w-2" />
+              </span>
+              {t.examChrome.navFlagged}
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );

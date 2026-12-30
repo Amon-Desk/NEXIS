@@ -67,12 +67,12 @@ export function PartInstructionBar({
 
   return (
     <div
-      className={`border border-hub-border bg-hub-surface px-3 py-2 ${
+      className={`rounded-md border border-hub-border bg-hub-surface px-3 py-1.5 ${
         className ?? ""
       }`.trim()}
     >
       <h2 className="flex items-baseline gap-2.5 text-xs leading-5 text-hub-muted">
-        <span className="shrink-0 font-mono text-[11px] font-semibold tracking-wider text-hub-accent uppercase">
+        <span className="shrink-0 font-sans text-[11px] font-semibold tracking-wider text-hub-accent uppercase">
           {part.title}
         </span>
         <span
@@ -312,7 +312,7 @@ function InteractiveCanvasLayout({
           </li>
         ))}
       </ul>
-      {footer && <div className="shrink-0 pt-1">{footer}</div>}
+      {footer && <div className="shrink-0">{footer}</div>}
     </section>
   );
 }

@@ -2,6 +2,7 @@
 
 import {
   createElement,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -14,6 +15,7 @@ import { useExamSession } from "@/components/exam/ExamSessionContext";
 import { examBodyClass } from "@/components/exam/PartContent";
 import { PartTabs } from "@/components/exam/PartNav";
 import QuestionNavigator from "@/components/exam/QuestionNavigator";
+import { useOverlayBackHandler } from "@/components/exam/useExamNavigationGuard";
 import {
   isDualPaneLayout,
   isViewportFittedVisualLayout,
@@ -114,8 +116,10 @@ function DefaultExamChrome({ children, footer }: ExamChromeProps) {
     onJumpToQuestion,
     onRequestSubmit,
   } = useExamSession();
-  const [navOpen, setNavOpen] = useState(true);
+  const [navOpen, setNavOpen] = useState(false);
   const bodyScrollRef = useRef<HTMLDivElement | null>(null);
+  const closeNav = useCallback(() => setNavOpen(false), []);
+  useOverlayBackHandler(navOpen, closeNav);
 
   // Reset scroll position when switching parts so the next part opens at the top.
   useEffect(() => {
@@ -163,17 +167,32 @@ function DefaultExamChrome({ children, footer }: ExamChromeProps) {
         onToggleNav={() => setNavOpen((prev) => !prev)}
       />
 
+      <QuestionNavigator
+        exam={exam}
+        currentPartIndex={currentPartIndex}
+        answers={answers}
+        flaggedQuestionIds={flaggedQuestionIds}
+        activeQuestionId={activeQuestionId}
+        onJumpToQuestion={onJumpToQuestion}
+        compact
+      />
+
       {navOpen && (
-        <QuestionNavigator
-          exam={exam}
-          currentPartIndex={currentPartIndex}
-          answers={answers}
-          flaggedQuestionIds={flaggedQuestionIds}
-          activeQuestionId={activeQuestionId}
-          onJumpToQuestion={(partIndex, questionId) => {
-            onJumpToQuestion(partIndex, questionId);
-          }}
-        />
+        <div className="relative z-30 shrink-0">
+          <div className="absolute inset-x-0 top-0">
+            <QuestionNavigator
+              exam={exam}
+              currentPartIndex={currentPartIndex}
+              answers={answers}
+              flaggedQuestionIds={flaggedQuestionIds}
+              activeQuestionId={activeQuestionId}
+              onJumpToQuestion={(partIndex, questionId) => {
+                onJumpToQuestion(partIndex, questionId);
+                setNavOpen(false);
+              }}
+            />
+          </div>
+        </div>
       )}
 
       {/* Dual-pane and viewport-fitted visual sections both lock the outer body
@@ -190,10 +209,10 @@ function DefaultExamChrome({ children, footer }: ExamChromeProps) {
         <div
           className={
             dualPane || fittedVisual
-              ? "exam-container flex h-full min-h-0 flex-col px-2.5 py-2 sm:px-6 sm:py-3"
+              ? "exam-container flex h-full min-h-0 flex-col px-2.5 py-1.5 sm:px-6 sm:py-2"
               : bookFirst
-                ? "exam-container flex flex-col px-3 py-3 sm:px-6 sm:py-4 lg:h-full lg:min-h-0"
-                : "exam-container px-3 py-3 sm:px-6 sm:py-4"
+                ? "exam-container flex flex-col px-3 py-2.5 sm:px-6 sm:py-3 lg:h-full lg:min-h-0"
+                : "exam-container px-3 py-2.5 sm:px-6 sm:py-3"
           }
         >
           {children}

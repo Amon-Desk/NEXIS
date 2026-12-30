@@ -51,3 +51,28 @@ export function computeContainSize(
 
   return { width, height, scale };
 }
+
+/**
+ * Picks a sensible default desktop left-pane width percentage based on the
+ * stimulus image's natural aspect ratio so portrait/square YLE scenes do not
+ * leave wide empty letterbox bars beside cramped answer controls.
+ */
+export function computeSmartHorizontalRatio(
+  imageSize?: { width: number; height: number } | null,
+  fallback = 56,
+): number {
+  if (
+    !imageSize ||
+    !Number.isFinite(imageSize.width) ||
+    !Number.isFinite(imageSize.height) ||
+    imageSize.width <= 0 ||
+    imageSize.height <= 0
+  ) {
+    return fallback;
+  }
+
+  const aspect = imageSize.width / imageSize.height;
+  if (aspect <= 1.15) return 54;
+  if (aspect <= 1.5) return 60;
+  return 65;
+}

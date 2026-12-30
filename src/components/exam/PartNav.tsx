@@ -147,11 +147,11 @@ export function PartPager({ parts, currentIndex, onSelect }: PartNavProps) {
   const lastIndex = Math.max(0, parts.length - 1);
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-2.5">
       <SlideButton
         type="button"
         variant="secondary"
-        size="md"
+        size="sm"
         arrow="left"
         className="flex-1"
         disabled={currentIndex <= 0}
@@ -162,7 +162,7 @@ export function PartPager({ parts, currentIndex, onSelect }: PartNavProps) {
       <SlideButton
         type="button"
         variant="secondary"
-        size="md"
+        size="sm"
         arrow="right"
         className="flex-1"
         disabled={currentIndex >= lastIndex}
