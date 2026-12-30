@@ -430,8 +430,8 @@ export default function ResultScreen({
           </SlideButton>
           <SlideButton
             variant="secondary"
-            href="/"
             arrow="left"
+            onClick={() => window.location.assign("/")}
             className="w-full sm:w-auto"
           >
             {t.header.backToHub}

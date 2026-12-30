@@ -1,17 +1,17 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 import { useLocale } from "@/components/shared/LocaleContext";
 import SlideActionButton from "@/components/SlideActionButton";
 
 export default function ResultReturnSlide() {
-  const router = useRouter();
   const { t } = useLocale();
 
   const goHome = useCallback(() => {
-    router.push("/");
-  }, [router]);
+    // Full navigation clears Next.js 16 <Activity> route state so re-opening
+    // the same exam from the Hub starts fresh instead of restoring ResultScreen.
+    window.location.assign("/");
+  }, []);
 
   return (
     <SlideActionButton

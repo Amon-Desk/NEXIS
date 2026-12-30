@@ -614,8 +614,8 @@ export default function RankedResultScreen({
         <div className="flex flex-col gap-3 border-t border-hub-border pt-6 sm:flex-row">
           <SlideButton
             variant="primary"
-            href="/"
             arrow="left"
+            onClick={() => window.location.assign("/")}
             className="w-full sm:w-auto"
           >
             {t.header.backToHub}
