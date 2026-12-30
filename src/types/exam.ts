@@ -1,16 +1,15 @@
 /** Top-level workspace modes shared across Hub and Studio. */
 export type WorkspaceMode = "exam" | "vocabulary";
 
-/** Supported Cambridge & IELTS certificate levels. */
+/** Supported Cambridge certificate levels (YLE + KET/PET). */
 export type CertificateLevelId =
   | "starters"
   | "movers"
   | "flyers"
   | "ket"
-  | "pet"
-  | "ielts";
+  | "pet";
 
-/** Supported exam storage/route levels (6 certificates). */
+/** Supported exam storage/route levels (5 Cambridge certificates). */
 export type LevelId = CertificateLevelId;
 
 export interface CatalogItem {

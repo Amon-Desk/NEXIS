@@ -17,8 +17,6 @@ const LEVEL_PREFIXES: readonly (readonly [string, CertificateLevelId])[] = [
   ["ket1-", "ket"],
   ["pet-", "pet"],
   ["pet6-", "pet"],
-  ["ielts-", "ielts"],
-  ["ie19-", "ielts"],
 ];
 
 const LEVEL_KEYWORDS: readonly (readonly [string, CertificateLevelId])[] = [
@@ -27,7 +25,6 @@ const LEVEL_KEYWORDS: readonly (readonly [string, CertificateLevelId])[] = [
   ["flyers", "flyers"],
   ["ket", "ket"],
   ["pet", "pet"],
-  ["ielts", "ielts"],
 ];
 
 /** Whole-word keyword match, so `pet` never matches inside `trumpet`. */

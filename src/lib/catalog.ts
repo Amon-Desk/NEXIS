@@ -103,7 +103,7 @@ export async function getCatalogByLevel(
   return mergeOverrides(level, base);
 }
 
-/** Loads the catalogs for all six certificate levels, keyed by level id. */
+/** Loads the catalogs for all active certificate levels, keyed by level id. */
 export async function getAllCatalogs(): Promise<
   Record<CertificateLevelId, CatalogItem[]>
 > {

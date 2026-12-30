@@ -54,7 +54,7 @@ export default function LevelTabs({
       <div
         role="group"
         aria-label={t.academic.levelListAria}
-        className={`${swissSelectorGridClass} grid-cols-3 sm:grid-cols-6`}
+        className={`${swissSelectorGridClass} grid-cols-2 sm:grid-cols-5`}
       >
         {levels.map((level, index) => {
           const count = counts?.[level.id];

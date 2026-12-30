@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Be_Vietnam_Pro, Geist_Mono } from "next/font/google";
 import { CategoryProvider } from "@/components/shared/CategoryContext";
 import { LocaleProvider } from "@/components/shared/LocaleContext";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const beVietnamPro = Be_Vietnam_Pro({
+  variable: "--font-sans-app",
   subsets: ["latin", "latin-ext", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
 });
 
 const geistMono = Geist_Mono({
@@ -16,18 +17,18 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "NEXIS HUB — English Practice",
+    default: "NEXIS HUB — Cambridge YLE, KET & PET",
     template: "%s | NEXIS HUB",
   },
   description:
-    "Practice exams and build your vocabulary across Starters, Movers, Flyers, KET, PET, and IELTS.",
+    "Practice exams and build your vocabulary across Starters, Movers, Flyers, KET, and PET.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${beVietnamPro.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-zinc-950 text-zinc-100">
         <LocaleProvider>

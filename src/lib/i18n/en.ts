@@ -4,7 +4,7 @@ export const enDictionary: HubDictionary = {
   meta: {
     siteTitle: "NEXIS HUB — English Practice",
     siteDescription:
-      "Practice exams and build your vocabulary across Starters, Movers, Flyers, KET, PET, and IELTS.",
+      "Practice exams and build your vocabulary across Starters, Movers, Flyers, KET, and PET.",
     hubDescription: "Practice exams. Build your vocabulary.",
     rankedTitle: "SIMULACRUM",
     rankedDescription:

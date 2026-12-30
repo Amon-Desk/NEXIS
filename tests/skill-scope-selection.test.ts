@@ -26,7 +26,7 @@ import {
 test("1. Supported scopes: Certificate derives valid scopes excluding Speaking", () => {
   const moversBp = findBuiltinBlueprint("movers-full-modular")!;
   const ketBp = findBuiltinBlueprint("ket-full-modular")!;
-  const ieltsBp = findBuiltinBlueprint("ielts-full-modular")!;
+  const flyersBp = findBuiltinBlueprint("flyers-full-modular")!;
 
   assert.deepEqual(getSupportedSkillScopesForBlueprint(moversBp), [
     "full",
@@ -38,18 +38,15 @@ test("1. Supported scopes: Certificate derives valid scopes excluding Speaking",
     "listening",
     "reading_writing",
   ]);
-  assert.deepEqual(getSupportedSkillScopesForBlueprint(ieltsBp), [
+  assert.deepEqual(getSupportedSkillScopesForBlueprint(flyersBp), [
     "full",
     "listening",
-    "reading",
-    "writing",
+    "reading_writing",
   ]);
 
   // Movers rejects separate reading/writing (uses combined reading_writing)
   assert.equal(deriveScopedBlueprint(moversBp, "reading"), null);
   assert.equal(deriveScopedBlueprint(moversBp, "writing"), null);
-  // IELTS rejects combined reading_writing
-  assert.equal(deriveScopedBlueprint(ieltsBp, "reading_writing"), null);
 });
 
 test("2. Skill-specific compilation preserves mandatory parts, order, duration, numbering, and listening atomicity", async () => {

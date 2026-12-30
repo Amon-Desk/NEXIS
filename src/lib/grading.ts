@@ -36,7 +36,7 @@ export const GRADING_STATUS_LABELS: Record<QuestionGradingStatus, string> = {
   ungraded: "Chưa chấm điểm",
 };
 
-export type SubjectiveScoringFormat = "ielts_band" | "points";
+export type SubjectiveScoringFormat = "points";
 
 export interface ManualQuestionGrade {
   score: number;
@@ -69,16 +69,11 @@ export interface SubjectiveScoringConfig {
 }
 
 export interface GradeResult {
-  /**
-   * Primary score:
-   * - For standard exams: `objectiveScore` + graded manual score (when finalized/graded).
-   * - For IELTS: strictly the objective (Listening/Reading) raw score so
-   *   Listening, Reading and Writing are never combined into an arbitrary raw sum.
-   */
+  /** Primary score: `objectiveScore` + graded manual score (when finalized/graded). */
   score: number;
   /**
    * Primary total corresponding to `score` (never includes ungraded pending tasks
-   * as zero-score incorrect answers; for IELTS, strictly `objectiveTotal`).
+   * as zero-score incorrect answers).
    */
   total: number;
   /** Automatically graded objective score. */
@@ -87,7 +82,7 @@ export interface GradeResult {
   objectiveTotal: number;
   /** Sum of manually graded subjective scores (null when none graded yet). */
   manualScore: number | null;
-  /** Maximum points across subjective tasks (null for IELTS band tasks or when none exist). */
+  /** Maximum points across subjective tasks (null when none exist). */
   manualTotal: number | null;
   /** Number of submitted subjective responses awaiting teacher evaluation. */
   pendingManualCount: number;
@@ -120,11 +115,6 @@ function isStringRecord(
   );
 }
 
-/** True when the exam belongs to IELTS (Listening/Reading/Writing scored separately). */
-export function isIeltsExam(exam: Pick<ExamData, "id" | "level">): boolean {
-  return exam.level === "ielts" || /^ie\d/i.test(exam.id);
-}
-
 /** Counts whitespace-delimited words in a student writing response. */
 export function countWords(text: string): number {
   const trimmed = text.trim();
@@ -134,8 +124,8 @@ export function countWords(text: string): number {
 
 /**
  * Returns true when a question requires manual teacher grading rather than
- * deterministic answer-key matching (e.g. IELTS Writing Task 1 & 2, KET
- * extended writing tasks, essays, or any question marked for manual grading).
+ * deterministic answer-key matching (e.g. Flyers Part 7, KET/PET extended
+ * writing tasks, essays, or any question marked for manual grading).
  */
 export function isSubjectiveQuestion(
   question: Question,
@@ -163,25 +153,18 @@ export function getSubjectiveScoringConfig(
   exam: Pick<ExamData, "id" | "level">,
   question: Question,
 ): SubjectiveScoringConfig {
-  if (isIeltsExam(exam)) {
-    return {
-      scoringFormat: "ielts_band",
-      min: 0,
-      max: 9,
-      step: 0.5,
-      label: "Band (0–9)",
-    };
-  }
   const max =
     typeof question.points === "number" && question.points > 0
       ? question.points
       : exam.level === "ket"
         ? 15
-        : exam.level === "flyers"
-          ? 5
-          : exam.level === "movers"
-            ? 1
-            : 10;
+        : exam.level === "pet"
+          ? 20
+          : exam.level === "flyers"
+            ? 5
+            : exam.level === "movers"
+              ? 1
+              : 10;
   return {
     scoringFormat: "points",
     min: 0,
@@ -270,15 +253,13 @@ export function getQuestionGradingStatus(
 
 /**
  * Grades an exam (objective tasks automatically; subjective tasks tracked as
- * pending or manually graded). Preserves IELTS separation so Listening,
- * Reading, and Writing are never merged into an arbitrary raw score.
+ * pending or manually graded).
  */
 export function gradeExam(
   exam: ExamData,
   answers: UserAnswersMap,
   manualGrades: ManualGradesMap = {},
 ): GradeResult {
-  const ielts = isIeltsExam(exam);
   let objectiveScore = 0;
   let objectiveTotal = 0;
   let manualScoreSum = 0;
@@ -301,16 +282,12 @@ export function gradeExam(
         if (manual && Number.isFinite(manual.score)) {
           gradedManualCount += 1;
           manualScoreSum += manual.score;
-          if (!ielts) {
-            manualTotalSum += manual.maxScore > 0 ? manual.maxScore : config.max;
-          }
+          manualTotalSum += manual.maxScore > 0 ? manual.maxScore : config.max;
         } else if (filled) {
           pendingQuestionIds.push(question.id);
         } else {
           unansweredSubjectiveIds.push(question.id);
-          if (!ielts) {
-            manualTotalSum += config.max;
-          }
+          manualTotalSum += config.max;
         }
         continue;
       }
@@ -346,17 +323,13 @@ export function gradeExam(
       ? Math.round(manualScoreSum * 100) / 100
       : null;
   const manualTotal =
-    !ielts && subjectiveCount > 0 && manualTotalSum > 0
+    subjectiveCount > 0 && manualTotalSum > 0
       ? Math.round(manualTotalSum * 100) / 100
       : null;
 
-  // Preserve IELTS scoring separation: never add Writing Band scores to Listening/Reading raw points.
-  const score = ielts
-    ? objectiveScore
-    : Math.round((objectiveScore + (gradedManualCount > 0 ? manualScoreSum : 0)) * 100) / 100;
-  const total = ielts
-    ? objectiveTotal
-    : objectiveTotal + (gradedManualCount > 0 ? manualTotalSum : 0);
+  const score =
+    Math.round((objectiveScore + (gradedManualCount > 0 ? manualScoreSum : 0)) * 100) / 100;
+  const total = objectiveTotal + (gradedManualCount > 0 ? manualTotalSum : 0);
 
   return {
     score,

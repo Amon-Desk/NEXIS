@@ -49,11 +49,11 @@ type DragPayload =
 const MIME_PAYLOAD = "application/x-nexis-color-drop";
 
 /**
- * Student-facing label of a zone. Technical names ("Vùng X") and `zone.note`
- * are never exposed to students.
+ * Student-facing label of a zone. Technical names ("Vùng X"), sequence numbers,
+ * and `zone.note` are never exposed to students to avoid leaking audio order.
  */
-function zoneLabel(index: number): string {
-  return `${index + 1}`;
+function zoneLabel(zone: ImageColorZone): string {
+  return zone.isExample ? "Example target" : "Picture target";
 }
 
 function encodeDrag(event: DragEvent, payload: DragPayload) {
@@ -295,10 +295,10 @@ function TextCardTray({
 
 interface ColorZoneItemProps {
   zone: ImageColorZone;
-  index: number;
   label: string;
   colorHex: string | null;
   text: string;
+  allowText: boolean;
   hovered: boolean;
   onActivate: (zone: ImageColorZone) => void;
   onOpenEditor: (zone: ImageColorZone) => void;
@@ -321,21 +321,21 @@ function zoneStyle(hex: string | null, hovered: boolean): CSSProperties {
   }
   return {
     backgroundColor: hovered
-      ? "rgba(0,229,153,0.22)"
-      : "rgba(255,255,255,0.08)",
-    borderColor: hovered ? "#00E599" : "rgba(255,255,255,0.92)",
+      ? "rgba(0,229,153,0.2)"
+      : "rgba(255,255,255,0.03)",
+    borderColor: hovered ? "#00E599" : "rgba(255,255,255,0.32)",
     borderStyle: "dashed",
-    boxShadow: "0 0 0 1px rgba(0,0,0,0.5)",
+    boxShadow: hovered ? "0 0 0 1px rgba(0,0,0,0.45)" : "none",
   };
 }
 
 /** One clickable/droppable colour/text target positioned over the picture. */
 function ColorZoneItem({
   zone,
-  index,
   label,
   colorHex,
   text,
+  allowText,
   hovered,
   onActivate,
   onOpenEditor,
@@ -348,7 +348,9 @@ function ColorZoneItem({
 }: ColorZoneItemProps) {
   const isExample = Boolean(zone.isExample);
   const canDrop = !isExample;
-  const showTextButton = !isExample && zone.kind !== "color";
+  // Show the text button uniformly on all non-example zones when the task uses
+  // text labels, so students cannot infer which zones expect text vs colour.
+  const showTextButton = !isExample && allowText;
   const hasAnswer = Boolean(colorHex || text);
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -364,9 +366,8 @@ function ColorZoneItem({
       role={isExample ? undefined : "button"}
       tabIndex={isExample ? -1 : 0}
       aria-disabled={isExample}
-      aria-label={isExample ? `Example: ${label}` : `Target ${label}`}
+      aria-label={isExample ? "Example" : label}
       data-zone-id={zone.id}
-      data-zone-kind={zone.kind}
       onClick={() => onActivate(zone)}
       onKeyDown={handleKeyDown}
       onDragOver={(event) => {
@@ -377,8 +378,8 @@ function ColorZoneItem({
       }}
       onDragLeave={() => onDragLeaveZone(zone)}
       onDrop={(event) => onDropZone(event, zone)}
-      className={`absolute flex flex-col items-center justify-center overflow-hidden border-2 text-center shadow-sm transition ${focusRingClass} ${
-        isExample ? "cursor-default" : "cursor-pointer"
+      className={`group absolute flex flex-col items-center justify-center overflow-hidden border text-center transition ${focusRingClass} ${
+        isExample ? "cursor-default" : "cursor-pointer hover:border-white/75"
       } ${hovered ? "ring-2 ring-hub-accent" : ""}`}
       style={{
         left: `${zone.x}%`,
@@ -389,9 +390,6 @@ function ColorZoneItem({
       }}
     >
       <span className="flex flex-wrap items-center justify-center gap-1 px-1">
-        <span className="pointer-events-none bg-white/90 px-1 font-mono text-[11px] leading-none font-bold text-zinc-900">
-          {index + 1}
-        </span>
         {colorHex && (
           <span
             aria-hidden
@@ -426,12 +424,12 @@ function ColorZoneItem({
       {showTextButton && (
         <button
           type="button"
-          aria-label={`Edit text for target ${label}`}
+          aria-label="Edit text label"
           onClick={(event) => {
             event.stopPropagation();
             onOpenEditor(zone);
           }}
-          className={`absolute top-0.5 right-0.5 flex h-6 w-6 items-center justify-center bg-zinc-950/90 font-mono text-[10px] font-bold text-zinc-100 shadow sm:h-5 sm:w-5 ${focusRingClass}`}
+          className={`absolute top-0.5 right-0.5 flex h-6 w-6 items-center justify-center bg-zinc-950/85 font-mono text-[10px] font-bold text-zinc-100 opacity-70 shadow transition-opacity hover:opacity-100 group-hover:opacity-100 sm:h-5 sm:w-5 ${focusRingClass}`}
         >
           Aa
         </button>
@@ -440,7 +438,7 @@ function ColorZoneItem({
       {!isExample && hasAnswer && (
         <button
           type="button"
-          aria-label={`Clear target ${label}`}
+          aria-label="Clear target"
           onClick={(event) => {
             event.stopPropagation();
             onClearZone(zone);
@@ -487,7 +485,7 @@ function ColorTextEditor({
         htmlFor={inputId}
         className="block font-mono text-xs font-semibold text-hub-accent"
       >
-        Target {label} — edit text
+        {label} — edit text
       </label>
       <div className="flex flex-wrap gap-1.5">
         <ExamTextInput
@@ -640,15 +638,15 @@ export default function ImageColorDropInput({
 
   function handleZoneClick(zone: ImageColorZone) {
     if (zone.isExample) return;
-    if (selectedTextCard && zone.kind !== "color") {
+    if (selectedTextCard && needsTextCards) {
       commitText(zone.id, selectedTextCard.text);
       return;
     }
-    if (selectedColorId && zone.kind !== "text") {
+    if (selectedColorId) {
       commitColor(zone.id, selectedColorId);
       return;
     }
-    if (zone.kind === "text" || zone.kind === "both") {
+    if (needsTextCards) {
       openEditor(zone);
     }
   }
@@ -661,13 +659,13 @@ export default function ImageColorDropInput({
     setDragPayload(null);
     if (!payload) return;
 
-    if (payload.kind === "color" && zone.kind !== "text") {
+    if (payload.kind === "color") {
       if (paletteById.has(payload.colorId)) {
         commitColor(zone.id, payload.colorId);
       }
       return;
     }
-    if (payload.kind === "text" && zone.kind !== "color") {
+    if (payload.kind === "text" && needsTextCards) {
       commitText(zone.id, payload.text, payload.sourceZoneId);
     }
   }
@@ -698,20 +696,20 @@ export default function ImageColorDropInput({
           alt="Picture for this question"
           className="h-full min-h-0 flex-1"
         >
-          {question.zones.map((zone, index) => {
+          {question.zones.map((zone) => {
             const answer = answerFor(zone);
             return (
               <ColorZoneItem
                 key={zone.id}
                 zone={zone}
-                index={index}
-                label={zoneLabel(index)}
+                label={zoneLabel(zone)}
                 colorHex={
                   (answer.color
                     ? paletteById.get(answer.color)?.hex
                     : undefined) ?? null
                 }
                 text={(answer.text ?? "").trim()}
+                allowText={needsTextCards}
                 hovered={dragOverZoneId === zone.id}
                 onActivate={handleZoneClick}
                 onOpenEditor={openEditor}
@@ -818,7 +816,7 @@ export default function ImageColorDropInput({
           {editingZone && (
             <ColorTextEditor
               inputId={editorInputId}
-              label={zoneLabel(editingIndex)}
+              label={zoneLabel(editingZone)}
               value={draftText}
               onChange={setDraftText}
               onSubmit={handleEditorSubmit}

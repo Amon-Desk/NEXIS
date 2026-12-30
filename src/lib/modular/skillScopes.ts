@@ -27,7 +27,6 @@ export const CERTIFICATE_SKILL_SCOPES: Record<
   flyers: ["full", "listening", "reading_writing"],
   ket: ["full", "listening", "reading_writing"],
   pet: ["full", "listening", "reading", "writing"],
-  ielts: ["full", "listening", "reading", "writing"],
 };
 
 /** Official skill-specific durations (minutes) per certificate level. */
@@ -40,7 +39,6 @@ const SKILL_SCOPE_DURATION_MIN: Record<
   flyers: { listening: 25, reading_writing: 40 },
   ket: { listening: 30, reading_writing: 60 },
   pet: { listening: 30, reading: 45, writing: 45 },
-  ielts: { listening: 30, reading: 60, writing: 60 },
 };
 
 const VALID_SKILL_SCOPES = new Set<string>([

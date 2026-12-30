@@ -5,7 +5,7 @@ import { LEVELS, getAllCatalogs } from "@/lib/catalog";
 export const metadata: Metadata = {
   title: { absolute: "NEXIS HUB — English Practice" },
   description:
-    "Practice exams and build your vocabulary across Starters, Movers, Flyers, KET, PET, and IELTS.",
+    "Practice exams and build your vocabulary across Starters, Movers, Flyers, KET, and PET.",
 };
 
 export default async function HubPage() {

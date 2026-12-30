@@ -4,7 +4,7 @@ export const viDictionary: HubDictionary = {
   meta: {
     siteTitle: "NEXIS HUB — Luyện tập tiếng Anh",
     siteDescription:
-      "Luyện đề và mở rộng vốn từ vựng theo chứng chỉ Starters, Movers, Flyers, KET, PET và IELTS.",
+      "Luyện đề và mở rộng vốn từ vựng theo chứng chỉ Starters, Movers, Flyers, KET và PET.",
     hubDescription: "Luyện đề và mở rộng vốn từ vựng.",
     rankedTitle: "SIMULACRUM",
     rankedDescription:

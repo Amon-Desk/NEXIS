@@ -2,7 +2,6 @@
 
 import {
   createElement,
-  useCallback,
   useEffect,
   useRef,
   useState,
@@ -15,7 +14,6 @@ import { useExamSession } from "@/components/exam/ExamSessionContext";
 import { examBodyClass } from "@/components/exam/PartContent";
 import { PartTabs } from "@/components/exam/PartNav";
 import QuestionNavigator from "@/components/exam/QuestionNavigator";
-import { useOverlayBackHandler } from "@/components/exam/useExamNavigationGuard";
 import {
   isDualPaneLayout,
   isViewportFittedVisualLayout,
@@ -116,10 +114,8 @@ function DefaultExamChrome({ children, footer }: ExamChromeProps) {
     onJumpToQuestion,
     onRequestSubmit,
   } = useExamSession();
-  const [navOpen, setNavOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(true);
   const bodyScrollRef = useRef<HTMLDivElement | null>(null);
-  const closeNav = useCallback(() => setNavOpen(false), []);
-  useOverlayBackHandler(navOpen, closeNav);
 
   // Reset scroll position when switching parts so the next part opens at the top.
   useEffect(() => {
@@ -176,7 +172,6 @@ function DefaultExamChrome({ children, footer }: ExamChromeProps) {
           activeQuestionId={activeQuestionId}
           onJumpToQuestion={(partIndex, questionId) => {
             onJumpToQuestion(partIndex, questionId);
-            setNavOpen(false);
           }}
         />
       )}

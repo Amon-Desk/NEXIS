@@ -132,21 +132,21 @@ test("isLongFormWritingQuestion detects essays/emails/stories and preserves shor
 test("buildAnswerReview preserves multiple consecutive paragraph breaks in submitted essays", () => {
   const essay = "First paragraph.\n\nSecond paragraph.\n\n\nThird paragraph.";
   const exam: ExamData = {
-    id: "ie19-1",
-    level: "ielts",
-    title: "IE19-1 — IELTS 19 (Test 1)",
-    durationMin: 150,
+    id: "pet6-01",
+    level: "pet",
+    title: "PET6-01 — PET 6 (Test 1)",
+    durationMin: 120,
     parts: [
       {
-        id: "w-t2",
-        title: "Writing - Task 2",
-        instruction: "Write at least 250 words.",
+        id: "w-p2",
+        title: "Writing - Part 2",
+        instruction: "Write about 100 words.",
         questions: [
           {
-            id: "w-t2-q2",
+            id: "w-p2-q1",
             number: 2,
             type: "fill_blank",
-            prompt: "Writing Task 2 — Write at least 250 words.",
+            prompt: "Writing Part 2 — Write about 100 words.",
             acceptedAnswers: ["Manual grading — teacher review required"],
           },
         ],
@@ -154,7 +154,7 @@ test("buildAnswerReview preserves multiple consecutive paragraph breaks in submi
     ],
   };
 
-  const review = buildAnswerReview(exam, { "w-t2-q2": essay });
+  const review = buildAnswerReview(exam, { "w-p2-q1": essay });
   assert.equal(review.length, 1);
   assert.equal(review[0].userAnswer, essay);
 });

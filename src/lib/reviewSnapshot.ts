@@ -1,7 +1,6 @@
 import {
   getSubjectiveScoringConfig,
   gradeExam,
-  isIeltsExam,
   isSubjectiveQuestion,
   type GradeResult,
   type ManualGradesMap,
@@ -49,7 +48,6 @@ export interface ResultReviewSnapshotItem {
 
 export interface ResultReviewSnapshot {
   schemaVersion: 1;
-  isIelts: boolean;
   objectiveScore: number;
   objectiveTotal: number;
   wrongQuestions: string;
@@ -65,7 +63,6 @@ export function isResultReviewSnapshot(
   const candidate = value as Partial<ResultReviewSnapshot>;
   return (
     candidate.schemaVersion === 1 &&
-    typeof candidate.isIelts === "boolean" &&
     typeof candidate.objectiveScore === "number" &&
     typeof candidate.objectiveTotal === "number" &&
     typeof candidate.wrongQuestions === "string" &&
@@ -170,7 +167,6 @@ export function buildResultReviewSnapshot(
 
   return {
     schemaVersion: 1,
-    isIelts: isIeltsExam(exam),
     objectiveScore: grade.objectiveScore,
     objectiveTotal: grade.objectiveTotal,
     wrongQuestions: grade.wrongQuestions,
@@ -245,8 +241,7 @@ export function buildRankedReviewFromSnapshot(
 /**
  * Recalculates objective + manual totals strictly from a retained
  * `ResultReviewSnapshot` + `manualGrades`, matching `gradeExam()` semantics
- * (including IELTS Listening/Reading vs Writing separation) without requiring
- * the disposed `generated_exam_instances.resolved_exam`.
+ * without requiring the disposed `generated_exam_instances.resolved_exam`.
  */
 export function recalculateGradesFromSnapshot(
   snapshot: ResultReviewSnapshot,
@@ -268,14 +263,10 @@ export function recalculateGradesFromSnapshot(
     if (manual && Number.isFinite(manual.score)) {
       gradedManualCount += 1;
       manualScoreSum += manual.score;
-      if (!snapshot.isIelts) {
-        manualTotalSum += manual.maxScore > 0 ? manual.maxScore : maxScore;
-      }
+      manualTotalSum += manual.maxScore > 0 ? manual.maxScore : maxScore;
     } else if (item.status === "unanswered") {
       unansweredSubjectiveIds.push(item.id);
-      if (!snapshot.isIelts) {
-        manualTotalSum += maxScore;
-      }
+      manualTotalSum += maxScore;
     } else {
       pendingQuestionIds.push(item.id);
     }
@@ -288,19 +279,17 @@ export function recalculateGradesFromSnapshot(
       ? Math.round(manualScoreSum * 100) / 100
       : null;
   const manualTotal =
-    !snapshot.isIelts && subjectiveCount > 0 && manualTotalSum > 0
+    subjectiveCount > 0 && manualTotalSum > 0
       ? Math.round(manualTotalSum * 100) / 100
       : null;
 
-  const score = snapshot.isIelts
-    ? snapshot.objectiveScore
-    : Math.round(
-        (snapshot.objectiveScore + (gradedManualCount > 0 ? manualScoreSum : 0)) *
-          100,
-      ) / 100;
-  const total = snapshot.isIelts
-    ? snapshot.objectiveTotal
-    : snapshot.objectiveTotal + (gradedManualCount > 0 ? manualTotalSum : 0);
+  const score =
+    Math.round(
+      (snapshot.objectiveScore + (gradedManualCount > 0 ? manualScoreSum : 0)) *
+        100,
+    ) / 100;
+  const total =
+    snapshot.objectiveTotal + (gradedManualCount > 0 ? manualTotalSum : 0);
 
   return {
     score,

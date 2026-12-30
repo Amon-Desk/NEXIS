@@ -22,9 +22,9 @@
   --exam-text: #EDEFF0;
   --exam-muted: #8A9099;
   --exam-accent: var(--hub-accent);
-  --exam-radius: 0px;
-  --exam-control-min-h: 2.5rem;
-  --exam-stem-size: 15px;
+  --exam-radius: 8px;
+  --exam-control-min-h: 2.625rem;
+  --exam-stem-size: 16px;
 
   /* Hub & Studio shared design tokens: matte charcoal catalog surface, crisp
      1px borders, sharp rectangular edges, and one calibrated accent + glow.
@@ -64,7 +64,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-sans-app);
   --font-mono: var(--font-geist-mono);
 
   /* Hub tokens exposed as Tailwind colors: bg-hub-surface, border-hub-border... */
@@ -84,7 +84,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans-app), system-ui, -apple-system, sans-serif;
 }
 
 /* Studio & Exam shell: matte charcoal with a 24px dot grid at ~4% white. */
@@ -314,25 +314,26 @@ body {
  * the `:root` defaults, so the current exams keep their exact dark look.
  * ---------------------------------------------------------------------- */
 
-/* Young learners: roomier touch targets. Stems stay at the 15px default so the
-   existing Starters exams (st-01 - st-03) render unchanged. */
+/* Young learners (YLE): roomier touch targets and comfortable stem sizing. */
 [data-level="starters"] {
-  --exam-control-min-h: 2.75rem;
+  --exam-control-min-h: 2.875rem;
+  --exam-stem-size: 17px;
 }
 
 [data-level="movers"] {
-  --exam-control-min-h: 2.625rem;
+  --exam-control-min-h: 2.75rem;
+  --exam-stem-size: 16.5px;
 }
 
 [data-level="flyers"] {
-  --exam-control-min-h: 2.5rem;
+  --exam-control-min-h: 2.625rem;
+  --exam-stem-size: 16px;
 }
 
-/* IELTS: tighter density for long reading passages. */
-[data-level="ielts"] {
-  --exam-control-min-h: 2.25rem;
-  --exam-gap: 1rem;
-  --exam-radius: 0.625rem;
+[data-level="ket"],
+[data-level="pet"] {
+  --exam-control-min-h: 2.5rem;
+  --exam-stem-size: 15.5px;
 }
 
 /* Optional light "paper" preset: set `ui.theme = "paper"` in the exam JSON. */

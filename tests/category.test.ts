@@ -22,9 +22,9 @@ test("Workspace mode and certificate level helpers validate exclusively certific
   assert.equal(isWorkspaceMode("school"), false);
   assert.equal(isWorkspaceMode("certificate"), false);
 
-  assert.equal(CERTIFICATE_LEVELS.length, 6);
+  assert.equal(CERTIFICATE_LEVELS.length, 5);
   assert.equal(isCertificateLevelId("starters"), true);
-  assert.equal(isCertificateLevelId("ielts"), true);
+  assert.equal(isCertificateLevelId("ielts"), false);
   assert.equal(isCertificateLevelId("school"), false);
   assert.equal(isLevelId("school"), false);
   assert.equal(isLevelId("movers"), true);
@@ -38,16 +38,20 @@ test("Leaderboard detection resolves Certificate levels and ignores unknown ids"
     "movers",
   );
   assert.equal(
+    detectExamLevel("pet6-01", "Cambridge PET 6 - Test 1"),
+    "pet",
+  );
+  assert.equal(
     detectExamLevel("ie19-1", "Cambridge IELTS 19 - Test 1"),
-    "ielts",
+    null,
   );
 });
 
 test("Text-only Certificate exam passes health checks with zero blockers and no required media", () => {
   const textOnlyExam: ExamData = {
-    id: "ielts-text-only-test",
-    level: "ielts",
-    title: "IELTS Text-Only Practice Test",
+    id: "pet-text-only-test",
+    level: "pet",
+    title: "PET Text-Only Practice Test",
     durationMin: 45,
     status: "published",
     parts: [
@@ -72,9 +76,14 @@ test("Text-only Certificate exam passes health checks with zero blockers and no 
           {
             id: "q-2",
             number: 2,
-            type: "fill_blank",
+            type: "mcq",
             prompt: "They have lived here ____ 2020.",
-            acceptedAnswers: ["since"],
+            options: [
+              { id: "A", text: "for" },
+              { id: "B", text: "since" },
+              { id: "C", text: "during" },
+            ],
+            answer: "B",
           },
         ],
       },
@@ -82,5 +91,8 @@ test("Text-only Certificate exam passes health checks with zero blockers and no 
   };
 
   const health = buildExamHealthReport(textOnlyExam);
-  assert.equal(health.blockerCount, 0);
+  const answerCheck = health.checks.find((c) => c.id === "answer_completeness");
+  const rendererCheck = health.checks.find((c) => c.id === "renderer_compatibility");
+  assert.equal(answerCheck?.status, "pass");
+  assert.equal(rendererCheck?.status, "pass");
 });

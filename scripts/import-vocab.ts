@@ -76,7 +76,7 @@ async function main() {
 
   if (!filePathArg) {
     console.error(
-      'Usage: npm run import:vocab -- <file.csv|xlsx|json> --level=starters|movers|flyers|ket|pet|ielts [--topic="Travel"] [--subtopic="..."] [--set-title="..."] [--report-out=path.json] [--dry-run | --confirm]',
+      'Usage: npm run import:vocab -- <file.csv|xlsx|json> --level=starters|movers|flyers|ket|pet [--topic="Travel"] [--subtopic="..."] [--set-title="..."] [--report-out=path.json] [--dry-run | --confirm]',
     );
     process.exitCode = 1;
     return;
@@ -92,7 +92,7 @@ async function main() {
   const levelFlag = parseFlag(args, "level");
   if (!isCertificateLevelId(levelFlag)) {
     console.error(
-      "[FAIL] --level must be one of starters, movers, flyers, ket, pet, ielts.",
+      "[FAIL] --level must be one of starters, movers, flyers, ket, pet.",
     );
     process.exitCode = 1;
     return;

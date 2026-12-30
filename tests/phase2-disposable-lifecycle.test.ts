@@ -13,7 +13,7 @@ import {
 import { computeAttemptExpiresAt } from "@/lib/server/modularStore";
 import type { ExamData, UserAnswersMap } from "@/types/exam";
 
-function makeSampleExam(level: "ket" | "ielts"): ExamData {
+function makeSampleExam(level: "ket" | "pet"): ExamData {
   return {
     id: `gen-${level}-test-01`,
     level,
@@ -61,7 +61,7 @@ function makeSampleExam(level: "ket" | "ielts"): ExamData {
             type: "fill_blank",
             prompt: "Describe the chart in 150 words.",
             acceptedAnswers: [],
-            points: level === "ket" ? 15 : 1,
+            points: level === "ket" ? 15 : 20,
             ui: { manualGrading: true, sourceBankId: `${level}:src-1:p2:q1` },
           },
         ],
@@ -80,7 +80,6 @@ test("buildResultReviewSnapshot + recalculateGradesFromSnapshot match gradeExam 
 
   const snapshot = buildResultReviewSnapshot(exam, answers);
   assert.equal(isResultReviewSnapshot(snapshot), true);
-  assert.equal(snapshot.isIelts, false);
   assert.equal(snapshot.objectiveScore, 2);
   assert.equal(snapshot.objectiveTotal, 2);
   assert.equal(snapshot.items.length, 3);
@@ -128,22 +127,21 @@ test("buildResultReviewSnapshot + recalculateGradesFromSnapshot match gradeExam 
   assert.equal(rankedReview[0].isCorrect, true);
 });
 
-test("recalculateGradesFromSnapshot preserves IELTS Listening/Reading vs Writing separation", () => {
-  const exam = makeSampleExam("ielts");
+test("recalculateGradesFromSnapshot merges PET objective and manual writing points accurately", () => {
+  const exam = makeSampleExam("pet");
   const answers: UserAnswersMap = {
     "p1-q1": "A",
     "p1-q2": "wrong",
-    "p2-q1": "IELTS Task 1 essay response.",
+    "p2-q1": "PET Writing essay response.",
   };
 
   const snapshot = buildResultReviewSnapshot(exam, answers);
-  assert.equal(snapshot.isIelts, true);
 
   const manualGrades: ManualGradesMap = {
     "p2-q1": {
-      score: 7.5,
-      maxScore: 9,
-      scoringFormat: "ielts_band",
+      score: 16.5,
+      maxScore: 20,
+      scoringFormat: "points",
       gradedAt: new Date().toISOString(),
     },
   };
@@ -151,10 +149,10 @@ test("recalculateGradesFromSnapshot preserves IELTS Listening/Reading vs Writing
   const recalculated = recalculateGradesFromSnapshot(snapshot, manualGrades);
   const direct = gradeExam(exam, answers, manualGrades);
   assert.deepEqual(recalculated, direct);
-  assert.equal(recalculated.score, 1);
-  assert.equal(recalculated.total, 2);
-  assert.equal(recalculated.manualScore, 7.5);
-  assert.equal(recalculated.manualTotal, null);
+  assert.equal(recalculated.score, 17.5);
+  assert.equal(recalculated.total, 22);
+  assert.equal(recalculated.manualScore, 16.5);
+  assert.equal(recalculated.manualTotal, 20);
 });
 
 test("computeAttemptExpiresAt bounds temporary attempt TTL to duration + 2h, capped at 12h", () => {

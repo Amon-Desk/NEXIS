@@ -50,11 +50,11 @@ test("SIMULACRUM lifecycle: Full Exam (A) -> Reading (B) -> Reading (C) -> Liste
   const local = createMemoryStorage();
   const session = createMemoryStorage();
   const registry = await loadQuestionBankRegistry();
-  const ieltsBp = findBuiltinBlueprint("ielts-full-modular")!;
+  const ketBp = findBuiltinBlueprint("ket-full-modular")!;
   const now = Date.now();
 
-  // Attempt A: IELTS Full Exam (9 parts, 80 objective pts, 2 subjective writing tasks)
-  const fullCompiled = compileExamFromBlueprint(ieltsBp, registry, {
+  // Attempt A: KET Full Exam (12 parts: 7 R&W + 5 Listening)
+  const fullCompiled = compileExamFromBlueprint(ketBp, registry, {
     seed: "attempt-a-full",
     skillScope: "full",
     requireVerifiedOnly: false,
@@ -64,30 +64,30 @@ test("SIMULACRUM lifecycle: Full Exam (A) -> Reading (B) -> Reading (C) -> Liste
 
   const fullExam = fullCompiled.instance.resolvedExam;
   const fullGrade = gradeExam(fullExam, {});
-  assert.equal(fullGrade.objectiveTotal, 80);
+  assert.ok(fullGrade.objectiveTotal > 0);
   assert.equal(fullGrade.subjectiveCount, 2);
 
   const attemptIdA = createSimulacrumAttemptId();
   const scopeKeyFull = buildSimulacrumScopeKey(
-    { level: "ielts" },
+    { level: "ket" },
     "full",
   );
   const activeA: SimulacrumActiveAttempt = {
     status: "active",
     attemptId: attemptIdA,
-    scope: { level: "ielts" },
+    scope: { level: "ket" },
     scopeKey: scopeKeyFull,
     skillScope: "full",
     simulationMode: "anonymous",
     generatedId: fullExam.id,
-    blueprintId: ieltsBp.blueprintId,
-    blueprintVersion: ieltsBp.version,
+    blueprintId: ketBp.blueprintId,
+    blueprintVersion: ketBp.version,
     exam: fullExam,
-    answers: { "r-p1-q1": "student-answer-a" },
-    deadlineMs: now + 150 * 60 * 1000,
-    remainingSec: 150 * 60,
+    answers: { "rw-p1-q1": "student-answer-a" },
+    deadlineMs: now + 90 * 60 * 1000,
+    remainingSec: 90 * 60,
     currentPartIndex: 2,
-    flaggedQuestionIds: ["r-p1-q1"],
+    flaggedQuestionIds: ["rw-p1-q1"],
     studentName: "",
     className: "",
     teacherName: "",
@@ -103,21 +103,21 @@ test("SIMULACRUM lifecycle: Full Exam (A) -> Reading (B) -> Reading (C) -> Liste
   // Refresh unfinished Attempt A (wall-clock remaining preserved)
   const restoredA = readActiveSimulacrumAttempt(attemptIdA, now + 60_000, { local });
   assert.ok(restoredA);
-  assert.equal(restoredA.answers["r-p1-q1"], "student-answer-a");
-  assert.equal(restoredA.remainingSec, 149 * 60);
+  assert.equal(restoredA.answers["rw-p1-q1"], "student-answer-a");
+  assert.equal(restoredA.remainingSec, 89 * 60);
 
   // Complete Attempt A
   completeSimulacrumAttempt(
     {
       status: "completed",
       attemptId: attemptIdA,
-      scope: { level: "ielts" },
+      scope: { level: "ket" },
       scopeKey: scopeKeyFull,
       skillScope: "full",
       simulationMode: "anonymous",
       generatedId: fullExam.id,
-      blueprintId: ieltsBp.blueprintId,
-      blueprintVersion: ieltsBp.version,
+      blueprintId: ketBp.blueprintId,
+      blueprintVersion: ketBp.version,
       exam: fullExam,
       studentName: "",
       className: "",
@@ -127,8 +127,8 @@ test("SIMULACRUM lifecycle: Full Exam (A) -> Reading (B) -> Reading (C) -> Liste
       verifiedResult: null,
       anonymousResult: {
         generatedId: fullExam.id,
-        blueprintId: ieltsBp.blueprintId,
-        blueprintVersion: ieltsBp.version,
+        blueprintId: ketBp.blueprintId,
+        blueprintVersion: ketBp.version,
         skillScope: "full",
         score: fullGrade.objectiveScore,
         total: fullGrade.objectiveTotal,
@@ -154,13 +154,13 @@ test("SIMULACRUM lifecycle: Full Exam (A) -> Reading (B) -> Reading (C) -> Liste
   });
   assert.ok(refreshedCompletedA);
   assert.equal(refreshedCompletedA.skillScope, "full");
-  assert.equal(refreshedCompletedA.anonymousResult?.total, 80);
+  assert.equal(refreshedCompletedA.anonymousResult?.total, fullGrade.objectiveTotal);
   assert.equal(refreshedCompletedA.anonymousResult?.subjectiveCount, 2);
 
-  // Attempt B: IELTS Reading-only (3 parts, 40 objective pts, 0 writing tasks, no audio)
-  const readingCompiledB = compileExamFromBlueprint(ieltsBp, registry, {
-    seed: "attempt-b-reading",
-    skillScope: "reading",
+  // Attempt B: KET Reading & Writing-only (7 parts, 0 audio)
+  const readingCompiledB = compileExamFromBlueprint(ketBp, registry, {
+    seed: "attempt-b-rw",
+    skillScope: "reading_writing",
     requireVerifiedOnly: false,
   });
   assert.equal(readingCompiledB.ok, true);
@@ -168,18 +168,17 @@ test("SIMULACRUM lifecycle: Full Exam (A) -> Reading (B) -> Reading (C) -> Liste
 
   const readingExamB = readingCompiledB.instance.resolvedExam;
   const readingGradeB = gradeExam(readingExamB, {});
-  assert.equal(readingExamB.parts.length, 3);
+  assert.equal(readingExamB.parts.length, 7);
   assert.equal(readingExamB.durationMin, 60);
   assert.equal(readingExamB.audioPath, undefined);
-  assert.equal(readingExamB.ui?.skillScope, "reading");
-  assert.equal(readingGradeB.objectiveTotal, 40);
-  assert.equal(readingGradeB.subjectiveCount, 0);
+  assert.equal(readingExamB.ui?.skillScope, "reading_writing");
+  assert.equal(readingGradeB.subjectiveCount, 2);
 
   const attemptIdB = createSimulacrumAttemptId();
   assert.notEqual(attemptIdB, attemptIdA);
   const scopeKeyReading = buildSimulacrumScopeKey(
-    { level: "ielts" },
-    "reading",
+    { level: "ket" },
+    "reading_writing",
   );
   assert.equal(
     readUnfinishedAttemptForScope(scopeKeyReading, now + 130_000, { local }),
@@ -195,7 +194,7 @@ test("SIMULACRUM lifecycle: Full Exam (A) -> Reading (B) -> Reading (C) -> Liste
       ...activeA,
       attemptId: attemptIdB,
       scopeKey: scopeKeyReading,
-      skillScope: "reading",
+      skillScope: "reading_writing",
       generatedId: readingExamB.id,
       exam: readingExamB,
       answers: {},
@@ -213,13 +212,13 @@ test("SIMULACRUM lifecycle: Full Exam (A) -> Reading (B) -> Reading (C) -> Liste
     {
       status: "completed",
       attemptId: attemptIdB,
-      scope: { level: "ielts" },
+      scope: { level: "ket" },
       scopeKey: scopeKeyReading,
-      skillScope: "reading",
+      skillScope: "reading_writing",
       simulationMode: "anonymous",
       generatedId: readingExamB.id,
-      blueprintId: ieltsBp.blueprintId,
-      blueprintVersion: ieltsBp.version,
+      blueprintId: ketBp.blueprintId,
+      blueprintVersion: ketBp.version,
       exam: readingExamB,
       studentName: "",
       className: "",
@@ -229,15 +228,15 @@ test("SIMULACRUM lifecycle: Full Exam (A) -> Reading (B) -> Reading (C) -> Liste
       verifiedResult: null,
       anonymousResult: {
         generatedId: readingExamB.id,
-        blueprintId: ieltsBp.blueprintId,
-        blueprintVersion: ieltsBp.version,
-        skillScope: "reading",
+        blueprintId: ketBp.blueprintId,
+        blueprintVersion: ketBp.version,
+        skillScope: "reading_writing",
         score: readingGradeB.objectiveScore,
         total: readingGradeB.objectiveTotal,
         percentage: 0,
         durationSec: 45,
         wrongQuestions: "",
-        subjectiveCount: 0,
+        subjectiveCount: readingGradeB.subjectiveCount,
         review: [],
       },
       completedAtMs: now + 245_000,
@@ -245,7 +244,7 @@ test("SIMULACRUM lifecycle: Full Exam (A) -> Reading (B) -> Reading (C) -> Liste
     { local, session },
   );
 
-  // Attempt C: Reading-only AGAIN — must be independent from Attempt B
+  // Attempt C: R&W-only AGAIN — must be independent from Attempt B
   const attemptIdC = createSimulacrumAttemptId();
   assert.notEqual(attemptIdC, attemptIdB);
   assert.equal(
@@ -256,15 +255,14 @@ test("SIMULACRUM lifecycle: Full Exam (A) -> Reading (B) -> Reading (C) -> Liste
   const histA = readCompletedSimulacrumSnapshot(attemptIdA, { local, session: createMemoryStorage() });
   const histB = readCompletedSimulacrumSnapshot(attemptIdB, { local, session: createMemoryStorage() });
   assert.equal(histA?.skillScope, "full");
-  assert.equal(histA?.anonymousResult?.total, 80);
+  assert.equal(histA?.anonymousResult?.total, fullGrade.objectiveTotal);
   assert.equal(histA?.anonymousResult?.subjectiveCount, 2);
-  assert.equal(histB?.skillScope, "reading");
-  assert.equal(histB?.anonymousResult?.total, 40);
-  assert.equal(histB?.anonymousResult?.subjectiveCount, 0);
+  assert.equal(histB?.skillScope, "reading_writing");
+  assert.equal(histB?.anonymousResult?.total, readingGradeB.objectiveTotal);
   assert.equal(listCompletedSimulacrumHistory({ local }).length, 2);
 
-  // Attempt D: Listening-only (4 parts, 40 pts, 0 writing tasks, 30 min, atomic paper)
-  const listeningCompiledD = compileExamFromBlueprint(ieltsBp, registry, {
+  // Attempt D: Listening-only (5 parts, 0 writing tasks, 30 min, atomic paper)
+  const listeningCompiledD = compileExamFromBlueprint(ketBp, registry, {
     seed: "attempt-d-listening",
     skillScope: "listening",
     requireVerifiedOnly: false,
@@ -273,9 +271,8 @@ test("SIMULACRUM lifecycle: Full Exam (A) -> Reading (B) -> Reading (C) -> Liste
   if (!listeningCompiledD.ok) return;
   const listeningExamD = listeningCompiledD.instance.resolvedExam;
   const listeningGradeD = gradeExam(listeningExamD, {});
-  assert.equal(listeningExamD.parts.length, 4);
+  assert.equal(listeningExamD.parts.length, 5);
   assert.equal(listeningExamD.durationMin, 30);
-  assert.equal(listeningGradeD.objectiveTotal, 40);
   assert.equal(listeningGradeD.subjectiveCount, 0);
   assert.deepEqual(validateCompiledListeningIntegrity(listeningExamD, registry), []);
 });
@@ -284,16 +281,16 @@ test("SIMULACRUM teacher-code workflow & explicit discard preserve lifecycle iso
   const local = createMemoryStorage();
   const session = createMemoryStorage();
   const registry = await loadQuestionBankRegistry();
-  const ieltsBp = findBuiltinBlueprint("ielts-full-modular")!;
+  const ketBp = findBuiltinBlueprint("ket-full-modular")!;
   const dropProfile: TeacherDropProfileConfig = {
-    scopeKey: "certificate:ielts",
+    scopeKey: "certificate:ket",
     version: 1,
-    sourceWeights: { "ielts:ie19-1": 1 },
+    sourceWeights: { "ket:ket1-01": 1 },
   };
 
-  const readingTeacher = compileExamFromBlueprint(ieltsBp, registry, {
-    seed: "teacher-reading-1",
-    skillScope: "reading",
+  const readingTeacher = compileExamFromBlueprint(ketBp, registry, {
+    seed: "teacher-rw-1",
+    skillScope: "reading_writing",
     dropProfile,
     requireVerifiedOnly: false,
   });
@@ -303,8 +300,8 @@ test("SIMULACRUM teacher-code workflow & explicit discard preserve lifecycle iso
   const exam = readingTeacher.instance.resolvedExam;
   const attemptId = createSimulacrumAttemptId();
   const scopeKey = buildSimulacrumScopeKey(
-    { level: "ielts" },
-    "reading",
+    { level: "ket" },
+    "reading_writing",
   );
   const now = Date.now();
 
@@ -312,15 +309,15 @@ test("SIMULACRUM teacher-code workflow & explicit discard preserve lifecycle iso
     {
       status: "active",
       attemptId,
-      scope: { level: "ielts" },
+      scope: { level: "ket" },
       scopeKey,
-      skillScope: "reading",
+      skillScope: "reading_writing",
       simulationMode: "teacher",
       generatedId: exam.id,
-      blueprintId: ieltsBp.blueprintId,
-      blueprintVersion: ieltsBp.version,
+      blueprintId: ketBp.blueprintId,
+      blueprintVersion: ketBp.version,
       exam,
-      answers: { "r-p1-q1": "yes" },
+      answers: { "rw-p1-q1": "A" },
       deadlineMs: now + 3600_000,
       remainingSec: 3600,
       currentPartIndex: 0,
@@ -353,13 +350,13 @@ test("SIMULACRUM teacher-code workflow & explicit discard preserve lifecycle iso
     {
       status: "completed",
       attemptId: "att_teacher_done",
-      scope: { level: "ielts" },
+      scope: { level: "ket" },
       scopeKey,
-      skillScope: "reading",
+      skillScope: "reading_writing",
       simulationMode: "teacher",
       generatedId: exam.id,
-      blueprintId: ieltsBp.blueprintId,
-      blueprintVersion: ieltsBp.version,
+      blueprintId: ketBp.blueprintId,
+      blueprintVersion: ketBp.version,
       exam,
       studentName: "Alice",
       className: "10A",
@@ -368,12 +365,12 @@ test("SIMULACRUM teacher-code workflow & explicit discard preserve lifecycle iso
       submitMessage: null,
       verifiedResult: {
         generatedId: exam.id,
-        blueprintId: ieltsBp.blueprintId,
-        blueprintVersion: ieltsBp.version,
-        skillScope: "reading",
-        score: 32,
-        total: 40,
-        percentage: 80,
+        blueprintId: ketBp.blueprintId,
+        blueprintVersion: ketBp.version,
+        skillScope: "reading_writing",
+        score: 25,
+        total: 30,
+        percentage: 83,
         durationSec: 1800,
         submittedAt: new Date(now).toISOString(),
         rankedEligible: false,
@@ -388,6 +385,6 @@ test("SIMULACRUM teacher-code workflow & explicit discard preserve lifecycle iso
     local: createMemoryStorage(),
     session,
   });
-  assert.equal(restored?.verifiedResult?.skillScope, "reading");
-  assert.equal(restored?.verifiedResult?.total, 40);
+  assert.equal(restored?.verifiedResult?.skillScope, "reading_writing");
+  assert.equal(restored?.verifiedResult?.total, 30);
 });

@@ -147,39 +147,6 @@ export const BUILTIN_BLUEPRINTS: readonly ExamBlueprint[] = [
       { id: "rw-p7", title: "Reading & Writing - Part 7", compositionMode: "atomic", dependencyScope: "part", count: 1, canonicalPartTypes: ["flyers.rw.picture-story"] },
     ],
   },
-  {
-    blueprintId: "ielts-full-modular",
-    version: 1,
-    title: "IELTS Academic · Modular Full Exam",
-    description:
-      "Assembles a complete IELTS exam from one indivisible Listening paper bundle, three Reading passages, and two Writing tasks.",
-    category: "certificate",
-    level: "ielts",
-    durationMin: 150,
-    enabledForGeneration: true,
-    parts: [
-      {
-        id: "listening-paper",
-        title: "Listening Paper (Parts 1–4)",
-        compositionMode: "atomic",
-        dependencyScope: "paper",
-        count: 1,
-        canonicalPaperTypes: ["ielts.listening.full-paper"],
-        expectedPartCount: 4,
-        expectedCanonicalPartTypes: [
-          "ielts.listening.part-1",
-          "ielts.listening.part-2",
-          "ielts.listening.part-3",
-          "ielts.listening.part-4",
-        ],
-      },
-      { id: "r-p1", title: "Reading - Passage 1", compositionMode: "atomic", dependencyScope: "part", count: 1, canonicalPartTypes: ["ielts.reading.passage-1"] },
-      { id: "r-p2", title: "Reading - Passage 2", compositionMode: "atomic", dependencyScope: "part", count: 1, canonicalPartTypes: ["ielts.reading.passage-2"] },
-      { id: "r-p3", title: "Reading - Passage 3", compositionMode: "atomic", dependencyScope: "part", count: 1, canonicalPartTypes: ["ielts.reading.passage-3"] },
-      { id: "w-t1", title: "Writing - Task 1", compositionMode: "atomic", dependencyScope: "part", count: 1, canonicalPartTypes: ["ielts.writing.task-1"] },
-      { id: "w-t2", title: "Writing - Task 2", compositionMode: "atomic", dependencyScope: "part", count: 1, canonicalPartTypes: ["ielts.writing.task-2"] },
-    ],
-  },
 ];
 
 export function findBuiltinBlueprint(

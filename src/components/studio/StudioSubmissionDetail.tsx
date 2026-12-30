@@ -401,9 +401,7 @@ export default function StudioSubmissionDetail({
                     )}
                     {item.manualGrade && (
                       <span className="font-mono text-xs font-semibold text-emerald-300 tabular-nums">
-                        {item.manualGrade.scoringFormat === "ielts_band"
-                          ? `Band ${item.manualGrade.score}`
-                          : `${item.manualGrade.score}/${item.manualGrade.maxScore}`}
+                        {`${item.manualGrade.score}/${item.manualGrade.maxScore}`}
                       </span>
                     )}
                     {canManuallyGrade && (
@@ -536,11 +534,7 @@ export default function StudioSubmissionDetail({
                               setScoreInput(e.target.value);
                               setGradeError("");
                             }}
-                            placeholder={
-                              scoringConfig.scoringFormat === "ielts_band"
-                                ? "VD: 6.5"
-                                : `0–${scoringConfig.max}`
-                            }
+                            placeholder={`0–${scoringConfig.max}`}
                             className={`${swissInputClass} font-mono tabular-nums`}
                           />
                         </div>

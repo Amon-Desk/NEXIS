@@ -23,7 +23,7 @@ interface SlideButtonProps {
 }
 
 const BASE =
-  "group relative inline-flex items-center justify-center overflow-hidden rounded-none border font-mono tracking-[0.12em] whitespace-nowrap uppercase transition-[color,background-color,border-color,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hub-accent focus-visible:ring-offset-2 focus-visible:ring-offset-hub-bg active:translate-y-[1px] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:translate-y-0 motion-reduce:transition-none motion-reduce:active:translate-y-0";
+  "group relative inline-flex items-center justify-center overflow-hidden rounded-md border font-sans font-semibold tracking-[0.04em] whitespace-nowrap uppercase transition-[color,background-color,border-color,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hub-accent focus-visible:ring-offset-2 focus-visible:ring-offset-hub-bg active:translate-y-[1px] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:translate-y-0 motion-reduce:transition-none motion-reduce:active:translate-y-0";
 
 const SIZES: Record<SlideButtonSize, string> = {
   sm: "min-h-[36px] px-3 text-[11px] leading-none",

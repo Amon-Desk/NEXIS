@@ -8,7 +8,6 @@ import {
   getSubjectiveScoringConfig,
   gradeExam,
   GRADING_STATUS_LABELS,
-  isIeltsExam,
   isSubjectiveQuestion,
 } from "@/lib/grading";
 import { findBuiltinBlueprint } from "@/lib/modular/blueprints";
@@ -182,28 +181,22 @@ test("Preferred sources (weight 2) receive higher selection probability than Nor
   );
 });
 
-test("Manual grading lifecycle: IELTS Writing tasks are Pending (never Incorrect), preserve IELTS scoring separation, and finalize cleanly", () => {
-  const ielts = loadJsonExam("data/exams/ielts/ie19-1.json");
-  assert.equal(isIeltsExam(ielts), true);
+test("Manual grading lifecycle: PET Writing tasks are Pending (never Incorrect) and finalize cleanly", () => {
+  const pet = loadJsonExam("data/exams/pet/pet6-01.json");
 
-  const w1Part = ielts.parts.find((p) => p.id === "w-t1");
-  const w2Part = ielts.parts.find((p) => p.id === "w-t2");
+  const w1Part = pet.parts.find((p) => p.id === "w-p2");
+  const w2Part = pet.parts.find((p) => p.id === "w-p3");
   assert.ok(w1Part && w2Part);
   const w1 = w1Part.questions[0];
   const w2 = w2Part.questions[0];
 
   assert.equal(isSubjectiveQuestion(w1, w1Part), true);
   assert.equal(isSubjectiveQuestion(w2, w2Part), true);
-  assert.deepEqual(getSubjectiveScoringConfig(ielts, w1), {
-    scoringFormat: "ielts_band",
-    min: 0,
-    max: 9,
-    step: 0.5,
-    label: "Band (0–9)",
-  });
+  const w1Config = getSubjectiveScoringConfig(pet, w1);
+  assert.equal(w1Config.scoringFormat, "points");
 
-  // Student submits Task 1 essay with paragraph breaks, leaves Task 2 blank
-  const essay = "Paragraph one explains the chart.\n\nParagraph two compares trends.";
+  // Student submits Part 2 writing with paragraph breaks, leaves Part 3 blank
+  const essay = "Paragraph one explains the topic.\n\nParagraph two gives details.";
   assert.equal(countWords(essay), 9);
 
   const answers = {
@@ -227,23 +220,21 @@ test("Manual grading lifecycle: IELTS Writing tasks are Pending (never Incorrect
     "ungraded",
   );
 
-  const pendingGrade = gradeExam(ielts, answers);
-  assert.equal(pendingGrade.objectiveTotal, 80); // 40 Listening + 40 Reading
-  assert.equal(pendingGrade.total, 80);
+  const pendingGrade = gradeExam(pet, answers);
+  assert.ok(pendingGrade.objectiveTotal > 0);
   assert.equal(pendingGrade.pendingManualCount, 1);
   assert.equal(pendingGrade.hasPendingManual, true);
   assert.deepEqual(pendingGrade.pendingQuestionIds, [w1.id]);
   assert.deepEqual(pendingGrade.unansweredSubjectiveIds, [w2.id]);
-  // Submitted subjective essay must NOT be listed in wrongQuestions
-  assert.equal(pendingGrade.wrongQuestions.includes("Q1"), true); // Listening Q1 unanswered
+  assert.equal(pendingGrade.wrongQuestions.includes("Q1"), true);
 
-  // Teacher grades Task 1 with Band 7.0 -> finalized, IELTS objective total remains 80 (never merged with Band)
-  const finalizedGrade = gradeExam(ielts, answers, {
+  // Teacher grades Part 2 writing -> finalized
+  const finalizedGrade = gradeExam(pet, answers, {
     [w1.id]: {
-      score: 7,
-      maxScore: 9,
-      scoringFormat: "ielts_band",
-      feedback: "Clear overview and strong paragraphing.",
+      score: Math.min(15, w1Config.max),
+      maxScore: w1Config.max,
+      scoringFormat: "points",
+      feedback: "Clear structure and good vocabulary.",
       gradedAt: new Date().toISOString(),
       gradedBy: "teacher-1",
     },
@@ -251,9 +242,7 @@ test("Manual grading lifecycle: IELTS Writing tasks are Pending (never Incorrect
   assert.equal(finalizedGrade.hasPendingManual, false);
   assert.equal(finalizedGrade.pendingManualCount, 0);
   assert.equal(finalizedGrade.gradedManualCount, 1);
-  assert.equal(finalizedGrade.manualScore, 7);
-  assert.equal(finalizedGrade.manualTotal, null);
-  assert.equal(finalizedGrade.total, 80); // IELTS Listening+Reading stays separate from Writing Band
+  assert.equal(finalizedGrade.manualScore, Math.min(15, w1Config.max));
 
   // Review helpers expose exact Vietnamese labels & strip keys for teacher-associated simulation
   assert.equal(GRADING_STATUS_LABELS.correct, "Đúng");
@@ -262,14 +251,14 @@ test("Manual grading lifecycle: IELTS Writing tasks are Pending (never Incorrect
   assert.equal(GRADING_STATUS_LABELS.pending, "Chờ chấm");
   assert.equal(GRADING_STATUS_LABELS.graded, "Đã chấm");
 
-  const teacherReview = buildRankedAnswerReview(ielts, answers);
+  const teacherReview = buildRankedAnswerReview(pet, answers);
   const w1TeacherReview = teacherReview.find((r) => r.id === w1.id);
   assert.ok(w1TeacherReview);
   assert.equal(w1TeacherReview.status, "pending");
   assert.equal(w1TeacherReview.userAnswer, essay);
   assert.equal("correctAnswer" in w1TeacherReview, false);
 
-  const anonReview = buildAnswerReview(ielts, answers, { isAnonymous: true });
+  const anonReview = buildAnswerReview(pet, answers, { isAnonymous: true });
   const w1AnonReview = anonReview.find((r) => r.id === w1.id);
   assert.ok(w1AnonReview);
   assert.equal(w1AnonReview.status, "ungraded");

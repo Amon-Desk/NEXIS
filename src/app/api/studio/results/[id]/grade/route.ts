@@ -124,11 +124,11 @@ export async function POST(
       }
       questionNumber = snapItem.number;
       config = snapItem.scoringConfig ?? {
-        scoringFormat: reviewSnapshot.isIelts ? "ielts_band" : "points",
+        scoringFormat: "points",
         min: 0,
-        max: reviewSnapshot.isIelts ? 9 : 10,
+        max: 10,
         step: 0.5,
-        label: reviewSnapshot.isIelts ? "Band (0–9)" : "Điểm (0–10)",
+        label: "Điểm (0–10)",
       };
     } else {
       exam = await resolveExamForResult(row);

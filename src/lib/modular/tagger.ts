@@ -275,17 +275,6 @@ const CERTIFICATE_PART_MAP: Record<string, Record<string, CanonicalCertSpec>> = 
     "l-p3": { paper: "listening", canonicalPartType: "pet.listening.note-completion", taskType: "fill_blank", skill: "listening", tags: ["listening.note-completion"], difficulty: "medium" },
     "l-p4": { paper: "listening", canonicalPartType: "pet.listening.long-interview-mcq", taskType: "mcq", skill: "listening", tags: ["listening.multiple-choice"], difficulty: "hard" },
   },
-  ielts: {
-    "l-p1": { paper: "listening", canonicalPartType: "ielts.listening.part-1", taskType: "fill_blank", skill: "listening", tags: ["listening.note-completion"], difficulty: "easy" },
-    "l-p2": { paper: "listening", canonicalPartType: "ielts.listening.part-2", taskType: "mcq", skill: "listening", tags: ["listening.multiple-choice"], difficulty: "medium" },
-    "l-p3": { paper: "listening", canonicalPartType: "ielts.listening.part-3", taskType: "mcq", skill: "listening", tags: ["listening.multiple-choice"], difficulty: "medium" },
-    "l-p4": { paper: "listening", canonicalPartType: "ielts.listening.part-4", taskType: "fill_blank", skill: "listening", tags: ["listening.note-completion"], difficulty: "hard" },
-    "r-p1": { paper: "reading", canonicalPartType: "ielts.reading.passage-1", taskType: "fill_blank", skill: "reading", tags: ["reading.comprehension"], difficulty: "medium" },
-    "r-p2": { paper: "reading", canonicalPartType: "ielts.reading.passage-2", taskType: "fill_blank", skill: "reading", tags: ["reading.comprehension"], difficulty: "medium" },
-    "r-p3": { paper: "reading", canonicalPartType: "ielts.reading.passage-3", taskType: "fill_blank", skill: "reading", tags: ["reading.comprehension"], difficulty: "hard" },
-    "w-t1": { paper: "writing", canonicalPartType: "ielts.writing.task-1", taskType: "fill_blank", skill: "writing", tags: ["writing.guided-response"], difficulty: "hard" },
-    "w-t2": { paper: "writing", canonicalPartType: "ielts.writing.task-2", taskType: "fill_blank", skill: "writing", tags: ["writing.guided-response"], difficulty: "hard" },
-  },
 };
 
 function classifyCertificatePart(

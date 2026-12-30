@@ -886,7 +886,7 @@ export function validateCompiledListeningIntegrity(
         }
       }
       for (const img of partImages) {
-        const match = /^(?:\/)?(?:starters|movers|flyers|ket|pet|ielts)\/([^/]+)\//i.exec(
+        const match = /^(?:\/)?(?:starters|movers|flyers|ket|pet)\/([^/]+)\//i.exec(
           img,
         );
         if (match && match[1].toLowerCase() !== srcExam.toLowerCase()) {

@@ -125,11 +125,11 @@ test("resolveBlueprintReadinessState enforces 4-state precedence: DISABLED > INV
   );
 });
 
-test("PET and IELTS canonical mappings classify parts cleanly without needs_review fallback", async () => {
+test("PET canonical mappings classify parts cleanly without needs_review fallback", async () => {
   const registry = await loadQuestionBankRegistry();
-  const ieltsModules = registry.modules.filter((m) => m.level === "ielts");
-  assert.ok(ieltsModules.length > 0, "Expected bundled IELTS modules");
-  for (const mod of ieltsModules) {
+  const ketModules = registry.modules.filter((m) => m.level === "ket");
+  assert.ok(ketModules.length > 0, "Expected bundled KET modules");
+  for (const mod of ketModules) {
     assert.equal(
       mod.auditStatus,
       "classified",

@@ -27,7 +27,6 @@ export const CERTIFICATE_LEVELS: readonly CertificateLevelOption[] = [
   { id: "flyers", label: "Flyers" },
   { id: "ket", label: "KET" },
   { id: "pet", label: "PET" },
-  { id: "ielts", label: "IELTS" },
 ];
 
 const CERT_LEVEL_SET: ReadonlySet<string> = new Set(
