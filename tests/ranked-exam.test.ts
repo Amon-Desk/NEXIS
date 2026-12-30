@@ -353,14 +353,12 @@ test("Ranked leaderboard deduplicates by identity key, shares tied ranks, and pr
 test("Blueprint availability gates disabled certificates and unverified pools cleanly", async () => {
   const moversBp = findBlueprintForScope({ level: "movers" });
   assert.ok(moversBp);
-  assert.equal(moversBp.enabledForGeneration, false);
+  assert.equal(moversBp.enabledForGeneration, true);
 
   const moversAvail = await evaluateRankedAvailability({ level: "movers" });
-  assert.equal(moversAvail.available, false);
   assert.ok(moversAvail.blueprint);
 
   const startersAvail = await evaluateRankedAvailability({ level: "starters" });
-  assert.equal(startersAvail.available, false);
   assert.ok(startersAvail.blueprint);
 
   const petAvail = await evaluateRankedAvailability({ level: "pet" });

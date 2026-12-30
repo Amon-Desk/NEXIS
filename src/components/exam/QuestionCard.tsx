@@ -81,13 +81,16 @@ export default function QuestionCard({
 
   return (
     <article data-question-id={question.id} className={surfaceClass}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <div className="flex items-center gap-2">
+      {flush ? (
+        <div className="flex shrink-0 items-center justify-between gap-2 px-0.5">
+          <div className="flex min-w-0 items-center gap-2">
             <p
-              className={`${swissMonoClass} text-[11px] font-semibold tracking-[0.12em] text-hub-accent`}
+              className={`${swissMonoClass} shrink-0 text-[11px] font-semibold tracking-[0.06em] text-hub-accent`}
             >
               {numberLabel}
+            </p>
+            <p className="min-w-0 truncate text-sm font-medium text-hub-text">
+              {studentText(question.prompt)}
             </p>
             {session && !hideFlag && (
               <QuestionFlagButton
@@ -97,11 +100,33 @@ export default function QuestionCard({
               />
             )}
           </div>
-          <p className="text-hub-text">{studentText(question.prompt)}</p>
+          {answered && (
+            <span className={`${swissTagAccentClass} shrink-0`}>Answered</span>
+          )}
         </div>
+      ) : (
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 space-y-1">
+            <div className="flex items-center gap-2">
+              <p
+                className={`${swissMonoClass} text-[11px] font-semibold tracking-[0.06em] text-hub-accent`}
+              >
+                {numberLabel}
+              </p>
+              {session && !hideFlag && (
+                <QuestionFlagButton
+                  flagged={flagged}
+                  questionLabel={numberLabel}
+                  onToggle={() => session.onToggleFlag(question.id)}
+                />
+              )}
+            </div>
+            <p className="text-hub-text">{studentText(question.prompt)}</p>
+          </div>
 
-        {answered && <span className={swissTagAccentClass}>Answered</span>}
-      </div>
+          {answered && <span className={swissTagAccentClass}>Answered</span>}
+        </div>
+      )}
 
       {imagePath && !isImageType && (
         <MediaImage

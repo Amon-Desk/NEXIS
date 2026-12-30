@@ -72,7 +72,7 @@ export function computeSmartHorizontalRatio(
   }
 
   const aspect = imageSize.width / imageSize.height;
-  if (aspect <= 1.15) return 54;
-  if (aspect <= 1.5) return 60;
-  return 65;
+  if (aspect <= 1.15) return 60;
+  if (aspect <= 1.5) return 64;
+  return 68;
 }

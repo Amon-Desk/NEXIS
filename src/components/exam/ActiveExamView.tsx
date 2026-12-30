@@ -226,12 +226,15 @@ export default function ActiveExamView({
           </div>
         )}
 
-        <ExamChromeRenderer chromeKey={chromeKey} footer={pager}>
+        <ExamChromeRenderer
+          chromeKey={chromeKey}
+          footer={<div className="lg:hidden">{pager}</div>}
+        >
           <PartContent
             part={part}
             answers={answers}
             onAnswerChange={onAnswerChange}
-            footer={bookFirst ? pager : undefined}
+            footer={bookFirst ? <div className="lg:hidden">{pager}</div> : undefined}
           />
         </ExamChromeRenderer>
 

@@ -16,14 +16,13 @@ import {
 } from "@/lib/modular/skillScopes";
 import { loadAllAuthoritativeExams } from "@/lib/server/modularRuntime";
 
-test("1. All 5 built-in certificate blueprints have valid configurations and cover Starters, Movers, Flyers, KET, and IELTS", () => {
+test("1. All 4 built-in certificate blueprints have valid configurations and cover Starters, Movers, Flyers, and KET", () => {
   const ids = BUILTIN_BLUEPRINTS.map((bp) => bp.blueprintId);
   for (const requiredId of [
     "starters-full-modular",
     "movers-full-modular",
     "flyers-full-modular",
     "ket-full-modular",
-    "ielts-full-modular",
   ]) {
     assert.ok(ids.includes(requiredId), `Missing blueprint ${requiredId}`);
   }

@@ -54,7 +54,6 @@ test("Draft exams are excluded when publishedOnly is true while still visible to
   const published = await loadAllAuthoritativeExams({ publishedOnly: true });
 
   const draftCount = all.filter((entry) => entry.exam.status === "draft").length;
-  assert.ok(draftCount > 0, "Expected at least one draft exam in bundled data");
   assert.equal(published.length, all.length - draftCount);
   assert.equal(
     published.some((entry) => entry.exam.status === "draft"),

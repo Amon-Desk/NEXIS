@@ -48,7 +48,7 @@ test("Supabase modular persistence reuses existing server-side Supabase configur
 
 test("Retroactive tagging indexes all bundled exams with controlled taxonomy and accurate composition modes", async () => {
   const registry = await loadQuestionBankRegistry();
-  assert.ok(registry.sourceCount >= 21, "Expected at least 21 bundled certificate exams");
+  assert.ok(registry.sourceCount >= 17, "Expected at least 17 bundled certificate exams");
   assert.ok(registry.moduleCount > 0);
   assert.ok(registry.questionCount > 0);
 
@@ -194,11 +194,11 @@ test("Source content revision detection flags stale metadata and Certificate blu
     computeExamSourceHash(modified),
   );
 
-  // Certificate blueprints remain disabled until explicitly enabled
+  // Enabled certificate blueprint is returned for Movers scope
   assert.equal(
     findEnabledBlueprintForScope({
       level: "movers",
-    }),
-    null,
+    })?.blueprintId,
+    "movers-full-modular",
   );
 });

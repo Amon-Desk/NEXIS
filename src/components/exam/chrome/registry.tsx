@@ -13,10 +13,11 @@ import AudioPlayer from "@/components/exam/AudioPlayer";
 import ExamTopBar from "@/components/exam/ExamTopBar";
 import { useExamSession } from "@/components/exam/ExamSessionContext";
 import { examBodyClass } from "@/components/exam/PartContent";
-import { PartTabs } from "@/components/exam/PartNav";
+import { PartPager, PartTabs } from "@/components/exam/PartNav";
 import QuestionNavigator from "@/components/exam/QuestionNavigator";
 import { useOverlayBackHandler } from "@/components/exam/useExamNavigationGuard";
 import {
+  formatPartTabLabel,
   isDualPaneLayout,
   isViewportFittedVisualLayout,
   resolvePartLayout,
@@ -157,71 +158,156 @@ function DefaultExamChrome({ children, footer }: ExamChromeProps) {
         }
       />
 
-      <PartTabs
-        parts={exam.parts}
-        progress={partProgress}
-        currentIndex={currentPartIndex}
-        onSelect={onGoToPart}
-        navOpen={navOpen}
-        flaggedCount={flaggedQuestionIds.length}
-        onToggleNav={() => setNavOpen((prev) => !prev)}
-      />
+      {/* Mobile / tablet portrait chrome stays compact at the top. On desktop
+          (lg+), Parts + full Question Overview + Prev/Next live in Column 3 so
+          the picture & answer workspace gets maximum vertical height. */}
+      <div className="lg:hidden">
+        <PartTabs
+          parts={exam.parts}
+          progress={partProgress}
+          currentIndex={currentPartIndex}
+          onSelect={onGoToPart}
+          navOpen={navOpen}
+          flaggedCount={flaggedQuestionIds.length}
+          onToggleNav={() => setNavOpen((prev) => !prev)}
+        />
 
-      <QuestionNavigator
-        exam={exam}
-        currentPartIndex={currentPartIndex}
-        answers={answers}
-        flaggedQuestionIds={flaggedQuestionIds}
-        activeQuestionId={activeQuestionId}
-        onJumpToQuestion={onJumpToQuestion}
-        compact
-      />
+        <QuestionNavigator
+          exam={exam}
+          currentPartIndex={currentPartIndex}
+          answers={answers}
+          flaggedQuestionIds={flaggedQuestionIds}
+          activeQuestionId={activeQuestionId}
+          onJumpToQuestion={onJumpToQuestion}
+          compact
+        />
 
-      {navOpen && (
-        <div className="relative z-30 shrink-0">
-          <div className="absolute inset-x-0 top-0">
-            <QuestionNavigator
-              exam={exam}
-              currentPartIndex={currentPartIndex}
-              answers={answers}
-              flaggedQuestionIds={flaggedQuestionIds}
-              activeQuestionId={activeQuestionId}
-              onJumpToQuestion={(partIndex, questionId) => {
-                onJumpToQuestion(partIndex, questionId);
-                setNavOpen(false);
-              }}
-            />
+        {navOpen && (
+          <div className="relative z-30 shrink-0">
+            <div className="absolute inset-x-0 top-0">
+              <QuestionNavigator
+                exam={exam}
+                currentPartIndex={currentPartIndex}
+                answers={answers}
+                flaggedQuestionIds={flaggedQuestionIds}
+                activeQuestionId={activeQuestionId}
+                onJumpToQuestion={(partIndex, questionId) => {
+                  onJumpToQuestion(partIndex, questionId);
+                  setNavOpen(false);
+                }}
+              />
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
-      {/* Dual-pane and viewport-fitted visual sections both lock the outer body
-          to the remaining viewport height so DualPaneLayout owns all resizing
-          and independent scrolling on both desktop and mobile portrait. */}
-      <div
-        ref={bodyScrollRef}
-        className={
-          dualPane || fittedVisual
-            ? "min-h-0 flex-1 overflow-hidden pb-[env(safe-area-inset-bottom)]"
-            : examBodyClass
-        }
-      >
+      {/* 3-column desktop workspace: [Col 1: Picture/Stimulus | Col 2: Answers] + [Col 3: Exam Overview Sidebar]. */}
+      <div className="flex min-h-0 flex-1 overflow-hidden">
+        {/* Main exam area (Columns 1 & 2 owned by DualPaneLayout / PartContent) */}
         <div
+          ref={bodyScrollRef}
           className={
             dualPane || fittedVisual
-              ? "exam-container flex h-full min-h-0 flex-col px-2.5 py-1.5 sm:px-6 sm:py-2"
-              : bookFirst
-                ? "exam-container flex flex-col px-3 py-2.5 sm:px-6 sm:py-3 lg:h-full lg:min-h-0"
-                : "exam-container px-3 py-2.5 sm:px-6 sm:py-3"
+              ? "min-h-0 min-w-0 flex-1 overflow-hidden pb-[env(safe-area-inset-bottom)]"
+              : `${examBodyClass} min-w-0`
           }
         >
-          {children}
-          {!bookFirst && footer ? (
-            <div className={fittedVisual ? "mt-2 shrink-0" : "mt-4"}>
-              {footer}
-            </div>
-          ) : null}
+          <div
+            className={
+              dualPane || fittedVisual
+                ? "flex h-full min-h-0 w-full flex-col px-2.5 py-1.5 sm:px-4 sm:py-2"
+                : bookFirst
+                  ? "exam-container flex flex-col px-3 py-2.5 sm:px-4 sm:py-3 lg:h-full lg:min-h-0"
+                  : "exam-container px-3 py-2.5 sm:px-4 sm:py-3"
+            }
+          >
+            {children}
+            {!bookFirst && footer ? (
+              <div className={fittedVisual ? "mt-2 shrink-0 lg:hidden" : "mt-4 lg:hidden"}>
+                {footer}
+              </div>
+            ) : null}
+          </div>
         </div>
+
+        {/* Column 3: Persistent Exam Overview Sidebar (desktop lg+) */}
+        <aside
+          aria-label="Exam overview"
+          className="hidden w-[228px] shrink-0 flex-col border-l border-hub-border bg-hub-surface/95 lg:flex xl:w-[248px]"
+        >
+          <div className="shrink-0 border-b border-hub-border px-3 py-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-sans text-[11px] font-semibold tracking-[0.06em] text-hub-text uppercase">
+                Tổng quan bài thi
+              </span>
+              <span className="font-mono text-[11px] font-semibold text-hub-accent tabular-nums">
+                {answeredCount}/{totalQuestions}
+              </span>
+            </div>
+            {flaggedQuestionIds.length > 0 && (
+              <p className="mt-1 font-sans text-[10px] font-medium text-amber-300">
+                {flaggedQuestionIds.length} câu đang gắn cờ
+              </p>
+            )}
+          </div>
+
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            <div className="space-y-2 border-b border-hub-border p-2.5">
+              <p className="font-sans text-[10px] font-semibold tracking-[0.06em] text-hub-muted uppercase">
+                Parts
+              </p>
+              <div className="grid grid-cols-2 gap-1">
+                {exam.parts.map((p, idx) => {
+                  const prog = partProgress[idx] ?? { answered: 0, total: 0 };
+                  const isActive = idx === currentPartIndex;
+                  const isComplete = prog.total > 0 && prog.answered >= prog.total;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => onGoToPart(idx)}
+                      aria-current={isActive ? "step" : undefined}
+                      className={`flex items-center justify-between gap-1 rounded-md border px-2 py-1.5 text-left font-sans text-[11px] transition-colors ${
+                        isActive
+                          ? "border-hub-accent bg-hub-accent font-semibold text-hub-accent-fg"
+                          : isComplete
+                            ? "border-hub-accent/45 bg-hub-accent/12 text-hub-accent hover:border-hub-accent"
+                            : "border-hub-border bg-hub-bg text-hub-muted hover:border-hub-muted/60 hover:text-hub-text"
+                      }`}
+                    >
+                      <span className="truncate">
+                        {formatPartTabLabel(p, `Part ${idx + 1}`)}
+                      </span>
+                      <span className="shrink-0 font-mono text-[10px] tabular-nums opacity-90">
+                        {prog.answered}/{prog.total}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="p-2.5">
+              <QuestionNavigator
+                exam={exam}
+                currentPartIndex={currentPartIndex}
+                answers={answers}
+                flaggedQuestionIds={flaggedQuestionIds}
+                activeQuestionId={activeQuestionId}
+                onJumpToQuestion={onJumpToQuestion}
+                embedded
+              />
+            </div>
+          </div>
+
+          <div className="shrink-0 border-t border-hub-border p-2.5">
+            <PartPager
+              parts={exam.parts}
+              currentIndex={currentPartIndex}
+              onSelect={onGoToPart}
+            />
+          </div>
+        </aside>
       </div>
     </>
   );

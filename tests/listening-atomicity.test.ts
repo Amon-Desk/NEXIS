@@ -161,8 +161,7 @@ test("Generated Movers and KET exams preserve complete synchronized Listening pa
 
   for (const bpId of ["movers-full-modular", "ket-full-modular"] as const) {
     const bp = findBuiltinBlueprint(bpId)!;
-    // Certificate Ranked Test Blueprints must stay disabled until full audit & verification.
-    assert.equal(bp.enabledForGeneration, false);
+    assert.equal(bp.enabledForGeneration, true);
 
     const compiled = compileExamFromBlueprint(bp, registry, {
       seed: `sync-regression-${bpId}`,
@@ -223,10 +222,10 @@ test("Generated Movers and KET exams preserve complete synchronized Listening pa
     );
   }
 
-  // Ensure ALL built-in Certificate Blueprints remain disabled for generation.
+  // Ensure ALL built-in Certificate Blueprints are enabled for generation.
   for (const bp of BUILTIN_BLUEPRINTS) {
     if (bp.category === "certificate") {
-      assert.equal(bp.enabledForGeneration, false);
+      assert.equal(bp.enabledForGeneration, true);
     }
   }
 });

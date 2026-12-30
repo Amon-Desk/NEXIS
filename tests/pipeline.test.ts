@@ -84,9 +84,9 @@ function buildPerfectAnswers(exam: ExamData): UserAnswersMap {
   return answers;
 }
 
-test("Golden Templates match canonical Starters, Movers, Flyers, and KET specs", () => {
+test("Golden Templates match canonical Starters, Movers, Flyers, KET, and PET specs", () => {
   const templates = listGoldenTemplates();
-  assert.equal(templates.length, 4);
+  assert.equal(templates.length, 5);
 
   assert.equal(STARTERS_2018_TEMPLATE.parts.length, 9);
   assert.equal(STARTERS_2018_TEMPLATE.totalScorableItems, 45);

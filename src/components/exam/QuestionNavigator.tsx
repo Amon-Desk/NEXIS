@@ -18,6 +18,8 @@ interface QuestionNavigatorProps {
   onJumpToQuestion: (partIndex: number, questionId: string) => void;
   /** Compact single-row mode showing only the active part's questions. */
   compact?: boolean;
+  /** Embedded mode for the right-hand overview sidebar (no outer borders). */
+  embedded?: boolean;
 }
 
 interface NavItem {
@@ -38,6 +40,7 @@ export default function QuestionNavigator({
   activeQuestionId,
   onJumpToQuestion,
   compact = false,
+  embedded = false,
 }: QuestionNavigatorProps) {
   const { t } = useLocale();
   const flaggedSet = useMemo(
@@ -83,18 +86,29 @@ export default function QuestionNavigator({
     <div
       aria-label={t.examChrome.navAria}
       className={
-        compact
-          ? "shrink-0 border-b border-hub-border bg-hub-surface/90"
-          : "shrink-0 border-b border-hub-border bg-hub-surface/95 shadow-lg"
+        embedded
+          ? "space-y-2.5"
+          : compact
+            ? "shrink-0 border-b border-hub-border bg-hub-surface/90"
+            : "shrink-0 border-b border-hub-border bg-hub-surface/95 shadow-lg"
       }
     >
       <div
-        className={`exam-container ${
-          compact
-            ? "flex items-center gap-2 overflow-x-auto px-2.5 py-1.5 sm:px-6"
-            : "space-y-2 px-2 py-2.5 sm:px-4"
-        }`}
+        className={
+          embedded
+            ? "space-y-2.5"
+            : `exam-container ${
+                compact
+                  ? "flex items-center gap-2 overflow-x-auto px-2.5 py-1.5 sm:px-6"
+                  : "space-y-2 px-2 py-2.5 sm:px-4"
+              }`
+        }
       >
+        {embedded && (
+          <p className="font-sans text-[10px] font-semibold tracking-[0.06em] text-hub-muted uppercase">
+            Questions
+          </p>
+        )}
         {compact && (
           <span className="shrink-0 font-sans text-[10px] font-semibold tracking-[0.06em] text-hub-muted uppercase">
             {t.examChrome.partLabel(currentPartIndex)}
