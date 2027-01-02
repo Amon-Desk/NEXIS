@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import YlengLogo from "@/components/shared/YlengLogo";
 import SlideButton from "@/components/ui/SlideButton";
 import {
   swissFocusRing,
@@ -26,16 +27,19 @@ export default function StudioTopBar({
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex items-center gap-3">
           <p
-            className={`${swissMonoClass} text-[12px] tracking-[0.2em] text-hub-text`}
+            className={`${swissMonoClass} inline-flex items-center gap-2 text-[12px] tracking-[0.2em] text-hub-text`}
           >
-            NEXIS <span className="text-hub-accent">{"//"}</span> STUDIO
+            <YlengLogo className="h-5 w-5" />
+            <span>
+              YLENG <span className="text-hub-accent">{"//"}</span> STUDIO
+            </span>
           </p>
           <SlideButton
             href="/"
             variant="secondary"
             size="sm"
             arrow="left"
-            ariaLabel="Quay lại NEXIS Hub"
+            ariaLabel="Quay lại Yleng Hub"
           >
             Hub
           </SlideButton>

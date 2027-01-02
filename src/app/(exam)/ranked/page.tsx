@@ -14,7 +14,7 @@ import {
 export const metadata: Metadata = {
   title: "SIMULACRUM",
   description:
-    "NEXIS SIMULACRUM — randomized exam simulation compiled from verified question banks.",
+    "Yleng SIMULACRUM — randomized exam simulation compiled from verified question banks.",
 };
 
 type SearchParamsRecord = Record<string, string | string[] | undefined>;
@@ -47,7 +47,7 @@ async function RankedRoom({
     return (
       <RankedUnavailable
         title="Invalid SIMULACRUM scope"
-        reason="Please select a certificate level from NEXIS HUB before starting."
+        reason="Please select a certificate level from Yleng Hub before starting."
       />
     );
   }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale } from "@/components/shared/LocaleContext";
+import YlengLogo from "@/components/shared/YlengLogo";
 import SlideButton from "@/components/ui/SlideButton";
 import type {
   CatalogItem,
@@ -32,9 +33,12 @@ export default function HubTopBar({
     <header className="border-b border-hub-border bg-hub-bg">
       <div className="mx-auto flex min-h-14 w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:h-14 sm:flex-nowrap sm:gap-3 sm:px-6 sm:py-0">
         <p
-          className={`${hubMonoClass} shrink-0 text-[12px] tracking-[0.2em] text-hub-text`}
+          className={`${hubMonoClass} inline-flex shrink-0 items-center gap-2 text-[12px] tracking-[0.2em] text-hub-text`}
         >
-          NEXIS <span className="text-hub-accent-tertiary">{"//"}</span> HUB
+          <YlengLogo className="h-5 w-5" />
+          <span>
+            YLENG <span className="text-hub-accent-tertiary">{"//"}</span> HUB
+          </span>
         </p>
 
         <div className="flex flex-wrap items-center justify-end gap-1.5 sm:flex-nowrap sm:gap-2">

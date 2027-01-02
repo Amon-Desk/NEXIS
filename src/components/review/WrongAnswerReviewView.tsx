@@ -10,6 +10,7 @@ import ReferenceSpread, {
 import { useWrongAnswers } from "@/components/hub/useWrongAnswers";
 import LanguageSwitch from "@/components/hub/LanguageSwitch";
 import { useLocale } from "@/components/shared/LocaleContext";
+import YlengLogo from "@/components/shared/YlengLogo";
 import MediaImage from "@/components/ui/MediaImage";
 import SlideButton from "@/components/ui/SlideButton";
 import {
@@ -142,10 +143,13 @@ export default function WrongAnswerReviewView() {
       <header className="border-b border-hub-border bg-hub-bg">
         <div className="mx-auto flex min-h-14 w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:h-14 sm:flex-nowrap sm:gap-3 sm:px-6 sm:py-0">
           <p
-            className={`${swissMonoClass} text-[12px] tracking-[0.2em] text-hub-text`}
+            className={`${swissMonoClass} inline-flex items-center gap-2 text-[12px] tracking-[0.2em] text-hub-text`}
           >
-            NEXIS <span className="text-hub-accent">{"//"}</span>{" "}
-            {t.reviewPage.brandSuffix}
+            <YlengLogo className="h-5 w-5" />
+            <span>
+              YLENG <span className="text-hub-accent">{"//"}</span>{" "}
+              {t.reviewPage.brandSuffix}
+            </span>
           </p>
 
           <div className="flex items-center gap-2">

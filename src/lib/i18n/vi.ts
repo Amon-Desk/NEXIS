@@ -2,13 +2,13 @@ import type { HubDictionary } from "./types";
 
 export const viDictionary: HubDictionary = {
   meta: {
-    siteTitle: "NEXIS HUB — Luyện tập tiếng Anh",
+    siteTitle: "Yleng — Luyện tập tiếng Anh",
     siteDescription:
       "Luyện đề và mở rộng vốn từ vựng theo chứng chỉ Starters, Movers, Flyers, KET và PET.",
     hubDescription: "Luyện đề và mở rộng vốn từ vựng.",
     rankedTitle: "SIMULACRUM",
     rankedDescription:
-      "Phòng thi mô phỏng NEXIS SIMULACRUM — đề thi được tổ hợp ngẫu nhiên từ ngân hàng câu hỏi đã xác minh.",
+      "Phòng thi mô phỏng Yleng SIMULACRUM — đề thi được tổ hợp ngẫu nhiên từ ngân hàng câu hỏi đã xác minh.",
     examTitle: "Phòng thi",
     reviewTitle: "Luyện lại câu sai",
   },
@@ -21,7 +21,7 @@ export const viDictionary: HubDictionary = {
     englishOptionAria: "Chuyển giao diện sang tiếng Anh",
     vietnameseOptionAria: "Chuyển giao diện sang tiếng Việt",
     backToHub: "Về HUB",
-    backToHubAria: "Quay lại NEXIS HUB",
+    backToHubAria: "Quay lại Yleng Hub",
   },
   hero: {
     heading: "LUYỆN TẬP TIẾNG ANH",
@@ -180,7 +180,7 @@ export const viDictionary: HubDictionary = {
     loadingRanked: "Đang tải phòng thi SIMULACRUM...",
     rankedInvalidTitle: "Phạm vi SIMULACRUM không hợp lệ",
     rankedInvalidReason:
-      "Vui lòng chọn cấp độ chứng chỉ từ NEXIS HUB trước khi bắt đầu.",
+      "Vui lòng chọn cấp độ chứng chỉ từ Yleng Hub trước khi bắt đầu.",
     rankedClosedTitle: "Chưa mở thi",
     rankedClosedFallback:
       "Phạm vi này hiện chưa mở thi mô phỏng. Bạn vẫn có thể luyện tập với danh mục đề cố định.",
@@ -354,7 +354,7 @@ export const viDictionary: HubDictionary = {
   },
   basement: {
     entryLabel: "The Basement",
-    backToNexis: "Trở về NEXIS",
+    backToNexis: "Trở về Yleng",
   },
   vocab: {
     sectionAria: "Danh sách từ vựng",

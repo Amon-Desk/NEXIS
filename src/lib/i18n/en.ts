@@ -2,13 +2,13 @@ import type { HubDictionary } from "./types";
 
 export const enDictionary: HubDictionary = {
   meta: {
-    siteTitle: "NEXIS HUB — English Practice",
+    siteTitle: "Yleng — English Practice",
     siteDescription:
       "Practice exams and build your vocabulary across Starters, Movers, Flyers, KET, and PET.",
     hubDescription: "Practice exams. Build your vocabulary.",
     rankedTitle: "SIMULACRUM",
     rankedDescription:
-      "NEXIS SIMULACRUM — randomized exam simulation compiled from verified question banks.",
+      "Yleng SIMULACRUM — randomized exam simulation compiled from verified question banks.",
     examTitle: "Exam Room",
     reviewTitle: "Retry Mistakes",
   },
@@ -21,7 +21,7 @@ export const enDictionary: HubDictionary = {
     englishOptionAria: "Switch interface language to English",
     vietnameseOptionAria: "Switch interface language to Vietnamese",
     backToHub: "Back to HUB",
-    backToHubAria: "Return to NEXIS HUB",
+    backToHubAria: "Return to Yleng Hub",
   },
   hero: {
     heading: "ENGLISH PRACTICE",
@@ -179,7 +179,7 @@ export const enDictionary: HubDictionary = {
     loadingRanked: "Loading SIMULACRUM room...",
     rankedInvalidTitle: "Invalid SIMULACRUM scope",
     rankedInvalidReason:
-      "Please select a certificate level from NEXIS HUB before starting.",
+      "Please select a certificate level from Yleng Hub before starting.",
     rankedClosedTitle: "Not available",
     rankedClosedFallback:
       "SIMULACRUM is not currently open for this scope. You can still practice with the fixed exam catalog.",
@@ -349,7 +349,7 @@ export const enDictionary: HubDictionary = {
   },
   basement: {
     entryLabel: "The Basement",
-    backToNexis: "Back to NEXIS",
+    backToNexis: "Back to Yleng",
   },
   vocab: {
     sectionAria: "Vocabulary browser",

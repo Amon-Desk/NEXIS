@@ -19,8 +19,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "NEXIS HUB — Cambridge YLE, KET & PET",
-    template: "%s | NEXIS HUB",
+    default: "Yleng — Cambridge YLE, KET & PET",
+    template: "%s | Yleng",
   },
   description:
     "Practice exams and build your vocabulary across Starters, Movers, Flyers, KET, and PET.",

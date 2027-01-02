@@ -236,7 +236,7 @@ export default function StudioAuthForm() {
           <p
             className={`${swissMonoClass} text-[11px] tracking-[0.18em] text-hub-text`}
           >
-            NEXIS <span className="text-hub-accent">{"//"}</span> STUDIO
+            YLENG <span className="text-hub-accent">{"//"}</span> STUDIO
           </p>
           <span className={swissTagMutedClass}>Giáo viên</span>
         </header>
@@ -340,7 +340,7 @@ export default function StudioAuthForm() {
                   className={swissInputClass}
                 />
                 <p className="text-[12px] text-hub-muted">
-                  Mã mời do quản trị viên NEXIS cấp.
+                  Mã mời do quản trị viên Yleng cấp.
                 </p>
               </div>
             )}
@@ -372,7 +372,7 @@ export default function StudioAuthForm() {
             <p className="font-mono text-[10px] leading-relaxed tracking-[0.1em] text-hub-muted uppercase">
               {isRegister
                 ? "PIN 4 số dùng để đăng nhập lại trên thiết bị khác."
-                : "Quên PIN? Liên hệ quản trị viên NEXIS để cấp lại."}
+                : "Quên PIN? Liên hệ quản trị viên Yleng để cấp lại."}
             </p>
           </form>
         </div>

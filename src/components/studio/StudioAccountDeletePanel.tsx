@@ -72,7 +72,7 @@ function downloadResultsCsv(teacher: TeacherProfile, results: ExamResultRow[]) {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = `nexis-results-${teacher.report_code.toLowerCase()}.csv`;
+  anchor.download = `yleng-results-${teacher.report_code.toLowerCase()}.csv`;
   document.body.appendChild(anchor);
   anchor.click();
   document.body.removeChild(anchor);
@@ -165,7 +165,7 @@ export default function StudioAccountDeletePanel({
           của bạn.
         </p>
         <p>
-          Các đề thi dùng chung trên NEXIS Hub vẫn được giữ nguyên. Nếu bạn cần
+          Các đề thi dùng chung trên Yleng Hub vẫn được giữ nguyên. Nếu bạn cần
           lưu trữ bảng điểm học sinh, hãy xuất dữ liệu trước khi tiếp tục.
         </p>
       </div>

@@ -3,7 +3,7 @@ import HubView from "@/components/hub/HubView";
 import { LEVELS, getAllCatalogs } from "@/lib/catalog";
 
 export const metadata: Metadata = {
-  title: { absolute: "NEXIS HUB — English Practice" },
+  title: { absolute: "Yleng — English Practice" },
   description:
     "Practice exams and build your vocabulary across Starters, Movers, Flyers, KET, and PET.",
 };

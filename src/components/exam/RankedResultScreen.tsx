@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale } from "@/components/shared/LocaleContext";
+import YlengLogo from "@/components/shared/YlengLogo";
 import SlideButton from "@/components/ui/SlideButton";
 import {
   swissLabelClass,
@@ -218,10 +219,13 @@ export default function RankedResultScreen({
       <header className="sticky top-0 z-20 border-b border-hub-border bg-hub-bg">
         <div className="mx-auto flex h-14 w-full max-w-4xl items-center justify-between gap-3 px-4 sm:px-6">
           <p
-            className={`${swissMonoClass} text-[12px] tracking-[0.2em] text-hub-text`}
+            className={`${swissMonoClass} inline-flex items-center gap-2 text-[12px] tracking-[0.2em] text-hub-text`}
           >
-            NEXIS <span className="text-hub-accent">{"//"}</span>{" "}
-            {t.examChrome.rankedResultHeader}
+            <YlengLogo className="h-5 w-5" />
+            <span>
+              YLENG <span className="text-hub-accent">{"//"}</span>{" "}
+              {t.examChrome.rankedResultHeader}
+            </span>
           </p>
           <ResultReturnSlide />
         </div>

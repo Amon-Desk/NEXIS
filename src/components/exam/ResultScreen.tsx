@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useLocale } from "@/components/shared/LocaleContext";
+import YlengLogo from "@/components/shared/YlengLogo";
 import SlideButton from "@/components/ui/SlideButton";
 import {
   swissLabelClass,
@@ -125,10 +126,13 @@ export default function ResultScreen({
         <div className="mx-auto flex min-h-14 w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:flex-nowrap sm:px-6 sm:py-0">
           <div className="flex flex-wrap items-center gap-3">
             <p
-              className={`${swissMonoClass} text-[12px] tracking-[0.2em] text-hub-text`}
+              className={`${swissMonoClass} inline-flex items-center gap-2 text-[12px] tracking-[0.2em] text-hub-text`}
             >
-              NEXIS <span className="text-hub-accent">{"//"}</span>{" "}
-              {t.examChrome.resultHeader}
+              <YlengLogo className="h-5 w-5" />
+              <span>
+                YLENG <span className="text-hub-accent">{"//"}</span>{" "}
+                {t.examChrome.resultHeader}
+              </span>
             </p>
             {isPractice && onRetakePractice && (
               <ResultRetakeSlide onRetake={onRetakePractice} />
