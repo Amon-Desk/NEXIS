@@ -377,31 +377,32 @@ body {
     );
 }
 
-[data-hub-theme="matrix"] ::selection {
-  background-color: rgba(0, 255, 65, 0.28);
-  color: #E6FFEE;
+/* Theme-matched selection & scrollbar across ALL 5 themes */
+::selection {
+  background-color: rgba(var(--accent-rgb), 0.28);
+  color: var(--hub-text);
 }
 
-[data-hub-theme="matrix"] {
-  scrollbar-color: rgba(0, 255, 65, 0.35) #040905;
+:root {
+  scrollbar-color: rgba(var(--accent-rgb), 0.42) var(--hub-bg);
 }
 
-[data-hub-theme="matrix"] ::-webkit-scrollbar {
+::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
-[data-hub-theme="matrix"] ::-webkit-scrollbar-track {
-  background: #040905;
+::-webkit-scrollbar-track {
+  background: var(--hub-bg);
 }
 
-[data-hub-theme="matrix"] ::-webkit-scrollbar-thumb {
-  background: rgba(0, 255, 65, 0.28);
+::-webkit-scrollbar-thumb {
+  background: rgba(var(--accent-rgb), 0.36);
   border-radius: 9999px;
 }
 
-[data-hub-theme="matrix"] ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 255, 65, 0.5);
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--accent-rgb), 0.6);
 }
 
 /* Light themes let the crisp ThemeBackdrop artwork speak cleanly without muddy washes. */
