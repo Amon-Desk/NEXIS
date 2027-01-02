@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { useHubTheme } from "./HubThemeContext";
+import { useHubTheme, type HubThemeId } from "./HubThemeContext";
 
 /**
  * Full-viewport non-repeating atmospheric corner scenes (zero tiling!).
@@ -11,9 +11,27 @@ import { useHubTheme } from "./HubThemeContext";
  */
 export default function ThemeBackdrop() {
   const { theme } = useHubTheme();
+
+  return (
+    <Suspense fallback={<ThemeBackdropView theme={theme} animate={false} />}>
+      <ThemeBackdropRouteAware theme={theme} />
+    </Suspense>
+  );
+}
+
+function ThemeBackdropRouteAware({ theme }: { theme: HubThemeId }) {
   const pathname = usePathname();
   // Ambient background animations run ONLY on the Hub so exam/review/studio stay distraction-free.
-  const animate = pathname === "/";
+  return <ThemeBackdropView theme={theme} animate={pathname === "/"} />;
+}
+
+function ThemeBackdropView({
+  theme,
+  animate,
+}: {
+  theme: HubThemeId;
+  animate: boolean;
+}) {
 
   return (
     <div
