@@ -26,12 +26,18 @@ export const metadata: Metadata = {
     "Practice exams and build your vocabulary across Starters, Movers, Flyers, KET, and PET.",
 };
 
+const THEME_BOOT_SCRIPT = `(function(){try{var t=localStorage.getItem('nexis.hub.theme');var v=['nordic','vice','matrix','cloud9','kitsune'];if(v.indexOf(t)!==-1){document.documentElement.dataset.hubTheme=t;document.documentElement.dataset.colorMode=(t==='cloud9'||t==='kitsune')?'light':'dark';}}catch(e){}})();`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${beVietnamPro.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col bg-zinc-950 text-zinc-100">
         <LocaleProvider>
           <HubThemeProvider>

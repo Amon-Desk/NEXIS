@@ -48,6 +48,7 @@ interface MascotConfig {
 const THEME_ORDER: readonly HubThemeId[] = [
   "nordic",
   "vice",
+  "matrix",
   "cloud9",
   "kitsune",
 ];
@@ -116,6 +117,38 @@ const MASCOTS: Record<HubThemeId, MascotConfig> = {
     glow: "drop-shadow(0 5px 12px rgba(255,77,141,0.45)) drop-shadow(0 0 14px rgba(255,138,76,0.28))",
     rageGlow:
       "drop-shadow(0 4px 14px rgba(244,63,94,0.8)) drop-shadow(0 0 18px rgba(251,113,133,0.55))",
+  },
+  matrix: {
+    src: "/mascots/gecko.png",
+    name: "Gecko-01",
+    emoji: "🦎",
+    alt: "Gecko-01 Matrix hacker mascot",
+    defaultFacingLeft: true,
+    phrases: {
+      vi: [
+        "Chọn viên thuốc nào đây?",
+        "Bẻ khóa đề này thôi!",
+        "Đội mũ vào, tập trung 100%!",
+        "Chỉ là glitch nhẹ thôi mà!",
+        "Chế độ Neo đã bật!",
+      ],
+      en: [
+        "Red pill or blue pill?",
+        "Breaking the code!",
+        "Hat on. Focus mode.",
+        "Just a glitch in the Matrix.",
+        "Neo mode activated!",
+      ],
+    },
+    ragePhrases: {
+      vi: ["Tui lỗi hệ thống á!!"],
+      en: ["System breach!!"],
+    },
+    rageParticles: ["ERR", "404", "⚡", "💢"],
+    particles: ["0", "1", "▓", "◈"],
+    glow: "drop-shadow(0 5px 12px rgba(0,255,65,0.48)) drop-shadow(0 0 16px rgba(16,185,129,0.32))",
+    rageGlow:
+      "drop-shadow(0 4px 14px rgba(239,68,68,0.86)) drop-shadow(0 0 18px rgba(220,38,38,0.58))",
   },
   cloud9: {
     src: "/mascots/cloud.png",

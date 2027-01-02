@@ -85,6 +85,7 @@ const RIG_PARTS: Record<HubThemeId, readonly string[]> = {
     "brow",
     "blush",
   ],
+  matrix: [],
   cloud9: [
     "head",
     "ear_l",
@@ -104,6 +105,7 @@ const FOLDER_BY_THEME: Record<HubThemeId, string> = {
   vice: "peppy",
   kitsune: "kitsune",
   nordic: "dino",
+  matrix: "",
   cloud9: "cloudy",
 };
 
@@ -113,6 +115,7 @@ const loadPromises = new Map<string, Promise<ImageMap | null>>();
 
 function loadRigImages(theme: HubThemeId): Promise<ImageMap | null> {
   const folder = FOLDER_BY_THEME[theme];
+  if (!folder) return Promise.resolve(null);
   const cached = imageCache.get(folder);
   if (cached) return Promise.resolve(cached);
 

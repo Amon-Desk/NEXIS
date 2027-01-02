@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { useHubTheme } from "./HubThemeContext";
 
 /**
@@ -17,6 +19,7 @@ export default function ThemeBackdrop() {
     >
       {theme === "nordic" && <NordicForestScene />}
       {theme === "vice" && <ViceCityScene />}
+      {theme === "matrix" && <MatrixLegacyScene />}
       {theme === "cloud9" && <CloudySkyScene />}
       {theme === "kitsune" && <KitsuneShrineScene />}
     </div>
@@ -438,5 +441,170 @@ function KitsuneShrineScene() {
       <ellipse cx="226" cy="726" rx="7" ry="4" transform="rotate(-14 226 726)" fill="#F472B6" fillOpacity="0.28" />
       <ellipse cx="964" cy="774" rx="6.5" ry="3.6" transform="rotate(28 964 774)" fill="#F9A8D4" fillOpacity="0.32" />
     </svg>
+  );
+}
+
+const MATRIX_GLYPHS = "01ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ";
+
+interface RainDrop {
+  x: number;
+  y: number;
+  speed: number;
+  length: number;
+  opacity: number;
+  chars: string[];
+  flipTimer: number;
+}
+
+function randomGlyph(): string {
+  return MATRIX_GLYPHS[Math.floor(Math.random() * MATRIX_GLYPHS.length)];
+}
+
+/** Gecko-01 — Legacy The Matrix: lightweight edge-biased Canvas 2D phosphor rain. */
+function MatrixLegacyScene() {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const pathname = usePathname();
+  const isExamRoute =
+    pathname?.includes("/exam") ||
+    pathname?.includes("/simulacrum") ||
+    pathname?.includes("/mock") ||
+    false;
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let rafId = 0;
+    let lastTime = performance.now();
+    let drops: RainDrop[] = [];
+    const fontSize = 14;
+
+    function buildDrops() {
+      const lanes: number[] = [];
+      const colStep = 28;
+      // Bias streams heavily to left/right margins so the center exam card stays crystal clean.
+      for (let x = 14; x < width - 10; x += colStep) {
+        const ratio = x / width;
+        if (ratio < 0.18 || ratio > 0.82) {
+          lanes.push(x);
+        } else if (ratio < 0.27 || ratio > 0.73) {
+          if (Math.random() < 0.45) lanes.push(x);
+        }
+      }
+      drops = lanes.map((x) => {
+        const ratio = x / width;
+        const edgeFactor =
+          ratio < 0.5 ? 1 - ratio / 0.28 : (ratio - 0.72) / 0.28;
+        const clampedEdge = Math.max(0.18, Math.min(1, edgeFactor));
+        const length = 9 + Math.floor(Math.random() * 11);
+        return {
+          x,
+          y: Math.random() * (height + 360) - 260,
+          speed: (38 + Math.random() * 44) * (isExamRoute ? 0.52 : 1),
+          length,
+          opacity: clampedEdge * (isExamRoute ? 0.34 : 0.62),
+          chars: Array.from({ length }, () => randomGlyph()),
+          flipTimer: Math.random() * 0.3,
+        };
+      });
+    }
+
+    function resize() {
+      if (!canvas || !ctx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildDrops();
+    }
+
+    resize();
+
+    function drawFrame(now: number) {
+      if (!ctx) return;
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      for (const drop of drops) {
+        if (!prefersReduced) {
+          drop.y += drop.speed * dt;
+          drop.flipTimer -= dt;
+          if (drop.flipTimer <= 0) {
+            drop.flipTimer = isExamRoute ? 0.24 : 0.12 + Math.random() * 0.14;
+            const mutateIdx = Math.floor(Math.random() * drop.chars.length);
+            drop.chars[mutateIdx] = randomGlyph();
+          }
+          if (drop.y - drop.length * (fontSize + 4) > height + 40) {
+            drop.y = -Math.random() * 180;
+            drop.speed = (38 + Math.random() * 44) * (isExamRoute ? 0.52 : 1);
+          }
+        }
+
+        const stepY = fontSize + 5;
+        for (let i = 0; i < drop.length; i += 1) {
+          const cy = drop.y - i * stepY;
+          if (cy < -stepY || cy > height + stepY) continue;
+          const fade = Math.max(0, 1 - i / drop.length);
+          if (i === 0) {
+            ctx.fillStyle = `rgba(209, 250, 229, ${Math.min(0.9, drop.opacity * 1.45)})`;
+            ctx.shadowColor = "rgba(0, 255, 65, 0.75)";
+            ctx.shadowBlur = 8;
+          } else {
+            ctx.fillStyle = `rgba(0, 255, 65, ${drop.opacity * fade * fade})`;
+            ctx.shadowBlur = 0;
+          }
+          ctx.fillText(drop.chars[i], drop.x, cy);
+        }
+      }
+      ctx.shadowBlur = 0;
+
+      if (!prefersReduced) {
+        rafId = window.requestAnimationFrame(drawFrame);
+      }
+    }
+
+    rafId = window.requestAnimationFrame(drawFrame);
+    window.addEventListener("resize", resize);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", resize);
+    };
+  }, [isExamRoute]);
+
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-[#040905]">
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 70% 55% at 50% 42%, rgba(0,255,65,0.06) 0%, rgba(4,9,5,0) 70%), radial-gradient(ellipse 40% 60% at 6% 20%, rgba(0,255,65,0.11) 0%, transparent 72%), radial-gradient(ellipse 40% 60% at 94% 25%, rgba(16,185,129,0.1) 0%, transparent 72%)",
+        }}
+      />
+      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+      <div
+        className="absolute inset-0 opacity-[0.06]"
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(to bottom, rgba(0,255,65,0.22) 0px, rgba(0,255,65,0.22) 1px, transparent 1px, transparent 4px)",
+        }}
+      />
+    </div>
   );
 }

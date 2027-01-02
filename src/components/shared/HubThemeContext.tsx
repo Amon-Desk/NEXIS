@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
-export type HubThemeId = "nordic" | "vice" | "cloud9" | "kitsune";
+export type HubThemeId = "nordic" | "vice" | "matrix" | "cloud9" | "kitsune";
 export type HubColorMode = "light" | "dark";
 
 export const DEFAULT_HUB_THEME: HubThemeId = "nordic";
@@ -20,8 +20,9 @@ export const DEFAULT_LIGHT_THEME: HubThemeId = "cloud9";
 export const HUB_THEME_STORAGE_KEY = "nexis.hub.theme";
 export const HUB_LAST_DARK_KEY = "nexis.hub.lastDarkTheme";
 export const HUB_LAST_LIGHT_KEY = "nexis.hub.lastLightTheme";
+export const HUB_MATRIX_UNLOCKED_KEY = "nexis.hub.matrixUnlocked";
 
-export const DARK_THEMES: readonly HubThemeId[] = ["nordic", "vice"];
+export const DARK_THEMES: readonly HubThemeId[] = ["nordic", "vice", "matrix"];
 export const LIGHT_THEMES: readonly HubThemeId[] = ["cloud9", "kitsune"];
 const VALID_THEMES: readonly HubThemeId[] = [
   ...DARK_THEMES,

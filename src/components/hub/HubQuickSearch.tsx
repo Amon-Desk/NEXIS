@@ -9,6 +9,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import {
+  HUB_MATRIX_UNLOCKED_KEY,
   useHubTheme,
   type HubThemeId,
 } from "@/components/shared/HubThemeContext";
@@ -44,6 +45,7 @@ const LEVEL_LABELS: Record<CertificateLevelId, string> = {
 const THEME_ITEMS: readonly { id: HubThemeId; label: string; emoji: string }[] = [
   { id: "nordic", label: "Dino Forest", emoji: "🦕" },
   { id: "vice", label: "Peppy Vice", emoji: "🐷" },
+  { id: "matrix", label: "Matrix Legacy", emoji: "🦎" },
   { id: "cloud9", label: "Cloudy Sky", emoji: "☁️" },
   { id: "kitsune", label: "Kitsune Shrine", emoji: "🦊" },
 ];
@@ -55,7 +57,7 @@ export default function HubQuickSearch({
   isVietnamese = true,
 }: HubQuickSearchProps) {
   const router = useRouter();
-  const { setTheme } = useHubTheme();
+  const { theme, setTheme } = useHubTheme();
 
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -144,6 +146,31 @@ export default function HubQuickSearch({
         action: () => setTheme(item.id),
       });
     }
+    list.push({
+      id: "theme:lock-matrix",
+      group: themeGroup,
+      title: isVietnamese ? "🔒 Khóa Matrix Legacy" : "🔒 Lock Matrix Legacy",
+      subtitle: isVietnamese
+        ? "Ẩn lại Easter egg để demo kéo giữ 3s"
+        : "Re-hide the 3s pull-to-decrypt Easter egg",
+      keywords: "lock matrix legacy reset easter egg khoa".toLowerCase(),
+      action: () => {
+        try {
+          window.localStorage.removeItem(HUB_MATRIX_UNLOCKED_KEY);
+          window.dispatchEvent(
+            new StorageEvent("storage", {
+              key: HUB_MATRIX_UNLOCKED_KEY,
+              newValue: null,
+            }),
+          );
+        } catch {
+          // Ignore blocked storage.
+        }
+        if (theme === "matrix") {
+          setTheme("nordic");
+        }
+      },
+    });
 
     // 4. Quick pages
     const pageGroup = isVietnamese ? "Điều hướng" : "Navigation";

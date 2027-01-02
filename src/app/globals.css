@@ -66,8 +66,8 @@
 }
 
 /* -------------------------------------------------------------------------
- * 2x2 Curated Themes (applied on <html> via HubThemeProvider)
- * Dark  : nordic (Dino Forest)    | vice (Peppy Vice City)
+ * Curated Themes (applied on <html> via HubThemeProvider)
+ * Dark  : nordic (Dino Forest)    | vice (Peppy Vice City) | matrix (Legacy)
  * Light : cloud9 (Cloudy Sky)     | kitsune (Kitsune Shrine)
  * ---------------------------------------------------------------------- */
 
@@ -108,6 +108,48 @@
   --accent-rgb: 255, 159, 67;
   --accent-secondary-rgb: 255, 77, 141;
   --accent-tertiary-rgb: 34, 211, 238;
+}
+
+/* DARK 3 (Legacy Easter Egg): Gecko-01 — The Matrix (CRT obsidian + phosphor green + red pill) */
+[data-hub-theme="matrix"] {
+  --background: #040905;
+  --foreground: #E6FFEE;
+  --hub-bg: #040905;
+  --hub-surface: #08140C;
+  --hub-surface-hover: #0E2215;
+  --hub-border: #163A22;
+  --hub-text: #E6FFEE;
+  --hub-muted: #76A884;
+  --hub-accent: #00FF41;
+  --hub-accent-hover: #5BFF83;
+  --hub-accent-secondary: #10B981;
+  --hub-accent-tertiary: #EF4444;
+  --hub-accent-grad: linear-gradient(135deg, #00FF41 0%, #10B981 100%);
+  --hub-accent-surface: #0B2614;
+  --hub-accent-fg: #031508;
+  --accent-rgb: 0, 255, 65;
+  --accent-secondary-rgb: 16, 185, 129;
+  --accent-tertiary-rgb: 239, 68, 68;
+  --accent-glow-inner-alpha: 0.34;
+  --accent-glow-outer-alpha: 0.18;
+  --accent-glow:
+    0 0 10px rgba(var(--accent-rgb), var(--accent-glow-inner-alpha)),
+    0 0 26px rgba(var(--accent-secondary-rgb), var(--accent-glow-outer-alpha));
+  color-scheme: dark;
+}
+
+[data-hub-theme="matrix"][data-mode="vocabulary"],
+[data-hub-theme="matrix"] [data-mode="vocabulary"] {
+  --hub-accent: #22C55E;
+  --hub-accent-hover: #4ADE80;
+  --hub-accent-secondary: #00FF41;
+  --hub-accent-tertiary: #EF4444;
+  --hub-accent-grad: linear-gradient(135deg, #22C55E 0%, #00FF41 100%);
+  --hub-accent-surface: #0B2915;
+  --hub-accent-fg: #031508;
+  --accent-rgb: 34, 197, 94;
+  --accent-secondary-rgb: 0, 255, 65;
+  --accent-tertiary-rgb: 239, 68, 68;
 }
 
 /* LIGHT 1: Cinnamoroll / Cloudy Sky (playful rainbow pastel: sky + lilac + buttercream + pink) */
@@ -308,6 +350,58 @@ body {
       rgba(255, 77, 141, 0.11) 0%,
       transparent 68%
     );
+}
+
+/* Matrix Legacy — subtle CRT phosphor wash */
+[data-hub-theme="matrix"] .hub-shell::before {
+  background-image:
+    radial-gradient(
+      ellipse min(82vw, 980px) 520px at 22% 44px,
+      rgba(0, 255, 65, 0.11) 0%,
+      rgba(16, 185, 129, 0.06) 42%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse min(66vw, 780px) 420px at 84% 110px,
+      rgba(0, 255, 65, 0.07) 0%,
+      transparent 68%
+    );
+}
+
+[data-hub-theme="matrix"] .hub-shell::after {
+  background-image:
+    radial-gradient(
+      ellipse min(82vw, 980px) 520px at 22% 44px,
+      rgba(34, 197, 94, 0.12) 0%,
+      transparent 68%
+    );
+}
+
+[data-hub-theme="matrix"] ::selection {
+  background-color: rgba(0, 255, 65, 0.28);
+  color: #E6FFEE;
+}
+
+[data-hub-theme="matrix"] {
+  scrollbar-color: rgba(0, 255, 65, 0.35) #040905;
+}
+
+[data-hub-theme="matrix"] ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+[data-hub-theme="matrix"] ::-webkit-scrollbar-track {
+  background: #040905;
+}
+
+[data-hub-theme="matrix"] ::-webkit-scrollbar-thumb {
+  background: rgba(0, 255, 65, 0.28);
+  border-radius: 9999px;
+}
+
+[data-hub-theme="matrix"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 255, 65, 0.5);
 }
 
 /* Light themes let the crisp ThemeBackdrop artwork speak cleanly without muddy washes. */
