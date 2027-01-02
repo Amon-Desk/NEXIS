@@ -85,7 +85,7 @@ const RIG_PARTS: Record<HubThemeId, readonly string[]> = {
     "brow",
     "blush",
   ],
-  matrix: [],
+  matrix: ["__gecko"],
   cloud9: [
     "head",
     "ear_l",
@@ -105,7 +105,7 @@ const FOLDER_BY_THEME: Record<HubThemeId, string> = {
   vice: "peppy",
   kitsune: "kitsune",
   nordic: "dino",
-  matrix: "",
+  matrix: "matrix",
   cloud9: "cloudy",
 };
 
@@ -154,7 +154,9 @@ function loadRigImages(theme: HubThemeId): Promise<ImageMap | null> {
       img.src =
         name === "__spoon"
           ? "/vfx/spoon.png"
-          : `/mascots/rig/${folder}/${name}.png`;
+          : name === "__gecko"
+            ? "/mascots/gecko.png"
+            : `/mascots/rig/${folder}/${name}.png`;
     }
   });
 
@@ -674,7 +676,7 @@ function drawSpoonInHand(
   x: number,
   y: number,
   rot: number,
-  size = 54,
+  size = 92,
   flipHorizontal = false,
 ) {
   if (!spoon) return;
@@ -1049,8 +1051,16 @@ export default function RiggedMascotCanvas({
         context.translate(128, 116 + bobY * 0.7);
         context.rotate(s.armR - 0.25);
         if (curMood === "rage") {
-          // Draw spoon anchored at hoof tip BEFORE drawing top edge? Actually draw right at hoof (28, 28) pointing outward-up!
-          drawSpoonInHand(context, img.__spoon, 28, 27, -1.05 + Math.sin(s.phase * 2.4) * 0.18, 62, false);
+          // Big comical meme spoon swung boldly from Peppy's hoof!
+          drawSpoonInHand(
+            context,
+            img.__spoon,
+            18,
+            24,
+            -1.08 + Math.sin(s.phase * 2.5) * 0.24,
+            100,
+            false,
+          );
         }
         if (img.arm_r) context.drawImage(img.arm_r, -12, -10, 46, 44);
         context.restore();
@@ -1328,14 +1338,14 @@ export default function RiggedMascotCanvas({
         drawPart(context, img.brow_r, 21 + gx * 0.4, -44 + browDrop, 10, 9, 0.5, 0.5, -browTilt);
 
         if (curMood === "rage") {
-          // Clenched fiercely in Kitsune's mouth, bowl pointing outward & trembling!
+          // Clenched fiercely in Kitsune's mouth, giant bowl pointing outward & trembling!
           drawSpoonInHand(
             context,
             img.__spoon,
-            8,
-            -3,
-            -0.58 + Math.sin(s.phase * 3.8) * 0.16,
-            56,
+            6,
+            -2,
+            -0.62 + Math.sin(s.phase * 3.8) * 0.2,
+            94,
             false,
           );
           drawShoutMouth(context, 6, -3, 10, 8, "#3d2f45");
@@ -1472,11 +1482,144 @@ export default function RiggedMascotCanvas({
         context.translate(98, 112 + bobY * 0.65);
         context.rotate(s.armR * 0.8 + 0.08);
         if (curMood === "rage") {
-          // Flip horizontally so the bowl points LEFT/FORWARD matching Dino's facing direction
-          drawSpoonInHand(context, img.__spoon, -19, 15, -1.05 + Math.sin(s.phase * 2.4) * 0.2, 62, true);
+          // Flip horizontally so the giant bowl points LEFT/FORWARD matching Dino's facing direction
+          drawSpoonInHand(
+            context,
+            img.__spoon,
+            -14,
+            14,
+            -1.08 + Math.sin(s.phase * 2.5) * 0.24,
+            100,
+            true,
+          );
         }
         if (img.arm_front) context.drawImage(img.arm_front, -22, -5, 26, 24);
         context.restore();
+      } else if (curTheme === "matrix") {
+        // ---- GECKO-01 (Matrix Legacy hacker gecko with lively motion & giant spoon) ----
+        const geckoImg = img.__gecko;
+        if (geckoImg) {
+          const isRage = curMood === "rage";
+          const isDizzy = curMood === "dizzy";
+          const isSleep = curMood === "sleeping" || curMood === "yawning";
+          const isLove = curMood === "petting" || curMood === "love";
+
+          // More expressive bounce, sway & bullet-time lean
+          const gBob = isSleep
+            ? Math.sin(s.phase * 0.9) * 2.4
+            : Math.sin(s.phase * 1.15) * (isWad ? 7.5 : isRage ? 4.5 : 4.2) - tap * 8;
+          const bulletLean = Math.max(-0.34, Math.min(0.34, m.vx * 0.018)) + Math.sin(s.phase * 0.6) * (isSleep ? 0.03 : 0.06);
+          const gxStretch = 1 - Math.sin(s.phase * 1.15) * 0.032 + tap * 0.09 + (isRage ? Math.sin(s.phase * 4.2) * 0.035 : 0);
+          const gyStretch = 1 + Math.sin(s.phase * 1.15) * 0.038 - tap * 0.08 + (isRage ? -Math.sin(s.phase * 4.2) * 0.035 : 0);
+          const glitchX = isRage
+            ? Math.sin(s.phase * 9.5) * 3.8
+            : isDizzy
+              ? Math.sin(s.phase * 4.5) * 2.4
+              : 0;
+          const fastGhost = Math.abs(m.vx) > 2.2 || isDrag || tap > 0.15 || isDizzy || isRage;
+
+          // Subtle orbiting phosphor 0/1 bits around Gecko-01
+          context.save();
+          context.font = "bold 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+          context.textAlign = "center";
+          context.textBaseline = "middle";
+          const bitCount = isSleep ? 3 : 4;
+          for (let i = 0; i < bitCount; i += 1) {
+            const ang = s.phase * (isSleep ? 0.35 : 0.72) + (i * Math.PI * 2) / bitCount;
+            const bx = isSleep ? 64 + i * 22 : 100 + Math.cos(ang) * 74;
+            const by = isSleep
+              ? 68 - ((s.phase * 14 + i * 18) % 44)
+              : 102 + Math.sin(ang * 1.3) * 44;
+            const alpha = isSleep ? 0.45 + 0.3 * Math.sin(s.phase + i) : 0.38 + 0.32 * Math.sin(ang);
+            context.fillStyle = isRage
+              ? `rgba(239, 68, 68, ${alpha})`
+              : `rgba(0, 255, 65, ${alpha})`;
+            context.fillText(i % 2 === 0 ? "0" : "1", bx, by);
+          }
+          context.restore();
+
+          // Bullet-time / glitch afterimage ghosts
+          if (fastGhost && !reducedMotion) {
+            const ghostOffset = isRage ? 7 : isDizzy ? 6 : Math.max(-14, Math.min(14, -m.vx * 0.65));
+            for (const gIdx of [1, 2]) {
+              context.save();
+              context.globalAlpha = gIdx === 1 ? 0.24 : 0.12;
+              context.translate(100 + ghostOffset * gIdx + glitchX * 0.6, 114 + gBob);
+              context.rotate(bulletLean + (isDizzy ? Math.sin(s.phase * 2) * 0.12 : 0));
+              context.scale(gxStretch, gyStretch);
+              context.drawImage(geckoImg, -74, -82, 148, 148);
+              context.restore();
+            }
+          }
+
+          // Quick playful lizard tongue flick catching a tiny 0/1 bit!
+          const flickCycle = (s.phase * 0.28) % 1;
+          if (!isSleep && !isRage && !isDizzy && flickCycle > 0.86 && flickCycle < 0.96) {
+            const ext = Math.sin(((flickCycle - 0.86) / 0.1) * Math.PI);
+            context.save();
+            context.strokeStyle = "#FB7185";
+            context.lineWidth = 4;
+            context.lineCap = "round";
+            context.beginPath();
+            context.moveTo(64, 96 + gBob);
+            context.lineTo(64 - ext * 26, 94 + gBob + Math.sin(s.phase * 4) * 2);
+            context.stroke();
+            context.fillStyle = "#00FF41";
+            context.font = "bold 10px ui-monospace, monospace";
+            context.fillText(Math.sin(s.phase) > 0 ? "1" : "0", 64 - ext * 31, 93 + gBob);
+            context.restore();
+          }
+
+          // Main Gecko-01 body with squash-stretch + sway
+          context.save();
+          context.translate(100 + glitchX, 114 + gBob);
+          context.rotate(
+            bulletLean +
+              (isDizzy ? Math.sin(s.phase * 2.6) * 0.18 : 0) +
+              (isLove ? Math.sin(s.phase * 2.2) * 0.08 : 0),
+          );
+          context.scale(gxStretch, gyStretch);
+          context.drawImage(geckoImg, -74, -82, 148, 148);
+
+          // Rage: GIANT spoon gripped & swung aggressively in front of Gecko-01!
+          if (isRage) {
+            drawSpoonInHand(
+              context,
+              img.__spoon,
+              -22,
+              14,
+              -1.12 + Math.sin(s.phase * 3.1) * 0.28,
+              104,
+              true,
+            );
+          }
+          context.restore();
+
+          // Petting / love floating sparkle hearts
+          if (isLove) {
+            context.save();
+            context.font = "bold 13px sans-serif";
+            context.textAlign = "center";
+            context.fillStyle = "#4ADE80";
+            context.fillText("♥", 66, 36 + Math.sin(s.phase * 2.5) * 4);
+            context.fillStyle = "#00FF41";
+            context.fillText("✦", 136, 40 + Math.cos(s.phase * 2.5) * 4);
+            context.restore();
+          }
+
+          // Dizzy orbiting stars
+          if (isDizzy) {
+            context.save();
+            context.font = "bold 13px sans-serif";
+            context.textAlign = "center";
+            for (let i = 0; i < 3; i += 1) {
+              const a = s.phase * 2.4 + (i * Math.PI * 2) / 3;
+              context.fillStyle = i % 2 === 0 ? "#00FF41" : "#FACC15";
+              context.fillText("★", 100 + Math.cos(a) * 42, 34 + Math.sin(a) * 10);
+            }
+            context.restore();
+          }
+        }
       } else {
         // ---- CLOUDY (Cloud puppy holding tulips) ----
         // 1. Fluffy tail
@@ -1609,10 +1752,10 @@ export default function RiggedMascotCanvas({
           drawSpoonInHand(
             context,
             img.__spoon,
-            -4,
             -2,
-            -0.56 + Math.sin(s.phase * 3.8) * 0.16,
-            54,
+            -1,
+            -0.58 + Math.sin(s.phase * 3.8) * 0.2,
+            92,
             true,
           );
           drawShoutMouth(context, -3, -2, 10, 8, "#334d6e");
