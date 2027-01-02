@@ -36,9 +36,9 @@ function RankBadge({ rank }: { rank: number }) {
 
   return (
     <span
-      className={`${hubMonoClass} flex h-7 w-7 shrink-0 items-center justify-center rounded-[2px] text-[11px] ${
+      className={`${hubMonoClass} flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[11px] ${
         top
-          ? "bg-hub-accent text-hub-accent-fg"
+          ? "hub-tertiary-pill border font-semibold"
           : "border border-hub-border text-hub-muted"
       }`}
     >
@@ -74,7 +74,7 @@ function BoardRow({ entry }: { entry: LeaderboardEntry }) {
       <span className="shrink-0 text-right">
         <span
           className={`${hubMonoClass} block text-sm ${
-            top ? "text-hub-accent" : "text-hub-text"
+            top ? "text-hub-accent-tertiary" : "text-hub-text"
           }`}
         >
           {entry.percentage}%
@@ -221,7 +221,7 @@ export default function LeaderboardPanel({
             aria-label={t.simulacrum.skillScopeAria}
             className={`${swissSegmentedTrackClass} flex w-full flex-wrap`}
           >
-            {supportedSkillScopes.map((scopeOption, idx) => {
+            {supportedSkillScopes.map((scopeOption) => {
               const active = activeSkillScope === scopeOption;
               return (
                 <button
@@ -229,9 +229,7 @@ export default function LeaderboardPanel({
                   type="button"
                   aria-pressed={active}
                   onClick={() => handleSkillScopeSelect(scopeOption)}
-                  className={`min-h-[28px] flex-1 px-2 font-mono text-[10px] tracking-[0.06em] whitespace-nowrap uppercase transition-colors ${swissInsetFocusRing} ${
-                    idx > 0 ? "border-l border-hub-border" : ""
-                  } ${
+                  className={`min-h-[28px] flex-1 rounded-lg px-2 font-mono text-[10px] tracking-[0.06em] whitespace-nowrap uppercase transition-colors ${swissInsetFocusRing} ${
                     active
                       ? swissActiveControlClass
                       : "text-hub-muted hover:text-hub-text"
@@ -252,7 +250,7 @@ export default function LeaderboardPanel({
       <div className="space-y-1 border-b border-hub-border bg-hub-bg/60 px-4 py-2">
         {range === "week" ? (
           <>
-            <p className="font-mono text-[10px] tracking-[0.06em] text-hub-accent uppercase tabular-nums">
+            <p className="font-mono text-[10px] tracking-[0.06em] text-hub-accent-tertiary uppercase tabular-nums">
               {t.leaderboard.weeklyResetIn(countdownText)}
             </p>
             <p className="text-[11px] leading-snug text-hub-muted">

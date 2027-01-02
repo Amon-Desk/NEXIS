@@ -13,30 +13,6 @@ interface ExamCardProps {
   best?: LocalBestAttempt | null;
 }
 
-/** Crosshair marks pinned to the four corners of a card. */
-const CORNER_MARKS = [
-  "-top-[6px] -left-[5px]",
-  "-top-[6px] -right-[5px]",
-  "-bottom-[6px] -left-[5px]",
-  "-bottom-[6px] -right-[5px]",
-];
-
-function CornerMarks() {
-  return (
-    <>
-      {CORNER_MARKS.map((position) => (
-        <span
-          key={position}
-          aria-hidden="true"
-          className={`pointer-events-none absolute ${position} font-mono text-[10px] leading-none text-hub-muted/50 select-none`}
-        >
-          +
-        </span>
-      ))}
-    </>
-  );
-}
-
 /** Skill tags of the bottom row: real catalog tags, or the audio flag. */
 function SkillTags({ tags }: { tags: string[] }) {
   return (
@@ -70,9 +46,8 @@ export default function ExamCard({ exam, best }: ExamCardProps) {
 
   return (
     <article
-      className={`${hubPanelClass} group relative flex h-full flex-col gap-4 p-4 transition-colors duration-150 hover:bg-hub-surface-hover focus-within:border-hub-accent sm:p-5`}
+      className={`${hubPanelClass} group relative flex h-full flex-col gap-4 p-4 transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-1 hover:border-hub-accent/65 hover:bg-hub-surface-hover hover:shadow-[var(--accent-glow)] focus-within:border-hub-accent sm:p-5 motion-reduce:hover:translate-y-0`}
     >
-      <CornerMarks />
 
       <div
         className={`${hubMonoClass} flex items-baseline justify-between gap-3 text-[11px] tracking-[0.12em] text-hub-muted`}
@@ -95,7 +70,7 @@ export default function ExamCard({ exam, best }: ExamCardProps) {
               className={`${hubMonoClass} text-[11px] tracking-[0.12em] text-hub-muted`}
             >
               {t.catalog.cardBest}{" "}
-              <span className="text-hub-accent">
+              <span className="text-hub-accent-tertiary">
                 {best.score}/{best.total}
               </span>
             </p>
@@ -108,7 +83,10 @@ export default function ExamCard({ exam, best }: ExamCardProps) {
           className={`${hubFocusRing} inline-flex items-center text-[13px] font-medium whitespace-nowrap text-hub-muted transition-colors duration-150 after:absolute after:inset-0 after:content-[''] group-hover:text-hub-accent`}
         >
           {t.catalog.cardAction}
-          <span aria-hidden="true" className="ml-1.5">
+          <span
+            aria-hidden="true"
+            className="ml-1.5 inline-block transition-transform duration-150 ease-out group-hover:translate-x-1 motion-reduce:transform-none"
+          >
             →
           </span>
         </Link>

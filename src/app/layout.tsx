@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro, Geist_Mono } from "next/font/google";
 import { CategoryProvider } from "@/components/shared/CategoryContext";
+import { HubThemeProvider } from "@/components/shared/HubThemeContext";
 import { LocaleProvider } from "@/components/shared/LocaleContext";
 import "./globals.css";
 
@@ -32,7 +33,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col bg-zinc-950 text-zinc-100">
         <LocaleProvider>
-          <CategoryProvider>{children}</CategoryProvider>
+          <HubThemeProvider>
+            <CategoryProvider>{children}</CategoryProvider>
+          </HubThemeProvider>
         </LocaleProvider>
       </body>
     </html>

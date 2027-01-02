@@ -199,7 +199,7 @@ export default function SlidingTabs<T extends string>({
       >
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute top-0 bottom-0 left-0 rounded-none bg-hub-accent ${swissActiveGlowClass} ${
+          className={`pointer-events-none absolute top-1 bottom-1 left-0 rounded-lg bg-hub-accent hub-accent-grad ${swissActiveGlowClass} ${
             animate
               ? "transition-[transform,width] duration-[180ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none"
               : ""
@@ -233,9 +233,9 @@ export default function SlidingTabs<T extends string>({
               tabIndex={isTablist && !active ? -1 : 0}
               onClick={() => onChange(item.id)}
               onKeyDown={(event) => handleKeyDown(event, index)}
-              className={`relative box-border flex items-center justify-center rounded-none bg-clip-padding whitespace-nowrap transition-colors duration-150 motion-reduce:transition-none ${swissInsetFocusRing} ${
+              className={`relative box-border flex items-center justify-center rounded-lg bg-clip-padding whitespace-nowrap transition-colors duration-150 motion-reduce:transition-none ${swissInsetFocusRing} ${
                 sizing.tab
-              } ${index > 0 ? "border-l border-hub-border" : ""} ${
+              } ${
                 active
                   ? measured
                     ? "font-semibold text-hub-accent-fg"

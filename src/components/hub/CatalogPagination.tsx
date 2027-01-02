@@ -55,7 +55,7 @@ export default function CatalogPagination({
           onClick={() => onPageChange(currentPage - 1)}
           aria-label={t.pagination.previous}
           title={t.pagination.previous}
-          className={`inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-none border border-hub-border bg-hub-surface px-2.5 font-mono text-xs text-hub-text transition-colors duration-150 hover:border-hub-accent hover:text-hub-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-hub-border disabled:hover:text-hub-text ${swissFocusRing}`}
+          className={`inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-hub-border bg-hub-surface px-2.5 font-mono text-xs text-hub-text transition-colors duration-150 hover:border-hub-accent hover:text-hub-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-hub-border disabled:hover:text-hub-text ${swissFocusRing}`}
         >
           <span aria-hidden="true">‹</span>
         </button>
@@ -76,7 +76,7 @@ export default function CatalogPagination({
               aria-current={token === currentPage ? "page" : undefined}
               aria-label={t.pagination.goToPageAria(token)}
               onClick={() => onPageChange(token)}
-              className={`inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-none border px-2 font-mono text-xs tabular-nums transition-colors duration-150 ${swissFocusRing} ${
+              className={`inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border px-2 font-mono text-xs tabular-nums transition-colors duration-150 ${swissFocusRing} ${
                 token === currentPage
                   ? `border-hub-accent ${swissActiveControlClass}`
                   : "border-hub-border bg-hub-surface text-hub-muted hover:border-hub-muted/70 hover:text-hub-text"
@@ -93,7 +93,7 @@ export default function CatalogPagination({
           onClick={() => onPageChange(currentPage + 1)}
           aria-label={t.pagination.next}
           title={t.pagination.next}
-          className={`inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-none border border-hub-border bg-hub-surface px-2.5 font-mono text-xs text-hub-text transition-colors duration-150 hover:border-hub-accent hover:text-hub-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-hub-border disabled:hover:text-hub-text ${swissFocusRing}`}
+          className={`inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-hub-border bg-hub-surface px-2.5 font-mono text-xs text-hub-text transition-colors duration-150 hover:border-hub-accent hover:text-hub-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-hub-border disabled:hover:text-hub-text ${swissFocusRing}`}
         >
           <span aria-hidden="true">›</span>
         </button>

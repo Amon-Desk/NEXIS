@@ -2,14 +2,31 @@
 
 import { useLocale } from "@/components/shared/LocaleContext";
 import SlideButton from "@/components/ui/SlideButton";
+import type {
+  CatalogItem,
+  CertificateLevelId,
+  WorkspaceMode,
+} from "@/types/exam";
+import HubQuickSearch from "./HubQuickSearch";
 import { hubMonoClass } from "./hubStyles";
 import LanguageSwitch from "./LanguageSwitch";
+import ThemeSwitch from "./ThemeSwitch";
 import { useWrongAnswers } from "./useWrongAnswers";
 
-/** Full-width hub bar: mono brand mark left, EN|VI + Retry Mistakes + STUDIO right. */
-export default function HubTopBar() {
+interface HubTopBarProps {
+  catalogs?: Record<CertificateLevelId, CatalogItem[]>;
+  onSelectLevel?: (level: CertificateLevelId) => void;
+  onSelectMode?: (mode: WorkspaceMode) => void;
+}
+
+/** Full-width hub bar: mono brand mark left, search + theme + EN|VI + Retry Mistakes + STUDIO right. */
+export default function HubTopBar({
+  catalogs,
+  onSelectLevel,
+  onSelectMode,
+}: HubTopBarProps) {
   const wrongAnswers = useWrongAnswers();
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
 
   return (
     <header className="border-b border-hub-border bg-hub-bg">
@@ -17,10 +34,19 @@ export default function HubTopBar() {
         <p
           className={`${hubMonoClass} shrink-0 text-[12px] tracking-[0.2em] text-hub-text`}
         >
-          NEXIS <span className="text-hub-accent">{"//"}</span> HUB
+          NEXIS <span className="text-hub-accent-tertiary">{"//"}</span> HUB
         </p>
 
         <div className="flex flex-wrap items-center justify-end gap-1.5 sm:flex-nowrap sm:gap-2">
+          {catalogs && (
+            <HubQuickSearch
+              catalogs={catalogs}
+              onSelectLevel={onSelectLevel}
+              onSelectMode={onSelectMode}
+              isVietnamese={locale === "vi"}
+            />
+          )}
+          <ThemeSwitch />
           <LanguageSwitch />
 
           <SlideButton

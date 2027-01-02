@@ -47,7 +47,7 @@ function ShuffleIcon() {
       strokeWidth="1.5"
       strokeLinecap="square"
       strokeLinejoin="miter"
-      className="h-3.5 w-3.5 shrink-0 text-hub-accent"
+      className="h-3.5 w-3.5 shrink-0 text-hub-accent-secondary"
     >
       <path d="M2 4.5h3.2l5.6 7H14" />
       <path d="M11.8 9.3L14 11.5l-2.2 2.2" />
@@ -142,22 +142,12 @@ export default function RankedTestPanel({
       aria-label={t.simulacrum.panelAria}
       className={`${hubPanelClass} relative flex flex-col border-hub-accent/45 p-4 sm:p-5`}
     >
-      {CORNER_MARKS.map((position) => (
-        <span
-          key={position}
-          aria-hidden="true"
-          className={`pointer-events-none absolute ${position} font-mono text-[10px] leading-none text-hub-accent/60 select-none`}
-        >
-          +
-        </span>
-      ))}
-
       <div className="flex items-center justify-between gap-2 border-b border-hub-border pb-3">
         <div className="flex items-center gap-2">
           <ShuffleIcon />
           <div className="flex flex-col gap-0.5">
             <h2
-              className={`${hubMonoClass} text-[11px] font-semibold tracking-[0.18em] text-hub-accent`}
+              className={`${hubMonoClass} text-[11px] font-semibold tracking-[0.18em] text-hub-accent-secondary`}
             >
               {t.simulacrum.badgeTitle}
             </h2>
@@ -200,7 +190,7 @@ export default function RankedTestPanel({
             aria-label={t.simulacrum.skillScopeAria}
             className={`${swissSegmentedTrackClass} flex w-full flex-wrap`}
           >
-            {supportedSkillScopes.map((option, idx) => {
+            {supportedSkillScopes.map((option) => {
               const active = selectedSkillScope === option.id;
               return (
                 <button
@@ -208,9 +198,7 @@ export default function RankedTestPanel({
                   type="button"
                   aria-pressed={active}
                   onClick={() => handleSelectSkillScope(option.id)}
-                  className={`min-h-[30px] flex-1 px-2 font-mono text-[10px] tracking-[0.06em] whitespace-nowrap uppercase transition-colors ${swissInsetFocusRing} ${
-                    idx > 0 ? "border-l border-hub-border" : ""
-                  } ${
+                  className={`min-h-[30px] flex-1 rounded-lg px-2 font-mono text-[10px] tracking-[0.06em] whitespace-nowrap uppercase transition-colors ${swissInsetFocusRing} ${
                     active
                       ? swissActiveControlClass
                       : "text-hub-muted hover:text-hub-text"

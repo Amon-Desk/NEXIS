@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { useCategoryNav } from "@/components/shared/CategoryContext";
 import CategorySwitch from "@/components/shared/CategorySwitch";
+import { useHubTheme } from "@/components/shared/HubThemeContext";
 import { useLocale } from "@/components/shared/LocaleContext";
 import SlideButton from "@/components/ui/SlideButton";
 import {
@@ -21,6 +22,7 @@ import ExamCard from "./ExamCard";
 import HubTopBar from "./HubTopBar";
 import LeaderboardPanel from "./LeaderboardPanel";
 import LevelTabs from "./LevelTabs";
+import MascotFidget from "./MascotFidget";
 import RankedTestPanel from "./RankedTestPanel";
 import { hubMonoClass, hubPanelClass } from "./hubStyles";
 import HubVocabularyView from "./vocab/HubVocabularyView";
@@ -48,6 +50,7 @@ export default function HubView({
   defaultLevel = "movers",
 }: HubViewProps) {
   const { locale, t } = useLocale();
+  const { theme } = useHubTheme();
   const {
     mode,
     certificateLevel: storedCertLevel,
@@ -193,12 +196,20 @@ export default function HubView({
   }
 
   return (
-    <div className="hub-shell flex flex-1 flex-col" data-mode={mode}>
-      <HubTopBar />
+    <div
+      className="hub-shell flex flex-1 flex-col"
+      data-mode={mode}
+      data-hub-theme={theme}
+    >
+      <HubTopBar
+        catalogs={catalogs}
+        onSelectLevel={setCertificateLevel}
+        onSelectMode={handleModeChange}
+      />
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-7 sm:gap-8 sm:px-6 sm:py-10">
         {!isFocusedStudy && (
-          <div className="space-y-4">
+          <div className="hub-enter space-y-4">
             <div className="space-y-2">
               <h1 className="font-sans text-[28px] leading-[1.2] font-bold tracking-[-0.02em] text-hub-text uppercase sm:text-[36px] lg:text-[42px]">
                 {t.hero.heading}
@@ -218,7 +229,7 @@ export default function HubView({
 
         {mode === "exam" ? (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
-            <div className="flex min-w-0 flex-col gap-5 lg:col-span-8">
+            <div className="hub-enter hub-enter-d1 flex min-w-0 flex-col gap-5 lg:col-span-8">
               <LevelTabs
                 levels={levels}
                 counts={certCounts}
@@ -258,10 +269,10 @@ export default function HubView({
                     aria-valuemin={0}
                     aria-valuemax={filteredExams.length}
                     aria-label={t.catalog.progressAria(activeCertLabel)}
-                    className="h-1 w-full bg-hub-border"
+                    className="h-1.5 w-full overflow-hidden rounded-full bg-hub-border"
                   >
                     <div
-                      className="h-full bg-hub-accent transition-[width] duration-200"
+                      className="h-full rounded-full bg-hub-accent hub-accent-grad swiss-active-glow transition-[width] duration-200"
                       style={{ width: `${progressPct}%` }}
                     />
                   </div>
@@ -315,7 +326,7 @@ export default function HubView({
                               type="button"
                               aria-pressed={active}
                               onClick={() => setStatusFilter(option.id)}
-                              className={`inline-flex h-[32px] flex-1 items-center justify-center rounded-none px-2.5 font-mono text-[11px] whitespace-nowrap transition-colors duration-150 sm:flex-initial ${swissFocusRing} ${
+                              className={`inline-flex h-[32px] flex-1 items-center justify-center rounded-lg px-2.5 font-mono text-[11px] whitespace-nowrap transition-colors duration-150 sm:flex-initial ${swissFocusRing} ${
                                 active
                                   ? swissActiveControlClass
                                   : "text-hub-muted hover:bg-hub-surface-hover hover:text-hub-text"
@@ -333,10 +344,10 @@ export default function HubView({
                         type="button"
                         aria-pressed={audioOnly}
                         onClick={() => setAudioOnly(!audioOnly)}
-                        className={`inline-flex h-7 items-center gap-1.5 rounded-none border px-2.5 font-mono text-[11px] transition-colors duration-150 ${swissFocusRing} ${
+                        className={`inline-flex h-7 items-center gap-1.5 rounded-lg border px-2.5 font-mono text-[11px] transition-colors duration-150 ${swissFocusRing} ${
                           audioOnly
-                            ? "border-hub-accent bg-hub-accent/15 font-medium text-hub-accent"
-                            : "border-hub-border bg-hub-bg text-hub-muted hover:border-hub-muted/60 hover:text-hub-text"
+                            ? "hub-tertiary-pill font-medium"
+                            : "border-hub-border bg-hub-bg text-hub-muted hover:border-hub-accent-tertiary/60 hover:text-hub-accent-tertiary"
                         }`}
                       >
                         <span>{t.catalog.hasAudio}</span>
@@ -349,7 +360,7 @@ export default function HubView({
                           onChange={(event) =>
                             setSelectedTag(event.target.value)
                           }
-                          className={`h-7 rounded-none border border-hub-border bg-hub-bg px-2 font-mono text-[11px] text-hub-text outline-none focus:border-hub-accent ${swissFocusRing}`}
+                          className={`h-7 rounded-lg border border-hub-border bg-hub-bg px-2 font-mono text-[11px] text-hub-text outline-none focus:border-hub-accent ${swissFocusRing}`}
                         >
                           <option value="">{t.catalog.allTags}</option>
                           {availableTags.map((tag) => (
@@ -480,6 +491,7 @@ export default function HubView({
           </div>
         )}
       </main>
+      {!isFocusedStudy && <MascotFidget />}
     </div>
   );
 }

@@ -26,39 +26,127 @@
   --exam-control-min-h: 2.625rem;
   --exam-stem-size: 16px;
 
-  /* Hub & Studio shared design tokens: matte charcoal catalog surface, crisp
-     1px borders, sharp rectangular edges, and one calibrated accent + glow.
+  /* Hub & Studio shared design tokens — Default theme: Nordic Northern Light.
+     Soft midnight arctic slate, Squircle corners, aurora mint + sky glow.
      The exam room keeps its own `--exam-*` tokens above. */
-  --hub-bg: #0B0C0D;
-  --hub-surface: #121416;
-  --hub-surface-hover: #181B1E;
-  --hub-border: #24272B;
-  --hub-text: #EDEFF0;
-  --hub-muted: #8A9099;
-  --hub-accent: #00E599;
-  --hub-accent-hover: #33EEB0;
-  --hub-accent-secondary: #00B87A;
-  --hub-accent-surface: #0D231C;
-  --hub-accent-fg: #0B0C0D;
-  --accent-rgb: 0, 229, 153;
-  --accent-glow-inner-alpha: 0.18;
-  --accent-glow-outer-alpha: 0.06;
+  --hub-bg: #0B1218;
+  --hub-surface: #121C25;
+  --hub-surface-hover: #182633;
+  --hub-border: #253848;
+  --hub-text: #ECF7FA;
+  --hub-muted: #8FA9B8;
+  --hub-accent: #4ADEBA;
+  --hub-accent-hover: #7DF0D3;
+  --hub-accent-secondary: #38BDF8;
+  --hub-accent-tertiary: #A78BFA;
+  --hub-accent-grad: linear-gradient(135deg, #4ADEBA 0%, #38BDF8 100%);
+  --hub-accent-surface: #102A2E;
+  --hub-accent-fg: #0B1218;
+  --accent-rgb: 74, 222, 186;
+  --accent-secondary-rgb: 56, 189, 248;
+  --accent-tertiary-rgb: 167, 139, 250;
+  --accent-glow-inner-alpha: 0.28;
+  --accent-glow-outer-alpha: 0.14;
   --accent-glow:
-    0 0 8px rgba(var(--accent-rgb), var(--accent-glow-inner-alpha)),
-    0 0 18px rgba(var(--accent-rgb), var(--accent-glow-outer-alpha));
+    0 0 10px rgba(var(--accent-rgb), var(--accent-glow-inner-alpha)),
+    0 0 24px rgba(var(--accent-secondary-rgb), var(--accent-glow-outer-alpha));
 }
 
-/* Mode-dependent accent theme shared by Hub and Studio:
-   Assessment keeps Jade; Vocabulary uses restrained Copper Orange. */
+/* Mode-dependent accent theme shared by Hub and Studio (Nordic default):
+   Assessment keeps Aurora Mint; Vocabulary shifts to Arctic Lavender. */
 [data-mode="vocabulary"] {
-  --hub-accent: #F58B42;
-  --hub-accent-hover: #FFAA70;
-  --hub-accent-secondary: #C86A32;
-  --hub-accent-surface: #2B1C14;
-  --hub-accent-fg: #0B0C0D;
-  --accent-rgb: 245, 139, 66;
-  --accent-glow-inner-alpha: 0.12;
-  --accent-glow-outer-alpha: 0.04;
+  --hub-accent: #A78BFA;
+  --hub-accent-hover: #C4B5FD;
+  --hub-accent-secondary: #38BDF8;
+  --hub-accent-tertiary: #4ADEBA;
+  --hub-accent-grad: linear-gradient(135deg, #A78BFA 0%, #38BDF8 100%);
+  --hub-accent-surface: #211C38;
+  --hub-accent-fg: #0B1218;
+  --accent-rgb: 167, 139, 250;
+  --accent-secondary-rgb: 56, 189, 248;
+  --accent-tertiary-rgb: 74, 222, 186;
+  --accent-glow-inner-alpha: 0.28;
+  --accent-glow-outer-alpha: 0.14;
+}
+
+/* -------------------------------------------------------------------------
+ * Hub theme presets (applied via `data-hub-theme` on `.hub-shell` so the
+ * exam room keeps its own independent `--exam-*` palette).
+ * ---------------------------------------------------------------------- */
+
+/* 1. Vice Sunset (GTA VI inspired dark obsidian + electric pink + coral orange + Miami cyan) */
+.hub-shell[data-hub-theme="vice"] {
+  --hub-bg: #0E0912;
+  --hub-surface: #18101E;
+  --hub-surface-hover: #23162D;
+  --hub-border: #362145;
+  --hub-text: #FDF2F8;
+  --hub-muted: #B89AC0;
+  --hub-accent: #FF4D8D;
+  --hub-accent-hover: #FF7AA8;
+  --hub-accent-secondary: #FF8A4C;
+  --hub-accent-tertiary: #22D3EE;
+  --hub-accent-grad: linear-gradient(135deg, #FF4D8D 0%, #FF8A4C 100%);
+  --hub-accent-surface: #2E1324;
+  --hub-accent-fg: #0E0912;
+  --accent-rgb: 255, 77, 141;
+  --accent-secondary-rgb: 255, 138, 76;
+  --accent-tertiary-rgb: 34, 211, 238;
+  --accent-glow-inner-alpha: 0.32;
+  --accent-glow-outer-alpha: 0.16;
+  color-scheme: dark;
+}
+
+.hub-shell[data-hub-theme="vice"][data-mode="vocabulary"] {
+  --hub-accent: #FF9F43;
+  --hub-accent-hover: #FFC078;
+  --hub-accent-secondary: #FF4D8D;
+  --hub-accent-tertiary: #22D3EE;
+  --hub-accent-grad: linear-gradient(135deg, #FF9F43 0%, #FF4D8D 100%);
+  --hub-accent-surface: #311B18;
+  --hub-accent-fg: #0E0912;
+  --accent-rgb: 255, 159, 67;
+  --accent-secondary-rgb: 255, 77, 141;
+  --accent-tertiary-rgb: 34, 211, 238;
+}
+
+/* 2. Cloud 9 Happy (Airy bright pastel light mode for ESL YLE: sky + mint + sunny amber) */
+.hub-shell[data-hub-theme="cloud9"] {
+  --hub-bg: #F4F8FF;
+  --hub-surface: #FFFFFF;
+  --hub-surface-hover: #EEF4FF;
+  --hub-border: #D4E1F5;
+  --hub-text: #1E293B;
+  --hub-muted: #5A6B82;
+  --hub-accent: #0EA5E9;
+  --hub-accent-hover: #38BDF8;
+  --hub-accent-secondary: #14B8A6;
+  --hub-accent-tertiary: #F59E0B;
+  --hub-accent-grad: linear-gradient(135deg, #0EA5E9 0%, #14B8A6 100%);
+  --hub-accent-surface: #E0F2FE;
+  --hub-accent-fg: #FFFFFF;
+  --accent-rgb: 14, 165, 233;
+  --accent-secondary-rgb: 20, 184, 166;
+  --accent-tertiary-rgb: 245, 158, 11;
+  --accent-glow-inner-alpha: 0.28;
+  --accent-glow-outer-alpha: 0.18;
+  --accent-glow:
+    0 4px 14px rgba(var(--accent-rgb), var(--accent-glow-inner-alpha)),
+    0 0 18px rgba(var(--accent-secondary-rgb), var(--accent-glow-outer-alpha));
+  color-scheme: light;
+}
+
+.hub-shell[data-hub-theme="cloud9"][data-mode="vocabulary"] {
+  --hub-accent: #F43F5E;
+  --hub-accent-hover: #FB7185;
+  --hub-accent-secondary: #FB923C;
+  --hub-accent-tertiary: #0EA5E9;
+  --hub-accent-grad: linear-gradient(135deg, #F43F5E 0%, #FB923C 100%);
+  --hub-accent-surface: #FFE4E6;
+  --hub-accent-fg: #FFFFFF;
+  --accent-rgb: 244, 63, 94;
+  --accent-secondary-rgb: 251, 146, 60;
+  --accent-tertiary-rgb: 14, 165, 233;
 }
 
 @theme inline {
@@ -77,6 +165,7 @@
   --color-hub-accent: var(--hub-accent);
   --color-hub-accent-hover: var(--hub-accent-hover);
   --color-hub-accent-secondary: var(--hub-accent-secondary);
+  --color-hub-accent-tertiary: var(--hub-accent-tertiary);
   --color-hub-accent-surface: var(--hub-accent-surface);
   --color-hub-accent-fg: var(--hub-accent-fg);
 }
@@ -136,24 +225,46 @@ body {
   color-scheme: dark;
 }
 
-/* Vocabulary mode technical grid carries a subtle 4% Copper Orange accent. */
+/* Vocabulary mode technical grid carries a subtle accent tint. */
 .hub-shell[data-mode="vocabulary"] {
   background-image:
     radial-gradient(
       circle,
-      rgba(245, 139, 66, 0.045) 1px,
+      rgba(var(--accent-rgb), 0.065) 1px,
       transparent 1px
     ),
     linear-gradient(
       to right,
-      rgba(245, 139, 66, 0.035) 1px,
+      rgba(var(--accent-rgb), 0.032) 1px,
       transparent 1px
     ),
     linear-gradient(
       to bottom,
-      rgba(245, 139, 66, 0.035) 1px,
+      rgba(var(--accent-rgb), 0.032) 1px,
       transparent 1px
     );
+}
+
+/* Cloud 9 light canvas uses airy sky dot-matrix without dark borders. */
+.hub-shell[data-hub-theme="cloud9"] {
+  background-image:
+    radial-gradient(
+      circle,
+      rgba(14, 165, 233, 0.11) 1.15px,
+      transparent 1.15px
+    );
+  background-size: 24px 24px;
+  color-scheme: light;
+}
+
+.hub-shell[data-hub-theme="cloud9"][data-mode="vocabulary"] {
+  background-image:
+    radial-gradient(
+      circle,
+      rgba(244, 63, 94, 0.09) 1.15px,
+      transparent 1.15px
+    );
+  background-size: 24px 24px;
 }
 
 .hub-shell::before,
@@ -166,28 +277,101 @@ body {
   transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Assessment mode ambient wash (jade). */
+/* Assessment mode ambient wash (Nordic Aurora default). */
 .hub-shell::before {
-  background-image: radial-gradient(
-    ellipse min(90vw, 1120px) 560px at 50% 56px,
-    rgba(0, 229, 153, 0.085) 0%,
-    rgba(0, 229, 153, 0.045) 28%,
-    rgba(0, 229, 153, 0.015) 54%,
-    transparent 78%
-  );
+  background-image:
+    radial-gradient(
+      ellipse min(88vw, 1080px) 520px at 26% 48px,
+      rgba(74, 222, 186, 0.14) 0%,
+      rgba(56, 189, 248, 0.075) 36%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse min(64vw, 760px) 440px at 84% 96px,
+      rgba(167, 139, 250, 0.09) 0%,
+      transparent 68%
+    );
   opacity: 1;
 }
 
-/* Vocabulary mode ambient wash (restrained Copper Orange at 10% peak). */
+/* Vocabulary mode ambient wash (Nordic Arctic Lavender default). */
 .hub-shell::after {
-  background-image: radial-gradient(
-    ellipse min(90vw, 1120px) 560px at 50% 56px,
-    rgba(245, 139, 66, 0.1) 0%,
-    rgba(245, 139, 66, 0.048) 28%,
-    rgba(245, 139, 66, 0.016) 54%,
-    transparent 78%
-  );
+  background-image:
+    radial-gradient(
+      ellipse min(88vw, 1080px) 520px at 26% 48px,
+      rgba(167, 139, 250, 0.15) 0%,
+      rgba(56, 189, 248, 0.07) 38%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse min(64vw, 760px) 440px at 84% 96px,
+      rgba(74, 222, 186, 0.08) 0%,
+      transparent 68%
+    );
   opacity: 0;
+}
+
+/* Vice Sunset ambient washes (electric pink + sunset coral). */
+.hub-shell[data-hub-theme="vice"]::before {
+  background-image:
+    radial-gradient(
+      ellipse min(82vw, 980px) 520px at 22% 44px,
+      rgba(255, 77, 141, 0.18) 0%,
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse min(72vw, 860px) 480px at 86% 72px,
+      rgba(255, 138, 76, 0.14) 0%,
+      transparent 68%
+    );
+}
+
+.hub-shell[data-hub-theme="vice"]::after {
+  background-image:
+    radial-gradient(
+      ellipse min(82vw, 980px) 520px at 22% 44px,
+      rgba(255, 159, 67, 0.18) 0%,
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse min(72vw, 860px) 480px at 86% 72px,
+      rgba(255, 77, 141, 0.12) 0%,
+      transparent 68%
+    );
+}
+
+/* Cloud 9 Happy ambient washes (airy sky blue + butter + cotton pink). */
+.hub-shell[data-hub-theme="cloud9"]::before {
+  background-image:
+    radial-gradient(
+      ellipse min(78vw, 960px) 480px at 18% 36px,
+      rgba(125, 211, 252, 0.36) 0%,
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse min(66vw, 760px) 440px at 88% 72px,
+      rgba(253, 230, 138, 0.30) 0%,
+      transparent 66%
+    ),
+    radial-gradient(
+      ellipse min(58vw, 680px) 380px at 56% 12px,
+      rgba(251, 207, 232, 0.24) 0%,
+      transparent 65%
+    );
+}
+
+.hub-shell[data-hub-theme="cloud9"]::after {
+  background-image:
+    radial-gradient(
+      ellipse min(78vw, 960px) 480px at 20% 36px,
+      rgba(254, 205, 211, 0.42) 0%,
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse min(66vw, 760px) 440px at 88% 72px,
+      rgba(254, 215, 170, 0.38) 0%,
+      transparent 66%
+    );
 }
 
 .hub-shell[data-mode="vocabulary"]::before {
@@ -203,6 +387,18 @@ body {
    strictly contained inside their borders. */
 .swiss-active-glow {
   box-shadow: var(--accent-glow);
+}
+
+/* Primary-to-secondary accent gradient fill for active tabs, CTAs & progress. */
+.hub-accent-grad {
+  background-image: var(--hub-accent-grad);
+}
+
+/* Subtle 3rd-color pop pill / badge (audio tag, countdown, rank accents). */
+.hub-tertiary-pill {
+  border-color: rgba(var(--accent-tertiary-rgb), 0.45);
+  background-color: rgba(var(--accent-tertiary-rgb), 0.12);
+  color: var(--hub-accent-tertiary);
 }
 
 /* Hub & Studio motion: 150ms panel slide-in, 200ms PIN shake, both opt-out
@@ -245,9 +441,289 @@ body {
   animation: studio-shake 200ms ease-in-out both;
 }
 
+/* Mascot fidget animations: idle bob, click squish-bounce, speech pop, particle burst, dizzy, rage, sleep, crack. */
+@keyframes mascot-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(1.2deg);
+  }
+}
+
+@keyframes mascot-squish {
+  0% {
+    transform: scale(1, 1);
+  }
+  28% {
+    transform: scale(1.24, 0.76) translateY(5px);
+  }
+  58% {
+    transform: scale(0.9, 1.14) translateY(-8px);
+  }
+  80% {
+    transform: scale(1.05, 0.96) translateY(-1px);
+  }
+  100% {
+    transform: scale(1, 1) translateY(0);
+  }
+}
+
+@keyframes mascot-rage-shake {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  20% {
+    transform: translate(-3px, -1px) rotate(-4deg);
+  }
+  40% {
+    transform: translate(3px, 1px) rotate(4deg);
+  }
+  60% {
+    transform: translate(-3px, 1px) rotate(-3deg);
+  }
+  80% {
+    transform: translate(3px, -1px) rotate(3deg);
+  }
+}
+
+@keyframes mascot-dizzy-wobble {
+  0%,
+  100% {
+    transform: rotate(-10deg) translateX(-3px);
+  }
+  50% {
+    transform: rotate(10deg) translateX(3px);
+  }
+}
+
+@keyframes mascot-sleep {
+  0%,
+  100% {
+    transform: scale(1.04, 0.95) translateY(2px);
+  }
+  50% {
+    transform: scale(1.08, 0.91) translateY(3px);
+  }
+}
+
+@keyframes mascot-zzz {
+  0% {
+    opacity: 0;
+    transform: translate(0, 4px) scale(0.7);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(12px, -28px) scale(1.15);
+  }
+}
+
+@keyframes mascot-orbit {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mascot-crack-fade {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.75);
+  }
+  12% {
+    opacity: 0.95;
+    transform: scale(1.04);
+  }
+  70% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes mascot-waddle {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(4deg);
+  }
+}
+
+@keyframes mascot-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes mascot-particle {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.7) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(
+        calc(-50% + var(--dx, 0px)),
+        calc(-50% + var(--dy, -44px))
+      )
+      scale(1.2) rotate(var(--rot, 25deg));
+  }
+}
+
+.mascot-float {
+  animation: mascot-float 3.2s ease-in-out infinite;
+}
+
+.mascot-squish {
+  animation: mascot-squish 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mascot-rage-shake {
+  animation: mascot-rage-shake 160ms linear infinite;
+}
+
+.mascot-dizzy-wobble {
+  animation: mascot-dizzy-wobble 700ms ease-in-out infinite;
+}
+
+.mascot-sleep {
+  animation: mascot-sleep 2.8s ease-in-out infinite;
+}
+
+.mascot-zzz {
+  animation: mascot-zzz 2.2s ease-out infinite;
+}
+
+.mascot-orbit {
+  animation: mascot-orbit 1.4s linear infinite;
+}
+
+.mascot-crack-fade {
+  animation: mascot-crack-fade 1.8s ease-out forwards;
+}
+
+.mascot-waddle {
+  animation: mascot-waddle 280ms ease-in-out infinite;
+}
+
+.mascot-pop {
+  animation: mascot-pop 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mascot-particle {
+  animation: mascot-particle 740ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes mascot-swap {
+  0% {
+    opacity: 0;
+    transform: scale(0.65) rotate(-8deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.08) rotate(3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.mascot-swap {
+  animation: mascot-swap 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Hub entrance, card micro-interactions, and Quick Search modal transitions. */
+@keyframes hub-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hub-modal-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes hub-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.hub-enter {
+  animation: hub-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hub-enter-d1 {
+  animation-delay: 50ms;
+}
+
+.hub-enter-d2 {
+  animation-delay: 110ms;
+}
+
+.hub-enter-d3 {
+  animation-delay: 165ms;
+}
+
+.hub-modal-pop {
+  animation: hub-modal-pop 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hub-backdrop-in {
+  animation: hub-backdrop-in 160ms ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .studio-panel-in,
-  .studio-shake {
+  .studio-shake,
+  .mascot-float,
+  .mascot-squish,
+  .mascot-rage-shake,
+  .mascot-dizzy-wobble,
+  .mascot-sleep,
+  .mascot-zzz,
+  .mascot-orbit,
+  .mascot-crack-fade,
+  .mascot-waddle,
+  .mascot-pop,
+  .mascot-particle,
+  .mascot-swap,
+  .hub-enter,
+  .hub-modal-pop,
+  .hub-backdrop-in {
     animation: none;
   }
 
