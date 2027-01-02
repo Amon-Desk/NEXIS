@@ -74,8 +74,7 @@ const RIG_PARTS: Record<HubThemeId, readonly string[]> = {
     "mouth",
   ],
   nordic: [
-    "head",
-    "torso",
+    "body",
     "tail",
     "arm_front",
     "arm_back",
@@ -1371,7 +1370,9 @@ export default function RiggedMascotCanvas({
           drawFoxfire(context, 170, 82 + bobY * 0.4, s.phase + 1.8, "#f97316");
         }
       } else if (curTheme === "nordic") {
-        // ---- DINO (Cute chibi T-Rex facing left — tightened silhouette matching original dino.png) ----
+        // ---- DINO (Seamless merged head+torso body with soft neck-bend sway!) ----
+        const neckBend = s.headTilt * 28; // smooth plush head-shake offset at top of body!
+
         // 1. Long curved tail (soft S-wave tucked right into hip curve)
         drawBendablePart(
           context,
@@ -1393,17 +1394,32 @@ export default function RiggedMascotCanvas({
         drawPart(context, img.leg_back, 86, 146 + bobY * 0.2, 40, 48, 0.5, 0.16, legStrideR);
         drawPart(context, img.arm_back, 70, 114 + bobY * 0.65, 24, 22, 0.85, 0.24, s.armL * 0.8 + 0.18);
 
-        // 3. Torso with mint belly (aligned tightly under head's open neck seam)
-        drawPart(context, img.torso, 101, 117 + bobY * 0.55, 86, 94, 0.5, 0.5, 0, breathScaleX, breathScaleY);
+        // 3. Seamless merged head+torso body (soft y-up bend so Dino shakes head with ZERO neck seam!)
+        drawBendablePart(
+          context,
+          img.body,
+          90.8,
+          168 + bobY * 0.48,
+          114.5 * breathScaleX,
+          149 * breathScaleY,
+          0.5,
+          1.0,
+          0,
+          "y-up",
+          neckBend,
+          1,
+          16,
+        );
 
         // 4. Front leg
         drawPart(context, img.leg_front, 112, 148 + bobY * 0.2, 42, 50, 0.5, 0.16, legStrideL);
 
-        // 5. Head + peeking far eye + main eye + blush (open-outline seamless neck pivot!)
+        // 5. Eyes, brow, blush & snort puff riding smoothly along with the soft neck bend
+        const faceOffsetX = neckBend * 0.56;
+        const faceTilt = s.headTilt * 0.42;
         context.save();
-        context.translate(91, 88 + bobY);
-        context.rotate(s.headTilt - 0.07);
-        drawPart(context, img.head, -6, -22, 95, 84, 0.5, 0.5, 0, breathScaleX, breathScaleY);
+        context.translate(91 + faceOffsetX, 88 + bobY * 0.62);
+        context.rotate(faceTilt);
 
         const gx = s.lookX * 2.2;
         const gy = s.lookY * 1.6;
@@ -1449,7 +1465,7 @@ export default function RiggedMascotCanvas({
           drawPart(context, img.eye, -2 + gx, -28 + gy, 24, 25, 0.5, 0.5, 0, 1, eyeSy);
         }
 
-        // Vibrant soft pink cheek glow (avoids muddy green+pink blend)
+        // Vibrant soft pink cheek glow
         drawCheekGlow(context, 8, -14, 6.5, 3.6, "#ff85b3", curMood === "petting" || curMood === "love" ? 0.78 : 0.42);
         // Playful idle nose puff!
         if (dinoSnortT > 0) {
