@@ -242,6 +242,7 @@ export default function ThemeSwitch() {
 
   const pointerStartYRef = useRef<number | null>(null);
   const activePointerIdRef = useRef<number | null>(null);
+  const didDragRef = useRef(false);
   const holdStartRef = useRef<number | null>(null);
   const lastStepTickRef = useRef(-1);
   const tickRef = useRef<number | null>(null);
@@ -371,13 +372,14 @@ export default function ThemeSwitch() {
       if (event.button !== 0 && event.pointerType === "mouse") return;
       pointerStartYRef.current = event.clientY;
       activePointerIdRef.current = event.pointerId;
-      event.currentTarget.setPointerCapture?.(event.pointerId);
+      didDragRef.current = false;
     },
     [],
   );
 
-  const handlePointerMove = useCallback(
-    (event: ReactPointerEvent<HTMLDivElement>) => {
+  // Track drags on window instead of setPointerCapture so normal button clicks never get swallowed.
+  useEffect(() => {
+    function onWindowPointerMove(event: PointerEvent) {
       if (
         pointerStartYRef.current === null ||
         activePointerIdRef.current !== event.pointerId
@@ -385,6 +387,9 @@ export default function ThemeSwitch() {
         return;
       }
       const dy = event.clientY - pointerStartYRef.current;
+      if (dy > 6) {
+        didDragRef.current = true;
+      }
       if (dy <= 0) {
         setPullY(0);
         if (holdStartRef.current !== null) endPull();
@@ -397,9 +402,22 @@ export default function ThemeSwitch() {
       } else if (dy < PULL_THRESHOLD_PX && holdStartRef.current !== null) {
         endPull();
       }
-    },
-    [endPull, phase, startDecryptHold],
-  );
+    }
+
+    function onWindowPointerUp(event: PointerEvent) {
+      if (activePointerIdRef.current !== event.pointerId) return;
+      endPull();
+    }
+
+    window.addEventListener("pointermove", onWindowPointerMove);
+    window.addEventListener("pointerup", onWindowPointerUp);
+    window.addEventListener("pointercancel", onWindowPointerUp);
+    return () => {
+      window.removeEventListener("pointermove", onWindowPointerMove);
+      window.removeEventListener("pointerup", onWindowPointerUp);
+      window.removeEventListener("pointercancel", onWindowPointerUp);
+    };
+  }, [endPull, phase, startDecryptHold]);
 
   const handleRedPill = useCallback(() => {
     persistMatrixUnlock();
@@ -479,9 +497,13 @@ export default function ThemeSwitch() {
         role="group"
         aria-label="Theme and appearance"
         onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={endPull}
-        onPointerCancel={endPull}
+        onClickCapture={(event) => {
+          if (didDragRef.current) {
+            event.preventDefault();
+            event.stopPropagation();
+            didDragRef.current = false;
+          }
+        }}
         style={{
           transform: pullY > 0 ? `translateY(${pullY}px)` : undefined,
           transition:
