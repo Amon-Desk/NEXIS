@@ -4,6 +4,7 @@ import type { ComponentType, ReactNode } from "react";
 import {
   FillBlankRow,
   LetteredChoiceRow,
+  LetterStripRow,
   MatchingRow,
   PictureMcqRow,
   SelectChoiceRow,
@@ -41,8 +42,12 @@ export interface RowWidgetProps {
   onChange: (value: UserAnswer) => void;
   media: RowMedia;
   ui?: Record<string, unknown>;
-  /** Optional inline flag control for compact single-row short-answer widgets. */
+  /** Optional inline flag control for compact single-row widgets. */
   flagControl?: ReactNode;
+  /** Option usage counts across sibling matching rows in the active part. */
+  usedOptionCounts?: ReadonlyMap<string, number>;
+  /** Option ids consumed by the printed Example in the active part. */
+  exampleUsed?: ReadonlySet<string>;
 }
 
 export type RowWidgetComponent = ComponentType<RowWidgetProps>;
@@ -73,6 +78,7 @@ function PictureMcqWidget({
   value,
   onChange,
   media,
+  flagControl,
 }: RowWidgetProps) {
   if (question.type !== "mcq") return null;
   return (
@@ -82,6 +88,7 @@ function PictureMcqWidget({
       value={mcqValue(question, value)}
       onChange={onChange}
       media={media}
+      flagControl={flagControl}
     />
   );
 }
@@ -92,6 +99,7 @@ function TickCrossWidget({
   value,
   onChange,
   media,
+  flagControl,
 }: RowWidgetProps) {
   if (question.type !== "mcq") return null;
   return (
@@ -101,6 +109,7 @@ function TickCrossWidget({
       value={mcqValue(question, value)}
       onChange={onChange}
       media={media}
+      flagControl={flagControl}
     />
   );
 }
@@ -111,6 +120,7 @@ function YesNoWidget({
   value,
   onChange,
   media,
+  flagControl,
 }: RowWidgetProps) {
   if (question.type !== "mcq") return null;
   return (
@@ -120,17 +130,32 @@ function YesNoWidget({
       value={mcqValue(question, value)}
       onChange={onChange}
       media={media}
+      flagControl={flagControl}
     />
   );
 }
 
-/** Default multiple choice: dropdown for long option lists, else A/B/C rows. */
+/** True when all options are compact single-letter choices (e.g. A–H matching). */
+function isShortLetterMatching(question: McqQuestion): boolean {
+  if (question.options.length < 5 || question.options.length > 10) return false;
+  return question.options.every((opt) => {
+    const idOk = /^[a-j]$/i.test(opt.id);
+    const trimmed = (opt.text || "").trim();
+    const textOk = trimmed.length === 0 || trimmed.length <= 2;
+    return idOk && textOk;
+  });
+}
+
+/** Default multiple choice: 1-tap letter strip for A–H matching, dropdown for long text lists, else A/B/C rows. */
 function McqChoiceWidget({
   question,
   ordinal,
   value,
   onChange,
   media,
+  flagControl,
+  usedOptionCounts,
+  exampleUsed,
 }: RowWidgetProps) {
   if (question.type !== "mcq") return null;
   const props = {
@@ -139,7 +164,11 @@ function McqChoiceWidget({
     value: mcqValue(question, value),
     onChange,
     media,
+    flagControl,
+    usedOptionCounts,
+    exampleUsed,
   };
+  if (isShortLetterMatching(question)) return <LetterStripRow {...props} />;
   if (question.options.length > 4) return <SelectChoiceRow {...props} />;
   return <LetteredChoiceRow {...props} />;
 }
@@ -150,6 +179,7 @@ function TrueFalseWidget({
   value,
   onChange,
   media,
+  flagControl,
 }: RowWidgetProps) {
   if (question.type !== "true_false") return null;
   const labels = question.labels ?? TRUE_FALSE_LABELS;
@@ -159,6 +189,7 @@ function TrueFalseWidget({
       stem={cleanStem(question.prompt)}
       value={textValue(value)}
       onChange={onChange}
+      flagControl={flagControl}
       thumb={
         media.path ? (
           <BookThumb

@@ -67,6 +67,7 @@ interface ToggleRowProps {
   /** `symbol` renders big ✓/✗ buttons, `word` a segmented Yes/No pair. */
   tone?: "symbol" | "word";
   thumb?: ReactNode;
+  flagControl?: ReactNode;
 }
 
 /** Segmented Yes/No pair or big ✓/✗ buttons on the right of the stem. */
@@ -78,13 +79,19 @@ export function ToggleRow({
   onChange,
   tone = "word",
   thumb,
+  flagControl,
 }: ToggleRowProps) {
   const symbol = tone === "symbol";
+  const showStem = !isRedundantPrompt(stem);
   return (
     <li className={rowClass}>
       {thumb}
       <span className={numberClass}>{ordinal}</span>
-      <p className={stemClass}>{stem}</p>
+      {showStem ? (
+        <p className={stemClass}>{stem}</p>
+      ) : (
+        <div className="min-w-0 flex-1" />
+      )}
       {symbol ? (
         <div className="flex shrink-0 items-center gap-2">
           {options.map((option) => {
@@ -130,6 +137,7 @@ export function ToggleRow({
           })}
         </div>
       )}
+      {flagControl && <div className="shrink-0">{flagControl}</div>}
     </li>
   );
 }
@@ -146,6 +154,7 @@ export function TickCrossRow({
   value,
   onChange,
   media,
+  flagControl,
 }: ChoiceRowProps) {
   return (
     <ToggleRow
@@ -155,6 +164,7 @@ export function TickCrossRow({
       onChange={onChange}
       tone="symbol"
       thumb={thumbFor(media, ordinal)}
+      flagControl={flagControl}
       options={question.options.map((option) => ({
         id: option.id,
         label: option.text || option.id,
@@ -171,6 +181,7 @@ export function YesNoRow({
   value,
   onChange,
   media,
+  flagControl,
 }: ChoiceRowProps) {
   return (
     <ToggleRow
@@ -179,6 +190,7 @@ export function YesNoRow({
       value={value}
       onChange={onChange}
       thumb={thumbFor(media, ordinal)}
+      flagControl={flagControl}
       options={question.options.map((option) => {
         const label = option.text || option.id;
         const text = label.charAt(0).toUpperCase() + label.slice(1);
@@ -236,6 +248,112 @@ export function LetteredChoiceRow({
   );
 }
 
+/**
+ * 1-tap letter button strip for matching tasks with 5–10 letter options (A–H).
+ * Eliminates redundant "Question N" placeholders, shows duplicate/example
+ * status at a glance, and keeps the flag button inline on the same row.
+ */
+export function LetterStripRow({
+  question,
+  ordinal,
+  value,
+  onChange,
+  media,
+  flagControl,
+  usedOptionCounts,
+  exampleUsed,
+}: ChoiceRowProps) {
+  const stem = cleanStem(question.prompt);
+  const showStem = !isRedundantPrompt(question.prompt) && stem.length > 0;
+
+  const strip = (
+    <div
+      role="group"
+      aria-label={`Câu ${ordinal}`}
+      className="flex min-w-0 flex-1 flex-wrap items-center gap-1"
+    >
+      {question.options.map((option, index) => {
+        const letter = (option.text || LETTERS[index] || option.id).trim().toUpperCase();
+        const optKey = option.id.toLowerCase();
+        const selected = value === option.id;
+        const totalUses = usedOptionCounts?.get(optKey) ?? 0;
+        const isExample = exampleUsed?.has(optKey) ?? false;
+        const isDup = selected && (totalUses > 1 || isExample);
+        const usedElsewhere = !selected && totalUses > 0;
+
+        const buttonTone = isDup
+          ? "border-amber-400 bg-amber-400/20 text-amber-200 font-bold"
+          : selected
+            ? "border-hub-accent bg-hub-accent/20 text-hub-accent font-bold"
+            : isExample
+              ? "border-dashed border-hub-border bg-hub-bg/40 text-hub-muted/45 hover:border-hub-muted/60 hover:text-hub-muted"
+              : usedElsewhere
+                ? "border-hub-border/70 bg-hub-bg/50 text-hub-muted/65 hover:border-hub-muted/70 hover:text-hub-text"
+                : optionIdleClass;
+
+        const title = isDup
+          ? isExample
+            ? `${letter} là đáp án ví dụ`
+            : `${letter} đang được chọn ở nhiều câu`
+          : isExample
+            ? `${letter} đã dùng cho ví dụ (Example)`
+            : usedElsewhere
+              ? `${letter} đã chọn ở câu khác`
+              : `Chọn ${letter}`;
+
+        return (
+          <button
+            key={option.id}
+            type="button"
+            aria-pressed={selected}
+            aria-label={`Câu ${ordinal}: ${letter}`}
+            title={title}
+            onClick={() => onChange(option.id)}
+            className={`relative inline-flex h-9 min-w-[34px] items-center justify-center border px-2 font-mono text-xs font-semibold transition-colors duration-150 active:translate-y-px sm:h-8 sm:min-w-[32px] ${focusRingClass} ${buttonTone}`}
+          >
+            <span className={isExample && !selected ? "line-through" : ""}>
+              {letter}
+            </span>
+            {usedElsewhere && !isExample && (
+              <span
+                aria-hidden="true"
+                className="absolute right-0.5 bottom-0.5 h-1 w-1 rounded-full bg-hub-accent/60"
+              />
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  if (!showStem && !media.path) {
+    return (
+      <li className="flex items-center gap-2 bg-hub-surface px-3 py-2 sm:gap-2.5 sm:px-3.5">
+        <span className={numberClass}>{ordinal}</span>
+        {strip}
+        {flagControl && <div className="shrink-0">{flagControl}</div>}
+      </li>
+    );
+  }
+
+  return (
+    <li className="space-y-1.5 bg-hub-surface px-3 py-2 sm:px-3.5">
+      <div className="flex items-center gap-2 sm:gap-2.5">
+        {thumbFor(media, ordinal)}
+        <span className={numberClass}>{ordinal}</span>
+        {showStem && (
+          <p className="min-w-0 flex-1 text-sm font-medium text-hub-text">
+            {stem}
+          </p>
+        )}
+        {!showStem && <div className="min-w-0 flex-1" />}
+        {flagControl && <div className="shrink-0">{flagControl}</div>}
+      </div>
+      <div className="sm:pl-9">{strip}</div>
+    </li>
+  );
+}
+
 /** Long option lists collapse into one compact dropdown row. */
 export function SelectChoiceRow({
   question,
@@ -243,17 +361,21 @@ export function SelectChoiceRow({
   value,
   onChange,
   media,
+  flagControl,
 }: ChoiceRowProps) {
+  const stem = cleanStem(question.prompt);
+  const redundant = isRedundantPrompt(question.prompt);
+
   return (
-    <li className={rowClass}>
+    <li className="flex items-center gap-2 bg-hub-surface px-3 py-2 sm:gap-2.5 sm:px-3.5">
       {thumbFor(media, ordinal)}
       <span className={numberClass}>{ordinal}</span>
-      <p className={stemClass}>{cleanStem(question.prompt)}</p>
+      {!redundant && stem && <p className={stemClass}>{stem}</p>}
       <select
         aria-label={`Answer ${ordinal}`}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className={`${inputClass} shrink-0 sm:w-56`}
+        className={`${inputClass} !min-h-[38px] min-w-0 flex-1 py-1.5 text-sm sm:max-w-xs`}
       >
         <option value="">— Choose —</option>
         {question.options.map((option, index) => {
@@ -268,6 +390,7 @@ export function SelectChoiceRow({
           );
         })}
       </select>
+      {flagControl && <div className="shrink-0">{flagControl}</div>}
     </li>
   );
 }
@@ -490,6 +613,7 @@ export function PictureMcqRow({
   value,
   onChange,
   media,
+  flagControl,
 }: ChoiceRowProps) {
   // Text-only sections still use the A/B/C strip, so the option text stands in
   // for the missing picture. A shared page keeps the strip picture-only.
@@ -556,9 +680,10 @@ export function PictureMcqRow({
 
   if (redundant && !media.path) {
     return (
-      <li className="flex items-center gap-2.5 px-3 py-2.5 sm:px-4">
+      <li className="flex items-center gap-2 px-3 py-2 sm:gap-2.5 sm:px-3.5">
         <span className={numberClass}>{ordinal}</span>
         {grid}
+        {flagControl && <div className="shrink-0">{flagControl}</div>}
       </li>
     );
   }
@@ -568,6 +693,7 @@ export function PictureMcqRow({
       <div className="flex items-start gap-2.5">
         <span className={numberClass}>{ordinal}</span>
         <p className={`${stemClass} pt-0.5`}>{cleanStem(question.prompt)}</p>
+        {flagControl && <div className="shrink-0">{flagControl}</div>}
       </div>
 
       {media.path && (

@@ -3,6 +3,7 @@ import { isNonEmptyString } from "@/lib/examValidateCommon";
 import { validatePinQuestion } from "@/lib/examValidatePin";
 import { isSubjectiveQuestion } from "@/lib/grading";
 import { questionPointCount } from "@/lib/imageScoring";
+import { resolvePartSkillGroup } from "@/lib/partLayout";
 import {
   inferYleValidationMode,
   isYleLevel,
@@ -481,6 +482,33 @@ export function validateCanonicalExam(
         findings.push(yf);
       }
     }
+  }
+
+  // 6. Paper-aligned question numbering consistency (Single Source of Truth)
+  if (enforceFullExamCounts && parts.length > 0) {
+    const continuousBySkill = exam.level === "ket" || exam.level === "pet";
+    const expectedBySkill = new Map<string, number>();
+
+    parts.forEach((part, partIndex) => {
+      const questions = Array.isArray(part?.questions) ? part.questions : [];
+      if (questions.length === 0) return;
+      const skillId = resolvePartSkillGroup(part).id;
+      const expectedStart = continuousBySkill
+        ? (expectedBySkill.get(skillId) ?? 1)
+        : 1;
+      const firstNum = questions[0]?.number;
+      if (firstNum !== expectedStart) {
+        push(
+          "WARNING",
+          "QUESTION_NUMBER_SEQUENCE_MISMATCH",
+          `exam.parts[${partIndex}].questions[0].number`,
+          `Part "${part.id}" starts at question number ${firstNum ?? "unset"}, expected ${expectedStart} to match the printed Cambridge paper.`,
+        );
+      }
+      if (continuousBySkill) {
+        expectedBySkill.set(skillId, expectedStart + questions.length);
+      }
+    });
   }
 
   const blockers = findings.filter((f) => f.severity === "BLOCKER");

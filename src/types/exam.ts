@@ -206,6 +206,10 @@ export interface ExamPart {
   optionStyle?: OptionStyle;
   showHintText?: boolean;
   zoomable?: boolean;
+  /** Option ids already consumed by the printed Example (e.g. ["e"] for 0 Luke -> E). */
+  exampleUsed?: string[];
+  /** Optional short label for the printed Example (e.g. "0 Luke → E"). */
+  exampleSummary?: string;
   /** Optional part-level custom config; `question.ui` wins on key conflicts. */
   ui?: Record<string, unknown>;
   questions: Question[];

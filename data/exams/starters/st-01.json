@@ -112,7 +112,7 @@
       "questions": [
         {
           "id": "st01-l2-1",
-          "number": 2,
+          "number": 1,
           "type": "fill_blank",
           "prompt": "1. What is Tom's friend's name?",
           "acceptedAnswers": [
@@ -122,7 +122,7 @@
         },
         {
           "id": "st01-l2-2",
-          "number": 3,
+          "number": 2,
           "type": "fill_blank",
           "prompt": "2. How old is Tom's friend?",
           "acceptedAnswers": [
@@ -133,7 +133,7 @@
         },
         {
           "id": "st01-l2-3",
-          "number": 4,
+          "number": 3,
           "type": "fill_blank",
           "prompt": "3. How many brothers has Tom's friend got?",
           "acceptedAnswers": [
@@ -144,7 +144,7 @@
         },
         {
           "id": "st01-l2-4",
-          "number": 5,
+          "number": 4,
           "type": "fill_blank",
           "prompt": "4. How many children are in Tom's class?",
           "acceptedAnswers": [
@@ -155,7 +155,7 @@
         },
         {
           "id": "st01-l2-5",
-          "number": 6,
+          "number": 5,
           "type": "fill_blank",
           "prompt": "5. What is the name of Tom's teacher? Mrs ___",
           "acceptedAnswers": [
@@ -176,7 +176,7 @@
       "questions": [
         {
           "id": "st01-l3-1",
-          "number": 7,
+          "number": 1,
           "type": "mcq",
           "prompt": "1. What is Anna taking to school?",
           "options": [
@@ -200,7 +200,7 @@
         },
         {
           "id": "st01-l3-2",
-          "number": 8,
+          "number": 2,
           "type": "mcq",
           "prompt": "2. Which is Bill's dad?",
           "options": [
@@ -224,7 +224,7 @@
         },
         {
           "id": "st01-l3-3",
-          "number": 9,
+          "number": 3,
           "type": "mcq",
           "prompt": "3. What would Sam like to do?",
           "options": [
@@ -248,7 +248,7 @@
         },
         {
           "id": "st01-l3-4",
-          "number": 10,
+          "number": 4,
           "type": "mcq",
           "prompt": "4. Which is Jill's bedroom?",
           "options": [
@@ -272,7 +272,7 @@
         },
         {
           "id": "st01-l3-5",
-          "number": 11,
+          "number": 5,
           "type": "mcq",
           "prompt": "5. Which is Nick's brother?",
           "options": [
@@ -307,7 +307,7 @@
       "questions": [
         {
           "id": "st01-l4",
-          "number": 12,
+          "number": 1,
           "type": "image_color_drop",
           "prompt": "Listen and colour the 5 cakes.",
           "imagePath": "starters/st-01/l-p4/scene.jpg",
@@ -443,7 +443,7 @@
       "questions": [
         {
           "id": "st01-rw1-1",
-          "number": 13,
+          "number": 1,
           "type": "true_false",
           "prompt": "1. This is a train.",
           "imagePath": "starters/st-01/rw-p1/q-1.jpg",
@@ -455,7 +455,7 @@
         },
         {
           "id": "st01-rw1-2",
-          "number": 14,
+          "number": 2,
           "type": "true_false",
           "prompt": "2. These are sausages.",
           "imagePath": "starters/st-01/rw-p1/q-2.jpg",
@@ -467,7 +467,7 @@
         },
         {
           "id": "st01-rw1-3",
-          "number": 15,
+          "number": 3,
           "type": "true_false",
           "prompt": "3. These are skirts.",
           "imagePath": "starters/st-01/rw-p1/q-3.jpg",
@@ -479,7 +479,7 @@
         },
         {
           "id": "st01-rw1-4",
-          "number": 16,
+          "number": 4,
           "type": "true_false",
           "prompt": "4. This is a lamp.",
           "imagePath": "starters/st-01/rw-p1/q-4.jpg",
@@ -491,7 +491,7 @@
         },
         {
           "id": "st01-rw1-5",
-          "number": 17,
+          "number": 5,
           "type": "true_false",
           "prompt": "5. This is a watch.",
           "imagePath": "starters/st-01/rw-p1/q-5.jpg",
@@ -514,7 +514,7 @@
       "questions": [
         {
           "id": "st01-rw2-1",
-          "number": 18,
+          "number": 1,
           "type": "true_false",
           "prompt": "1. Two people are wearing red shorts.",
           "labels": [
@@ -525,7 +525,7 @@
         },
         {
           "id": "st01-rw2-2",
-          "number": 19,
+          "number": 2,
           "type": "true_false",
           "prompt": "2. The door of the house is closed.",
           "labels": [
@@ -536,7 +536,7 @@
         },
         {
           "id": "st01-rw2-3",
-          "number": 20,
+          "number": 3,
           "type": "true_false",
           "prompt": "3. The dog has brown ears.",
           "labels": [
@@ -547,7 +547,7 @@
         },
         {
           "id": "st01-rw2-4",
-          "number": 21,
+          "number": 4,
           "type": "true_false",
           "prompt": "4. The girl in a blue jacket is talking.",
           "labels": [
@@ -558,7 +558,7 @@
         },
         {
           "id": "st01-rw2-5",
-          "number": 22,
+          "number": 5,
           "type": "true_false",
           "prompt": "5. The man with black hair is driving.",
           "labels": [
@@ -579,7 +579,7 @@
       "questions": [
         {
           "id": "st01-rw3-1",
-          "number": 23,
+          "number": 1,
           "type": "fill_blank",
           "prompt": "1. (e · r · a · p)",
           "acceptedAnswers": [
@@ -590,7 +590,7 @@
         },
         {
           "id": "st01-rw3-2",
-          "number": 24,
+          "number": 2,
           "type": "fill_blank",
           "prompt": "2. (m · e · l · n · o)",
           "acceptedAnswers": [
@@ -601,7 +601,7 @@
         },
         {
           "id": "st01-rw3-3",
-          "number": 25,
+          "number": 3,
           "type": "fill_blank",
           "prompt": "3. (a · g · r · n · e · o)",
           "acceptedAnswers": [
@@ -612,7 +612,7 @@
         },
         {
           "id": "st01-rw3-4",
-          "number": 26,
+          "number": 4,
           "type": "fill_blank",
           "prompt": "4. (n · n · a · a · b · a)",
           "acceptedAnswers": [
@@ -623,7 +623,7 @@
         },
         {
           "id": "st01-rw3-5",
-          "number": 27,
+          "number": 5,
           "type": "fill_blank",
           "prompt": "5. (a · e · p · e · n · i · p · p · l)",
           "acceptedAnswers": [
@@ -646,7 +646,7 @@
       "questions": [
         {
           "id": "st01-rw4-1",
-          "number": 28,
+          "number": 1,
           "type": "fill_blank",
           "prompt": "1. ...next to the table in the (1) ___.",
           "acceptedAnswers": [
@@ -656,7 +656,7 @@
         },
         {
           "id": "st01-rw4-2",
-          "number": 29,
+          "number": 2,
           "type": "fill_blank",
           "prompt": "2. Mark's family sit and eat their (2) ___ there.",
           "acceptedAnswers": [
@@ -666,7 +666,7 @@
         },
         {
           "id": "st01-rw4-3",
-          "number": 30,
+          "number": 3,
           "type": "fill_blank",
           "prompt": "3. Mark sits on his chair and reads his (3) ___...",
           "acceptedAnswers": [
@@ -676,7 +676,7 @@
         },
         {
           "id": "st01-rw4-4",
-          "number": 31,
+          "number": 4,
           "type": "fill_blank",
           "prompt": "4. ...listens to his radio or plays on his (4) ___.",
           "acceptedAnswers": [
@@ -686,7 +686,7 @@
         },
         {
           "id": "st01-rw4-5",
-          "number": 32,
+          "number": 5,
           "type": "fill_blank",
           "prompt": "5. There's a big red and blue (5) ___ on the floor under his chair.",
           "acceptedAnswers": [
@@ -705,7 +705,7 @@
       "questions": [
         {
           "id": "st01-rw5-1",
-          "number": 33,
+          "number": 1,
           "type": "fill_blank",
           "sceneGroupId": "scene-1",
           "imagePath": "starters/st-01/rw-p5/scene-1.jpg",
@@ -721,7 +721,7 @@
         },
         {
           "id": "st01-rw5-2",
-          "number": 34,
+          "number": 2,
           "type": "fill_blank",
           "sceneGroupId": "scene-2",
           "imagePath": "starters/st-01/rw-p5/scene-2.jpg",
@@ -734,7 +734,7 @@
         },
         {
           "id": "st01-rw5-3",
-          "number": 35,
+          "number": 3,
           "type": "fill_blank",
           "sceneGroupId": "scene-2",
           "imagePath": "starters/st-01/rw-p5/scene-2.jpg",
@@ -746,7 +746,7 @@
         },
         {
           "id": "st01-rw5-4",
-          "number": 36,
+          "number": 4,
           "type": "fill_blank",
           "sceneGroupId": "scene-2",
           "imagePath": "starters/st-01/rw-p5/scene-2.jpg",
@@ -758,7 +758,7 @@
         },
         {
           "id": "st01-rw5-5",
-          "number": 37,
+          "number": 5,
           "type": "fill_blank",
           "sceneGroupId": "scene-2",
           "imagePath": "starters/st-01/rw-p5/scene-2.jpg",

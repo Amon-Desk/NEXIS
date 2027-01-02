@@ -31,17 +31,55 @@ export interface RowMedia {
 }
 
 /**
- * Part-local numbering: a multi-point image task spans several numbers, so the
- * next question continues where the previous one ended.
+ * Canonical question numbering matching the printed Cambridge paper:
+ * - Respects each question's positive `question.number` (e.g. 21–25 for KET
+ *   Listening Part 5, 1–5 for YLE parts).
+ * - Falls back to sequential counting (advancing by `questionPointCount` for
+ *   multi-point image tasks) only when `question.number` is missing/invalid.
  */
 export function numberQuestions(questions: Question[]): NumberedQuestion[] {
   return questions.reduce<NumberedQuestion[]>((acc, question) => {
     const previous = acc[acc.length - 1];
-    const ordinal = previous
+    const fallback = previous
       ? previous.ordinal + questionPointCount(previous.question)
       : 1;
+    const ordinal =
+      typeof question.number === "number" &&
+      Number.isFinite(question.number) &&
+      question.number > 0
+        ? Math.floor(question.number)
+        : fallback;
     return [...acc, { question, ordinal }];
   }, []);
+}
+
+export interface PartSkillGroup {
+  id: string;
+  label: string;
+}
+
+/** Classifies an exam part into its Cambridge paper skill section. */
+export function resolvePartSkillGroup(
+  part: Pick<ExamPart, "id" | "title">,
+): PartSkillGroup {
+  const id = (part.id || "").toLowerCase();
+  const title = (part.title || "").toLowerCase();
+  if (id.startsWith("rw-") || /reading\s*(?:&|and)\s*writing/.test(title)) {
+    return { id: "rw", label: "Reading & Writing" };
+  }
+  if (id.startsWith("r-") || /^reading\b/.test(title)) {
+    return { id: "reading", label: "Reading" };
+  }
+  if (id.startsWith("w-") || /^writing\b/.test(title)) {
+    return { id: "writing", label: "Writing" };
+  }
+  if (id.startsWith("l-") || /^listening\b/.test(title)) {
+    return { id: "listening", label: "Listening" };
+  }
+  if (id.startsWith("s-") || /^speaking\b/.test(title)) {
+    return { id: "speaking", label: "Speaking" };
+  }
+  return { id: "general", label: "Questions" };
 }
 
 /** Picture of one row; the section picture is never repeated per question. */

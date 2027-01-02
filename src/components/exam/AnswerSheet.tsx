@@ -74,6 +74,12 @@ export interface ChoiceRowProps {
   value: string;
   onChange: (value: string) => void;
   media: RowMedia;
+  /** Inline flag control rendered on compact single-row choice inputs. */
+  flagControl?: ReactNode;
+  /** Usage counts of each option id across sibling matching rows in this part. */
+  usedOptionCounts?: ReadonlyMap<string, number>;
+  /** Option ids already consumed by the printed Example (e.g. "e"). */
+  exampleUsed?: ReadonlySet<string>;
 }
 
 /** Props shared by every written row of the answer sheet. */
@@ -216,6 +222,44 @@ export default function AnswerSheet({
   const hasSharedPage = segments.some((segment) => segment.page !== undefined);
   const pinned = new Set(pinnedPaths ?? []);
 
+  const exampleUsedSet = (() => {
+    const fromPart = Array.isArray(part.exampleUsed) ? part.exampleUsed : [];
+    const fromUi = Array.isArray(part.ui?.exampleUsed)
+      ? (part.ui.exampleUsed as unknown[]).filter(
+          (v): v is string => typeof v === "string",
+        )
+      : [];
+    const all = [...fromPart, ...fromUi]
+      .map((v) => v.trim().toLowerCase())
+      .filter(Boolean);
+    return all.length > 0 ? new Set(all) : undefined;
+  })();
+
+  const exampleSummary =
+    typeof part.exampleSummary === "string" && part.exampleSummary.trim()
+      ? part.exampleSummary.trim()
+      : typeof part.ui?.exampleSummary === "string" &&
+          part.ui.exampleSummary.trim()
+        ? part.ui.exampleSummary.trim()
+        : undefined;
+
+  const matchingOptionCounts = (() => {
+    const mcqRows = rows.filter(
+      (r): r is { question: McqQuestion; ordinal: number } =>
+        r.question.type === "mcq" && r.question.options.length >= 5,
+    );
+    if (mcqRows.length < 2) return undefined;
+    const counts = new Map<string, number>();
+    for (const { question } of mcqRows) {
+      const val = answers[question.id];
+      if (typeof val === "string" && val) {
+        const key = val.trim().toLowerCase();
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+    }
+    return counts;
+  })();
+
   function renderRow(
     { question, ordinal }: NumberedQuestion,
     pagePath?: string,
@@ -230,10 +274,16 @@ export default function AnswerSheet({
     // Part-level widget config is the default; question-level keys win.
     const ui = part.ui || question.ui ? { ...part.ui, ...question.ui } : undefined;
     const flagged = session ? session.flaggedQuestionIds.includes(question.id) : false;
-    // Compact single-row short-answer inputs embed their flag inline; essays
-    // (`long_form_writing`) and multi-row widgets keep the standard footer bar.
+    // Compact single-row widgets embed their flag inline; multi-row widgets
+    // and essays keep the footer bar.
     const inlineFlag =
-      question.type === "fill_blank" && resolvedStyle === undefined;
+      (question.type === "fill_blank" && resolvedStyle === undefined) ||
+      question.type === "true_false" ||
+      (question.type === "mcq" &&
+        (resolvedStyle === "tick_cross_right" ||
+          resolvedStyle === "yes_no_toggle" ||
+          resolvedStyle === "abc_horizontal" ||
+          question.options.length > 4));
     const flagButton = session ? (
       <QuestionFlagButton
         flagged={flagged}
@@ -258,6 +308,8 @@ export default function AnswerSheet({
             media={media}
             ui={ui}
             flagControl={inlineFlag ? flagButton : undefined}
+            usedOptionCounts={matchingOptionCounts}
+            exampleUsed={exampleUsedSet}
           />
         </ul>
         {session && !inlineFlag && (
@@ -351,38 +403,60 @@ export default function AnswerSheet({
     }
 
     return (
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-hub-border bg-hub-bg/60 px-3 py-2 sm:px-4">
-        <span className="mr-1 font-mono text-[10px] font-semibold tracking-[0.12em] text-hub-muted uppercase">
-          Đã chọn
-        </span>
-        {baseOptions.map((opt) => {
-          const count = counts.get(opt.id) ?? 0;
-          const dup = count > 1;
-          const used = count === 1;
-          const label = opt.id.toUpperCase();
-          return (
-            <span
-              key={opt.id}
-              title={
-                dup
-                  ? `${label} đang được chọn ${count} lần`
-                  : used
-                    ? `${label} đã chọn`
-                    : `${label} chưa chọn`
-              }
-              className={`inline-flex h-6 min-w-6 items-center justify-center gap-0.5 border px-1.5 font-mono text-[11px] font-bold tabular-nums transition-colors ${
-                dup
-                  ? "border-amber-400/70 bg-amber-400/15 text-amber-300"
-                  : used
-                    ? "border-hub-accent/60 bg-hub-accent/15 text-hub-accent"
-                    : "border-hub-border bg-hub-surface text-hub-muted/70"
-              }`}
-            >
-              <span>{label}</span>
-              {dup && <span className="text-[9px]">×{count}</span>}
-            </span>
-          );
-        })}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hub-border bg-hub-bg/60 px-3 py-2 sm:px-4">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 font-mono text-[10px] font-semibold tracking-[0.12em] text-hub-muted uppercase">
+            Đã chọn
+          </span>
+          {baseOptions.map((opt) => {
+            const optKey = opt.id.toLowerCase();
+            const count = counts.get(opt.id) ?? counts.get(optKey) ?? 0;
+            const isExample = exampleUsedSet?.has(optKey) ?? false;
+            const dup = count > 1 || (isExample && count > 0);
+            const used = count === 1 && !isExample;
+            const label = opt.id.toUpperCase();
+            const title =
+              isExample && count > 0
+                ? `${label} là đáp án ví dụ nhưng đang được chọn`
+                : isExample
+                  ? `${label} đã dùng cho ví dụ (Example)`
+                  : dup
+                    ? `${label} đang được chọn ${count} lần`
+                    : used
+                      ? `${label} đã chọn`
+                      : `${label} chưa chọn`;
+            return (
+              <span
+                key={opt.id}
+                title={title}
+                className={`inline-flex h-6 min-w-6 items-center justify-center gap-0.5 border px-1.5 font-mono text-[11px] font-bold tabular-nums transition-colors ${
+                  dup
+                    ? "border-amber-400/70 bg-amber-400/15 text-amber-300"
+                    : used
+                      ? "border-hub-accent/60 bg-hub-accent/15 text-hub-accent"
+                      : isExample
+                        ? "border-dashed border-hub-border bg-hub-bg/60 text-hub-muted/50"
+                        : "border-hub-border bg-hub-surface text-hub-muted/70"
+                }`}
+              >
+                <span className={isExample && count === 0 ? "line-through" : ""}>
+                  {label}
+                </span>
+                {isExample && (
+                  <span className="text-[8px] font-semibold tracking-tight uppercase">
+                    VD
+                  </span>
+                )}
+                {count > 1 && <span className="text-[9px]">×{count}</span>}
+              </span>
+            );
+          })}
+        </div>
+        {exampleSummary && (
+          <span className="font-mono text-[10px] text-hub-muted">
+            Ví dụ: <span className="text-hub-text/80">{exampleSummary}</span>
+          </span>
+        )}
       </div>
     );
   })();

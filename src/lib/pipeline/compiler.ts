@@ -14,6 +14,7 @@ import type {
 } from "@/types/exam";
 import { normalizeShortText } from "@/lib/imageScoring";
 import { findPartAsset, findPartAssets } from "./assetRegistry";
+import { resolvePartSkillGroup } from "@/lib/partLayout";
 import { getGoldenTemplate, resolveTemplateQuestionSpec } from "./templates";
 import type {
   ExamCompileResult,
@@ -250,6 +251,7 @@ function resolveImportedMcqAnswer(
 
 function compileStandardQuestions(params: {
   partTemplate: GoldenPartTemplate;
+  startNumber: number;
   imported?: ImportedPartAnswers;
   content?: ExtractedPartContent;
   questionAssets: string[];
@@ -258,6 +260,7 @@ function compileStandardQuestions(params: {
 }): Question[] {
   const {
     partTemplate,
+    startNumber,
     imported,
     content,
     questionAssets,
@@ -268,6 +271,7 @@ function compileStandardQuestions(params: {
   const questions: Question[] = [];
   for (let idx = 0; idx < partTemplate.questionCount; idx++) {
     const ordinal = idx + 1;
+    const displayNumber = startNumber + idx;
     const spec = resolveTemplateQuestionSpec(partTemplate, ordinal);
     const id = canonicalQuestionId(partTemplate.id, ordinal);
     const prev = existingQuestions.find((q) => q.id === id) ?? existingQuestions[idx];
@@ -275,7 +279,7 @@ function compileStandardQuestions(params: {
       content?.prompts?.[idx] ??
       prev?.prompt ??
       spec.defaultPrompt ??
-      `Question ${ordinal}`;
+      `Question ${displayNumber}`;
     const imagePath = questionAssets[idx] ?? prev?.imagePath;
     const importedAlts = imported?.items?.[idx];
     const questionOptionStyle =
@@ -307,7 +311,7 @@ function compileStandardQuestions(params: {
       );
       const q: McqQuestion = {
         id,
-        number: ordinal,
+        number: displayNumber,
         type: "mcq",
         prompt,
         ...(imagePath ? { imagePath } : {}),
@@ -329,7 +333,7 @@ function compileStandardQuestions(params: {
           : prevTf?.answer ?? "false";
       const q: TrueFalseQuestion = {
         id,
-        number: ordinal,
+        number: displayNumber,
         type: "true_false",
         prompt,
         ...(imagePath ? { imagePath } : {}),
@@ -367,7 +371,7 @@ function compileStandardQuestions(params: {
       : prev?.ui;
     const q: FillBlankQuestion = {
       id,
-      number: ordinal,
+      number: displayNumber,
       type: "fill_blank",
       prompt,
       ...(imagePath ? { imagePath } : {}),
@@ -429,7 +433,17 @@ export function compileExam(input: ExamCompilerInput): ExamCompileResult {
     ? input.palette
     : template.defaultPalette;
 
+  const continuousBySkill = input.level === "ket" || input.level === "pet";
+  const nextNumberBySkill = new Map<string, number>();
+
   const parts: ExamPart[] = template.parts.map((partTemplate) => {
+    const skillId = resolvePartSkillGroup({
+      id: partTemplate.id,
+      title: partTemplate.title,
+    }).id;
+    const startNumber = continuousBySkill
+      ? (nextNumberBySkill.get(skillId) ?? 1)
+      : 1;
     const existingPart = existingPartsById.get(partTemplate.id);
     const imported = input.answerKey?.[partTemplate.id];
     const partAnnotations = input.annotations?.[partTemplate.id];
@@ -495,12 +509,17 @@ export function compileExam(input: ExamCompilerInput): ExamCompileResult {
     } else {
       questions = compileStandardQuestions({
         partTemplate,
+        startNumber,
         imported,
         content,
         questionAssets,
         optionAssets,
         existingQuestions: existingPart?.questions ?? [],
       });
+    }
+
+    if (continuousBySkill) {
+      nextNumberBySkill.set(skillId, startNumber + questions.length);
     }
 
     const part: ExamPart = {
@@ -523,6 +542,12 @@ export function compileExam(input: ExamCompilerInput): ExamCompileResult {
       ...(partImagePath ? { imagePath: partImagePath } : {}),
       ...(existingPart?.imageCrop ? { imageCrop: existingPart.imageCrop } : {}),
       ...(existingPart?.imageSize ? { imageSize: existingPart.imageSize } : {}),
+      ...(existingPart?.exampleUsed?.length
+        ? { exampleUsed: existingPart.exampleUsed }
+        : {}),
+      ...(existingPart?.exampleSummary
+        ? { exampleSummary: existingPart.exampleSummary }
+        : {}),
       ...(existingPart?.ui ? { ui: existingPart.ui } : {}),
       questions,
     };

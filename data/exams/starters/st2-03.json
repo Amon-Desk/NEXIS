@@ -114,7 +114,7 @@
       "questions": [
         {
           "id": "st203-l2-1",
-          "number": 2,
+          "number": 1,
           "type": "fill_blank",
           "prompt": "1. How many children are in Matt's class?",
           "acceptedAnswers": [
@@ -125,7 +125,7 @@
         },
         {
           "id": "st203-l2-2",
-          "number": 3,
+          "number": 2,
           "type": "fill_blank",
           "prompt": "2. How many pictures are on the wall?",
           "acceptedAnswers": [
@@ -136,7 +136,7 @@
         },
         {
           "id": "st203-l2-3",
-          "number": 4,
+          "number": 3,
           "type": "fill_blank",
           "prompt": "3. What is the name of Matt's monster?",
           "acceptedAnswers": [
@@ -146,7 +146,7 @@
         },
         {
           "id": "st203-l2-4",
-          "number": 5,
+          "number": 4,
           "type": "fill_blank",
           "prompt": "4. How many eyes has Matt's monster got?",
           "acceptedAnswers": [
@@ -157,7 +157,7 @@
         },
         {
           "id": "st203-l2-5",
-          "number": 6,
+          "number": 5,
           "type": "fill_blank",
           "prompt": "5. Who has got a jellyfish monster in his picture?",
           "acceptedAnswers": [
@@ -178,7 +178,7 @@
       "questions": [
         {
           "id": "st203-l3-1",
-          "number": 7,
+          "number": 1,
           "type": "mcq",
           "prompt": "1. What does Alex want from the clothes shop?",
           "options": [
@@ -202,7 +202,7 @@
         },
         {
           "id": "st203-l3-2",
-          "number": 8,
+          "number": 2,
           "type": "mcq",
           "prompt": "2. Where is Kim's tablet?",
           "options": [
@@ -226,7 +226,7 @@
         },
         {
           "id": "st203-l3-3",
-          "number": 9,
+          "number": 3,
           "type": "mcq",
           "prompt": "3. What is Ben's favourite food?",
           "options": [
@@ -250,7 +250,7 @@
         },
         {
           "id": "st203-l3-4",
-          "number": 10,
+          "number": 4,
           "type": "mcq",
           "prompt": "4. Which animal is May's new pet?",
           "options": [
@@ -274,7 +274,7 @@
         },
         {
           "id": "st203-l3-5",
-          "number": 11,
+          "number": 5,
           "type": "mcq",
           "prompt": "5. What is in Dan's school bag?",
           "options": [
@@ -309,7 +309,7 @@
       "questions": [
         {
           "id": "st203-l4",
-          "number": 12,
+          "number": 1,
           "type": "image_color_drop",
           "prompt": "Listen and colour the 5 teddies.",
           "imagePath": "starters/st2-03/l-p4/scene.jpg",
@@ -445,7 +445,7 @@
       "questions": [
         {
           "id": "st203-rw1-1",
-          "number": 13,
+          "number": 1,
           "type": "true_false",
           "prompt": "1. These are burgers.",
           "imagePath": "starters/st2-03/rw-p1/q-1.jpg",
@@ -457,7 +457,7 @@
         },
         {
           "id": "st203-rw1-2",
-          "number": 14,
+          "number": 2,
           "type": "true_false",
           "prompt": "2. This is a piano.",
           "imagePath": "starters/st2-03/rw-p1/q-2.jpg",
@@ -469,7 +469,7 @@
         },
         {
           "id": "st203-rw1-3",
-          "number": 15,
+          "number": 3,
           "type": "true_false",
           "prompt": "3. These are crayons.",
           "imagePath": "starters/st2-03/rw-p1/q-3.jpg",
@@ -481,7 +481,7 @@
         },
         {
           "id": "st203-rw1-4",
-          "number": 16,
+          "number": 4,
           "type": "true_false",
           "prompt": "4. This is a ship.",
           "imagePath": "starters/st2-03/rw-p1/q-4.jpg",
@@ -493,7 +493,7 @@
         },
         {
           "id": "st203-rw1-5",
-          "number": 17,
+          "number": 5,
           "type": "true_false",
           "prompt": "5. This is a tomato.",
           "imagePath": "starters/st2-03/rw-p1/q-5.jpg",
@@ -516,7 +516,7 @@
       "questions": [
         {
           "id": "st203-rw2-1",
-          "number": 18,
+          "number": 1,
           "type": "true_false",
           "prompt": "1. One of the elephants is in the water.",
           "labels": [
@@ -527,7 +527,7 @@
         },
         {
           "id": "st203-rw2-2",
-          "number": 19,
+          "number": 2,
           "type": "true_false",
           "prompt": "2. A snake is sleeping under a tree.",
           "labels": [
@@ -538,7 +538,7 @@
         },
         {
           "id": "st203-rw2-3",
-          "number": 20,
+          "number": 3,
           "type": "true_false",
           "prompt": "3. Two people are wearing shorts.",
           "labels": [
@@ -549,7 +549,7 @@
         },
         {
           "id": "st203-rw2-4",
-          "number": 21,
+          "number": 4,
           "type": "true_false",
           "prompt": "4. You can see five ducks.",
           "labels": [
@@ -560,7 +560,7 @@
         },
         {
           "id": "st203-rw2-5",
-          "number": 22,
+          "number": 5,
           "type": "true_false",
           "prompt": "5. The crocodile's mouth is closed.",
           "labels": [
@@ -581,7 +581,7 @@
       "questions": [
         {
           "id": "st203-rw3-1",
-          "number": 23,
+          "number": 1,
           "type": "fill_blank",
           "prompt": "1. (o · s · k · c)",
           "acceptedAnswers": [
@@ -592,7 +592,7 @@
         },
         {
           "id": "st203-rw3-2",
-          "number": 24,
+          "number": 2,
           "type": "fill_blank",
           "prompt": "2. (r · e · d · s · s)",
           "acceptedAnswers": [
@@ -603,7 +603,7 @@
         },
         {
           "id": "st203-rw3-3",
-          "number": 25,
+          "number": 3,
           "type": "fill_blank",
           "prompt": "3. (t · h · s · i · r)",
           "acceptedAnswers": [
@@ -614,7 +614,7 @@
         },
         {
           "id": "st203-rw3-4",
-          "number": 26,
+          "number": 4,
           "type": "fill_blank",
           "prompt": "4. (s · n · a · e · j)",
           "acceptedAnswers": [
@@ -625,7 +625,7 @@
         },
         {
           "id": "st203-rw3-5",
-          "number": 27,
+          "number": 5,
           "type": "fill_blank",
           "prompt": "5. (t · a · e · c · k · j)",
           "acceptedAnswers": [
@@ -648,7 +648,7 @@
       "questions": [
         {
           "id": "st203-rw4-1",
-          "number": 28,
+          "number": 1,
           "type": "fill_blank",
           "prompt": "1. ...because it has a big (1) ___.",
           "acceptedAnswers": [
@@ -658,7 +658,7 @@
         },
         {
           "id": "st203-rw4-2",
-          "number": 29,
+          "number": 2,
           "type": "fill_blank",
           "prompt": "2. She plays (2) ___ there with her friends.",
           "acceptedAnswers": [
@@ -668,7 +668,7 @@
         },
         {
           "id": "st203-rw4-3",
-          "number": 30,
+          "number": 3,
           "type": "fill_blank",
           "prompt": "3. Mrs Rice is their (3) ___.",
           "acceptedAnswers": [
@@ -678,7 +678,7 @@
         },
         {
           "id": "st203-rw4-4",
-          "number": 31,
+          "number": 4,
           "type": "fill_blank",
           "prompt": "4. In Eva's classroom, there is a (4) ___ and a big window.",
           "acceptedAnswers": [
@@ -688,7 +688,7 @@
         },
         {
           "id": "st203-rw4-5",
-          "number": 32,
+          "number": 5,
           "type": "fill_blank",
           "prompt": "5. There are lots of (5) ___ and a board on the wall.",
           "acceptedAnswers": [
@@ -707,7 +707,7 @@
       "questions": [
         {
           "id": "st203-rw5-1",
-          "number": 33,
+          "number": 1,
           "type": "fill_blank",
           "sceneGroupId": "scene-1",
           "imagePath": "starters/st2-03/rw-p5/scene-1.jpg",
@@ -719,7 +719,7 @@
         },
         {
           "id": "st203-rw5-2",
-          "number": 34,
+          "number": 2,
           "type": "fill_blank",
           "sceneGroupId": "scene-2",
           "imagePath": "starters/st2-03/rw-p5/scene-2.jpg",
@@ -733,7 +733,7 @@
         },
         {
           "id": "st203-rw5-3",
-          "number": 35,
+          "number": 3,
           "type": "fill_blank",
           "sceneGroupId": "scene-3",
           "imagePath": "starters/st2-03/rw-p5/scene-3.jpg",
@@ -749,7 +749,7 @@
         },
         {
           "id": "st203-rw5-4",
-          "number": 36,
+          "number": 4,
           "type": "fill_blank",
           "sceneGroupId": "scene-3",
           "imagePath": "starters/st2-03/rw-p5/scene-3.jpg",
@@ -765,7 +765,7 @@
         },
         {
           "id": "st203-rw5-5",
-          "number": 37,
+          "number": 5,
           "type": "fill_blank",
           "sceneGroupId": "scene-3",
           "imagePath": "starters/st2-03/rw-p5/scene-3.jpg",
