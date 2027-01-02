@@ -101,8 +101,6 @@ export default function ScenicModeOverlay() {
   const visibleThemes = SCENIC_THEMES.filter(
     (item) => item.id !== "matrix" || matrixUnlocked || theme === "matrix",
   );
-  const activeMeta =
-    SCENIC_THEMES.find((item) => item.id === theme) ?? SCENIC_THEMES[0];
 
   return (
     <div
@@ -144,16 +142,6 @@ export default function ScenicModeOverlay() {
           aria-hidden="true"
           className="mx-0.5 hidden h-4 w-px bg-hub-border sm:inline-block"
         />
-
-        <button
-          type="button"
-          onClick={triggerSceneImpulse}
-          className={`inline-flex h-8 items-center gap-1.5 rounded-full border border-hub-border bg-hub-bg/60 px-3 font-mono text-[11px] font-medium text-hub-text transition-colors hover:border-hub-accent hover:text-hub-accent ${swissFocusRing}`}
-          title={isVi ? "Nhấn bất kỳ đâu trên nền hoặc Space" : "Click sky or press Space"}
-        >
-          <span aria-hidden="true">✦</span>
-          <span>{isVi ? activeMeta.actionVi : activeMeta.actionEn}</span>
-        </button>
 
         <button
           type="button"

@@ -938,42 +938,30 @@ function CloudySkyScene({
     ];
 
     const clouds: SkyCloud[] = [
-      { x: width * 0.12, y: height * 0.14, scale: 0.72, speed: 6, layer: 0, spriteIdx: 0, opacity: 0.52 },
-      { x: width * 0.58, y: height * 0.1, scale: 0.64, speed: 5, layer: 0, spriteIdx: 1, opacity: 0.45 },
-      { x: width * 0.88, y: height * 0.2, scale: 0.78, speed: 6.5, layer: 0, spriteIdx: 2, opacity: 0.5 },
-      { x: width * 0.08, y: height * 0.34, scale: 1.05, speed: 12, layer: 1, spriteIdx: 1, opacity: 0.76 },
-      { x: width * 0.86, y: height * 0.42, scale: 1.12, speed: 11, layer: 1, spriteIdx: 2, opacity: 0.74 },
-      { x: width * 0.42, y: height * 0.22, scale: 0.86, speed: 9.5, layer: 1, spriteIdx: 3, opacity: 0.58 },
-      { x: width * 0.16, y: height * 0.84, scale: 1.75, speed: 17, layer: 2, spriteIdx: 0, opacity: 0.88 },
-      { x: width * 0.84, y: height * 0.86, scale: 1.85, speed: 15, layer: 2, spriteIdx: 2, opacity: 0.88 },
+      { x: width * 0.14, y: height * 0.16, scale: 0.72, speed: 4.5, layer: 0, spriteIdx: 0, opacity: 0.48 },
+      { x: width * 0.78, y: height * 0.2, scale: 0.78, speed: 5, layer: 0, spriteIdx: 2, opacity: 0.46 },
+      { x: width * 0.1, y: height * 0.38, scale: 1.02, speed: 8.5, layer: 1, spriteIdx: 1, opacity: 0.72 },
+      { x: width * 0.86, y: height * 0.44, scale: 1.08, speed: 8, layer: 1, spriteIdx: 2, opacity: 0.7 },
+      { x: width * 0.18, y: height * 0.86, scale: 1.7, speed: 11, layer: 2, spriteIdx: 0, opacity: 0.84 },
+      { x: width * 0.84, y: height * 0.88, scale: 1.8, speed: 10, layer: 2, spriteIdx: 2, opacity: 0.84 },
     ];
 
     let visitor: SkyVisitor | null = null;
-    let nextVisitorIn = 3.0;
+    let nextVisitorIn = 8.0;
 
     function spawnVisitor(w: number, h: number): SkyVisitor {
       const dir: 1 | -1 = Math.random() < 0.55 ? 1 : -1;
-      const isPlane = Math.random() < 0.28;
-      const baseY = h * (0.14 + Math.random() * 0.26);
-      const hasCompanion = !isPlane && Math.random() < 0.5;
+      const baseY = h * (0.16 + Math.random() * 0.22);
       return {
-        kind: isPlane ? "plane" : "bird",
+        kind: "bird",
         x: dir === 1 ? -48 : w + 48,
         y: baseY,
         baseY,
         dir,
-        speed: isPlane ? 104 + Math.random() * 34 : 72 + Math.random() * 28,
-        scale: isPlane ? 0.98 : 0.86 + Math.random() * 0.3,
+        speed: 58 + Math.random() * 18,
+        scale: 0.82 + Math.random() * 0.2,
         flapPhase: 0,
         bobPhase: Math.random() * Math.PI * 2,
-        companionOffset: hasCompanion
-          ? {
-              dx: -dir * (28 + Math.random() * 14),
-              dy: (Math.random() - 0.5) * 26,
-              scale: 0.72,
-              phase: 1.3,
-            }
-          : undefined,
         trail: [],
       };
     }
@@ -1317,25 +1305,17 @@ function KitsuneShrineScene({
       };
     }
 
-    const petals: SakuraPetal[] = Array.from({ length: 42 }, () =>
+    const petals: SakuraPetal[] = Array.from({ length: 16 }, () =>
       createPetal(width, height, false),
     );
 
-    const motes: SunMote[] = Array.from({ length: 18 }, () => ({
-      x: width * (0.68 + Math.random() * 0.28),
-      y: height * (0.1 + Math.random() * 0.55),
-      size: 12 + Math.random() * 12,
-      phase: Math.random() * Math.PI * 2,
-      speedY: 5 + Math.random() * 8,
-    }));
+    const motes: SunMote[] = [];
 
     return {
       onImpulse(w, h) {
-        // Shake 8 fresh petals directly off the sakura branches!
-        for (let k = 0; k < 8; k++) {
+        for (let k = 0; k < 3; k++) {
           const idx = Math.floor(Math.random() * petals.length);
           const p = createPetal(w, h, true);
-          p.vx *= 1.8;
           petals[idx] = p;
         }
       },
@@ -1343,10 +1323,12 @@ function KitsuneShrineScene({
         ctx.clearRect(0, 0, w, h);
 
         const gust =
-          0.5 +
-          0.4 * Math.sin(elapsed * 0.55) +
-          0.85 * Math.pow(Math.max(0, Math.sin(elapsed * 0.34 - 0.5)), 5) +
-          impulse * 1.9;
+          0.4 +
+          0.25 * Math.sin(elapsed * 0.4) +
+          impulse * 0.8;
+
+        void moteSprite;
+        void motes;
 
         // 1. Pre-rendered golden sun motes (zero shadowBlur!)
         for (const m of motes) {

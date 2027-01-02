@@ -62,49 +62,49 @@ void main() {
   vec3 col = mix(skyHor, skyMid, smoothstep(0.08, 0.52, uv.y));
   col = mix(col, skyTop, smoothstep(0.45, 0.96, uv.y));
 
-  // 2. Subtle procedural starfield in upper sky
-  vec2 starUv = (uv + parallax * 0.35) * vec2(aspect * 52.0, 52.0);
+  // 2. Sparse, quiet starlight in upper sky
+  vec2 starUv = (uv + parallax * 0.25) * vec2(aspect * 44.0, 44.0);
   vec2 starCell = floor(starUv);
   vec2 starF = fract(starUv) - 0.5;
   float starRnd = hash(starCell);
-  if (starRnd > 0.968 && uv.y > 0.32) {
+  if (starRnd > 0.982 && uv.y > 0.36) {
     float d = length(starF);
-    float twinkle = 0.45 + 0.55 * sin(u_time * (1.8 + fract(starRnd * 73.1) * 2.8) + starRnd * 40.0);
-    float starBright = smoothstep(0.16, 0.01, d) * twinkle * smoothstep(0.32, 0.65, uv.y);
-    vec3 starTint = mix(vec3(0.68, 0.96, 0.85), vec3(0.85, 0.95, 1.0), fract(starRnd * 19.3));
-    col += starTint * starBright * (0.48 + 0.22 * u_scenic);
+    float twinkle = 0.55 + 0.45 * sin(u_time * (1.1 + fract(starRnd * 73.1) * 1.4) + starRnd * 40.0);
+    float starBright = smoothstep(0.14, 0.01, d) * twinkle * smoothstep(0.36, 0.68, uv.y);
+    vec3 starTint = mix(vec3(0.72, 0.96, 0.88), vec3(0.90, 0.96, 1.0), fract(starRnd * 19.3));
+    col += starTint * starBright * (0.42 + 0.16 * u_scenic);
   }
 
-  // 3. Volumetric Aurora Borealis curtains (2 layered ribbons with wind impulse flare)
-  float t = u_time * 0.14;
-  float windBoost = 1.0 + u_impulse * 0.85;
-  vec2 aUv = vec2(uv.x * 2.6 + parallax.x * 1.4, uv.y);
+  // 3. Slow, breathing Aurora Borealis curtains (unhurried & serene)
+  float t = u_time * 0.085;
+  float windBoost = 1.0 + u_impulse * 0.35;
+  vec2 aUv = vec2(uv.x * 2.4 + parallax.x * 0.8, uv.y);
 
   // Primary emerald-teal curtain
-  float wave1 = sin(aUv.x * 2.4 + t * 1.4) * 0.09 + cos(aUv.x * 1.3 - t * 0.9) * 0.06;
+  float wave1 = sin(aUv.x * 2.2 + t * 1.2) * 0.085 + cos(aUv.x * 1.2 - t * 0.8) * 0.055;
   float band1Y = uv.y - (0.66 + wave1);
-  float curtain1 = exp(-abs(band1Y) * 6.8) * smoothstep(0.28, 0.62, uv.y);
-  float streak1 = fbm(vec2(aUv.x * 3.1 - t * 1.2, uv.y * 1.6 + t * 0.35));
-  float rays1 = 0.5 + 0.5 * sin(aUv.x * 14.0 + streak1 * 6.0 - t * 2.0);
-  float aurora1 = curtain1 * smoothstep(0.22, 0.84, streak1) * (0.62 + 0.38 * rays1);
+  float curtain1 = exp(-abs(band1Y) * 6.5) * smoothstep(0.30, 0.64, uv.y);
+  float streak1 = fbm(vec2(aUv.x * 2.8 - t * 1.0, uv.y * 1.5 + t * 0.25));
+  float rays1 = 0.55 + 0.45 * sin(aUv.x * 11.0 + streak1 * 5.0 - t * 1.4);
+  float aurora1 = curtain1 * smoothstep(0.24, 0.84, streak1) * (0.65 + 0.35 * rays1);
 
   // Secondary high cyan-violet ribbon
-  float wave2 = cos(aUv.x * 2.1 - t * 1.1) * 0.08 + sin(aUv.x * 3.4 + t * 0.7) * 0.04;
+  float wave2 = cos(aUv.x * 2.0 - t * 0.9) * 0.07 + sin(aUv.x * 3.1 + t * 0.6) * 0.035;
   float band2Y = uv.y - (0.76 + wave2);
-  float curtain2 = exp(-abs(band2Y) * 8.2) * smoothstep(0.40, 0.72, uv.y);
-  float streak2 = fbm(vec2(aUv.x * 2.5 + t * 0.9, uv.y * 2.2 - t * 0.4));
-  float aurora2 = curtain2 * smoothstep(0.28, 0.88, streak2);
+  float curtain2 = exp(-abs(band2Y) * 8.4) * smoothstep(0.42, 0.74, uv.y);
+  float streak2 = fbm(vec2(aUv.x * 2.2 + t * 0.75, uv.y * 2.0 - t * 0.3));
+  float aurora2 = curtain2 * smoothstep(0.30, 0.88, streak2);
 
-  vec3 emerald = vec3(0.11, 0.86, 0.55);
-  vec3 teal = vec3(0.18, 0.78, 0.88);
-  vec3 violet = vec3(0.54, 0.42, 0.92);
+  vec3 emerald = vec3(0.11, 0.84, 0.54);
+  vec3 teal = vec3(0.18, 0.76, 0.86);
+  vec3 violet = vec3(0.52, 0.42, 0.90);
 
   vec3 auroraCol1 = mix(emerald, teal, smoothstep(0.0, 0.25, band1Y + 0.1));
   vec3 auroraCol2 = mix(teal, violet, smoothstep(-0.04, 0.16, band2Y));
 
-  float auroraIntensity = (0.34 + 0.16 * u_scenic) * windBoost;
+  float auroraIntensity = (0.28 + 0.12 * u_scenic) * windBoost;
   col += auroraCol1 * aurora1 * auroraIntensity;
-  col += auroraCol2 * aurora2 * auroraIntensity * 0.65;
+  col += auroraCol2 * aurora2 * auroraIntensity * 0.55;
 
   // 4. Hero Full Moon (rule of thirds upper-right, crisp lunar craters + icy halo)
   vec2 moonCenter = vec2(mix(0.31, 0.27, u_scenic) * aspect, 0.27) - parallax * 0.6;
@@ -140,9 +140,9 @@ void main() {
 `;
 
 /**
- * PEPPY — 80s OUTRUN SYNTHWAVE OCEAN SHADER
- * Massive segmented sunset sun resting on the horizon + 3D perspective
- * rippling ocean with real wave-distorted golden sun reflection & neon grid.
+ * PEPPY — EDITORIAL MIAMI TWILIGHT OCEAN SHADER
+ * Clean segmented retro sunset sun resting on a still horizon + calm glassy
+ * ocean with gentle, in-place breathing sunlight shimmer (zero 3D grid!).
  */
 export const VICE_OCEAN_FRAGMENT = `
 precision mediump float;
@@ -170,102 +170,93 @@ float noise(vec2 p) {
 void main() {
   vec2 uv = gl_FragCoord.xy / u_resolution.xy;
   float aspect = u_resolution.x / max(1.0, u_resolution.y);
-  float horizon = 0.35; // 35% from bottom = 65% down from top
+  float horizon = 0.34;
 
-  // Sun sits off-center right in Hub mode so cards stay clear; centers gracefully in Scenic Mode
-  float sunScreenX = mix(0.76, 0.50, u_scenic) - u_mouse.x * 0.02;
+  // Off-center right in Hub mode; centered gracefully in Scenic Mode
+  float sunScreenX = mix(0.76, 0.50, u_scenic) - u_mouse.x * 0.012;
   vec2 sunPos = vec2(sunScreenX * aspect, horizon + 0.145);
   vec2 p = vec2(uv.x * aspect, uv.y);
 
-  // 1. Twilight 80s sky gradient
-  vec3 skyZenith = vec3(0.055, 0.035, 0.095);
-  vec3 skyMid = vec3(0.145, 0.050, 0.190);
-  vec3 skyHor = vec3(0.380, 0.105, 0.255);
+  // 1. Editorial twilight sky gradient (deep plum -> muted rose -> warm peach)
+  vec3 skyZenith = vec3(0.052, 0.032, 0.088);
+  vec3 skyMid = vec3(0.135, 0.048, 0.175);
+  vec3 skyHor = vec3(0.340, 0.105, 0.235);
   float skyT = clamp((uv.y - horizon) / (1.0 - horizon), 0.0, 1.0);
-  vec3 col = mix(skyHor, skyMid, smoothstep(0.0, 0.36, skyT));
+  vec3 col = mix(skyHor, skyMid, smoothstep(0.0, 0.38, skyT));
   col = mix(col, skyZenith, smoothstep(0.28, 0.95, skyT));
 
-  // Warm sunset haze centered behind the sun
+  // Soft atmospheric sunset bloom behind the sun
   float sunDist = length(p - sunPos);
-  col += vec3(1.0, 0.32, 0.54) * exp(-sunDist * 2.5) * 0.26;
-  col += vec3(1.0, 0.56, 0.28) * exp(-sunDist * 5.2) * 0.24;
+  col += vec3(0.98, 0.32, 0.52) * exp(-sunDist * 2.6) * 0.22;
+  col += vec3(1.0, 0.58, 0.30) * exp(-sunDist * 5.4) * 0.18;
 
-  // 2. Massive segmented Outrun Sun (only above horizon)
-  float sunR = mix(0.175, 0.225, u_scenic);
+  // 2. Clean segmented sunset sun (static slices — poised & timeless)
+  float sunR = mix(0.165, 0.21, u_scenic);
   if (uv.y >= horizon) {
-    // Twinkling upper-sky stars
-    vec2 starUv = uv * vec2(aspect * 46.0, 46.0);
+    // Very sparse, quiet evening stars
+    vec2 starUv = uv * vec2(aspect * 38.0, 38.0);
     vec2 sc = floor(starUv);
     vec2 sf = fract(starUv) - 0.5;
     float sr = hash(sc);
-    if (sr > 0.972 && skyT > 0.22) {
-      float tw = 0.4 + 0.6 * sin(u_time * 2.4 + sr * 50.0);
-      float sb = smoothstep(0.15, 0.01, length(sf)) * tw * smoothstep(0.22, 0.62, skyT);
-      col += mix(vec3(0.15, 0.85, 0.95), vec3(1.0, 0.62, 0.80), fract(sr * 13.7)) * sb * 0.55;
+    if (sr > 0.984 && skyT > 0.28) {
+      float tw = 0.55 + 0.45 * sin(u_time * 1.4 + sr * 50.0);
+      float sb = smoothstep(0.13, 0.01, length(sf)) * tw * smoothstep(0.28, 0.68, skyT);
+      col += mix(vec3(0.65, 0.92, 0.98), vec3(1.0, 0.78, 0.88), fract(sr * 13.7)) * sb * 0.45;
     }
 
-    float disc = smoothstep(sunR + 0.004, sunR - 0.003, sunDist);
+    float disc = smoothstep(sunR + 0.003, sunR - 0.002, sunDist);
     if (disc > 0.001) {
       float sunGradT = clamp((p.y - (sunPos.y - sunR)) / (sunR * 2.0), 0.0, 1.0);
-      vec3 sunCol = mix(vec3(1.0, 0.26, 0.55), vec3(1.0, 0.54, 0.26), smoothstep(0.05, 0.55, sunGradT));
-      sunCol = mix(sunCol, vec3(1.0, 0.91, 0.46), smoothstep(0.50, 0.95, sunGradT));
+      vec3 sunCol = mix(vec3(0.98, 0.28, 0.52), vec3(1.0, 0.56, 0.28), smoothstep(0.06, 0.54, sunGradT));
+      sunCol = mix(sunCol, vec3(1.0, 0.90, 0.50), smoothstep(0.50, 0.94, sunGradT));
 
-      // Iconic animated Outrun horizontal slice gaps on lower half of sun (slow & calm)
+      // Crisp, steady classic sunset slices on lower half
       float sliceMask = 1.0;
-      if (sunGradT < 0.58) {
-        float slicePhase = fract((sunGradT * 11.0) + u_time * 0.04);
-        float gapWidth = mix(0.46, 0.08, smoothstep(0.0, 0.58, sunGradT));
-        sliceMask = smoothstep(gapWidth - 0.03, gapWidth + 0.03, slicePhase);
+      if (sunGradT < 0.52) {
+        float slicePhase = fract(sunGradT * 9.5);
+        float gapWidth = mix(0.38, 0.06, smoothstep(0.0, 0.52, sunGradT));
+        sliceMask = smoothstep(gapWidth - 0.025, gapWidth + 0.025, slicePhase);
       }
-      col = mix(col, sunCol, disc * sliceMask * 0.90);
+      col = mix(col, sunCol, disc * sliceMask * 0.92);
     }
   } else {
-    // 3. Calm 3D Perspective Synthwave Ocean (slow dreamy drift, zero dizziness)
-    float depth = max(0.004, horizon - uv.y); // 0 at horizon -> 0.35 at bottom
-    float z = 0.24 / depth;                   // perspective depth
-    float cruise = u_time * (0.28 + u_impulse * 0.48);
+    // 3. Calm, glassy twilight ocean (gentle in-place shimmer, ZERO 3D grid)
+    float depth = max(0.003, horizon - uv.y); // 0 at horizon -> 0.34 at bottom
+    float t = u_time * 0.35;
 
-    // Gentle horizontal water ripple (subtle, non-strobing)
-    float w1 = noise(vec2((p.x - sunPos.x) * 2.6, z * 1.15 - cruise * 0.55));
-    float w2 = noise(vec2((p.x - sunPos.x) * 6.2 + 3.7, z * 2.1 - cruise * 0.85));
-    float ripple = (w1 * 0.7 + w2 * 0.3) - 0.5;
-
-    // Deep glossy twilight ocean base
-    vec3 seaFar = vec3(0.20, 0.055, 0.185);
-    vec3 seaNear = vec3(0.048, 0.030, 0.082);
+    // Deep mirror-like ocean gradient
+    vec3 seaFar = vec3(0.19, 0.062, 0.165);
+    vec3 seaNear = vec3(0.048, 0.028, 0.072);
     col = mix(seaFar, seaNear, smoothstep(0.0, 0.32, depth));
 
-    // Delicate, thin perspective Outrun grid (calm opacity, crisp anti-aliased lines)
-    float perspX = (uv.x - 0.5 + u_mouse.x * 0.025) * z * 1.85;
-    float gridX = abs(fract(perspX) - 0.5);
-    float gridZ = abs(fract(z * 0.52 - cruise * 0.36) - 0.5);
-    // Keep line thickness visually slim even near the bottom edge
-    float lineX = smoothstep(0.024, 0.003, gridX * (1.0 + depth * 3.2));
-    float lineZ = smoothstep(0.028, 0.004, gridZ * (1.0 + depth * 1.6));
-    float grid = max(lineX * 0.65, lineZ * 0.85);
+    // Subtle horizontal water ripples gently breathing in place (no rushing!)
+    float ripple1 = noise(vec2(p.x * 6.5 + t * 0.35, depth * 52.0 - t * 0.5));
+    float ripple2 = noise(vec2(p.x * 14.0 - t * 0.25, depth * 95.0 + t * 0.3));
+    float wave = ripple1 * 0.65 + ripple2 * 0.35;
 
-    // Fade grid gently near horizon and bottom edge so it never feels overwhelming
-    float edgeMask = mix(smoothstep(0.14, 0.44, abs(uv.x - 0.5)) * 0.65 + 0.35, 0.92, u_scenic);
-    float horizonFade = smoothstep(0.004, 0.06, depth) * (1.0 - smoothstep(0.24, 0.35, depth) * 0.45);
-    vec3 gridCol = mix(vec3(1.0, 0.32, 0.56), vec3(0.16, 0.76, 0.88), smoothstep(0.04, 0.30, depth));
-    col += gridCol * grid * horizonFade * edgeMask * (0.14 + 0.06 * u_scenic + 0.08 * u_impulse);
+    // Soft lateral swell swaying the sun reflection gently left/right
+    float sway = (wave - 0.5) * (0.018 + depth * 0.09);
+    float dx = abs(p.x - sunPos.x + sway);
+    float colWidth = sunR * (0.58 + depth * 0.95);
+    float reflEnvelope = exp(-pow(dx / max(0.015, colWidth), 2.0) * 3.8);
 
-    // 4. Silky, understated 80s sunset reflection path on the water
-    float dx = abs(p.x - sunPos.x + ripple * (0.02 + depth * 0.11));
-    float colWidth = sunR * (0.62 + depth * 1.25);
-    float reflMask = exp(-pow(dx / max(0.02, colWidth), 2.0) * 3.4);
-    // Fine horizontal water-bar shimmer instead of blotchy blobs
-    float waveBars = 0.55 + 0.45 * sin(z * 7.5 - cruise * 2.2 + w1 * 3.5);
-    float depthFade = 1.0 - smoothstep(0.08, 0.34, depth) * 0.72;
+    // Delicate horizontal water-glint streaks along the reflection column
+    float glintBand = smoothstep(0.42, 0.78, wave);
+    float fineLines = 0.6 + 0.4 * sin(depth * 140.0 - t * 1.6 + ripple1 * 4.0);
+    float fadeDown = 1.0 - smoothstep(0.06, 0.33, depth) * 0.78;
 
-    vec3 reflCol = mix(vec3(1.0, 0.88, 0.48), vec3(1.0, 0.48, 0.34), smoothstep(0.0, 0.15, depth));
-    reflCol = mix(reflCol, vec3(0.95, 0.28, 0.54), smoothstep(0.14, 0.32, depth));
-    col += reflCol * reflMask * waveBars * depthFade * (0.34 + 0.12 * u_impulse);
+    vec3 reflCol = mix(vec3(1.0, 0.88, 0.52), vec3(1.0, 0.50, 0.34), smoothstep(0.0, 0.14, depth));
+    reflCol = mix(reflCol, vec3(0.92, 0.30, 0.52), smoothstep(0.12, 0.30, depth));
+    col += reflCol * reflEnvelope * (0.28 + 0.32 * glintBand * fineLines) * fadeDown * (0.95 + 0.18 * u_impulse);
+
+    // Whisper-soft twilight sheen across the calm surface
+    float softSheen = smoothstep(0.58, 0.86, ripple2) * (1.0 - smoothstep(0.02, 0.26, depth));
+    col += vec3(0.88, 0.45, 0.68) * softSheen * 0.06;
   }
 
-  // Crisp glowing horizon seam
-  float horizonLine = exp(-abs(uv.y - horizon) * 140.0);
-  col += mix(vec3(1.0, 0.32, 0.56), vec3(1.0, 0.88, 0.48), exp(-abs(p.x - sunPos.x) * 3.2)) * horizonLine * 0.65;
+  // Thin, serene horizon line
+  float horizonLine = exp(-abs(uv.y - horizon) * 180.0);
+  col += mix(vec3(0.95, 0.34, 0.56), vec3(1.0, 0.84, 0.52), exp(-abs(p.x - sunPos.x) * 3.5)) * horizonLine * 0.42;
 
   gl_FragColor = vec4(col, 1.0);
 }
