@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useSyncExternalStore,
   type ReactNode,
@@ -69,6 +70,7 @@ function persistTheme(next: HubThemeId): void {
   cachedRaw = next;
   cachedTheme = next;
   if (typeof window !== "undefined") {
+    document.documentElement.dataset.hubTheme = next;
     try {
       window.localStorage.setItem(HUB_THEME_STORAGE_KEY, next);
     } catch {
@@ -91,6 +93,12 @@ export function HubThemeProvider({ children }: { children: ReactNode }) {
     getClientSnapshot,
     getServerSnapshot,
   );
+
+  // Sync active theme onto <html> so Hub, Exam, Review, and Studio shells all
+  // inherit the theme palette and background texture automatically.
+  useEffect(() => {
+    document.documentElement.dataset.hubTheme = theme;
+  }, [theme]);
 
   const setTheme = useCallback((next: HubThemeId) => {
     if (!isHubTheme(next)) return;

@@ -14,13 +14,12 @@
   --exam-gap: 1.25rem;
   --exam-panel-padding: 1rem;
 
-  /* Exam design tokens: aligned with Hub & Studio (matte charcoal dot-grid,
-     crisp 1px borders, category-aware accent, sharp corners). */
-  --exam-bg: #0B0C0D;
-  --exam-surface: #121416;
-  --exam-border: #24272B;
-  --exam-text: #EDEFF0;
-  --exam-muted: #8A9099;
+  /* Exam design tokens: aligned with Hub & Studio active theme. */
+  --exam-bg: var(--hub-bg);
+  --exam-surface: var(--hub-surface);
+  --exam-border: var(--hub-border);
+  --exam-text: var(--hub-text);
+  --exam-muted: var(--hub-muted);
   --exam-accent: var(--hub-accent);
   --exam-radius: 8px;
   --exam-control-min-h: 2.625rem;
@@ -70,12 +69,14 @@
 }
 
 /* -------------------------------------------------------------------------
- * Hub theme presets (applied via `data-hub-theme` on `.hub-shell` so the
- * exam room keeps its own independent `--exam-*` palette).
+ * Global theme presets (applied via `data-hub-theme` on `<html>` by
+ * HubThemeProvider, so Hub, Exam, Review, and Studio all share the theme).
  * ---------------------------------------------------------------------- */
 
 /* 1. Vice Sunset (GTA VI inspired dark obsidian + electric pink + coral orange + Miami cyan) */
-.hub-shell[data-hub-theme="vice"] {
+[data-hub-theme="vice"] {
+  --background: #0E0912;
+  --foreground: #FDF2F8;
   --hub-bg: #0E0912;
   --hub-surface: #18101E;
   --hub-surface-hover: #23162D;
@@ -97,7 +98,8 @@
   color-scheme: dark;
 }
 
-.hub-shell[data-hub-theme="vice"][data-mode="vocabulary"] {
+[data-hub-theme="vice"][data-mode="vocabulary"],
+[data-hub-theme="vice"] [data-mode="vocabulary"] {
   --hub-accent: #FF9F43;
   --hub-accent-hover: #FFC078;
   --hub-accent-secondary: #FF4D8D;
@@ -111,7 +113,9 @@
 }
 
 /* 2. Cloud 9 Happy (Airy bright pastel light mode for ESL YLE: sky + mint + sunny amber) */
-.hub-shell[data-hub-theme="cloud9"] {
+[data-hub-theme="cloud9"] {
+  --background: #F4F8FF;
+  --foreground: #1E293B;
   --hub-bg: #F4F8FF;
   --hub-surface: #FFFFFF;
   --hub-surface-hover: #EEF4FF;
@@ -136,7 +140,8 @@
   color-scheme: light;
 }
 
-.hub-shell[data-hub-theme="cloud9"][data-mode="vocabulary"] {
+[data-hub-theme="cloud9"][data-mode="vocabulary"],
+[data-hub-theme="cloud9"] [data-mode="vocabulary"] {
   --hub-accent: #F43F5E;
   --hub-accent-hover: #FB7185;
   --hub-accent-secondary: #FB923C;
@@ -176,22 +181,10 @@ body {
   font-family: var(--font-sans-app), system-ui, -apple-system, sans-serif;
 }
 
-/* Studio & Exam shell: matte charcoal with a 24px dot grid at ~4% white. */
+/* Shared themed shells: Hub, Studio, Exam & Review all inherit the active
+   mascot theme texture (Dino Nordic Forest, Peppy Vice City, Cloudy Sky). */
 .studio-shell,
-.exam-shell {
-  background-color: var(--hub-bg);
-  background-image: radial-gradient(
-    rgba(255, 255, 255, 0.04) 1px,
-    transparent 1px
-  );
-  background-size: 24px 24px;
-  color: var(--hub-text);
-  color-scheme: dark;
-}
-
-/* Hub shell: cozy seamless SVG doodle wallpaper unique to each mascot theme
-   (Dino Nordic Forest, Peppy Vice City, Cloudy Sky), replacing the industrial
-   grid with playful motifs that cross-fade softly with mode ambient light. */
+.exam-shell,
 .hub-shell {
   position: relative;
   isolation: isolate;
@@ -206,30 +199,34 @@ body {
 }
 
 /* Dino — Nordic Forest (Vocabulary mode shifts aurora & pine tint toward Arctic Lavender). */
-.hub-shell[data-mode="vocabulary"] {
+:is(.hub-shell, .studio-shell, .exam-shell)[data-mode="vocabulary"] {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none'%3E%3Cpath d='M36 28l-11 16h6l-8 14h26l-8-14h6L36 28z' fill='%23A78BFA' fill-opacity='0.13' stroke='%23A78BFA' stroke-opacity='0.22' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M36 58v7' stroke='%23A78BFA' stroke-opacity='0.2' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M122 54l16-24 11 16 7-10 14 18H122z' stroke='%2338BDF8' stroke-opacity='0.19' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M132.5 38l5.5 3 5.5-3' stroke='%23ECF7FA' stroke-opacity='0.16' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M182 22a8 8 0 1 0 9.5 10.6A6.5 6.5 0 0 1 182 22z' stroke='%23A78BFA' stroke-opacity='0.22' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M72 86q16-14 32 0t32 0' stroke='%23A78BFA' stroke-opacity='0.17' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M76 92q16-12 32 0t28-2' stroke='%234ADEBA' stroke-opacity='0.12' stroke-width='1.4' stroke-linecap='round'/%3E%3Cg transform='translate(178 104)' stroke='%23A78BFA' stroke-opacity='0.19' stroke-width='1.3' stroke-linecap='round'%3E%3Cline x1='0' y1='-9' x2='0' y2='9'/%3E%3Cline x1='-8' y1='-4.5' x2='8' y2='4.5'/%3E%3Cline x1='-8' y1='4.5' x2='8' y2='-4.5'/%3E%3Ccircle cx='0' cy='0' r='2' fill='%23A78BFA' fill-opacity='0.17'/%3E%3C/g%3E%3Cpath d='M26 122l12-18 12 18H26z' fill='%23A78BFA' fill-opacity='0.11' stroke='%2338BDF8' stroke-opacity='0.2' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M35 122v-6h6v6' stroke='%23ECF7FA' stroke-opacity='0.16' stroke-width='1.2'/%3E%3Ccircle cx='38' cy='111' r='1.7' fill='%23A78BFA' fill-opacity='0.2'/%3E%3Cpath d='M22 122h32' stroke='%23A78BFA' stroke-opacity='0.15' stroke-width='1.2' stroke-linecap='round'/%3E%3Cpath d='M104 148l-8 12h4.5l-6 10h19l-6-10h4.5l-8-12z' fill='%23A78BFA' fill-opacity='0.12' stroke='%23A78BFA' stroke-opacity='0.2' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M118 156l-6 9h3.5l-4.5 7h14l-4.5-7h3.5l-6-9z' fill='%2338BDF8' fill-opacity='0.1' stroke='%2338BDF8' stroke-opacity='0.17' stroke-width='1.1' stroke-linejoin='round'/%3E%3Cpath d='M104 170v5M118 172v3' stroke='%23A78BFA' stroke-opacity='0.18' stroke-width='1.3' stroke-linecap='round'/%3E%3Cg transform='translate(172 174) rotate(-18)' fill='%23A78BFA' fill-opacity='0.16'%3E%3Cellipse cx='0' cy='5' rx='5.2' ry='4.2'/%3E%3Ccircle cx='-5.2' cy='-1.2' r='2.1'/%3E%3Ccircle cx='0' cy='-3.4' r='2.1'/%3E%3Ccircle cx='5.2' cy='-1.2' r='2.1'/%3E%3C/g%3E%3Cg transform='translate(54 186) rotate(12)' fill='%234ADEBA' fill-opacity='0.14'%3E%3Cellipse cx='0' cy='4' rx='4' ry='3.2'/%3E%3Ccircle cx='-4' cy='-1' r='1.6'/%3E%3Ccircle cx='0' cy='-2.6' r='1.6'/%3E%3Ccircle cx='4' cy='-1' r='1.6'/%3E%3C/g%3E%3Cpath d='M88 26c1 3.8 2.5 5.3 6.3 6.3-3.8 1-5.3 2.5-6.3 6.3-1-3.8-2.5-5.3-6.3-6.3 3.8-1 5.3-2.5 6.3-6.3z' fill='%23A78BFA' fill-opacity='0.19'/%3E%3Cpath d='M148 122c.9 3.2 2.1 4.4 5.3 5.3-3.2.9-4.4 2.1-5.3 5.3-.9-3.2-2.1-4.4-5.3-5.3 3.2-.9 4.4-2.1 5.3-5.3z' fill='%234ADEBA' fill-opacity='0.16'/%3E%3Ccircle cx='78' cy='132' r='1.8' fill='%23ECF7FA' fill-opacity='0.16'/%3E%3Ccircle cx='120' cy='108' r='1.5' fill='%23A78BFA' fill-opacity='0.16'/%3E%3Ccircle cx='20' cy='80' r='1.8' fill='%2338BDF8' fill-opacity='0.16'/%3E%3Ccircle cx='202' cy='150' r='1.7' fill='%23ECF7FA' fill-opacity='0.15'/%3E%3Ccircle cx='96' cy='204' r='1.8' fill='%23A78BFA' fill-opacity='0.15'/%3E%3Ccircle cx='146' cy='198' r='1.5' fill='%234ADEBA' fill-opacity='0.14'/%3E%3C/svg%3E");
   background-size: 220px 220px;
 }
 
 /* Peppy Pink — Vice City: Miami palm trees, retro segmented sunset sun,
    aviator sunglasses, neon lightning bolt, hearts & ocean horizon waves. */
+[data-hub-theme="vice"] :is(.hub-shell, .studio-shell, .exam-shell),
 .hub-shell[data-hub-theme="vice"] {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none'%3E%3Cg transform='translate(46 46)'%3E%3Cpath d='M-16 0a16 16 0 0 1 32 0H-16z' fill='%23FF8A4C' fill-opacity='0.16' stroke='%23FF4D8D' stroke-opacity='0.22' stroke-width='1.3'/%3E%3Cline x1='-18' y1='4' x2='18' y2='4' stroke='%23FF4D8D' stroke-opacity='0.22' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='-14' y1='8.5' x2='14' y2='8.5' stroke='%23FF8A4C' stroke-opacity='0.19' stroke-width='1.4' stroke-linecap='round'/%3E%3Cline x1='-9' y1='12.5' x2='9' y2='12.5' stroke='%2322D3EE' stroke-opacity='0.16' stroke-width='1.3' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(148 56)' stroke='%2322D3EE' stroke-opacity='0.22' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 24c1-11-1-19-4-25'/%3E%3Cpath d='M-4-1c-6-5-13-4-17 2'/%3E%3Cpath d='M-4-1c-5-8 2-12 7-9'/%3E%3Cpath d='M-4-1c4-7 13-6 18 1'/%3E%3Cpath d='M-4-1c7-2 13 3 14 10'/%3E%3Cpath d='M-4-1c-7 2-11 7-12 13'/%3E%3C/g%3E%3Cg transform='translate(188 148)' stroke='%23FF4D8D' stroke-opacity='0.2' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 20c-1-9 1-16 3-21'/%3E%3Cpath d='M3-1c-5-4-11-3-14 2'/%3E%3Cpath d='M3-1c4-6 11-5 15 1'/%3E%3Cpath d='M3-1c6-1 10 3 11 9'/%3E%3Cpath d='M3-1c-5 2-9 6-10 11'/%3E%3C/g%3E%3Cg transform='translate(52 134)' stroke='%2322D3EE' stroke-opacity='0.2' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M-18-4h13l-2 9c-1 2.5-3 3.5-5.5 3.5S-16 7.5-17 5l-1-9z' fill='%23FF4D8D' fill-opacity='0.12'/%3E%3Cpath d='M5-4h13l-1 9c-1 2.5-2.5 3.5-4.5 3.5S8 7.5 7 5L5-4z' fill='%23FF4D8D' fill-opacity='0.12'/%3E%3Cpath d='M-5-2c2-2 8-2 10 0'/%3E%3Cpath d='M-18-4l-4-2M18-4l4-2'/%3E%3C/g%3E%3Cpath d='M104 94l-7 12h6l-3 10 11-13h-6l3-9h-4z' fill='%23FF8A4C' fill-opacity='0.17' stroke='%23FF8A4C' stroke-opacity='0.22' stroke-width='1.1' stroke-linejoin='round'/%3E%3Cpath d='M116 172c-4.5-3.2-9-6.6-9-11.2 0-2.9 2.2-5 4.8-5 1.8 0 3.3 1 4.2 2.4.9-1.4 2.4-2.4 4.2-2.4 2.6 0 4.8 2.1 4.8 5 0 4.6-4.5 8-9 11.2z' fill='%23FF4D8D' fill-opacity='0.14' stroke='%23FF4D8D' stroke-opacity='0.22' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M18 192q8-6 16 0t16 0' stroke='%2322D3EE' stroke-opacity='0.18' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M18 198q8-5 16 0t16 0' stroke='%23FF4D8D' stroke-opacity='0.13' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M102 28c1.1 4.2 2.8 5.9 7 7-4.2 1.1-5.9 2.8-7 7-1.1-4.2-2.8-5.9-7-7 4.2-1.1 5.9-2.8 7-7z' fill='%23FF4D8D' fill-opacity='0.2'/%3E%3Cpath d='M196 30c.9 3.2 2.1 4.4 5.2 5.2-3.1.8-4.3 2-5.2 5.2-.9-3.2-2.1-4.4-5.2-5.2 3.1-.8 4.3-2 5.2-5.2z' fill='%2322D3EE' fill-opacity='0.19'/%3E%3Cg transform='translate(148 134)' stroke='%23FF8A4C' stroke-opacity='0.2' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='0' cy='7' r='2.5' fill='%23FF8A4C' fill-opacity='0.16'/%3E%3Cpath d='M2.5 7V-4l5.5 2'/%3E%3C/g%3E%3Ccircle cx='88' cy='62' r='2' fill='%2322D3EE' fill-opacity='0.18'/%3E%3Ccircle cx='24' cy='96' r='1.8' fill='%23FF8A4C' fill-opacity='0.18'/%3E%3Ccircle cx='182' cy='98' r='1.8' fill='%23FF4D8D' fill-opacity='0.17'/%3E%3Ccircle cx='82' cy='190' r='2' fill='%23FF8A4C' fill-opacity='0.16'/%3E%3Ccircle cx='158' cy='196' r='1.7' fill='%2322D3EE' fill-opacity='0.16'/%3E%3C/svg%3E");
   background-size: 220px 220px;
 }
 
+[data-hub-theme="vice"] :is(.hub-shell, .studio-shell, .exam-shell)[data-mode="vocabulary"],
 .hub-shell[data-hub-theme="vice"][data-mode="vocabulary"] {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none'%3E%3Cg transform='translate(46 46)'%3E%3Cpath d='M-16 0a16 16 0 0 1 32 0H-16z' fill='%23FF9F43' fill-opacity='0.18' stroke='%23FF4D8D' stroke-opacity='0.22' stroke-width='1.3'/%3E%3Cline x1='-18' y1='4' x2='18' y2='4' stroke='%23FF9F43' stroke-opacity='0.24' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='-14' y1='8.5' x2='14' y2='8.5' stroke='%23FF4D8D' stroke-opacity='0.2' stroke-width='1.4' stroke-linecap='round'/%3E%3Cline x1='-9' y1='12.5' x2='9' y2='12.5' stroke='%2322D3EE' stroke-opacity='0.16' stroke-width='1.3' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(148 56)' stroke='%23FF9F43' stroke-opacity='0.22' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 24c1-11-1-19-4-25'/%3E%3Cpath d='M-4-1c-6-5-13-4-17 2'/%3E%3Cpath d='M-4-1c-5-8 2-12 7-9'/%3E%3Cpath d='M-4-1c4-7 13-6 18 1'/%3E%3Cpath d='M-4-1c7-2 13 3 14 10'/%3E%3Cpath d='M-4-1c-7 2-11 7-12 13'/%3E%3C/g%3E%3Cg transform='translate(188 148)' stroke='%23FF4D8D' stroke-opacity='0.21' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 20c-1-9 1-16 3-21'/%3E%3Cpath d='M3-1c-5-4-11-3-14 2'/%3E%3Cpath d='M3-1c4-6 11-5 15 1'/%3E%3Cpath d='M3-1c6-1 10 3 11 9'/%3E%3Cpath d='M3-1c-5 2-9 6-10 11'/%3E%3C/g%3E%3Cg transform='translate(52 134)' stroke='%23FF9F43' stroke-opacity='0.21' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M-18-4h13l-2 9c-1 2.5-3 3.5-5.5 3.5S-16 7.5-17 5l-1-9z' fill='%23FF9F43' fill-opacity='0.12'/%3E%3Cpath d='M5-4h13l-1 9c-1 2.5-2.5 3.5-4.5 3.5S8 7.5 7 5L5-4z' fill='%23FF9F43' fill-opacity='0.12'/%3E%3Cpath d='M-5-2c2-2 8-2 10 0'/%3E%3Cpath d='M-18-4l-4-2M18-4l4-2'/%3E%3C/g%3E%3Cpath d='M104 94l-7 12h6l-3 10 11-13h-6l3-9h-4z' fill='%23FF4D8D' fill-opacity='0.17' stroke='%23FF4D8D' stroke-opacity='0.22' stroke-width='1.1' stroke-linejoin='round'/%3E%3Cpath d='M116 172c-4.5-3.2-9-6.6-9-11.2 0-2.9 2.2-5 4.8-5 1.8 0 3.3 1 4.2 2.4.9-1.4 2.4-2.4 4.2-2.4 2.6 0 4.8 2.1 4.8 5 0 4.6-4.5 8-9 11.2z' fill='%23FF9F43' fill-opacity='0.15' stroke='%23FF9F43' stroke-opacity='0.23' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M18 192q8-6 16 0t16 0' stroke='%23FF9F43' stroke-opacity='0.19' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M18 198q8-5 16 0t16 0' stroke='%2322D3EE' stroke-opacity='0.14' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M102 28c1.1 4.2 2.8 5.9 7 7-4.2 1.1-5.9 2.8-7 7-1.1-4.2-2.8-5.9-7-7 4.2-1.1 5.9-2.8 7-7z' fill='%23FF9F43' fill-opacity='0.21'/%3E%3Cpath d='M196 30c.9 3.2 2.1 4.4 5.2 5.2-3.1.8-4.3 2-5.2 5.2-.9-3.2-2.1-4.4-5.2-5.2 3.1-.8 4.3-2 5.2-5.2z' fill='%2322D3EE' fill-opacity='0.19'/%3E%3Cg transform='translate(148 134)' stroke='%23FF4D8D' stroke-opacity='0.21' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='0' cy='7' r='2.5' fill='%23FF4D8D' fill-opacity='0.16'/%3E%3Cpath d='M2.5 7V-4l5.5 2'/%3E%3C/g%3E%3Ccircle cx='88' cy='62' r='2' fill='%2322D3EE' fill-opacity='0.18'/%3E%3Ccircle cx='24' cy='96' r='1.8' fill='%23FF9F43' fill-opacity='0.19'/%3E%3Ccircle cx='182' cy='98' r='1.8' fill='%23FF4D8D' fill-opacity='0.17'/%3E%3Ccircle cx='82' cy='190' r='2' fill='%23FF9F43' fill-opacity='0.16'/%3E%3Ccircle cx='158' cy='196' r='1.7' fill='%2322D3EE' fill-opacity='0.16'/%3E%3C/svg%3E");
   background-size: 220px 220px;
 }
 
 /* Cloudy Sky (cloud9) — puffy mini clouds, butter sparkles & pastel confetti dots. */
+[data-hub-theme="cloud9"] :is(.hub-shell, .studio-shell, .exam-shell),
 .hub-shell[data-hub-theme="cloud9"] {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='190' viewBox='0 0 190 190' fill='none'%3E%3Cpath d='M28 46h22a6 6 0 0 0 1-11.9 8.5 8.5 0 0 0-16-2.4A6.5 6.5 0 0 0 28 46z' fill='%2338BDF8' fill-opacity='0.13' stroke='%230EA5E9' stroke-opacity='0.16' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M128 134h26a7 7 0 0 0 1-13.9 10 10 0 0 0-18.8-2.6A7.5 7.5 0 0 0 128 134z' fill='%23FFFFFF' fill-opacity='0.65' stroke='%2338BDF8' stroke-opacity='0.18' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M140 28c1.1 4.2 2.8 5.9 7 7-4.2 1.1-5.9 2.8-7 7-1.1-4.2-2.8-5.9-7-7 4.2-1.1 5.9-2.8 7-7z' fill='%23F59E0B' fill-opacity='0.22'/%3E%3Cpath d='M52 126c1 3.5 2.4 4.9 5.8 5.8-3.4.9-4.8 2.3-5.8 5.8-.9-3.5-2.3-4.9-5.8-5.8 3.5-.9 4.9-2.3 5.8-5.8z' fill='%2314B8A6' fill-opacity='0.18'/%3E%3Cpath d='M98 76l1.8 3.6 4 .6-2.9 2.8.7 3.9-3.6-1.9-3.6 1.9.7-3.9-2.9-2.8 4-.6z' fill='%23FDE047' fill-opacity='0.28' stroke='%23F59E0B' stroke-opacity='0.2' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M22 98c.8 2.8 1.9 3.9 4.6 4.6-2.7.7-3.8 1.8-4.6 4.6-.8-2.8-1.9-3.9-4.6-4.6 2.7-.7 3.8-1.8 4.6-4.6z' fill='%23F472B6' fill-opacity='0.16'/%3E%3Ccircle cx='92' cy='28' r='2.4' fill='%2338BDF8' fill-opacity='0.16'/%3E%3Ccircle cx='170' cy='76' r='2.2' fill='%2314B8A6' fill-opacity='0.15'/%3E%3Ccircle cx='28' cy='166' r='2.3' fill='%23F59E0B' fill-opacity='0.18'/%3E%3Ccircle cx='92' cy='156' r='2.2' fill='%23F472B6' fill-opacity='0.16'/%3E%3Ccircle cx='168' cy='164' r='2' fill='%2338BDF8' fill-opacity='0.14'/%3E%3Ccircle cx='66' cy='62' r='1.8' fill='%23F472B6' fill-opacity='0.14'/%3E%3C/svg%3E");
   background-size: 190px 190px;
   color-scheme: light;
 }
 
+[data-hub-theme="cloud9"] :is(.hub-shell, .studio-shell, .exam-shell)[data-mode="vocabulary"],
 .hub-shell[data-hub-theme="cloud9"][data-mode="vocabulary"] {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='190' viewBox='0 0 190 190' fill='none'%3E%3Cpath d='M28 46h22a6 6 0 0 0 1-11.9 8.5 8.5 0 0 0-16-2.4A6.5 6.5 0 0 0 28 46z' fill='%23FB7185' fill-opacity='0.12' stroke='%23F43F5E' stroke-opacity='0.16' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M128 134h26a7 7 0 0 0 1-13.9 10 10 0 0 0-18.8-2.6A7.5 7.5 0 0 0 128 134z' fill='%23FFFFFF' fill-opacity='0.65' stroke='%23FB923C' stroke-opacity='0.19' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M140 28c1.1 4.2 2.8 5.9 7 7-4.2 1.1-5.9 2.8-7 7-1.1-4.2-2.8-5.9-7-7 4.2-1.1 5.9-2.8 7-7z' fill='%23FB923C' fill-opacity='0.22'/%3E%3Cpath d='M52 126c1 3.5 2.4 4.9 5.8 5.8-3.4.9-4.8 2.3-5.8 5.8-.9-3.5-2.3-4.9-5.8-5.8 3.5-.9 4.9-2.3 5.8-5.8z' fill='%23F43F5E' fill-opacity='0.17'/%3E%3Cpath d='M98 76l1.8 3.6 4 .6-2.9 2.8.7 3.9-3.6-1.9-3.6 1.9.7-3.9-2.9-2.8 4-.6z' fill='%23FED7AA' fill-opacity='0.34' stroke='%23FB923C' stroke-opacity='0.22' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M22 98c.8 2.8 1.9 3.9 4.6 4.6-2.7.7-3.8 1.8-4.6 4.6-.8-2.8-1.9-3.9-4.6-4.6 2.7-.7 3.8-1.8 4.6-4.6z' fill='%2338BDF8' fill-opacity='0.17'/%3E%3Ccircle cx='92' cy='28' r='2.4' fill='%23FB7185' fill-opacity='0.16'/%3E%3Ccircle cx='170' cy='76' r='2.2' fill='%2338BDF8' fill-opacity='0.15'/%3E%3Ccircle cx='28' cy='166' r='2.3' fill='%23FB923C' fill-opacity='0.19'/%3E%3Ccircle cx='92' cy='156' r='2.2' fill='%23F43F5E' fill-opacity='0.16'/%3E%3Ccircle cx='168' cy='164' r='2' fill='%23FB923C' fill-opacity='0.15'/%3E%3Ccircle cx='66' cy='62' r='1.8' fill='%2338BDF8' fill-opacity='0.14'/%3E%3C/svg%3E");
   background-size: 190px 190px;
@@ -280,6 +277,7 @@ body {
 }
 
 /* Vice Sunset ambient washes (electric pink + sunset coral). */
+[data-hub-theme="vice"] .hub-shell::before,
 .hub-shell[data-hub-theme="vice"]::before {
   background-image:
     radial-gradient(
@@ -294,6 +292,7 @@ body {
     );
 }
 
+[data-hub-theme="vice"] .hub-shell::after,
 .hub-shell[data-hub-theme="vice"]::after {
   background-image:
     radial-gradient(
@@ -309,6 +308,7 @@ body {
 }
 
 /* Cloud 9 Happy ambient washes (airy sky blue + butter + cotton pink). */
+[data-hub-theme="cloud9"] .hub-shell::before,
 .hub-shell[data-hub-theme="cloud9"]::before {
   background-image:
     radial-gradient(
@@ -328,6 +328,7 @@ body {
     );
 }
 
+[data-hub-theme="cloud9"] .hub-shell::after,
 .hub-shell[data-hub-theme="cloud9"]::after {
   background-image:
     radial-gradient(
