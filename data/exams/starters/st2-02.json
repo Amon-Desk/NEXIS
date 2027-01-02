@@ -1,0 +1,785 @@
+{
+  "id": "st2-02",
+  "level": "starters",
+  "title": "Starters 2 - Test 2",
+  "status": "published",
+  "durationMin": 40,
+  "audioPath": "starters/st2-02/starters-2-2.m4a",
+  "templateId": "starters-2018",
+  "parts": [
+    {
+      "id": "l-p1",
+      "title": "Listening - Part 1",
+      "instruction": "Listen and draw lines. Drag each name to the correct person. Hugo is an example.",
+      "audioPath": "starters/st2-02/starters-2-2.m4a",
+      "imagePath": "starters/st2-02/l-p1/scene.jpg",
+      "layout": "interactive_canvas",
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "st202-l1",
+          "number": 1,
+          "type": "image_pin_matching",
+          "prompt": "Match the 5 names to the people in the classroom.",
+          "imagePath": "starters/st2-02/l-p1/scene.jpg",
+          "points": 5,
+          "labels": [
+            {
+              "id": "hugo",
+              "text": "Hugo",
+              "isExample": true
+            },
+            {
+              "id": "ben",
+              "text": "Ben"
+            },
+            {
+              "id": "grace",
+              "text": "Grace"
+            },
+            {
+              "id": "mark",
+              "text": "Mark"
+            },
+            {
+              "id": "kim",
+              "text": "Kim"
+            },
+            {
+              "id": "alice",
+              "text": "Alice"
+            },
+            {
+              "id": "nick",
+              "text": "Nick"
+            }
+          ],
+          "targets": [
+            {
+              "id": "t_hugo",
+              "x": 38,
+              "y": 56,
+              "note": "Hugo - boy reading a book"
+            },
+            {
+              "id": "t_grace",
+              "x": 86,
+              "y": 59,
+              "note": "Grace - girl drawing a picture"
+            },
+            {
+              "id": "t_ben",
+              "x": 77,
+              "y": 31,
+              "note": "Ben - boy getting a robot from the toy box"
+            },
+            {
+              "id": "t_nick",
+              "x": 16,
+              "y": 47,
+              "note": "Nick - boy wearing a baseball cap"
+            },
+            {
+              "id": "t_alice",
+              "x": 65,
+              "y": 32,
+              "note": "Alice - girl talking to the teacher"
+            },
+            {
+              "id": "t_mark",
+              "x": 29,
+              "y": 28,
+              "note": "Mark - boy writing on the board"
+            }
+          ],
+          "answers": {
+            "hugo": "t_hugo",
+            "grace": "t_grace",
+            "ben": "t_ben",
+            "nick": "t_nick",
+            "alice": "t_alice",
+            "mark": "t_mark"
+          }
+        }
+      ]
+    },
+    {
+      "id": "l-p2",
+      "title": "Listening - Part 2",
+      "instruction": "Read the question. Listen and write a name or a number. (Examples: Sam, 2)",
+      "audioPath": "starters/st2-02/starters-2-2.m4a",
+      "imagePath": "starters/st2-02/l-p2/scene.jpg",
+      "layout": "split_media_left",
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "st202-l2-1",
+          "number": 2,
+          "type": "fill_blank",
+          "prompt": "1. What is the name of the girl's sister?",
+          "acceptedAnswers": [
+            "Lucy",
+            "lucy"
+          ]
+        },
+        {
+          "id": "st202-l2-2",
+          "number": 3,
+          "type": "fill_blank",
+          "prompt": "2. How old is the girl's sister?",
+          "acceptedAnswers": [
+            "9",
+            "nine",
+            "Nine"
+          ]
+        },
+        {
+          "id": "st202-l2-3",
+          "number": 4,
+          "type": "fill_blank",
+          "prompt": "3. What is the name of the girl's school? ___ School",
+          "acceptedAnswers": [
+            "Home",
+            "home"
+          ]
+        },
+        {
+          "id": "st202-l2-4",
+          "number": 5,
+          "type": "fill_blank",
+          "prompt": "4. What is the name of the girl's street? ___ Street",
+          "acceptedAnswers": [
+            "Fish",
+            "fish"
+          ]
+        },
+        {
+          "id": "st202-l2-5",
+          "number": 6,
+          "type": "fill_blank",
+          "prompt": "5. How many cousins has the girl got?",
+          "acceptedAnswers": [
+            "11",
+            "eleven",
+            "Eleven"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "l-p3",
+      "title": "Listening - Part 3",
+      "instruction": "Listen and tick (✓) the box. There is one example (Which fruit can Tom eat now? A).",
+      "audioPath": "starters/st2-02/starters-2-2.m4a",
+      "layout": "question_list",
+      "optionStyle": "abc_horizontal",
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "st202-l3-1",
+          "number": 7,
+          "type": "mcq",
+          "prompt": "1. Where is May's tablet?",
+          "options": [
+            {
+              "id": "A",
+              "text": "A",
+              "imagePath": "starters/st2-02/l-p3/q-1-a.jpg"
+            },
+            {
+              "id": "B",
+              "text": "B",
+              "imagePath": "starters/st2-02/l-p3/q-1-b.jpg"
+            },
+            {
+              "id": "C",
+              "text": "C",
+              "imagePath": "starters/st2-02/l-p3/q-1-c.jpg"
+            }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "st202-l3-2",
+          "number": 8,
+          "type": "mcq",
+          "prompt": "2. Which sport is Bill playing?",
+          "options": [
+            {
+              "id": "A",
+              "text": "A",
+              "imagePath": "starters/st2-02/l-p3/q-2-a.jpg"
+            },
+            {
+              "id": "B",
+              "text": "B",
+              "imagePath": "starters/st2-02/l-p3/q-2-b.jpg"
+            },
+            {
+              "id": "C",
+              "text": "C",
+              "imagePath": "starters/st2-02/l-p3/q-2-c.jpg"
+            }
+          ],
+          "answer": "A"
+        },
+        {
+          "id": "st202-l3-3",
+          "number": 9,
+          "type": "mcq",
+          "prompt": "3. What food does Pat want for dinner?",
+          "options": [
+            {
+              "id": "A",
+              "text": "A",
+              "imagePath": "starters/st2-02/l-p3/q-3-a.jpg"
+            },
+            {
+              "id": "B",
+              "text": "B",
+              "imagePath": "starters/st2-02/l-p3/q-3-b.jpg"
+            },
+            {
+              "id": "C",
+              "text": "C",
+              "imagePath": "starters/st2-02/l-p3/q-3-c.jpg"
+            }
+          ],
+          "answer": "B"
+        },
+        {
+          "id": "st202-l3-4",
+          "number": 10,
+          "type": "mcq",
+          "prompt": "4. What is in the picture in the boy's book?",
+          "options": [
+            {
+              "id": "A",
+              "text": "A",
+              "imagePath": "starters/st2-02/l-p3/q-4-a.jpg"
+            },
+            {
+              "id": "B",
+              "text": "B",
+              "imagePath": "starters/st2-02/l-p3/q-4-b.jpg"
+            },
+            {
+              "id": "C",
+              "text": "C",
+              "imagePath": "starters/st2-02/l-p3/q-4-c.jpg"
+            }
+          ],
+          "answer": "C"
+        },
+        {
+          "id": "st202-l3-5",
+          "number": 11,
+          "type": "mcq",
+          "prompt": "5. Where is Dan now?",
+          "options": [
+            {
+              "id": "A",
+              "text": "A",
+              "imagePath": "starters/st2-02/l-p3/q-5-a.jpg"
+            },
+            {
+              "id": "B",
+              "text": "B",
+              "imagePath": "starters/st2-02/l-p3/q-5-b.jpg"
+            },
+            {
+              "id": "C",
+              "text": "C",
+              "imagePath": "starters/st2-02/l-p3/q-5-c.jpg"
+            }
+          ],
+          "answer": "C"
+        }
+      ]
+    },
+    {
+      "id": "l-p4",
+      "title": "Listening - Part 4",
+      "instruction": "Listen and colour the ships. The red ship in the bag is an example.",
+      "audioPath": "starters/st2-02/starters-2-2.m4a",
+      "imagePath": "starters/st2-02/l-p4/scene.jpg",
+      "layout": "interactive_canvas",
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "st202-l4",
+          "number": 12,
+          "type": "image_color_drop",
+          "prompt": "Listen and colour the 5 ships.",
+          "imagePath": "starters/st2-02/l-p4/scene.jpg",
+          "points": 5,
+          "palette": [
+            {
+              "id": "red",
+              "label": "Red",
+              "hex": "#EF4444"
+            },
+            {
+              "id": "brown",
+              "label": "Brown",
+              "hex": "#8B5A2B"
+            },
+            {
+              "id": "yellow",
+              "label": "Yellow",
+              "hex": "#FACC15"
+            },
+            {
+              "id": "orange",
+              "label": "Orange",
+              "hex": "#FB923C"
+            },
+            {
+              "id": "green",
+              "label": "Green",
+              "hex": "#4ADE80"
+            },
+            {
+              "id": "blue",
+              "label": "Blue",
+              "hex": "#60A5FA"
+            }
+          ],
+          "zones": [
+            {
+              "id": "z_bag",
+              "x": 12,
+              "y": 61,
+              "w": 12,
+              "h": 12,
+              "kind": "color",
+              "isExample": true,
+              "exampleColor": "red",
+              "acceptedColors": [
+                "red"
+              ],
+              "note": "Example: ship in the bag (red)"
+            },
+            {
+              "id": "z_boy_hands",
+              "x": 76,
+              "y": 60,
+              "w": 11,
+              "h": 10,
+              "kind": "color",
+              "acceptedColors": [
+                "brown"
+              ],
+              "note": "Ship in the boy's hands (brown)"
+            },
+            {
+              "id": "z_girl_pointing",
+              "x": 5,
+              "y": 44,
+              "w": 18,
+              "h": 10,
+              "kind": "color",
+              "acceptedColors": [
+                "yellow"
+              ],
+              "note": "Ship that the girl is pointing at (yellow)"
+            },
+            {
+              "id": "z_ball_kite",
+              "x": 82,
+              "y": 12,
+              "w": 12,
+              "h": 11,
+              "kind": "color",
+              "acceptedColors": [
+                "orange"
+              ],
+              "note": "Ship between the ball and the kite (orange)"
+            },
+            {
+              "id": "z_chair",
+              "x": 62,
+              "y": 69,
+              "w": 11,
+              "h": 6,
+              "kind": "color",
+              "acceptedColors": [
+                "green"
+              ],
+              "note": "Ship under the chair (green)"
+            },
+            {
+              "id": "z_large_ship",
+              "x": 31,
+              "y": 78,
+              "w": 32,
+              "h": 14,
+              "kind": "color",
+              "acceptedColors": [
+                "blue"
+              ],
+              "note": "Large ship in front of the boy's father (blue)"
+            },
+            {
+              "id": "z_sea_sun",
+              "x": 30,
+              "y": 9,
+              "w": 12,
+              "h": 9,
+              "kind": "color",
+              "isDistractor": true,
+              "note": "Distractor ship on the sea"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rw-p1",
+      "title": "Reading & Writing - Part 1",
+      "instruction": "Look and read. Put a tick (✓) or a cross (✗) in the box.",
+      "layout": "question_list",
+      "optionStyle": "tick_cross_right",
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "st202-rw1-1",
+          "number": 13,
+          "type": "true_false",
+          "prompt": "1. This is a robot.",
+          "imagePath": "starters/st2-02/rw-p1/q-1.jpg",
+          "labels": [
+            "✓",
+            "✗"
+          ],
+          "answer": "false"
+        },
+        {
+          "id": "st202-rw1-2",
+          "number": 14,
+          "type": "true_false",
+          "prompt": "2. This is a bike.",
+          "imagePath": "starters/st2-02/rw-p1/q-2.jpg",
+          "labels": [
+            "✓",
+            "✗"
+          ],
+          "answer": "true"
+        },
+        {
+          "id": "st202-rw1-3",
+          "number": 15,
+          "type": "true_false",
+          "prompt": "3. These are kiwis.",
+          "imagePath": "starters/st2-02/rw-p1/q-3.jpg",
+          "labels": [
+            "✓",
+            "✗"
+          ],
+          "answer": "false"
+        },
+        {
+          "id": "st202-rw1-4",
+          "number": 16,
+          "type": "true_false",
+          "prompt": "4. This is a watch.",
+          "imagePath": "starters/st2-02/rw-p1/q-4.jpg",
+          "labels": [
+            "✓",
+            "✗"
+          ],
+          "answer": "true"
+        },
+        {
+          "id": "st202-rw1-5",
+          "number": 17,
+          "type": "true_false",
+          "prompt": "5. These are cars.",
+          "imagePath": "starters/st2-02/rw-p1/q-5.jpg",
+          "labels": [
+            "✓",
+            "✗"
+          ],
+          "answer": "false"
+        }
+      ]
+    },
+    {
+      "id": "rw-p2",
+      "title": "Reading & Writing - Part 2",
+      "instruction": "Look and read. Choose yes or no. (Examples: There is one teacher in the classroom → yes; The door of the classroom is open → no)",
+      "imagePath": "starters/st2-02/rw-p2/scene.jpg",
+      "layout": "split_media_left",
+      "optionStyle": "yes_no_toggle",
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "st202-rw2-1",
+          "number": 18,
+          "type": "true_false",
+          "prompt": "1. The walls in the classroom are green.",
+          "labels": [
+            "yes",
+            "no"
+          ],
+          "answer": "true"
+        },
+        {
+          "id": "st202-rw2-2",
+          "number": 19,
+          "type": "true_false",
+          "prompt": "2. The cupboard is under the clock.",
+          "labels": [
+            "yes",
+            "no"
+          ],
+          "answer": "true"
+        },
+        {
+          "id": "st202-rw2-3",
+          "number": 20,
+          "type": "true_false",
+          "prompt": "3. The girl has got a red pencil on her desk.",
+          "labels": [
+            "yes",
+            "no"
+          ],
+          "answer": "true"
+        },
+        {
+          "id": "st202-rw2-4",
+          "number": 21,
+          "type": "true_false",
+          "prompt": "4. You can see two posters on the wall.",
+          "labels": [
+            "yes",
+            "no"
+          ],
+          "answer": "false"
+        },
+        {
+          "id": "st202-rw2-5",
+          "number": 22,
+          "type": "true_false",
+          "prompt": "5. One of the boys is writing on the board.",
+          "labels": [
+            "yes",
+            "no"
+          ],
+          "answer": "false"
+        }
+      ]
+    },
+    {
+      "id": "rw-p3",
+      "title": "Reading & Writing - Part 3",
+      "instruction": "Look at the pictures. Look at the letters. Write the words. (Example: hat)",
+      "layout": "question_list",
+      "optionStyle": "unscramble_side",
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "st202-rw3-1",
+          "number": 23,
+          "type": "fill_blank",
+          "prompt": "1. (r · i · h · a)",
+          "acceptedAnswers": [
+            "hair",
+            "Hair"
+          ],
+          "imagePath": "starters/st2-02/rw-p3/q-1.jpg"
+        },
+        {
+          "id": "st202-rw3-2",
+          "number": 24,
+          "type": "fill_blank",
+          "prompt": "2. (c · a · f · e)",
+          "acceptedAnswers": [
+            "face",
+            "Face"
+          ],
+          "imagePath": "starters/st2-02/rw-p3/q-2.jpg"
+        },
+        {
+          "id": "st202-rw3-3",
+          "number": 25,
+          "type": "fill_blank",
+          "prompt": "3. (e · t · e · f)",
+          "acceptedAnswers": [
+            "feet",
+            "Feet"
+          ],
+          "imagePath": "starters/st2-02/rw-p3/q-3.jpg"
+        },
+        {
+          "id": "st202-rw3-4",
+          "number": 26,
+          "type": "fill_blank",
+          "prompt": "4. (n · h · d · a)",
+          "acceptedAnswers": [
+            "hand",
+            "Hand"
+          ],
+          "imagePath": "starters/st2-02/rw-p3/q-4.jpg"
+        },
+        {
+          "id": "st202-rw3-5",
+          "number": 27,
+          "type": "fill_blank",
+          "prompt": "5. (t · o · h · u · m)",
+          "acceptedAnswers": [
+            "mouth",
+            "Mouth"
+          ],
+          "imagePath": "starters/st2-02/rw-p3/q-5.jpg"
+        }
+      ]
+    },
+    {
+      "id": "rw-p4",
+      "title": "Reading & Writing - Part 4",
+      "instruction": "Read this. Choose a word from the box and write the correct word next to numbers 1-5.",
+      "imagePath": "starters/st2-02/rw-p4/word-bank.jpg",
+      "layout": "split_media_left",
+      "optionStyle": "inline_cloze",
+      "passage": "Tom's kitchen\n\nTom has a big kitchen in his house. Tom's family sit on (1) ___ and eat their food. Tom likes eating (2) ___ and chips, and his sister likes drinking (3) ___. Tom has some eggs for breakfast and then he goes to (4) ___. There are some beautiful (5) ___ from the garden on the kitchen table.\n\nWord box: house · alphabet · chairs · tail · flowers · sausages · school · lemonade",
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "st202-rw4-1",
+          "number": 28,
+          "type": "fill_blank",
+          "prompt": "1. Tom's family sit on (1) ___ and eat their food.",
+          "acceptedAnswers": [
+            "chairs",
+            "Chairs"
+          ]
+        },
+        {
+          "id": "st202-rw4-2",
+          "number": 29,
+          "type": "fill_blank",
+          "prompt": "2. Tom likes eating (2) ___ and chips...",
+          "acceptedAnswers": [
+            "sausages",
+            "Sausages"
+          ]
+        },
+        {
+          "id": "st202-rw4-3",
+          "number": 30,
+          "type": "fill_blank",
+          "prompt": "3. ...and his sister likes drinking (3) ___.",
+          "acceptedAnswers": [
+            "lemonade",
+            "Lemonade"
+          ]
+        },
+        {
+          "id": "st202-rw4-4",
+          "number": 31,
+          "type": "fill_blank",
+          "prompt": "4. ...and then he goes to (4) ___.",
+          "acceptedAnswers": [
+            "school",
+            "School"
+          ]
+        },
+        {
+          "id": "st202-rw4-5",
+          "number": 32,
+          "type": "fill_blank",
+          "prompt": "5. There are some beautiful (5) ___ from the garden...",
+          "acceptedAnswers": [
+            "flowers",
+            "Flowers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rw-p5",
+      "title": "Reading & Writing - Part 5",
+      "instruction": "Look at the pictures and read the questions. Write one-word answers. (Examples: beach, Dad)",
+      "layout": "paired_scenes",
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "st202-rw5-1",
+          "number": 33,
+          "type": "fill_blank",
+          "sceneGroupId": "scene-1",
+          "imagePath": "starters/st2-02/rw-p5/scene-1.jpg",
+          "prompt": "1. How many children are there?",
+          "acceptedAnswers": [
+            "two",
+            "Two",
+            "2"
+          ]
+        },
+        {
+          "id": "st202-rw5-2",
+          "number": 34,
+          "type": "fill_blank",
+          "sceneGroupId": "scene-2",
+          "imagePath": "starters/st2-02/rw-p5/scene-2.jpg",
+          "prompt": "2. Which animal is jumping on the sand? the ___",
+          "acceptedAnswers": [
+            "dog",
+            "Dog"
+          ]
+        },
+        {
+          "id": "st202-rw5-3",
+          "number": 35,
+          "type": "fill_blank",
+          "sceneGroupId": "scene-2",
+          "imagePath": "starters/st2-02/rw-p5/scene-2.jpg",
+          "prompt": "3. Who is pointing?",
+          "acceptedAnswers": [
+            "Mum",
+            "mum",
+            "mother",
+            "Mother",
+            "the mother",
+            "The mother",
+            "woman",
+            "Woman"
+          ]
+        },
+        {
+          "id": "st202-rw5-4",
+          "number": 36,
+          "type": "fill_blank",
+          "sceneGroupId": "scene-3",
+          "imagePath": "starters/st2-02/rw-p5/scene-3.jpg",
+          "prompt": "4. Who is giving the children ice creams?",
+          "acceptedAnswers": [
+            "Dad",
+            "dad",
+            "father",
+            "Father",
+            "the father",
+            "The father",
+            "man",
+            "Man"
+          ]
+        },
+        {
+          "id": "st202-rw5-5",
+          "number": 37,
+          "type": "fill_blank",
+          "sceneGroupId": "scene-3",
+          "imagePath": "starters/st2-02/rw-p5/scene-3.jpg",
+          "prompt": "5. Where is the dog now? in the ___",
+          "acceptedAnswers": [
+            "sea",
+            "Sea",
+            "water",
+            "Water"
+          ]
+        }
+      ]
+    }
+  ]
+}

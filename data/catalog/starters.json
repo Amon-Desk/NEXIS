@@ -22,5 +22,29 @@
     "durationMin": 40,
     "questionCount": 45,
     "hasAudio": true
+  },
+  {
+    "id": "st2-01",
+    "level": "starters",
+    "title": "Starters 2 - Test 1",
+    "durationMin": 40,
+    "questionCount": 45,
+    "hasAudio": true
+  },
+  {
+    "id": "st2-02",
+    "level": "starters",
+    "title": "Starters 2 - Test 2",
+    "durationMin": 40,
+    "questionCount": 45,
+    "hasAudio": true
+  },
+  {
+    "id": "st2-03",
+    "level": "starters",
+    "title": "Starters 2 - Test 3",
+    "durationMin": 40,
+    "questionCount": 45,
+    "hasAudio": true
   }
 ]
