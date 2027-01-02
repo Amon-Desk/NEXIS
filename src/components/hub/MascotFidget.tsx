@@ -67,8 +67,8 @@ const MASCOTS: Record<HubThemeId, MascotConfig> = {
       ],
     },
     ragePhrases: {
-      vi: ["GRÀOOO!! Phun lửa giờ!!", "Đừng chọc khủng long!!"],
-      en: ["RAAWR!! Fire breath incoming!!", "Don't poke the dino!!"],
+      vi: ["Tui múc á!!"],
+      en: ["I'm gonna scoop you!!"],
     },
     rageParticles: ["🔥", "💥", "⚡", "💢"],
     particles: ["✦", "✧", "⋆", "◈"],
@@ -99,8 +99,8 @@ const MASCOTS: Record<HubThemeId, MascotConfig> = {
       ],
     },
     ragePhrases: {
-      vi: ["Hừ!! Phồng má lên giờ!!", "Ụt ịt giận rồi nha!!"],
-      en: ["Hmph!! Puffing up now!!", "Oink!! Officially grumpy!!"],
+      vi: ["Tui múc á!!"],
+      en: ["I'm gonna scoop you!!"],
     },
     rageParticles: ["💨", "💢", "💥", "😤"],
     particles: ["♥", "✦", "♪", "★"],
@@ -131,8 +131,8 @@ const MASCOTS: Record<HubThemeId, MascotConfig> = {
       ],
     },
     ragePhrases: {
-      vi: ["ẦM ẦM!! Mây giông kéo tới!!", "Sấm chớp đánh đùng giờ!!"],
-      en: ["ZAP!! Storm cloud mode!!", "Thunder incoming!!"],
+      vi: ["Tui múc á!!"],
+      en: ["I'm gonna scoop you!!"],
     },
     rageParticles: ["⚡", "🌩️", "💨", "💢"],
     particles: ["★", "✦", "✿", "◌"],
@@ -1274,10 +1274,10 @@ export default function MascotFidget() {
 
   return (
     <>
-      {/* Realistic shattered-glass VFX overlay on hard wall impacts */}
+      {/* Realistic shattered-glass VFX overlay on hard wall impacts (1/3 size) */}
       {cracks.map((c) => {
-        const w = Math.round(280 * c.scale);
-        const h = Math.round(180 * c.scale);
+        const w = Math.round(93 * c.scale);
+        const h = Math.round(60 * c.scale);
         return (
           <div
             key={c.id}
@@ -1396,6 +1396,20 @@ export default function MascotFidget() {
             >
               {mood === "rage" ? (theme === "cloud9" ? "⚡" : theme === "nordic" ? "🔥" : "💢") : "💢"}
             </span>
+          )}
+
+          {/* Angry spoon prop ("tui múc á") */}
+          {mood === "rage" && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src="/vfx/spoon.png"
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              className={`mascot-spoon-swing pointer-events-none absolute top-1 z-10 h-11 w-11 object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)] ${
+                facingLeft ? "-left-7 -scale-x-100" : "-right-7"
+              }`}
+            />
           )}
 
           {/* Sleeping Zzz floating overlay */}
