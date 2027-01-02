@@ -73,17 +73,7 @@ const RIG_PARTS: Record<HubThemeId, readonly string[]> = {
     "brow_r",
     "mouth",
   ],
-  nordic: [
-    "body",
-    "tail",
-    "arm_front",
-    "arm_back",
-    "leg_front",
-    "leg_back",
-    "eye",
-    "brow",
-    "blush",
-  ],
+  nordic: ["__dino_full"],
   matrix: ["__gecko"],
   cloud9: [
     "head",
@@ -155,7 +145,9 @@ function loadRigImages(theme: HubThemeId): Promise<ImageMap | null> {
           ? "/vfx/spoon.png"
           : name === "__gecko"
             ? "/mascots/gecko.png"
-            : `/mascots/rig/${folder}/${name}.png`;
+            : name === "__dino_full"
+              ? "/mascots/dino.png"
+              : `/mascots/rig/${folder}/${name}.png`;
     }
   });
 
@@ -1370,147 +1362,151 @@ export default function RiggedMascotCanvas({
           drawFoxfire(context, 170, 82 + bobY * 0.4, s.phase + 1.8, "#f97316");
         }
       } else if (curTheme === "nordic") {
-        // ---- DINO (Seamless merged head+torso body with soft neck-bend sway!) ----
-        const neckBend = s.headTilt * 28; // smooth plush head-shake offset at top of body!
+        // ---- DINO (Original iconic dino.png with soft plush bend + full facial expressions!) ----
+        const neckBend = s.headTilt * 24 + (isWad ? Math.sin(s.phase) * 3.5 : 0);
 
-        // 1. Long curved tail (soft S-wave tucked right into hip curve)
+        // Soft y-up strip bend: feet stay firmly planted, upper body/head/neck sway smoothly!
         drawBendablePart(
           context,
-          img.tail,
-          114,
-          138 + bobY * 0.45,
-          82,
-          56,
-          0.12,
-          0.58,
-          s.tail * 0.22 - 0.04,
-          "x-right",
-          s.tail * 15 + Math.sin(s.phase - 0.6) * 5,
-          1,
-          12,
-        );
-
-        // 2. Back leg & tucked back tiny arm
-        drawPart(context, img.leg_back, 86, 146 + bobY * 0.2, 40, 48, 0.5, 0.16, legStrideR);
-        drawPart(context, img.arm_back, 70, 114 + bobY * 0.65, 24, 22, 0.85, 0.24, s.armL * 0.8 + 0.18);
-
-        // 3. Seamless merged head+torso body (soft y-up bend so Dino shakes head with ZERO neck seam!)
-        drawBendablePart(
-          context,
-          img.body,
-          90.8,
-          168 + bobY * 0.48,
-          114.5 * breathScaleX,
-          149 * breathScaleY,
+          img.__dino_full,
+          100,
+          188 + bobY * 0.35,
+          155 * breathScaleX,
+          166 * breathScaleY,
           0.5,
           1.0,
           0,
           "y-up",
           neckBend,
           1,
-          16,
+          18,
         );
 
-        // 4. Front leg
-        drawPart(context, img.leg_front, 112, 148 + bobY * 0.2, 42, 50, 0.5, 0.16, legStrideL);
+        // Exact facial overlay coordinates matched to original dino.png (155x166 at bottom-center 100,188)
+        const fOffset = neckBend * 0.68;
+        const farX = 49 + fOffset;
+        const farY = 48 + bobY * 0.55;
+        const mainX = 74 + fOffset;
+        const mainY = 52 + bobY * 0.55;
+        const gx = s.lookX * 2.0;
+        const gy = s.lookY * 1.4;
 
-        // 5. Eyes, brow, blush & snort puff riding smoothly along with the soft neck bend
-        const faceOffsetX = neckBend * 0.56;
-        const faceTilt = s.headTilt * 0.42;
-        context.save();
-        context.translate(91 + faceOffsetX, 88 + bobY * 0.62);
-        context.rotate(faceTilt);
+        // Helper to cover original drawn eyes cleanly when drawing an alternate expression
+        const maskEyes = () => {
+          context.save();
+          context.fillStyle = "#29aa75";
+          context.beginPath();
+          context.ellipse(farX, farY, 8.5, 10.5, 0.1, 0, Math.PI * 2);
+          context.fill();
+          context.beginPath();
+          context.ellipse(mainX, mainY, 12.2, 13.0, -0.05, 0, Math.PI * 2);
+          context.fill();
+          context.restore();
+        };
 
-        const gx = s.lookX * 2.2;
-        const gy = s.lookY * 1.6;
-
-        // Cute peeking far-side eye (adds genuine 3/4 dino volume matching original dino.png!)
-        if (curMood === "happy" || curMood === "annoyed" || curMood === "furious" || curMood === "rage") {
-          const farSy = s.blinkAmount > 0.5 ? 0.14 : 1;
-          drawPart(context, img.eye, -28 + gx * 0.5, -31 + gy * 0.5, 13, 18, 0.5, 0.5, 0, 0.82, farSy, 0.95);
-        } else if (curMood === "sleeping") {
-          drawClosedEyeArc(context, -28, -31, 5, "#1a4d42", false);
-        } else if (curMood === "petting") {
-          drawClosedEyeArc(context, -28, -30, 5.5, "#1a4d42", true);
-        }
-
-        // Main eye
         if (curMood === "love") {
-          drawHeartEye(context, -2, -28, 11.5, heartPulse);
+          maskEyes();
+          drawHeartEye(context, farX, farY, 7.5, heartPulse);
+          drawHeartEye(context, mainX, mainY, 11.2, heartPulse);
+          drawCheekGlow(context, 84 + fOffset, 65 + bobY * 0.55, 8.5, 4.8, "#ff6b9e", 0.72);
         } else if (curMood === "star") {
-          drawStarEye(context, -2, -28, 12, starSpin);
+          maskEyes();
+          drawStarEye(context, farX, farY, 8.2, starSpin);
+          drawStarEye(context, mainX, mainY, 11.5, -starSpin);
         } else if (curMood === "petting") {
-          drawCheekGlow(context, 4, -12, 10, 6, "#a78bfa", 0.45);
-          drawClosedEyeArc(context, -2, -28, 9.5, "#1a4d42", true);
+          maskEyes();
+          drawClosedEyeArc(context, farX, farY + 1, 6.2, "#1a4d42", true);
+          drawClosedEyeArc(context, mainX, mainY + 1, 9.5, "#1a4d42", true);
+          drawCheekGlow(context, 84 + fOffset, 65 + bobY * 0.55, 9, 5, "#ff7aa2", 0.68);
         } else if (curMood === "yawning") {
-          drawClosedEyeArc(context, -2, -28, 9, "#1a4d42", false);
-          drawOMouth(context, -30, -8, 8, 9.5, "#1a4d42");
-        } else if (curMood === "rage") {
-          drawCheekGlow(context, -8, -42, 26, 12, "#ef4444", 0.18 + Math.sin(s.phase * 2.5) * 0.06);
-          drawPart(context, img.eye, -2 + gx * 0.5, -28 + gy * 0.5, 24, 25, 0.5, 0.5);
-          drawAngryEyeGlint(context, -2, -28, 4, "#fbbf24", 0.78);
+          maskEyes();
+          drawClosedEyeArc(context, farX, farY, 6, "#1a4d42", false);
+          drawClosedEyeArc(context, mainX, mainY, 9, "#1a4d42", false);
+          drawOMouth(context, 48 + fOffset, 74 + bobY * 0.55, 8, 10, "#1a4d42");
         } else if (curMood === "sleeping") {
-          drawClosedEyeArc(context, -2, -28, 9, "#1a4d42", false);
-          drawSleepBubble(context, -40, -14, sleepBubbleR);
+          maskEyes();
+          drawClosedEyeArc(context, farX, farY, 6, "#1a4d42", false);
+          drawClosedEyeArc(context, mainX, mainY, 9, "#1a4d42", false);
+          drawSleepBubble(context, 34 + fOffset, 66 + bobY * 0.55, sleepBubbleR);
         } else if (curMood === "dizzy") {
-          drawSpiralEye(context, -2, -28, 10, s.phase * 2.6, "#1a4d42");
+          maskEyes();
+          drawSpiralEye(context, farX, farY, 7, s.phase * 2.6, "#1a4d42");
+          drawSpiralEye(context, mainX, mainY, 10, -s.phase * 2.6, "#1a4d42");
         } else if (isShocked) {
-          drawSurprisedEye(context, -2, -28, 10.5, "#1a4d42");
+          maskEyes();
+          drawSurprisedEye(context, farX, farY, 7.5, "#1a4d42");
+          drawSurprisedEye(context, mainX, mainY, 10.5, "#1a4d42");
+          drawOMouth(context, 48 + fOffset, 75 + bobY * 0.55, 7, 8, "#1a4d42");
         } else if (curMood === "annoyed") {
-          drawHalfLidEye(context, img.eye, -2 + gx * 0.4, -28, 24, 25, "#37b585", "#1a4d42", 0.46);
+          context.save();
+          context.fillStyle = "#29aa75";
+          context.fillRect(farX - 8, farY - 10, 16, 10);
+          context.fillRect(mainX - 11.5, mainY - 12, 23, 12);
+          context.strokeStyle = "#1a4d42";
+          context.lineWidth = 2.6;
+          context.lineCap = "round";
+          context.beginPath();
+          context.moveTo(farX - 7, farY);
+          context.lineTo(farX + 7, farY);
+          context.moveTo(mainX - 10.5, mainY);
+          context.lineTo(mainX + 10.5, mainY);
+          context.stroke();
+          context.restore();
+        } else if (curMood === "rage") {
+          drawCheekGlow(context, 62 + fOffset, 38 + bobY * 0.55, 28, 12, "#ef4444", 0.2 + Math.sin(s.phase * 2.5) * 0.08);
+          drawAngryEyeGlint(context, farX + gx * 0.3, farY + gy * 0.3, 3.0, "#fbbf24", 0.85);
+          drawAngryEyeGlint(context, mainX + gx * 0.3, mainY + gy * 0.3, 4.2, "#fbbf24", 0.85);
+          // Fierce slanted angry brow over main eye
+          context.save();
+          context.strokeStyle = "#1a4d42";
+          context.lineWidth = 3.2;
+          context.lineCap = "round";
+          context.beginPath();
+          context.moveTo(mainX - 11, mainY - 13);
+          context.lineTo(mainX + 9, mainY - 7);
+          context.stroke();
+          context.restore();
+        } else if (curMood === "furious") {
+          context.save();
+          context.strokeStyle = "#1a4d42";
+          context.lineWidth = 3;
+          context.lineCap = "round";
+          context.beginPath();
+          context.moveTo(mainX - 10, mainY - 12);
+          context.lineTo(mainX + 8, mainY - 8);
+          context.stroke();
+          context.restore();
         } else if (isWinking) {
-          drawClosedEyeArc(context, -2, -27, 9.5, "#1a4d42", true);
-        } else {
-          const eyeSy = s.blinkAmount > 0.5 ? 0.14 : 1;
-          drawPart(context, img.eye, -2 + gx, -28 + gy, 24, 25, 0.5, 0.5, 0, 1, eyeSy);
+          context.save();
+          context.fillStyle = "#29aa75";
+          context.beginPath();
+          context.ellipse(mainX, mainY, 12.2, 13.0, -0.05, 0, Math.PI * 2);
+          context.fill();
+          context.restore();
+          drawClosedEyeArc(context, mainX, mainY + 1, 9.5, "#1a4d42", true);
+        } else if (s.blinkAmount > 0.5) {
+          maskEyes();
+          drawClosedEyeArc(context, farX, farY + 1, 6, "#1a4d42", false);
+          drawClosedEyeArc(context, mainX, mainY + 1, 9, "#1a4d42", false);
         }
 
-        // Vibrant soft pink cheek glow
-        drawCheekGlow(context, 8, -14, 6.5, 3.6, "#ff85b3", curMood === "petting" || curMood === "love" ? 0.78 : 0.42);
         // Playful idle nose puff!
         if (dinoSnortT > 0) {
-          drawPuff(context, -44, -20, dinoSnortT);
+          drawPuff(context, 30 + fOffset, 64 + bobY * 0.55, dinoSnortT);
         }
 
-        const browDrop = isShocked
-          ? -5
-          : curMood === "rage"
-            ? 6
-            : curMood === "furious"
-              ? 4
-              : curMood === "annoyed"
-                ? 2
-                : 0;
-        const browTilt = isShocked
-          ? 0.16
-          : curMood === "rage"
-            ? -0.46
-            : curMood === "furious"
-              ? -0.32
-              : curMood === "annoyed"
-                ? -0.18
-                : 0;
-        drawPart(context, img.brow, -2 + gx * 0.4, -44 + browDrop, 16, 8, 0.5, 0.5, browTilt);
-        context.restore();
-
-        // 6. Front tiny arm + spoon gripped facing FORWARD (left) in rage!
-        context.save();
-        context.translate(98, 112 + bobY * 0.65);
-        context.rotate(s.armR * 0.8 + 0.08);
+        // Giant spoon gripped cleanly in Dino's front T-Rex claw in rage!
         if (curMood === "rage") {
-          // Flip horizontally so the giant bowl points LEFT/FORWARD matching Dino's facing direction
           drawSpoonInHand(
             context,
             img.__spoon,
-            -14,
-            14,
+            78 + neckBend * 0.28,
+            124 + bobY * 0.45,
             -1.08 + Math.sin(s.phase * 2.5) * 0.24,
             100,
             true,
           );
         }
-        if (img.arm_front) context.drawImage(img.arm_front, -22, -5, 26, 24);
-        context.restore();
       } else if (curTheme === "matrix") {
         // ---- GECKO-01 (Matrix Legacy hacker gecko with lively motion & giant spoon) ----
         const geckoImg = img.__gecko;
