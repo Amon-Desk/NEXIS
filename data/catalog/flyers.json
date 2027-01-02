@@ -22,5 +22,29 @@
     "durationMin": 65,
     "questionCount": 69,
     "hasAudio": true
+  },
+  {
+    "id": "fl4-01",
+    "level": "flyers",
+    "title": "Flyers 4 - Test 1",
+    "durationMin": 65,
+    "questionCount": 69,
+    "hasAudio": true
+  },
+  {
+    "id": "fl4-02",
+    "level": "flyers",
+    "title": "Flyers 4 - Test 2",
+    "durationMin": 65,
+    "questionCount": 69,
+    "hasAudio": true
+  },
+  {
+    "id": "fl4-03",
+    "level": "flyers",
+    "title": "Flyers 4 - Test 3",
+    "durationMin": 65,
+    "questionCount": 69,
+    "hasAudio": true
   }
 ]

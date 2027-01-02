@@ -1,0 +1,1442 @@
+{
+  "id": "fl4-03",
+  "level": "flyers",
+  "status": "published",
+  "title": "Flyers 4 - Test 3",
+  "durationMin": 65,
+  "audioPath": "flyers/fl4-03/flyers4-3.m4a",
+  "schemaVersion": 2,
+  "templateId": "flyers-2018",
+  "parts": [
+    {
+      "id": "l-p1",
+      "title": "Listening - Part 1",
+      "instruction": "Listen and draw lines.",
+      "layout": "interactive_canvas",
+      "imagePath": "flyers/fl4-03/pages/l-p1.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 1698
+      },
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "l-p1-q1",
+          "number": 1,
+          "type": "image_pin_matching",
+          "prompt": "Match the 5 names to the people.",
+          "imagePath": "flyers/fl4-03/pages/l-p1.jpg",
+          "labels": [
+            {
+              "id": "n1",
+              "text": "Sophia"
+            },
+            {
+              "id": "n2",
+              "text": "George"
+            },
+            {
+              "id": "n3",
+              "text": "Harry"
+            },
+            {
+              "id": "n4",
+              "text": "Emma"
+            },
+            {
+              "id": "n5",
+              "text": "Katy"
+            }
+          ],
+          "targets": [
+            {
+              "id": "t1",
+              "x": 18,
+              "y": 50,
+              "note": "Sophia - girl ice skating, wearing a striped scarf"
+            },
+            {
+              "id": "t2",
+              "x": 34,
+              "y": 50,
+              "note": "George - boy wearing blue gloves, making the body of a snowman"
+            },
+            {
+              "id": "t3",
+              "x": 50,
+              "y": 50,
+              "note": "Harry - boy pulling a sledge, wearing furry boots"
+            },
+            {
+              "id": "t4",
+              "x": 66,
+              "y": 50,
+              "note": "Emma - girl going fast downhill, sitting on a pink cushion"
+            },
+            {
+              "id": "t5",
+              "x": 82,
+              "y": 50,
+              "note": "Katy - girl lying on the ground, wearing one ski"
+            }
+          ],
+          "answers": {
+            "n1": "t1",
+            "n2": "t2",
+            "n3": "t3",
+            "n4": "t4",
+            "n5": "t5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "l-p2",
+      "title": "Listening - Part 2",
+      "instruction": "Listen and write.",
+      "layout": "split_media_left",
+      "imagePath": "flyers/fl4-03/pages/l-p2.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 1698
+      },
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "l-p2-q1",
+          "number": 1,
+          "type": "fill_blank",
+          "prompt": "Question 1",
+          "acceptedAnswers": [
+            "Wolves"
+          ]
+        },
+        {
+          "id": "l-p2-q2",
+          "number": 2,
+          "type": "fill_blank",
+          "prompt": "Question 2",
+          "acceptedAnswers": [
+            "stadium",
+            "the stadium"
+          ]
+        },
+        {
+          "id": "l-p2-q3",
+          "number": 3,
+          "type": "fill_blank",
+          "prompt": "Question 3",
+          "acceptedAnswers": [
+            "sunglasses",
+            "sun glasses",
+            "really cool sunglasses",
+            "really cool sun glasses"
+          ]
+        },
+        {
+          "id": "l-p2-q4",
+          "number": 4,
+          "type": "fill_blank",
+          "prompt": "Question 4",
+          "acceptedAnswers": [
+            "088619"
+          ]
+        },
+        {
+          "id": "l-p2-q5",
+          "number": 5,
+          "type": "fill_blank",
+          "prompt": "Question 5",
+          "acceptedAnswers": [
+            "umbrella",
+            "an umbrella"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "l-p3",
+      "title": "Listening - Part 3",
+      "instruction": "Listen and write a letter in each box.",
+      "layout": "split_media_left",
+      "imagePath": "flyers/fl4-03/pages/l-p3.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 3408
+      },
+      "zoomable": true,
+      "exampleUsed": [
+        "a"
+      ],
+      "exampleSummary": "Example: balcony → A",
+      "questions": [
+        {
+          "id": "l-p3-q1",
+          "number": 1,
+          "type": "mcq",
+          "prompt": "steps",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "f"
+        },
+        {
+          "id": "l-p3-q2",
+          "number": 2,
+          "type": "mcq",
+          "prompt": "cooker",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "h"
+        },
+        {
+          "id": "l-p3-q3",
+          "number": 3,
+          "type": "mcq",
+          "prompt": "gate",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "l-p3-q4",
+          "number": 4,
+          "type": "mcq",
+          "prompt": "basement",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "g"
+        },
+        {
+          "id": "l-p3-q5",
+          "number": 5,
+          "type": "mcq",
+          "prompt": "swing",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "b"
+        }
+      ]
+    },
+    {
+      "id": "l-p4",
+      "title": "Listening - Part 4",
+      "instruction": "Listen and tick (✓) the box.",
+      "layout": "split_media_left",
+      "optionStyle": "abc_horizontal",
+      "imagePath": "flyers/fl4-03/pages/l-p4.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 3408
+      },
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "l-p4-q1",
+          "number": 1,
+          "type": "mcq",
+          "prompt": "Question 1",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "l-p4-q2",
+          "number": 2,
+          "type": "mcq",
+          "prompt": "Question 2",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "l-p4-q3",
+          "number": 3,
+          "type": "mcq",
+          "prompt": "Question 3",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "l-p4-q4",
+          "number": 4,
+          "type": "mcq",
+          "prompt": "Question 4",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "l-p4-q5",
+          "number": 5,
+          "type": "mcq",
+          "prompt": "Question 5",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "c"
+        }
+      ]
+    },
+    {
+      "id": "l-p5",
+      "title": "Listening - Part 5",
+      "instruction": "Listen and colour and write.",
+      "layout": "interactive_canvas",
+      "imagePath": "flyers/fl4-03/pages/l-p5.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 1698
+      },
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "l-p5-q1",
+          "number": 1,
+          "type": "image_color_drop",
+          "prompt": "Colour and write.",
+          "imagePath": "flyers/fl4-03/pages/l-p5.jpg",
+          "palette": [
+            {
+              "id": "red",
+              "label": "Red",
+              "hex": "#ef4444"
+            },
+            {
+              "id": "blue",
+              "label": "Blue",
+              "hex": "#3b82f6"
+            },
+            {
+              "id": "green",
+              "label": "Green",
+              "hex": "#22c55e"
+            },
+            {
+              "id": "yellow",
+              "label": "Yellow",
+              "hex": "#eab308"
+            },
+            {
+              "id": "orange",
+              "label": "Orange",
+              "hex": "#f97316"
+            },
+            {
+              "id": "purple",
+              "label": "Purple",
+              "hex": "#a855f7"
+            },
+            {
+              "id": "pink",
+              "label": "Pink",
+              "hex": "#ec4899"
+            },
+            {
+              "id": "brown",
+              "label": "Brown",
+              "hex": "#a16207"
+            },
+            {
+              "id": "black",
+              "label": "Black",
+              "hex": "#18181b"
+            },
+            {
+              "id": "grey",
+              "label": "Grey",
+              "hex": "#71717a"
+            }
+          ],
+          "zones": [
+            {
+              "id": "z1",
+              "x": 10,
+              "y": 45,
+              "w": 12,
+              "h": 12,
+              "kind": "color",
+              "acceptedColors": [
+                "purple"
+              ],
+              "note": "purple - newspaper in the man's hands"
+            },
+            {
+              "id": "z2",
+              "x": 27,
+              "y": 45,
+              "w": 12,
+              "h": 12,
+              "kind": "text",
+              "acceptedTexts": [
+                "DEEP"
+              ],
+              "note": "DEEP - above 'water'"
+            },
+            {
+              "id": "z3",
+              "x": 44,
+              "y": 45,
+              "w": 12,
+              "h": 12,
+              "kind": "color",
+              "acceptedColors": [
+                "green"
+              ],
+              "note": "green - swan that's not being fed"
+            },
+            {
+              "id": "z4",
+              "x": 61,
+              "y": 45,
+              "w": 12,
+              "h": 12,
+              "kind": "color",
+              "acceptedColors": [
+                "red"
+              ],
+              "note": "red - bin by the man selling ice cream"
+            },
+            {
+              "id": "z5",
+              "x": 78,
+              "y": 45,
+              "w": 12,
+              "h": 12,
+              "kind": "text",
+              "acceptedTexts": [
+                "CENTRE"
+              ],
+              "note": "CENTRE - after 'city'"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rw-p1",
+      "title": "Reading & Writing - Part 1",
+      "instruction": "Choose the correct words and write them on the lines.",
+      "layout": "split_media_left",
+      "imagePath": "flyers/fl4-03/pages/rw-p1.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 1698
+      },
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "rw-p1-q1",
+          "number": 1,
+          "type": "fill_blank",
+          "prompt": "Question 1",
+          "acceptedAnswers": [
+            "a skyscraper",
+            "skyscraper"
+          ]
+        },
+        {
+          "id": "rw-p1-q2",
+          "number": 2,
+          "type": "fill_blank",
+          "prompt": "Question 2",
+          "acceptedAnswers": [
+            "pyjamas"
+          ]
+        },
+        {
+          "id": "rw-p1-q3",
+          "number": 3,
+          "type": "fill_blank",
+          "prompt": "Question 3",
+          "acceptedAnswers": [
+            "gloves"
+          ]
+        },
+        {
+          "id": "rw-p1-q4",
+          "number": 4,
+          "type": "fill_blank",
+          "prompt": "Question 4",
+          "acceptedAnswers": [
+            "an airport",
+            "airport"
+          ]
+        },
+        {
+          "id": "rw-p1-q5",
+          "number": 5,
+          "type": "fill_blank",
+          "prompt": "Question 5",
+          "acceptedAnswers": [
+            "cereal"
+          ]
+        },
+        {
+          "id": "rw-p1-q6",
+          "number": 6,
+          "type": "fill_blank",
+          "prompt": "Question 6",
+          "acceptedAnswers": [
+            "trainers"
+          ]
+        },
+        {
+          "id": "rw-p1-q7",
+          "number": 7,
+          "type": "fill_blank",
+          "prompt": "Question 7",
+          "acceptedAnswers": [
+            "a castle",
+            "castle"
+          ]
+        },
+        {
+          "id": "rw-p1-q8",
+          "number": 8,
+          "type": "fill_blank",
+          "prompt": "Question 8",
+          "acceptedAnswers": [
+            "olives"
+          ]
+        },
+        {
+          "id": "rw-p1-q9",
+          "number": 9,
+          "type": "fill_blank",
+          "prompt": "Question 9",
+          "acceptedAnswers": [
+            "strawberries"
+          ]
+        },
+        {
+          "id": "rw-p1-q10",
+          "number": 10,
+          "type": "fill_blank",
+          "prompt": "Question 10",
+          "acceptedAnswers": [
+            "a restaurant",
+            "restaurant"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rw-p2",
+      "title": "Reading & Writing - Part 2",
+      "instruction": "Read the conversation and choose the best answer. Write a letter (A–H) for each answer.",
+      "layout": "split_media_left",
+      "imagePath": "flyers/fl4-03/pages/rw-p2.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 3408
+      },
+      "zoomable": true,
+      "exampleUsed": [
+        "d"
+      ],
+      "exampleSummary": "Example: 0 → D",
+      "questions": [
+        {
+          "id": "rw-p2-q1",
+          "number": 1,
+          "type": "mcq",
+          "prompt": "Question 1",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "rw-p2-q2",
+          "number": 2,
+          "type": "mcq",
+          "prompt": "Question 2",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "rw-p2-q3",
+          "number": 3,
+          "type": "mcq",
+          "prompt": "Question 3",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "g"
+        },
+        {
+          "id": "rw-p2-q4",
+          "number": 4,
+          "type": "mcq",
+          "prompt": "Question 4",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "e"
+        },
+        {
+          "id": "rw-p2-q5",
+          "number": 5,
+          "type": "mcq",
+          "prompt": "Question 5",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "b"
+        }
+      ]
+    },
+    {
+      "id": "rw-p3",
+      "title": "Reading & Writing - Part 3",
+      "instruction": "Read the story. Choose a word from the box.",
+      "layout": "split_media_left",
+      "imagePath": "flyers/fl4-03/pages/rw-p3.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 3408
+      },
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "rw-p3-q1",
+          "number": 1,
+          "type": "fill_blank",
+          "prompt": "Question 1",
+          "acceptedAnswers": [
+            "explain"
+          ]
+        },
+        {
+          "id": "rw-p3-q2",
+          "number": 2,
+          "type": "fill_blank",
+          "prompt": "Question 2",
+          "acceptedAnswers": [
+            "summer"
+          ]
+        },
+        {
+          "id": "rw-p3-q3",
+          "number": 3,
+          "type": "fill_blank",
+          "prompt": "Question 3",
+          "acceptedAnswers": [
+            "lovely"
+          ]
+        },
+        {
+          "id": "rw-p3-q4",
+          "number": 4,
+          "type": "fill_blank",
+          "prompt": "Question 4",
+          "acceptedAnswers": [
+            "hope"
+          ]
+        },
+        {
+          "id": "rw-p3-q5",
+          "number": 5,
+          "type": "fill_blank",
+          "prompt": "Question 5",
+          "acceptedAnswers": [
+            "concert"
+          ]
+        },
+        {
+          "id": "rw-p3-q6",
+          "number": 6,
+          "type": "mcq",
+          "prompt": "Now choose the best name for the story.",
+          "options": [
+            {
+              "id": "a",
+              "text": "Emma gets some good news"
+            },
+            {
+              "id": "b",
+              "text": "Emma's mum wins a competition"
+            },
+            {
+              "id": "c",
+              "text": "Emma plays music at a festival"
+            }
+          ],
+          "answer": "a"
+        }
+      ]
+    },
+    {
+      "id": "rw-p4",
+      "title": "Reading & Writing - Part 4",
+      "instruction": "Read the text. Choose the right words.",
+      "layout": "split_media_left",
+      "optionStyle": "abc_horizontal",
+      "imagePath": "flyers/fl4-03/pages/rw-p4.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 3408
+      },
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "rw-p4-q1",
+          "number": 1,
+          "type": "mcq",
+          "prompt": "Question 1",
+          "options": [
+            {
+              "id": "a",
+              "text": "has"
+            },
+            {
+              "id": "b",
+              "text": "does"
+            },
+            {
+              "id": "c",
+              "text": "is"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "rw-p4-q2",
+          "number": 2,
+          "type": "mcq",
+          "prompt": "Question 2",
+          "options": [
+            {
+              "id": "a",
+              "text": "old"
+            },
+            {
+              "id": "b",
+              "text": "older"
+            },
+            {
+              "id": "c",
+              "text": "oldest"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "rw-p4-q3",
+          "number": 3,
+          "type": "mcq",
+          "prompt": "Question 3",
+          "options": [
+            {
+              "id": "a",
+              "text": "who"
+            },
+            {
+              "id": "b",
+              "text": "which"
+            },
+            {
+              "id": "c",
+              "text": "when"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "rw-p4-q4",
+          "number": 4,
+          "type": "mcq",
+          "prompt": "Question 4",
+          "options": [
+            {
+              "id": "a",
+              "text": "start"
+            },
+            {
+              "id": "b",
+              "text": "starts"
+            },
+            {
+              "id": "c",
+              "text": "started"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "rw-p4-q5",
+          "number": 5,
+          "type": "mcq",
+          "prompt": "Question 5",
+          "options": [
+            {
+              "id": "a",
+              "text": "already"
+            },
+            {
+              "id": "b",
+              "text": "ago"
+            },
+            {
+              "id": "c",
+              "text": "ever"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "rw-p4-q6",
+          "number": 6,
+          "type": "mcq",
+          "prompt": "Question 6",
+          "options": [
+            {
+              "id": "a",
+              "text": "each"
+            },
+            {
+              "id": "b",
+              "text": "another"
+            },
+            {
+              "id": "c",
+              "text": "such"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "rw-p4-q7",
+          "number": 7,
+          "type": "mcq",
+          "prompt": "Question 7",
+          "options": [
+            {
+              "id": "a",
+              "text": "If"
+            },
+            {
+              "id": "b",
+              "text": "So"
+            },
+            {
+              "id": "c",
+              "text": "Before"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "rw-p4-q8",
+          "number": 8,
+          "type": "mcq",
+          "prompt": "Question 8",
+          "options": [
+            {
+              "id": "a",
+              "text": "on"
+            },
+            {
+              "id": "b",
+              "text": "under"
+            },
+            {
+              "id": "c",
+              "text": "for"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "rw-p4-q9",
+          "number": 9,
+          "type": "mcq",
+          "prompt": "Question 9",
+          "options": [
+            {
+              "id": "a",
+              "text": "need"
+            },
+            {
+              "id": "b",
+              "text": "could"
+            },
+            {
+              "id": "c",
+              "text": "must"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "rw-p4-q10",
+          "number": 10,
+          "type": "mcq",
+          "prompt": "Question 10",
+          "options": [
+            {
+              "id": "a",
+              "text": "been"
+            },
+            {
+              "id": "b",
+              "text": "being"
+            },
+            {
+              "id": "c",
+              "text": "be"
+            }
+          ],
+          "answer": "c"
+        }
+      ]
+    },
+    {
+      "id": "rw-p5",
+      "title": "Reading & Writing - Part 5",
+      "instruction": "Look at the picture and read the story. Write some words to complete the sentences about the story. You can use 1, 2, 3 or 4 words.",
+      "layout": "split_media_left",
+      "imagePath": "flyers/fl4-03/pages/rw-p5.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 3408
+      },
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "rw-p5-q1",
+          "number": 1,
+          "type": "fill_blank",
+          "prompt": "Question 1",
+          "acceptedAnswers": [
+            "under the cushions",
+            "under all the cushions"
+          ]
+        },
+        {
+          "id": "rw-p5-q2",
+          "number": 2,
+          "type": "fill_blank",
+          "prompt": "Question 2",
+          "acceptedAnswers": [
+            "William",
+            "his friend",
+            "his friend William"
+          ]
+        },
+        {
+          "id": "rw-p5-q3",
+          "number": 3,
+          "type": "fill_blank",
+          "prompt": "Question 3",
+          "acceptedAnswers": [
+            "in the garden",
+            "outside in the garden"
+          ]
+        },
+        {
+          "id": "rw-p5-q4",
+          "number": 4,
+          "type": "fill_blank",
+          "prompt": "Question 4",
+          "acceptedAnswers": [
+            "ball",
+            "tennis ball"
+          ]
+        },
+        {
+          "id": "rw-p5-q5",
+          "number": 5,
+          "type": "fill_blank",
+          "prompt": "Question 5",
+          "acceptedAnswers": [
+            "nest"
+          ]
+        },
+        {
+          "id": "rw-p5-q6",
+          "number": 6,
+          "type": "fill_blank",
+          "prompt": "Question 6",
+          "acceptedAnswers": [
+            "something silver"
+          ]
+        },
+        {
+          "id": "rw-p5-q7",
+          "number": 7,
+          "type": "fill_blank",
+          "prompt": "Question 7",
+          "acceptedAnswers": [
+            "flew away",
+            "flew away again"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rw-p6",
+      "title": "Reading & Writing - Part 6",
+      "instruction": "Read the diary and write the missing words. Write one word on each line.",
+      "layout": "split_media_left",
+      "imagePath": "flyers/fl4-03/pages/rw-p6.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 1698
+      },
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "rw-p6-q1",
+          "number": 1,
+          "type": "fill_blank",
+          "prompt": "Question 1",
+          "acceptedAnswers": [
+            "about"
+          ]
+        },
+        {
+          "id": "rw-p6-q2",
+          "number": 2,
+          "type": "fill_blank",
+          "prompt": "Question 2",
+          "acceptedAnswers": [
+            "like"
+          ]
+        },
+        {
+          "id": "rw-p6-q3",
+          "number": 3,
+          "type": "fill_blank",
+          "prompt": "Question 3",
+          "acceptedAnswers": [
+            "was"
+          ]
+        },
+        {
+          "id": "rw-p6-q4",
+          "number": 4,
+          "type": "fill_blank",
+          "prompt": "Question 4",
+          "acceptedAnswers": [
+            "made"
+          ]
+        },
+        {
+          "id": "rw-p6-q5",
+          "number": 5,
+          "type": "fill_blank",
+          "prompt": "Question 5",
+          "acceptedAnswers": [
+            "a"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rw-p7",
+      "title": "Reading & Writing - Part 7",
+      "instruction": "Look at the three pictures. Write about this story. Write 20 or more words.",
+      "layout": "split_media_left",
+      "imagePath": "flyers/fl4-03/pages/rw-p7.jpg",
+      "imageSize": {
+        "width": 1200,
+        "height": 1698
+      },
+      "zoomable": true,
+      "questions": [
+        {
+          "id": "rw-p7-q1",
+          "number": 1,
+          "type": "fill_blank",
+          "prompt": "Look at the three pictures. Write about this story. Write 20 or more words.",
+          "sceneGroupId": "pic-1",
+          "acceptedAnswers": [],
+          "optionStyle": "long_form_writing",
+          "ui": {
+            "manualGrading": true,
+            "minWords": 20,
+            "sampleAnswer": "The family are going to go fishing. Mum and Dad are putting things on the boat. Now the family are leaving. But they have forgotten their dog! Dad starts the engine but the boy shouts and points at the dog. They get the dog and everyone is happy!"
+          }
+        }
+      ]
+    }
+  ]
+}
