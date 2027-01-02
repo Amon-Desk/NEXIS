@@ -5,7 +5,6 @@ import {
   useEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import {
@@ -25,7 +24,6 @@ interface ThemeOption {
   label: string;
   emoji: string;
   swatch: string;
-  secret?: boolean;
 }
 
 const THEME_OPTIONS: readonly ThemeOption[] = [
@@ -44,14 +42,6 @@ const THEME_OPTIONS: readonly ThemeOption[] = [
     swatch: "linear-gradient(135deg, #FF4D8D 0%, #FF8A4C 100%)",
   },
   {
-    id: "matrix",
-    mode: "dark",
-    label: "Matrix Legacy",
-    emoji: "🦎",
-    swatch: "linear-gradient(135deg, #00FF41 0%, #059669 100%)",
-    secret: true,
-  },
-  {
     id: "cloud9",
     mode: "light",
     label: "Cloudy Sky",
@@ -67,65 +57,10 @@ const THEME_OPTIONS: readonly ThemeOption[] = [
   },
 ];
 
-const HOLD_DURATION_MS = 3000;
-const PULL_THRESHOLD_PX = 20;
-const MAX_PULL_PX = 42;
+const HOLD_DURATION_MS = 1000;
+const PULL_THRESHOLD_PX = 18;
+const MAX_PULL_PX = 40;
 const HEX_POOL = "0123456789ABCDEF#%&";
-const TITLE_TARGET = "LEGACY // 01";
-
-const unlockListeners = new Set<() => void>();
-let cachedUnlockedRaw: string | null | undefined = undefined;
-let cachedUnlocked = false;
-
-function subscribeUnlock(listener: () => void): () => void {
-  unlockListeners.add(listener);
-  function onStorage(event: StorageEvent) {
-    if (event.key === HUB_MATRIX_UNLOCKED_KEY) {
-      cachedUnlockedRaw = undefined;
-      listener();
-    }
-  }
-  if (typeof window !== "undefined") {
-    window.addEventListener("storage", onStorage);
-  }
-  return () => {
-    unlockListeners.delete(listener);
-    if (typeof window !== "undefined") {
-      window.removeEventListener("storage", onStorage);
-    }
-  };
-}
-
-function getUnlockSnapshot(): boolean {
-  if (typeof window === "undefined") return false;
-  let raw: string | null = null;
-  try {
-    raw = window.localStorage.getItem(HUB_MATRIX_UNLOCKED_KEY);
-  } catch {
-    return false;
-  }
-  if (raw === cachedUnlockedRaw) return cachedUnlocked;
-  cachedUnlockedRaw = raw;
-  cachedUnlocked = raw === "1";
-  return cachedUnlocked;
-}
-
-function getUnlockServerSnapshot(): boolean {
-  return false;
-}
-
-function persistMatrixUnlock(): void {
-  cachedUnlockedRaw = "1";
-  cachedUnlocked = true;
-  if (typeof window !== "undefined") {
-    try {
-      window.localStorage.setItem(HUB_MATRIX_UNLOCKED_KEY, "1");
-    } catch {
-      // Ignore blocked storage.
-    }
-  }
-  for (const listener of unlockListeners) listener();
-}
 
 function makeScramble(len: number): string {
   let out = "";
@@ -140,7 +75,7 @@ function makeBar(pct: number): string {
   return `${"█".repeat(filled)}${"░".repeat(10 - filled)}`;
 }
 
-/** Tiny zero-asset Web Audio terminal sound helper (ticks + unlock chime). */
+/** Tiny zero-asset Web Audio terminal sound helper. */
 function playTerminalBeep(
   ctxRef: React.MutableRefObject<AudioContext | null>,
   freq: number,
@@ -182,7 +117,7 @@ function playTerminalBeep(
 }
 
 /** Matrix Legacy variant of the Yleng sprout mark (green phosphor + red pill leaves). */
-function LegacySubLogo({ className = "h-7 w-7" }: { className?: string }) {
+function LegacySubLogo({ className = "h-5 w-5" }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 120 120"
@@ -209,60 +144,55 @@ function LegacySubLogo({ className = "h-7 w-7" }: { className?: string }) {
   );
 }
 
-type EasterEggPhase = "idle" | "decrypting" | "denied" | "granted";
+type SecretPhase = "idle" | "toggling" | "entered" | "exited";
 
 /**
- * Clean theme switcher with the hidden Matrix Legacy Easter egg:
- * - Hover the switcher, then pull/drag downward and hold for 3 seconds
- * - Shows a glowing pull cord, falling `0`/`1` drips, Web Audio ticks, and
- *   live `> decrypting... [████░░░░░░]` terminal progress readout
- * - At 100%, plays an unlock chime, flashes `ACCESS GRANTED`, scrambles in the
- *   `LEGACY // 01` sub-logo, and offers the Red Pill (Matrix) / Blue Pill (cancel)
+ * Clean 2x2 theme switcher with a TRUE secret pull-cord toggle for Legacy — The Matrix:
+ * - Normal clicks switch Dark/Light & the 4 curated themes effortlessly
+ * - Pull the switcher downward to TOGGLE Matrix Legacy ON
+ * - Pull downward again to TOGGLE Matrix Legacy OFF (returns to previous theme)
+ * - No extra pill clutter — Gecko-01 stays a hidden secret mode!
  */
 export default function ThemeSwitch() {
   const { theme, setTheme, colorMode, toggleColorMode } = useHubTheme();
-  const matrixUnlocked = useSyncExternalStore(
-    subscribeUnlock,
-    getUnlockSnapshot,
-    getUnlockServerSnapshot,
-  );
   const isLight = colorMode === "light";
-  const showMatrixPill = matrixUnlocked || theme === "matrix";
-  const visibleThemes = THEME_OPTIONS.filter(
-    (opt) => opt.mode === colorMode && (!opt.secret || showMatrixPill),
-  );
+  const isMatrix = theme === "matrix";
+  const visibleThemes = THEME_OPTIONS.filter((opt) => opt.mode === colorMode);
 
-  const [hovered, setHovered] = useState(false);
   const [pullY, setPullY] = useState(0);
-  const [phase, setPhase] = useState<EasterEggPhase>("idle");
+  const [phase, setPhase] = useState<SecretPhase>("idle");
   const [progress, setProgress] = useState(0);
   const [scramble, setScramble] = useState("01A9F");
-  const [decodedTitle, setDecodedTitle] = useState(TITLE_TARGET);
   const [sweepActive, setSweepActive] = useState(false);
 
   const pointerStartYRef = useRef<number | null>(null);
   const activePointerIdRef = useRef<number | null>(null);
   const didDragRef = useRef(false);
+  const triggeredThisPullRef = useRef(false);
   const holdStartRef = useRef<number | null>(null);
   const lastStepTickRef = useRef(-1);
+  const prevThemeRef = useRef<HubThemeId>("nordic");
+  const themeRef = useRef<HubThemeId>(theme);
   const tickRef = useRef<number | null>(null);
-  const decodeRef = useRef<number | null>(null);
-  const resetTimerRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
   const sweepTimerRef = useRef<number | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
+
+  useEffect(() => {
+    themeRef.current = theme;
+    if (theme !== "matrix") {
+      prevThemeRef.current = theme;
+    }
+  }, [theme]);
 
   const clearTimers = useCallback(() => {
     if (tickRef.current !== null) {
       window.clearInterval(tickRef.current);
       tickRef.current = null;
     }
-    if (decodeRef.current !== null) {
-      window.clearInterval(decodeRef.current);
-      decodeRef.current = null;
-    }
-    if (resetTimerRef.current !== null) {
-      window.clearTimeout(resetTimerRef.current);
-      resetTimerRef.current = null;
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
     }
   }, []);
 
@@ -279,41 +209,49 @@ export default function ThemeSwitch() {
     };
   }, [clearTimers]);
 
-  const runTitleDecode = useCallback(() => {
-    if (decodeRef.current !== null) {
-      window.clearInterval(decodeRef.current);
+  const triggerToggleMatrix = useCallback(() => {
+    const turningOff = themeRef.current === "matrix";
+    if (turningOff) {
+      const target =
+        prevThemeRef.current === "matrix" ? "nordic" : prevThemeRef.current;
+      setTheme(target);
+      setPhase("exited");
+      playTerminalBeep(audioCtxRef, 310, 110, 0.032, "triangle");
+    } else {
+      prevThemeRef.current = themeRef.current;
+      try {
+        window.localStorage.setItem(HUB_MATRIX_UNLOCKED_KEY, "1");
+      } catch {
+        // Ignore blocked storage.
+      }
+      setTheme("matrix");
+      setPhase("entered");
+      playTerminalBeep(audioCtxRef, 520, 75, 0.038, "sine");
+      window.setTimeout(() => {
+        playTerminalBeep(audioCtxRef, 780, 130, 0.042, "sine");
+      }, 65);
     }
-    let frame = 0;
-    const totalFrames = 14;
-    decodeRef.current = window.setInterval(() => {
-      frame += 1;
-      const revealedCount = Math.floor((frame / totalFrames) * TITLE_TARGET.length);
-      let next = "";
-      for (let i = 0; i < TITLE_TARGET.length; i += 1) {
-        const ch = TITLE_TARGET[i];
-        if (ch === " " || i < revealedCount) {
-          next += ch;
-        } else {
-          next += HEX_POOL[Math.floor(Math.random() * HEX_POOL.length)];
-        }
-      }
-      setDecodedTitle(next);
-      if (frame >= totalFrames) {
-        if (decodeRef.current !== null) {
-          window.clearInterval(decodeRef.current);
-          decodeRef.current = null;
-        }
-        setDecodedTitle(TITLE_TARGET);
-      }
-    }, 36);
-  }, []);
 
-  const startDecryptHold = useCallback(() => {
-    if (holdStartRef.current !== null) return;
+    setSweepActive(true);
+    if (sweepTimerRef.current !== null) {
+      window.clearTimeout(sweepTimerRef.current);
+    }
+    sweepTimerRef.current = window.setTimeout(() => {
+      setSweepActive(false);
+    }, 480);
+
+    toastTimerRef.current = window.setTimeout(() => {
+      setPhase("idle");
+      setProgress(0);
+    }, 1500);
+  }, [setTheme]);
+
+  const startDecryptToggle = useCallback(() => {
+    if (holdStartRef.current !== null || triggeredThisPullRef.current) return;
     clearTimers();
     holdStartRef.current = performance.now();
     lastStepTickRef.current = -1;
-    setPhase("decrypting");
+    setPhase("toggling");
     setProgress(0);
     setScramble(makeScramble(5));
 
@@ -324,10 +262,10 @@ export default function ThemeSwitch() {
       setProgress(pct);
       setScramble(makeScramble(5));
 
-      const bucket = Math.floor(pct / 10);
+      const bucket = Math.floor(pct / 25);
       if (bucket > lastStepTickRef.current && pct < 100) {
         lastStepTickRef.current = bucket;
-        playTerminalBeep(audioCtxRef, 420 + bucket * 38, 42, 0.025, "square");
+        playTerminalBeep(audioCtxRef, 460 + bucket * 55, 36, 0.024, "square");
       }
 
       if (pct >= 100) {
@@ -336,34 +274,27 @@ export default function ThemeSwitch() {
           tickRef.current = null;
         }
         holdStartRef.current = null;
-        setPhase("granted");
-        playTerminalBeep(audioCtxRef, 520, 80, 0.04, "sine");
-        window.setTimeout(() => {
-          playTerminalBeep(audioCtxRef, 780, 140, 0.045, "sine");
-        }, 75);
-        runTitleDecode();
+        triggeredThisPullRef.current = true;
+        triggerToggleMatrix();
       }
-    }, 50);
-  }, [clearTimers, runTitleDecode]);
+    }, 40);
+  }, [clearTimers, triggerToggleMatrix]);
 
   const endPull = useCallback(() => {
-    const wasDecrypting = holdStartRef.current !== null;
+    const wasHolding = holdStartRef.current !== null;
     pointerStartYRef.current = null;
     activePointerIdRef.current = null;
+    triggeredThisPullRef.current = false;
     setPullY(0);
 
-    if (wasDecrypting) {
+    if (wasHolding) {
       holdStartRef.current = null;
       if (tickRef.current !== null) {
         window.clearInterval(tickRef.current);
         tickRef.current = null;
       }
-      playTerminalBeep(audioCtxRef, 175, 110, 0.035, "sawtooth");
-      setPhase("denied");
+      setPhase("idle");
       setProgress(0);
-      resetTimerRef.current = window.setTimeout(() => {
-        setPhase("idle");
-      }, 900);
     }
   }, []);
 
@@ -373,6 +304,7 @@ export default function ThemeSwitch() {
       pointerStartYRef.current = event.clientY;
       activePointerIdRef.current = event.pointerId;
       didDragRef.current = false;
+      triggeredThisPullRef.current = false;
     },
     [],
   );
@@ -397,8 +329,8 @@ export default function ThemeSwitch() {
       }
       const clamped = Math.min(MAX_PULL_PX, dy * 0.72);
       setPullY(clamped);
-      if (dy >= PULL_THRESHOLD_PX && phase !== "granted") {
-        startDecryptHold();
+      if (dy >= PULL_THRESHOLD_PX && !triggeredThisPullRef.current) {
+        startDecryptToggle();
       } else if (dy < PULL_THRESHOLD_PX && holdStartRef.current !== null) {
         endPull();
       }
@@ -417,39 +349,10 @@ export default function ThemeSwitch() {
       window.removeEventListener("pointerup", onWindowPointerUp);
       window.removeEventListener("pointercancel", onWindowPointerUp);
     };
-  }, [endPull, phase, startDecryptHold]);
-
-  const handleRedPill = useCallback(() => {
-    persistMatrixUnlock();
-    setTheme("matrix");
-    setSweepActive(true);
-    setPhase("idle");
-    playTerminalBeep(audioCtxRef, 660, 120, 0.04, "sine");
-    if (sweepTimerRef.current !== null) {
-      window.clearTimeout(sweepTimerRef.current);
-    }
-    sweepTimerRef.current = window.setTimeout(() => {
-      setSweepActive(false);
-    }, 520);
-  }, [setTheme]);
-
-  const handleBluePill = useCallback(() => {
-    playTerminalBeep(audioCtxRef, 300, 90, 0.028, "triangle");
-    setPhase("idle");
-  }, []);
-
-  const showHint = hovered && phase === "idle" && !showMatrixPill;
+  }, [endPull, startDecryptToggle]);
 
   return (
-    <div
-      className="relative shrink-0"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => {
-        setHovered(false);
-        if (phase === "denied") setPhase("idle");
-      }}
-    >
-      {/* Keyframes for pull drips + full-screen CRT sweep */}
+    <div className="relative shrink-0">
       <style>{`
         @keyframes nexisCrtSweep {
           0% { transform: translateY(-100%); opacity: 0.9; }
@@ -457,11 +360,11 @@ export default function ThemeSwitch() {
         }
         @keyframes nexisPullDrip {
           0% { transform: translateY(0); opacity: 0.9; }
-          100% { transform: translateY(24px); opacity: 0; }
+          100% { transform: translateY(22px); opacity: 0; }
         }
       `}</style>
 
-      {/* Subtle full-screen CRT green scanline sweep on entering Matrix Legacy */}
+      {/* Subtle full-screen CRT green scanline sweep on toggling Matrix Legacy */}
       {sweepActive && (
         <div
           aria-hidden="true"
@@ -472,13 +375,13 @@ export default function ThemeSwitch() {
             style={{
               background:
                 "linear-gradient(to bottom, transparent 0%, rgba(0,255,65,0.22) 48%, rgba(0,255,65,0.55) 50%, rgba(0,255,65,0.14) 52%, transparent 100%)",
-              animation: "nexisCrtSweep 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards",
+              animation: "nexisCrtSweep 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards",
             }}
           />
         </div>
       )}
 
-      {/* Glowing vertical pull-cord & falling code drips while dragging down */}
+      {/* Glowing vertical pull-cord while dragging downward */}
       {pullY > 4 && (
         <div
           aria-hidden="true"
@@ -489,10 +392,10 @@ export default function ThemeSwitch() {
         </div>
       )}
 
-      {/* Draggable pill wrapper (pulls downward softly during Easter egg hold) */}
+      {/* Draggable pill wrapper: pull down once to toggle Matrix ON, again to toggle OFF */}
       <div
         className={`${swissSegmentedTrackClass} relative shrink-0 items-center gap-0.5 select-none touch-none ${
-          phase === "decrypting" ? "ring-1 ring-[#00FF41]/70" : ""
+          phase === "toggling" || isMatrix ? "ring-1 ring-[#00FF41]/55" : ""
         }`}
         role="group"
         aria-label="Theme and appearance"
@@ -511,9 +414,11 @@ export default function ThemeSwitch() {
               ? "box-shadow 180ms ease"
               : "transform 360ms cubic-bezier(0.22, 1.4, 0.36, 1), box-shadow 180ms ease",
           boxShadow:
-            phase === "decrypting"
-              ? "0 0 18px rgba(0, 255, 65, 0.38)"
-              : undefined,
+            phase === "toggling"
+              ? "0 0 18px rgba(0, 255, 65, 0.42)"
+              : isMatrix
+                ? "0 0 12px rgba(0, 255, 65, 0.22)"
+                : undefined,
         }}
       >
         <button
@@ -584,8 +489,8 @@ export default function ThemeSwitch() {
           );
         })}
 
-        {/* Micro falling 0/1 drips leaking off the bottom while pulling */}
-        {phase === "decrypting" && (
+        {/* Micro falling 0/1 drips while pulling */}
+        {phase === "toggling" && (
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -bottom-1 inset-x-2 flex justify-between font-mono text-[9px] text-[#00FF41]"
@@ -594,7 +499,7 @@ export default function ThemeSwitch() {
               <span
                 key={i}
                 style={{
-                  animation: `nexisPullDrip ${0.65 + i * 0.14}s linear ${i * 0.12}s infinite`,
+                  animation: `nexisPullDrip ${0.55 + i * 0.12}s linear ${i * 0.1}s infinite`,
                 }}
               >
                 {bit}
@@ -604,102 +509,44 @@ export default function ThemeSwitch() {
         )}
       </div>
 
-      {/* Subtle hover micro-cue inviting the user to pull down */}
-      {showHint && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-full right-0 z-50 mt-1.5 flex items-center gap-1 rounded-md border border-[#00FF41]/30 bg-[#040905]/95 px-2 py-0.5 font-mono text-[10px] whitespace-nowrap text-[#00FF41] shadow-lg"
-        >
-          <span className="inline-block animate-bounce">↓</span>
-          <span>hold 3s</span>
-        </div>
-      )}
-
-      {/* Terminal decrypting readout / denied flash */}
-      {(phase === "decrypting" || phase === "denied") && (
+      {/* Tiny terminal readout / sub-logo confirmation toast */}
+      {phase !== "idle" && (
         <div
           role="status"
           aria-live="polite"
-          className={`pointer-events-none absolute top-full right-0 z-50 mt-3 w-[216px] rounded-lg border bg-[#040905]/95 px-2.5 py-2 font-mono text-[11px] shadow-2xl backdrop-blur-md ${
-            phase === "denied"
-              ? "border-red-500/60 text-red-400"
-              : "border-[#00FF41]/55 text-[#00FF41]"
-          }`}
+          className="pointer-events-none absolute top-full right-0 z-50 mt-2.5 w-[206px] rounded-lg border border-[#00FF41]/55 bg-[#040905]/95 px-2.5 py-2 font-mono text-[11px] text-[#00FF41] shadow-2xl backdrop-blur-md"
           style={{
             transform: pullY > 0 ? `translateY(${pullY}px)` : undefined,
-            boxShadow:
-              phase === "denied"
-                ? "0 0 16px rgba(239, 68, 68, 0.35)"
-                : "0 0 18px rgba(0, 255, 65, 0.28)",
+            boxShadow: "0 0 18px rgba(0, 255, 65, 0.3)",
           }}
         >
-          {phase === "decrypting" ? (
+          {phase === "toggling" ? (
             <div className="space-y-1">
-              <div className="flex items-center justify-between gap-2">
-                <span>&gt; decrypting...</span>
+              <div className="flex items-center justify-between gap-2 text-[10px]">
+                <span>{isMatrix ? "> exiting..." : "> decrypting..."}</span>
                 <span className="opacity-70">{scramble}</span>
               </div>
               <div className="text-[10px] tracking-tight">
                 [{makeBar(progress)}] {String(progress).padStart(3, " ")}%
               </div>
             </div>
-          ) : (
-            <div>&gt; ACCESS DENIED</div>
-          )}
-        </div>
-      )}
-
-      {/* Revealed Matrix Legacy sub-logo + Red/Blue Pill choice after 3s decrypt */}
-      {phase === "granted" && (
-        <div
-          className="absolute top-full right-0 z-50 mt-2 w-[236px] rounded-xl border border-[#00FF41]/70 bg-[#040905]/95 p-2.5 shadow-2xl backdrop-blur-md"
-          style={{
-            boxShadow:
-              "0 0 24px rgba(0, 255, 65, 0.35), inset 0 0 12px rgba(0, 255, 65, 0.08)",
-          }}
-        >
-          <div className="mb-2 flex items-center justify-between gap-3 font-mono text-[10px] text-[#00FF41]">
-            <span>&gt; ACCESS GRANTED</span>
-            <button
-              type="button"
-              onClick={handleBluePill}
-              aria-label="Close"
-              className="rounded px-1 text-[#76A884] hover:text-[#00FF41]"
-            >
-              ×
-            </button>
-          </div>
-
-          <div className="mb-2.5 flex items-center gap-2.5 rounded-lg border border-[#00FF41]/35 bg-[#08140C] px-2.5 py-2">
-            <LegacySubLogo className="h-8 w-8" />
-            <div className="leading-tight">
-              <div className="font-mono text-[11px] font-bold tracking-wider text-[#00FF41]">
-                {decodedTitle}
-              </div>
-              <div className="font-mono text-[10px] text-[#8BD9A0]">
-                The Matrix · Gecko-01
+          ) : phase === "entered" ? (
+            <div className="flex items-center gap-2">
+              <LegacySubLogo className="h-6 w-6" />
+              <div className="leading-tight">
+                <div className="text-[10px] font-bold tracking-wider">
+                  LEGACY // 01
+                </div>
+                <div className="text-[9px] text-[#8BD9A0]">
+                  Gecko-01 active · pull to exit
+                </div>
               </div>
             </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-1.5 font-mono text-[10px] font-semibold">
-            <button
-              type="button"
-              onClick={handleRedPill}
-              className="flex items-center justify-center gap-1 rounded-full border border-red-400/70 bg-gradient-to-r from-red-600 to-rose-500 px-2.5 py-1.5 text-white shadow-[0_0_12px_rgba(239,68,68,0.45)] transition-transform duration-150 hover:scale-[1.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
-            >
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white/90" />
-              <span>RED PILL</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleBluePill}
-              className="flex items-center justify-center gap-1 rounded-full border border-sky-400/60 bg-gradient-to-r from-sky-600 to-blue-600 px-2.5 py-1.5 text-white shadow-[0_0_10px_rgba(56,189,248,0.3)] transition-transform duration-150 hover:scale-[1.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
-            >
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white/80" />
-              <span>BLUE PILL</span>
-            </button>
-          </div>
+          ) : (
+            <div className="text-[10px] text-[#8BD9A0]">
+              &gt; legacy mode off
+            </div>
+          )}
         </div>
       )}
     </div>

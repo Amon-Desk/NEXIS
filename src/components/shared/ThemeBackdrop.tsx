@@ -11,23 +11,67 @@ import { useHubTheme } from "./HubThemeContext";
  */
 export default function ThemeBackdrop() {
   const { theme } = useHubTheme();
+  const pathname = usePathname();
+  // Ambient background animations run ONLY on the Hub so exam/review/studio stay distraction-free.
+  const animate = pathname === "/";
 
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
     >
-      {theme === "nordic" && <NordicForestScene />}
-      {theme === "vice" && <ViceCityScene />}
-      {theme === "matrix" && <MatrixLegacyScene />}
-      {theme === "cloud9" && <CloudySkyScene />}
-      {theme === "kitsune" && <KitsuneShrineScene />}
+      {animate && (
+        <style>{`
+          @keyframes nexisFloatSlow {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            50% { transform: translateY(-14px) translateX(8px); }
+          }
+          @keyframes nexisDriftRight {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(22px); }
+          }
+          @keyframes nexisTwinkle {
+            0%, 100% { opacity: 0.22; transform: scale(0.88); }
+            50% { opacity: 0.78; transform: scale(1.16); }
+          }
+          @keyframes nexisAuroraShift {
+            0%, 100% { transform: translateX(-18px) skewX(-2deg); opacity: 0.82; }
+            50% { transform: translateX(22px) skewX(2deg); opacity: 1; }
+          }
+          @keyframes nexisSakuraFall {
+            0% { transform: translate(0, -16px) rotate(0deg); opacity: 0; }
+            12% { opacity: 0.65; }
+            85% { opacity: 0.55; }
+            100% { transform: translate(110px, 920px) rotate(220deg); opacity: 0; }
+          }
+          @keyframes nexisFireflyRise {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            20% { opacity: 0.72; }
+            80% { opacity: 0.55; }
+            100% { transform: translateY(-160px) translateX(26px); opacity: 0; }
+          }
+          @keyframes nexisSunPulse {
+            0%, 100% { opacity: 0.86; }
+            50% { opacity: 1; }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .nexis-bg-anim {
+              animation: none !important;
+            }
+          }
+        `}</style>
+      )}
+      {theme === "nordic" && <NordicForestScene animate={animate} />}
+      {theme === "vice" && <ViceCityScene animate={animate} />}
+      {theme === "matrix" && <MatrixLegacyScene animate={animate} />}
+      {theme === "cloud9" && <CloudySkyScene animate={animate} />}
+      {theme === "kitsune" && <KitsuneShrineScene animate={animate} />}
     </div>
   );
 }
 
 /** Dino — Lush Emerald Nordic Forest: sweeping green aurora, misty peaks & corner pines. */
-function NordicForestScene() {
+function NordicForestScene({ animate }: { animate: boolean }) {
   return (
     <svg
       viewBox="0 0 1440 900"
@@ -59,14 +103,23 @@ function NordicForestScene() {
       </defs>
 
       {/* Soft sweeping aurora ribbons across the upper sky */}
-      <path
-        d="M-80 180 Q240 40 560 150 T1180 90 T1540 160 L1540 0 L-80 0 Z"
-        fill="url(#nf-aurora-1)"
-      />
-      <path
-        d="M-60 260 Q320 110 680 210 T1320 120 T1560 220 L1560 40 L-60 40 Z"
-        fill="url(#nf-aurora-2)"
-      />
+      <g
+        className="nexis-bg-anim"
+        style={
+          animate
+            ? { animation: "nexisAuroraShift 16s ease-in-out infinite", transformOrigin: "720px 120px" }
+            : undefined
+        }
+      >
+        <path
+          d="M-80 180 Q240 40 560 150 T1180 90 T1540 160 L1540 0 L-80 0 Z"
+          fill="url(#nf-aurora-1)"
+        />
+        <path
+          d="M-60 260 Q320 110 680 210 T1320 120 T1560 220 L1560 40 L-60 40 Z"
+          fill="url(#nf-aurora-2)"
+        />
+      </g>
 
       {/* Quiet moon & sparse northern stars (non-repeating) */}
       <path
@@ -130,14 +183,50 @@ function NordicForestScene() {
       <g transform="translate(262 798)">
         <path d="M0 32 L18 4 L36 32 Z" fill="#0B2F24" />
         <rect x="6" y="32" width="24" height="18" fill="#0B2F24" />
-        <rect x="14" y="37" width="8" height="8" rx="1.5" fill="#FDE68A" fillOpacity="0.55" />
+        <rect
+          x="14"
+          y="37"
+          width="8"
+          height="8"
+          rx="1.5"
+          fill="#FDE68A"
+          fillOpacity="0.65"
+          className="nexis-bg-anim"
+          style={animate ? { animation: "nexisSunPulse 4.5s ease-in-out infinite" } : undefined}
+        />
       </g>
+
+      {/* Subtle Hub-only emerald fireflies near forest corners */}
+      {animate && (
+        <g>
+          {[
+            { cx: 92, cy: 610, r: 3, dur: "9s", delay: "0s", fill: "#6EE7B7" },
+            { cx: 186, cy: 690, r: 2.5, dur: "11s", delay: "-3s", fill: "#A7F3D0" },
+            { cx: 292, cy: 760, r: 2.2, dur: "10s", delay: "-6s", fill: "#FDE68A" },
+            { cx: 1215, cy: 720, r: 2.6, dur: "12s", delay: "-2s", fill: "#6EE7B7" },
+            { cx: 1320, cy: 650, r: 3, dur: "9.5s", delay: "-5s", fill: "#38BDF8" },
+            { cx: 1388, cy: 580, r: 2.2, dur: "13s", delay: "-8s", fill: "#A7F3D0" },
+          ].map((f, i) => (
+            <circle
+              key={i}
+              cx={f.cx}
+              cy={f.cy}
+              r={f.r}
+              fill={f.fill}
+              className="nexis-bg-anim"
+              style={{
+                animation: `nexisFireflyRise ${f.dur} ease-in-out ${f.delay} infinite`,
+              }}
+            />
+          ))}
+        </g>
+      )}
     </svg>
   );
 }
 
 /** Peppy — Vice City: iconic segmented sunset sun, horizon glow & framing Miami palms. */
-function ViceCityScene() {
+function ViceCityScene({ animate }: { animate: boolean }) {
   return (
     <svg
       viewBox="0 0 1440 900"
@@ -163,11 +252,33 @@ function ViceCityScene() {
       </defs>
 
       {/* Subtle sunset glow behind horizon */}
-      <ellipse cx="1140" cy="540" rx="460" ry="260" fill="#FF4D8D" fillOpacity="0.09" />
-      <ellipse cx="260" cy="720" rx="420" ry="220" fill="#22D3EE" fillOpacity="0.06" />
+      <ellipse
+        cx="1140"
+        cy="540"
+        rx="460"
+        ry="260"
+        fill="#FF4D8D"
+        fillOpacity="0.09"
+        className="nexis-bg-anim"
+        style={animate ? { animation: "nexisSunPulse 7s ease-in-out infinite" } : undefined}
+      />
+      <ellipse
+        cx="260"
+        cy="720"
+        rx="420"
+        ry="220"
+        fill="#22D3EE"
+        fillOpacity="0.07"
+        className="nexis-bg-anim"
+        style={animate ? { animation: "nexisSunPulse 9s ease-in-out -3s infinite" } : undefined}
+      />
 
       {/* Segmented retro Miami sunset sun */}
-      <g clipPath="url(#vc-sun-clip)">
+      <g
+        clipPath="url(#vc-sun-clip)"
+        className="nexis-bg-anim"
+        style={animate ? { animation: "nexisFloatSlow 14s ease-in-out infinite" } : undefined}
+      >
         <rect x="930" y="290" width="420" height="190" fill="url(#vc-sun)" />
         <rect x="930" y="492" width="420" height="22" fill="url(#vc-sun)" />
         <rect x="930" y="528" width="420" height="18" fill="url(#vc-sun)" />
@@ -222,12 +333,34 @@ function ViceCityScene() {
         <path d="M-42 -378 C-94 -420 -152 -400 -188 -350 C-138 -370 -92 -376 -42 -368 Z" />
         <path d="M-42 -378 C-78 -352 -114 -310 -126 -264 C-96 -306 -66 -340 -42 -368 Z" />
       </g>
+      {/* Subtle Hub-only Miami neon sparkles rising near edges */}
+      {animate && (
+        <g>
+          {[
+            { cx: 148, cy: 520, r: 2.6, dur: "10s", delay: "-1s", fill: "#FF4D8D" },
+            { cx: 224, cy: 610, r: 2.2, dur: "12s", delay: "-5s", fill: "#22D3EE" },
+            { cx: 1210, cy: 620, r: 2.8, dur: "11s", delay: "-3s", fill: "#FF8A4C" },
+            { cx: 1295, cy: 500, r: 2.2, dur: "9.5s", delay: "-7s", fill: "#22D3EE" },
+            { cx: 1368, cy: 640, r: 2.4, dur: "13s", delay: "-4s", fill: "#FF7AA8" },
+          ].map((p, i) => (
+            <circle
+              key={i}
+              cx={p.cx}
+              cy={p.cy}
+              r={p.r}
+              fill={p.fill}
+              className="nexis-bg-anim"
+              style={{ animation: `nexisFireflyRise ${p.dur} ease-in-out ${p.delay} infinite` }}
+            />
+          ))}
+        </g>
+      )}
     </svg>
   );
 }
 
 /** Cinnamoroll / Cloudy Sky: pastel rainbow halo, lilac-sky washes & layered fluffy clouds. */
-function CloudySkyScene() {
+function CloudySkyScene({ animate }: { animate: boolean }) {
   return (
     <svg
       viewBox="0 0 1440 900"
@@ -279,16 +412,34 @@ function CloudySkyScene() {
         d="M174 224l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"
         fill="#FBBF24"
         fillOpacity="0.55"
+        className="nexis-bg-anim"
+        style={
+          animate
+            ? { animation: "nexisTwinkle 4.5s ease-in-out infinite", transformOrigin: "174px 239px" }
+            : undefined
+        }
       />
       <path
         d="M1196 206l3.2 9 9 3.2-9 3.2-3.2 9-3.2-9-9-3.2 9-3.2z"
         fill="#C084FC"
         fillOpacity="0.45"
+        className="nexis-bg-anim"
+        style={
+          animate
+            ? { animation: "nexisTwinkle 5.8s ease-in-out -1.5s infinite", transformOrigin: "1196px 218px" }
+            : undefined
+        }
       />
       <path
         d="M668 124l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z"
         fill="#38BDF8"
         fillOpacity="0.45"
+        className="nexis-bg-anim"
+        style={
+          animate
+            ? { animation: "nexisTwinkle 5.2s ease-in-out -3s infinite", transformOrigin: "668px 134px" }
+            : undefined
+        }
       />
       <circle cx="312" cy="148" r="5" fill="#F472B6" fillOpacity="0.28" />
       <circle cx="964" cy="112" r="4.5" fill="#34D399" fillOpacity="0.28" />
@@ -302,6 +453,8 @@ function CloudySkyScene() {
         stroke="#C7D2FE"
         strokeOpacity="0.48"
         strokeWidth="2"
+        className="nexis-bg-anim"
+        style={animate ? { animation: "nexisDriftRight 18s ease-in-out infinite" } : undefined}
       />
       <path
         d="M930 900 L930 856 A70 70 0 0 1 1048 770 A88 88 0 0 1 1204 712 A104 104 0 0 1 1396 680 A78 78 0 0 1 1500 728 L1500 900 Z"
@@ -309,6 +462,8 @@ function CloudySkyScene() {
         stroke="#FBCFE8"
         strokeOpacity="0.62"
         strokeWidth="2"
+        className="nexis-bg-anim"
+        style={animate ? { animation: "nexisDriftRight 22s ease-in-out -7s infinite" } : undefined}
       />
 
       {/* One dainty floating cloud high left */}
@@ -319,13 +474,15 @@ function CloudySkyScene() {
         stroke="#BAE6FD"
         strokeOpacity="0.55"
         strokeWidth="1.8"
+        className="nexis-bg-anim"
+        style={animate ? { animation: "nexisFloatSlow 12s ease-in-out infinite" } : undefined}
       />
     </svg>
   );
 }
 
 /** Kitsune — Warm Japanese Shrine & Sakura: vermilion Torii gate, blossoms & rising sun. */
-function KitsuneShrineScene() {
+function KitsuneShrineScene({ animate }: { animate: boolean }) {
   return (
     <svg
       viewBox="0 0 1440 900"
@@ -346,7 +503,14 @@ function KitsuneShrineScene() {
       </defs>
 
       {/* Warm golden sunrise glow top-right */}
-      <circle cx="1180" cy="240" r="260" fill="url(#kt-sun)" />
+      <circle
+        cx="1180"
+        cy="240"
+        r="260"
+        fill="url(#kt-sun)"
+        className="nexis-bg-anim"
+        style={animate ? { animation: "nexisSunPulse 8s ease-in-out infinite" } : undefined}
+      />
       <circle cx="1180" cy="240" r="108" fill="#FB923C" fillOpacity="0.22" />
 
       {/* Warm misty distant Kyoto hills */}
@@ -432,14 +596,31 @@ function KitsuneShrineScene() {
         ))}
       </g>
 
-      {/* Sparse gently drifting sakura petals (never repeating) */}
-      <ellipse cx="142" cy="312" rx="7" ry="4" transform="rotate(-24 142 312)" fill="#F472B6" fillOpacity="0.34" />
-      <ellipse cx="384" cy="248" rx="6" ry="3.5" transform="rotate(32 384 248)" fill="#F9A8D4" fillOpacity="0.36" />
-      <ellipse cx="92" cy="542" rx="7.5" ry="4.2" transform="rotate(18 92 542)" fill="#FBCFE8" fillOpacity="0.52" />
-      <ellipse cx="1312" cy="378" rx="6.5" ry="3.8" transform="rotate(-36 1312 378)" fill="#F472B6" fillOpacity="0.32" />
-      <ellipse cx="1046" cy="286" rx="6" ry="3.4" transform="rotate(22 1046 286)" fill="#F9A8D4" fillOpacity="0.34" />
-      <ellipse cx="226" cy="726" rx="7" ry="4" transform="rotate(-14 226 726)" fill="#F472B6" fillOpacity="0.28" />
-      <ellipse cx="964" cy="774" rx="6.5" ry="3.6" transform="rotate(28 964 774)" fill="#F9A8D4" fillOpacity="0.32" />
+      {/* Sparse gently drifting sakura petals (animated on Hub only) */}
+      {[
+        { x: 142, y: 120, rx: 7, ry: 4, fill: "#F472B6", dur: "14s", delay: "-2s" },
+        { x: 284, y: 60, rx: 6, ry: 3.5, fill: "#F9A8D4", dur: "17s", delay: "-7s" },
+        { x: 64, y: 240, rx: 7.5, ry: 4.2, fill: "#FBCFE8", dur: "15.5s", delay: "-10s" },
+        { x: 1220, y: 80, rx: 6.5, ry: 3.8, fill: "#F472B6", dur: "16s", delay: "-4s" },
+        { x: 1096, y: 140, rx: 6, ry: 3.4, fill: "#F9A8D4", dur: "18.5s", delay: "-9s" },
+        { x: 1326, y: 210, rx: 7, ry: 4, fill: "#FBCFE8", dur: "14.5s", delay: "-6s" },
+      ].map((p, i) => (
+        <ellipse
+          key={i}
+          cx={p.x}
+          cy={p.y}
+          rx={p.rx}
+          ry={p.ry}
+          fill={p.fill}
+          fillOpacity="0.45"
+          className="nexis-bg-anim"
+          style={
+            animate
+              ? { animation: `nexisSakuraFall ${p.dur} linear ${p.delay} infinite` }
+              : undefined
+          }
+        />
+      ))}
     </svg>
   );
 }
@@ -460,17 +641,12 @@ function randomGlyph(): string {
   return MATRIX_GLYPHS[Math.floor(Math.random() * MATRIX_GLYPHS.length)];
 }
 
-/** Gecko-01 — Legacy The Matrix: lightweight edge-biased Canvas 2D phosphor rain. */
-function MatrixLegacyScene() {
+/** Gecko-01 — Legacy The Matrix: lightweight edge-biased Canvas 2D phosphor rain (animated on Hub only). */
+function MatrixLegacyScene({ animate }: { animate: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const pathname = usePathname();
-  const isExamRoute =
-    pathname?.includes("/exam") ||
-    pathname?.includes("/simulacrum") ||
-    pathname?.includes("/mock") ||
-    false;
 
   useEffect(() => {
+    if (!animate) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -490,7 +666,7 @@ function MatrixLegacyScene() {
     function buildDrops() {
       const lanes: number[] = [];
       const colStep = 28;
-      // Bias streams heavily to left/right margins so the center exam card stays crystal clean.
+      // Bias streams heavily to left/right margins so the center hub card stays crystal clean.
       for (let x = 14; x < width - 10; x += colStep) {
         const ratio = x / width;
         if (ratio < 0.18 || ratio > 0.82) {
@@ -508,9 +684,9 @@ function MatrixLegacyScene() {
         return {
           x,
           y: Math.random() * (height + 360) - 260,
-          speed: (38 + Math.random() * 44) * (isExamRoute ? 0.52 : 1),
+          speed: 38 + Math.random() * 44,
           length,
-          opacity: clampedEdge * (isExamRoute ? 0.34 : 0.62),
+          opacity: clampedEdge * 0.62,
           chars: Array.from({ length }, () => randomGlyph()),
           flipTimer: Math.random() * 0.3,
         };
@@ -547,13 +723,13 @@ function MatrixLegacyScene() {
           drop.y += drop.speed * dt;
           drop.flipTimer -= dt;
           if (drop.flipTimer <= 0) {
-            drop.flipTimer = isExamRoute ? 0.24 : 0.12 + Math.random() * 0.14;
+            drop.flipTimer = 0.12 + Math.random() * 0.14;
             const mutateIdx = Math.floor(Math.random() * drop.chars.length);
             drop.chars[mutateIdx] = randomGlyph();
           }
           if (drop.y - drop.length * (fontSize + 4) > height + 40) {
             drop.y = -Math.random() * 180;
-            drop.speed = (38 + Math.random() * 44) * (isExamRoute ? 0.52 : 1);
+            drop.speed = 38 + Math.random() * 44;
           }
         }
 
@@ -586,7 +762,7 @@ function MatrixLegacyScene() {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
     };
-  }, [isExamRoute]);
+  }, [animate]);
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#040905]">
@@ -597,7 +773,9 @@ function MatrixLegacyScene() {
             "radial-gradient(ellipse 70% 55% at 50% 42%, rgba(0,255,65,0.06) 0%, rgba(4,9,5,0) 70%), radial-gradient(ellipse 40% 60% at 6% 20%, rgba(0,255,65,0.11) 0%, transparent 72%), radial-gradient(ellipse 40% 60% at 94% 25%, rgba(16,185,129,0.1) 0%, transparent 72%)",
         }}
       />
-      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+      {animate && (
+        <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+      )}
       <div
         className="absolute inset-0 opacity-[0.06]"
         style={{
