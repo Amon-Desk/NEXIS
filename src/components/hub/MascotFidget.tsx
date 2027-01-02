@@ -401,7 +401,7 @@ export default function MascotFidget() {
   const dodgesLeftRef = useRef(0);
   const particleIdRef = useRef(0);
   const crackIdRef = useRef(0);
-  const lastActivityRef = useRef(Date.now());
+  const lastActivityRef = useRef(0);
   const greetedRef = useRef(false);
   const prevThemeRef = useRef<HubThemeId>(theme);
 
@@ -491,6 +491,7 @@ export default function MascotFidget() {
 
   // Load persisted minimized, sound, and position
   useEffect(() => {
+    lastActivityRef.current = Date.now();
     try {
       if (window.localStorage.getItem(MINIMIZED_KEY) === "1") {
         setMinimized(true);
