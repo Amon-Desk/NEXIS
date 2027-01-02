@@ -30,5 +30,37 @@
     "durationMin": 90,
     "questionCount": 57,
     "hasAudio": true
+  },
+  {
+    "id": "ket7-01",
+    "level": "ket",
+    "title": "KET 7 - Test 1",
+    "durationMin": 100,
+    "questionCount": 81,
+    "hasAudio": true
+  },
+  {
+    "id": "ket7-02",
+    "level": "ket",
+    "title": "KET 7 - Test 2",
+    "durationMin": 100,
+    "questionCount": 81,
+    "hasAudio": true
+  },
+  {
+    "id": "ket7-03",
+    "level": "ket",
+    "title": "KET 7 - Test 3",
+    "durationMin": 100,
+    "questionCount": 81,
+    "hasAudio": true
+  },
+  {
+    "id": "ket7-04",
+    "level": "ket",
+    "title": "KET 7 - Test 4",
+    "durationMin": 100,
+    "questionCount": 81,
+    "hasAudio": true
   }
 ]

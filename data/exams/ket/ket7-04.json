@@ -1,0 +1,1865 @@
+{
+  "id": "ket7-04",
+  "level": "ket",
+  "title": "KET 7 - Test 4",
+  "durationMin": 100,
+  "audioPath": "ket/ket7-04/audio/ket7-04.mp3",
+  "schemaVersion": 2,
+  "templateId": "ket-classic",
+  "status": "published",
+  "parts": [
+    {
+      "id": "rw-p1",
+      "title": "Reading & Writing - Part 1",
+      "instruction": "Which notice (A–H) says this? For questions 1–5, mark the correct letter A–H.",
+      "layout": "split_media_left",
+      "imagePath": "ket/ket7-04/pages/rw-p1.jpg",
+      "questions": [
+        {
+          "id": "rw-p1-q1",
+          "number": 1,
+          "type": "mcq",
+          "prompt": "Question 1",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "e"
+        },
+        {
+          "id": "rw-p1-q2",
+          "number": 2,
+          "type": "mcq",
+          "prompt": "Question 2",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "g"
+        },
+        {
+          "id": "rw-p1-q3",
+          "number": 3,
+          "type": "mcq",
+          "prompt": "Question 3",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "rw-p1-q4",
+          "number": 4,
+          "type": "mcq",
+          "prompt": "Question 4",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "rw-p1-q5",
+          "number": 5,
+          "type": "mcq",
+          "prompt": "Question 5",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "d"
+        }
+      ],
+      "imageSize": {
+        "width": 1053,
+        "height": 1436
+      },
+      "zoomable": true
+    },
+    {
+      "id": "rw-p2",
+      "title": "Reading & Writing - Part 2",
+      "instruction": "Read the sentences. Choose the best word (A, B or C) for each space.",
+      "layout": "split_media_left",
+      "optionStyle": "abc_horizontal",
+      "imagePath": "ket/ket7-04/pages/rw-p2.jpg",
+      "questions": [
+        {
+          "id": "rw-p2-q1",
+          "number": 6,
+          "type": "mcq",
+          "prompt": "Question 6",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "rw-p2-q2",
+          "number": 7,
+          "type": "mcq",
+          "prompt": "Question 7",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "rw-p2-q3",
+          "number": 8,
+          "type": "mcq",
+          "prompt": "Question 8",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "rw-p2-q4",
+          "number": 9,
+          "type": "mcq",
+          "prompt": "Question 9",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "rw-p2-q5",
+          "number": 10,
+          "type": "mcq",
+          "prompt": "Question 10",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "a"
+        }
+      ],
+      "imageSize": {
+        "width": 1053,
+        "height": 1436
+      },
+      "zoomable": true
+    },
+    {
+      "id": "rw-p3",
+      "title": "Reading & Writing - Part 3",
+      "instruction": "Complete the five conversations (A, B or C) and the longer conversation (A–H).",
+      "layout": "split_media_left",
+      "imagePath": "ket/ket7-04/pages/rw-p3.jpg",
+      "questions": [
+        {
+          "id": "rw-p3-q1",
+          "number": 11,
+          "type": "mcq",
+          "prompt": "Question 11",
+          "optionStyle": "abc_horizontal",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "rw-p3-q2",
+          "number": 12,
+          "type": "mcq",
+          "prompt": "Question 12",
+          "optionStyle": "abc_horizontal",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "rw-p3-q3",
+          "number": 13,
+          "type": "mcq",
+          "prompt": "Question 13",
+          "optionStyle": "abc_horizontal",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "rw-p3-q4",
+          "number": 14,
+          "type": "mcq",
+          "prompt": "Question 14",
+          "optionStyle": "abc_horizontal",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "rw-p3-q5",
+          "number": 15,
+          "type": "mcq",
+          "prompt": "Question 15",
+          "optionStyle": "abc_horizontal",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "rw-p3-q6",
+          "number": 16,
+          "type": "mcq",
+          "prompt": "Question 16",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "f"
+        },
+        {
+          "id": "rw-p3-q7",
+          "number": 17,
+          "type": "mcq",
+          "prompt": "Question 17",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "rw-p3-q8",
+          "number": 18,
+          "type": "mcq",
+          "prompt": "Question 18",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "g"
+        },
+        {
+          "id": "rw-p3-q9",
+          "number": 19,
+          "type": "mcq",
+          "prompt": "Question 19",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "rw-p3-q10",
+          "number": 20,
+          "type": "mcq",
+          "prompt": "Question 20",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "a"
+        }
+      ],
+      "imageSize": {
+        "width": 1053,
+        "height": 2884
+      },
+      "zoomable": true
+    },
+    {
+      "id": "rw-p4",
+      "title": "Reading & Writing - Part 4",
+      "instruction": "Read the article. Are sentences 21–27 'Right' (A) or 'Wrong' (B)? If there is not enough information, choose 'Doesn't say' (C).",
+      "layout": "split_media_left",
+      "optionStyle": "abc_horizontal",
+      "imagePath": "ket/ket7-04/pages/rw-p4.jpg",
+      "questions": [
+        {
+          "id": "rw-p4-q1",
+          "number": 21,
+          "type": "mcq",
+          "prompt": "Question 21",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "rw-p4-q2",
+          "number": 22,
+          "type": "mcq",
+          "prompt": "Question 22",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "rw-p4-q3",
+          "number": 23,
+          "type": "mcq",
+          "prompt": "Question 23",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "rw-p4-q4",
+          "number": 24,
+          "type": "mcq",
+          "prompt": "Question 24",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "rw-p4-q5",
+          "number": 25,
+          "type": "mcq",
+          "prompt": "Question 25",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "rw-p4-q6",
+          "number": 26,
+          "type": "mcq",
+          "prompt": "Question 26",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "rw-p4-q7",
+          "number": 27,
+          "type": "mcq",
+          "prompt": "Question 27",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "b"
+        }
+      ],
+      "imageSize": {
+        "width": 1053,
+        "height": 2884
+      },
+      "zoomable": true
+    },
+    {
+      "id": "rw-p5",
+      "title": "Reading & Writing - Part 5",
+      "instruction": "Read the article. Choose the best word (A, B or C) for each space.",
+      "layout": "split_media_left",
+      "optionStyle": "abc_horizontal",
+      "imagePath": "ket/ket7-04/pages/rw-p5.jpg",
+      "questions": [
+        {
+          "id": "rw-p5-q1",
+          "number": 28,
+          "type": "mcq",
+          "prompt": "Question 28",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "rw-p5-q2",
+          "number": 29,
+          "type": "mcq",
+          "prompt": "Question 29",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "rw-p5-q3",
+          "number": 30,
+          "type": "mcq",
+          "prompt": "Question 30",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "rw-p5-q4",
+          "number": 31,
+          "type": "mcq",
+          "prompt": "Question 31",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "rw-p5-q5",
+          "number": 32,
+          "type": "mcq",
+          "prompt": "Question 32",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "rw-p5-q6",
+          "number": 33,
+          "type": "mcq",
+          "prompt": "Question 33",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "rw-p5-q7",
+          "number": 34,
+          "type": "mcq",
+          "prompt": "Question 34",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "rw-p5-q8",
+          "number": 35,
+          "type": "mcq",
+          "prompt": "Question 35",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "a"
+        }
+      ],
+      "imageSize": {
+        "width": 1053,
+        "height": 2884
+      },
+      "zoomable": true
+    },
+    {
+      "id": "rw-p6",
+      "title": "Reading & Writing - Part 6",
+      "instruction": "Read the descriptions of some words. What is the word for each one?",
+      "layout": "split_media_left",
+      "imagePath": "ket/ket7-04/pages/rw-p6.jpg",
+      "questions": [
+        {
+          "id": "rw-p6-q1",
+          "number": 36,
+          "type": "fill_blank",
+          "prompt": "Question 36",
+          "acceptedAnswers": [
+            "presents"
+          ]
+        },
+        {
+          "id": "rw-p6-q2",
+          "number": 37,
+          "type": "fill_blank",
+          "prompt": "Question 37",
+          "acceptedAnswers": [
+            "dress"
+          ]
+        },
+        {
+          "id": "rw-p6-q3",
+          "number": 38,
+          "type": "fill_blank",
+          "prompt": "Question 38",
+          "acceptedAnswers": [
+            "juice"
+          ]
+        },
+        {
+          "id": "rw-p6-q4",
+          "number": 39,
+          "type": "fill_blank",
+          "prompt": "Question 39",
+          "acceptedAnswers": [
+            "games"
+          ]
+        },
+        {
+          "id": "rw-p6-q5",
+          "number": 40,
+          "type": "fill_blank",
+          "prompt": "Question 40",
+          "acceptedAnswers": [
+            "card"
+          ]
+        }
+      ],
+      "imageSize": {
+        "width": 1053,
+        "height": 1436
+      },
+      "zoomable": true
+    },
+    {
+      "id": "rw-p7",
+      "title": "Reading & Writing - Part 7",
+      "instruction": "Complete the text. Write ONE word for each space.",
+      "layout": "split_media_left",
+      "imagePath": "ket/ket7-04/pages/rw-p7.jpg",
+      "questions": [
+        {
+          "id": "rw-p7-q1",
+          "number": 41,
+          "type": "fill_blank",
+          "prompt": "Question 41",
+          "acceptedAnswers": [
+            "me"
+          ]
+        },
+        {
+          "id": "rw-p7-q2",
+          "number": 42,
+          "type": "fill_blank",
+          "prompt": "Question 42",
+          "acceptedAnswers": [
+            "a"
+          ]
+        },
+        {
+          "id": "rw-p7-q3",
+          "number": 43,
+          "type": "fill_blank",
+          "prompt": "Question 43",
+          "acceptedAnswers": [
+            "than"
+          ]
+        },
+        {
+          "id": "rw-p7-q4",
+          "number": 44,
+          "type": "fill_blank",
+          "prompt": "Question 44",
+          "acceptedAnswers": [
+            "no"
+          ]
+        },
+        {
+          "id": "rw-p7-q5",
+          "number": 45,
+          "type": "fill_blank",
+          "prompt": "Question 45",
+          "acceptedAnswers": [
+            "much"
+          ]
+        },
+        {
+          "id": "rw-p7-q6",
+          "number": 46,
+          "type": "fill_blank",
+          "prompt": "Question 46",
+          "acceptedAnswers": [
+            "Do"
+          ]
+        },
+        {
+          "id": "rw-p7-q7",
+          "number": 47,
+          "type": "fill_blank",
+          "prompt": "Question 47",
+          "acceptedAnswers": [
+            "to"
+          ]
+        },
+        {
+          "id": "rw-p7-q8",
+          "number": 48,
+          "type": "fill_blank",
+          "prompt": "Question 48",
+          "acceptedAnswers": [
+            "or"
+          ]
+        },
+        {
+          "id": "rw-p7-q9",
+          "number": 49,
+          "type": "fill_blank",
+          "prompt": "Question 49",
+          "acceptedAnswers": [
+            "of"
+          ]
+        },
+        {
+          "id": "rw-p7-q10",
+          "number": 50,
+          "type": "fill_blank",
+          "prompt": "Question 50",
+          "acceptedAnswers": [
+            "it"
+          ]
+        }
+      ],
+      "imageSize": {
+        "width": 1053,
+        "height": 1436
+      },
+      "zoomable": true
+    },
+    {
+      "id": "rw-p8",
+      "title": "Reading & Writing - Part 8",
+      "instruction": "Read the information and complete the notes.",
+      "layout": "split_media_left",
+      "imagePath": "ket/ket7-04/pages/rw-p8.jpg",
+      "questions": [
+        {
+          "id": "rw-p8-q1",
+          "number": 51,
+          "type": "fill_blank",
+          "prompt": "Question 51",
+          "acceptedAnswers": [
+            "Better Photos"
+          ]
+        },
+        {
+          "id": "rw-p8-q2",
+          "number": 52,
+          "type": "fill_blank",
+          "prompt": "Question 52",
+          "acceptedAnswers": [
+            "£12.50",
+            "12.50",
+            "12:50",
+            "twelve pounds fifty"
+          ]
+        },
+        {
+          "id": "rw-p8-q3",
+          "number": 53,
+          "type": "fill_blank",
+          "prompt": "Question 53",
+          "acceptedAnswers": [
+            "David Fox"
+          ]
+        },
+        {
+          "id": "rw-p8-q4",
+          "number": 54,
+          "type": "fill_blank",
+          "prompt": "Question 54",
+          "acceptedAnswers": [
+            "786861"
+          ]
+        },
+        {
+          "id": "rw-p8-q5",
+          "number": 55,
+          "type": "fill_blank",
+          "prompt": "Question 55",
+          "acceptedAnswers": [
+            "10 June",
+            "10th June"
+          ]
+        }
+      ],
+      "imageSize": {
+        "width": 1053,
+        "height": 1436
+      },
+      "zoomable": true
+    },
+    {
+      "id": "rw-p9",
+      "title": "Reading & Writing - Part 9",
+      "instruction": "Write a short message (25–35 words). Manual teacher grading.",
+      "layout": "split_media_left",
+      "optionStyle": "long_form_writing",
+      "imagePath": "ket/ket7-04/pages/rw-p9.jpg",
+      "questions": [
+        {
+          "id": "rw-p9-q1",
+          "number": 56,
+          "type": "fill_blank",
+          "prompt": "Question 56: Write a short note or email (25–35 words).",
+          "ui": {
+            "manualGrading": true,
+            "minWords": 25,
+            "sampleAnswer": "Manual grading — teacher review required (include: what you did yesterday; a description of the weather; details of when you are coming home)"
+          },
+          "acceptedAnswers": []
+        }
+      ],
+      "imageSize": {
+        "width": 1053,
+        "height": 1436
+      },
+      "zoomable": true
+    },
+    {
+      "id": "l-p1",
+      "title": "Listening - Part 1",
+      "instruction": "You will hear five short conversations. For questions 1–5, choose the right answer (A, B or C).",
+      "layout": "split_media_left",
+      "optionStyle": "abc_horizontal",
+      "imagePath": "ket/ket7-04/pages/l-p1.jpg",
+      "questions": [
+        {
+          "id": "l-p1-q1",
+          "number": 1,
+          "type": "mcq",
+          "prompt": "Question 1",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "l-p1-q2",
+          "number": 2,
+          "type": "mcq",
+          "prompt": "Question 2",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "l-p1-q3",
+          "number": 3,
+          "type": "mcq",
+          "prompt": "Question 3",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "l-p1-q4",
+          "number": 4,
+          "type": "mcq",
+          "prompt": "Question 4",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "l-p1-q5",
+          "number": 5,
+          "type": "mcq",
+          "prompt": "Question 5",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "b"
+        }
+      ],
+      "imageSize": {
+        "width": 1053,
+        "height": 2884
+      },
+      "zoomable": true
+    },
+    {
+      "id": "l-p2",
+      "title": "Listening - Part 2",
+      "instruction": "Listen to the conversation. For questions 6–10, match each item with a letter (A–H).",
+      "layout": "split_media_left",
+      "imagePath": "ket/ket7-04/pages/l-p2.jpg",
+      "questions": [
+        {
+          "id": "l-p2-q1",
+          "number": 6,
+          "type": "mcq",
+          "prompt": "Question 6",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "f"
+        },
+        {
+          "id": "l-p2-q2",
+          "number": 7,
+          "type": "mcq",
+          "prompt": "Question 7",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "d"
+        },
+        {
+          "id": "l-p2-q3",
+          "number": 8,
+          "type": "mcq",
+          "prompt": "Question 8",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "l-p2-q4",
+          "number": 9,
+          "type": "mcq",
+          "prompt": "Question 9",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "l-p2-q5",
+          "number": 10,
+          "type": "mcq",
+          "prompt": "Question 10",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            },
+            {
+              "id": "d",
+              "text": "D"
+            },
+            {
+              "id": "e",
+              "text": "E"
+            },
+            {
+              "id": "f",
+              "text": "F"
+            },
+            {
+              "id": "g",
+              "text": "G"
+            },
+            {
+              "id": "h",
+              "text": "H"
+            }
+          ],
+          "answer": "e"
+        }
+      ],
+      "imageSize": {
+        "width": 1053,
+        "height": 1436
+      },
+      "zoomable": true
+    },
+    {
+      "id": "l-p3",
+      "title": "Listening - Part 3",
+      "instruction": "Listen to the conversation. For questions 11–15, choose A, B or C.",
+      "layout": "split_media_left",
+      "optionStyle": "abc_horizontal",
+      "imagePath": "ket/ket7-04/pages/l-p3.jpg",
+      "questions": [
+        {
+          "id": "l-p3-q1",
+          "number": 11,
+          "type": "mcq",
+          "prompt": "Question 11",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "l-p3-q2",
+          "number": 12,
+          "type": "mcq",
+          "prompt": "Question 12",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "l-p3-q3",
+          "number": 13,
+          "type": "mcq",
+          "prompt": "Question 13",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "l-p3-q4",
+          "number": 14,
+          "type": "mcq",
+          "prompt": "Question 14",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "l-p3-q5",
+          "number": 15,
+          "type": "mcq",
+          "prompt": "Question 15",
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            },
+            {
+              "id": "c",
+              "text": "C"
+            }
+          ],
+          "answer": "b"
+        }
+      ],
+      "imageSize": {
+        "width": 1053,
+        "height": 2884
+      },
+      "zoomable": true
+    },
+    {
+      "id": "l-p4",
+      "title": "Listening - Part 4",
+      "instruction": "Listen and complete questions 16–20.",
+      "layout": "split_media_left",
+      "imagePath": "ket/ket7-04/pages/l-p4.jpg",
+      "questions": [
+        {
+          "id": "l-p4-q1",
+          "number": 16,
+          "type": "fill_blank",
+          "prompt": "Question 16",
+          "acceptedAnswers": [
+            "2",
+            "2 p.m.",
+            "2 pm",
+            "2 o'clock",
+            "two o'clock"
+          ]
+        },
+        {
+          "id": "l-p4-q2",
+          "number": 17,
+          "type": "fill_blank",
+          "prompt": "Question 17",
+          "acceptedAnswers": [
+            "strong"
+          ]
+        },
+        {
+          "id": "l-p4-q3",
+          "number": 18,
+          "type": "fill_blank",
+          "prompt": "Question 18",
+          "acceptedAnswers": [
+            "£300",
+            "300",
+            "three hundred"
+          ]
+        },
+        {
+          "id": "l-p4-q4",
+          "number": 19,
+          "type": "fill_blank",
+          "prompt": "Question 19",
+          "acceptedAnswers": [
+            "bus ticket"
+          ]
+        },
+        {
+          "id": "l-p4-q5",
+          "number": 20,
+          "type": "fill_blank",
+          "prompt": "Question 20",
+          "acceptedAnswers": [
+            "24",
+            "24th"
+          ]
+        }
+      ],
+      "imageSize": {
+        "width": 1053,
+        "height": 1436
+      },
+      "zoomable": true
+    },
+    {
+      "id": "l-p5",
+      "title": "Listening - Part 5",
+      "instruction": "Listen and complete questions 21–25.",
+      "layout": "split_media_left",
+      "imagePath": "ket/ket7-04/pages/l-p5.jpg",
+      "questions": [
+        {
+          "id": "l-p5-q1",
+          "number": 21,
+          "type": "fill_blank",
+          "prompt": "Question 21",
+          "acceptedAnswers": [
+            "blue"
+          ]
+        },
+        {
+          "id": "l-p5-q2",
+          "number": 22,
+          "type": "fill_blank",
+          "prompt": "Question 22",
+          "acceptedAnswers": [
+            "3",
+            "three"
+          ]
+        },
+        {
+          "id": "l-p5-q3",
+          "number": 23,
+          "type": "fill_blank",
+          "prompt": "Question 23",
+          "acceptedAnswers": [
+            "8.30",
+            "8:30",
+            "eight-thirty"
+          ]
+        },
+        {
+          "id": "l-p5-q4",
+          "number": 24,
+          "type": "fill_blank",
+          "prompt": "Question 24",
+          "acceptedAnswers": [
+            "cake"
+          ]
+        },
+        {
+          "id": "l-p5-q5",
+          "number": 25,
+          "type": "fill_blank",
+          "prompt": "Question 25",
+          "acceptedAnswers": [
+            "watch"
+          ]
+        }
+      ],
+      "imageSize": {
+        "width": 1053,
+        "height": 1436
+      },
+      "zoomable": true
+    }
+  ]
+}

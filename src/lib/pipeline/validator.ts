@@ -125,6 +125,7 @@ export function validateCanonicalExam(
   // 2. Template compatibility
   const requestedTemplateId =
     options.templateId ??
+    (typeof exam.templateId === "string" ? exam.templateId : undefined) ??
     (typeof exam.ui?.templateId === "string" ? exam.ui.templateId : undefined);
   const template: GoldenExamTemplate | undefined = requestedTemplateId
     ? getGoldenTemplate(requestedTemplateId)
