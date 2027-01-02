@@ -656,6 +656,78 @@ function drawCloudySleepStar(
   ctx.restore();
 }
 
+function drawSleepyTear(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  phase: number,
+) {
+  const pulse = 0.92 + Math.sin(phase * 2.4) * 0.14;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(pulse, pulse);
+  ctx.fillStyle = "#bae6fd";
+  ctx.strokeStyle = "#0284c7";
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(0, -5.5);
+  ctx.quadraticCurveTo(5, 2, 0, 6);
+  ctx.quadraticCurveTo(-5, 2, 0, -5.5);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(-1.2, 1.2, 1.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawShockRays(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  phase: number,
+) {
+  const pulse = 1 + Math.sin(phase * 6) * 0.12;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(pulse, pulse);
+  ctx.strokeStyle = "#f59e0b";
+  ctx.lineWidth = 2.8;
+  ctx.lineCap = "round";
+  for (const ang of [-2.25, -1.65, -1.05]) {
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(ang) * 10, Math.sin(ang) * 10);
+    ctx.lineTo(Math.cos(ang) * 20, Math.sin(ang) * 20);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawAngrySteam(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  phase: number,
+  intense = false,
+) {
+  const count = intense ? 2 : 1;
+  for (let i = 0; i < count; i++) {
+    const t = ((phase * (intense ? 1.55 : 0.9) + i * 0.5) % 1);
+    const r = 3.2 + t * (intense ? 7.5 : 5.5);
+    ctx.save();
+    ctx.globalAlpha = (1 - t) * (intense ? 0.85 : 0.65);
+    ctx.fillStyle = intense ? "#fee2e2" : "#f1f5f9";
+    ctx.strokeStyle = intense ? "#ef4444" : "#94a3b8";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(x - t * (intense ? 26 : 18), y - t * (intense ? 12 : 8), r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
 /**
  * Draw `spoon.png` anchored right on its handle grip.
  * In the raw asset: handle tip is TOP-LEFT (~0.04, 0.04),
@@ -1422,7 +1494,8 @@ export default function RiggedMascotCanvas({
           maskEyes();
           drawClosedEyeArc(context, farX, farY, 6, "#1a4d42", false);
           drawClosedEyeArc(context, mainX, mainY, 9, "#1a4d42", false);
-          drawOMouth(context, 48 + fOffset, 74 + bobY * 0.55, 8, 10, "#1a4d42");
+          drawSleepyTear(context, mainX + 10, mainY + 6, s.phase);
+          drawPuff(context, 30 + fOffset, 64 + bobY * 0.55, (s.phase * 0.45) % 1);
         } else if (curMood === "sleeping") {
           maskEyes();
           drawClosedEyeArc(context, farX, farY, 6, "#1a4d42", false);
@@ -1436,7 +1509,7 @@ export default function RiggedMascotCanvas({
           maskEyes();
           drawSurprisedEye(context, farX, farY, 7.5, "#1a4d42");
           drawSurprisedEye(context, mainX, mainY, 10.5, "#1a4d42");
-          drawOMouth(context, 48 + fOffset, 75 + bobY * 0.55, 7, 8, "#1a4d42");
+          drawShockRays(context, 64 + fOffset, 28 + bobY * 0.55, s.phase);
         } else if (curMood === "annoyed") {
           context.save();
           context.fillStyle = "#29aa75";
@@ -1456,6 +1529,7 @@ export default function RiggedMascotCanvas({
           drawCheekGlow(context, 62 + fOffset, 38 + bobY * 0.55, 28, 12, "#ef4444", 0.2 + Math.sin(s.phase * 2.5) * 0.08);
           drawAngryEyeGlint(context, farX + gx * 0.3, farY + gy * 0.3, 3.0, "#fbbf24", 0.85);
           drawAngryEyeGlint(context, mainX + gx * 0.3, mainY + gy * 0.3, 4.2, "#fbbf24", 0.85);
+          drawAngrySteam(context, 32 + fOffset, 64 + bobY * 0.55, s.phase, true);
           // Fierce slanted angry brow over main eye
           context.save();
           context.strokeStyle = "#1a4d42";
@@ -1467,6 +1541,7 @@ export default function RiggedMascotCanvas({
           context.stroke();
           context.restore();
         } else if (curMood === "furious") {
+          drawAngrySteam(context, 32 + fOffset, 64 + bobY * 0.55, s.phase, false);
           context.save();
           context.strokeStyle = "#1a4d42";
           context.lineWidth = 3;
