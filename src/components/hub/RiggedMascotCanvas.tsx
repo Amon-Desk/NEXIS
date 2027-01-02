@@ -1376,8 +1376,8 @@ export default function RiggedMascotCanvas({
         drawBendablePart(
           context,
           img.tail,
-          112,
-          136 + bobY * 0.45,
+          114,
+          138 + bobY * 0.45,
           82,
           56,
           0.12,
@@ -1391,19 +1391,19 @@ export default function RiggedMascotCanvas({
 
         // 2. Back leg & tucked back tiny arm
         drawPart(context, img.leg_back, 86, 146 + bobY * 0.2, 40, 48, 0.5, 0.16, legStrideR);
-        drawPart(context, img.arm_back, 70, 113 + bobY * 0.65, 25, 23, 0.85, 0.24, s.armL * 0.8 + 0.18);
+        drawPart(context, img.arm_back, 70, 114 + bobY * 0.65, 24, 22, 0.85, 0.24, s.armL * 0.8 + 0.18);
 
-        // 3. Torso with mint belly (slightly higher so neck flows naturally from head)
-        drawPart(context, img.torso, 100, 119 + bobY * 0.55, 80, 90, 0.5, 0.5, 0, breathScaleX, breathScaleY);
+        // 3. Torso with mint belly (aligned tightly under head's open neck seam)
+        drawPart(context, img.torso, 101, 117 + bobY * 0.55, 86, 94, 0.5, 0.5, 0, breathScaleX, breathScaleY);
 
         // 4. Front leg
         drawPart(context, img.leg_front, 112, 148 + bobY * 0.2, 42, 50, 0.5, 0.16, legStrideL);
 
-        // 5. Head + peeking far eye + main eye + blush (tucked snugly on torso shoulders)
+        // 5. Head + peeking far eye + main eye + blush (open-outline seamless neck pivot!)
         context.save();
-        context.translate(92, 82 + bobY);
-        context.rotate(s.headTilt);
-        drawPart(context, img.head, -4, -18, 98, 86, 0.5, 0.5, 0, breathScaleX, breathScaleY);
+        context.translate(91, 88 + bobY);
+        context.rotate(s.headTilt - 0.07);
+        drawPart(context, img.head, -6, -22, 95, 84, 0.5, 0.5, 0, breathScaleX, breathScaleY);
 
         const gx = s.lookX * 2.2;
         const gy = s.lookY * 1.6;
@@ -1411,49 +1411,49 @@ export default function RiggedMascotCanvas({
         // Cute peeking far-side eye (adds genuine 3/4 dino volume matching original dino.png!)
         if (curMood === "happy" || curMood === "annoyed" || curMood === "furious" || curMood === "rage") {
           const farSy = s.blinkAmount > 0.5 ? 0.14 : 1;
-          drawPart(context, img.eye, -26 + gx * 0.5, -27 + gy * 0.5, 13, 18, 0.5, 0.5, 0, 0.82, farSy, 0.95);
+          drawPart(context, img.eye, -28 + gx * 0.5, -31 + gy * 0.5, 13, 18, 0.5, 0.5, 0, 0.82, farSy, 0.95);
         } else if (curMood === "sleeping") {
-          drawClosedEyeArc(context, -26, -27, 5, "#1a4d42", false);
+          drawClosedEyeArc(context, -28, -31, 5, "#1a4d42", false);
         } else if (curMood === "petting") {
-          drawClosedEyeArc(context, -26, -26, 5.5, "#1a4d42", true);
+          drawClosedEyeArc(context, -28, -30, 5.5, "#1a4d42", true);
         }
 
         // Main eye
         if (curMood === "love") {
-          drawHeartEye(context, 0, -24, 11.5, heartPulse);
+          drawHeartEye(context, -2, -28, 11.5, heartPulse);
         } else if (curMood === "star") {
-          drawStarEye(context, 0, -24, 12, starSpin);
+          drawStarEye(context, -2, -28, 12, starSpin);
         } else if (curMood === "petting") {
-          drawCheekGlow(context, 4, -8, 10, 6, "#a78bfa", 0.45);
-          drawClosedEyeArc(context, 0, -24, 9.5, "#1a4d42", true);
+          drawCheekGlow(context, 4, -12, 10, 6, "#a78bfa", 0.45);
+          drawClosedEyeArc(context, -2, -28, 9.5, "#1a4d42", true);
         } else if (curMood === "yawning") {
-          drawClosedEyeArc(context, 0, -24, 9, "#1a4d42", false);
-          drawOMouth(context, -28, -4, 8, 9.5, "#1a4d42");
+          drawClosedEyeArc(context, -2, -28, 9, "#1a4d42", false);
+          drawOMouth(context, -30, -8, 8, 9.5, "#1a4d42");
         } else if (curMood === "rage") {
-          drawCheekGlow(context, -6, -38, 26, 12, "#ef4444", 0.18 + Math.sin(s.phase * 2.5) * 0.06);
-          drawPart(context, img.eye, 0 + gx * 0.5, -24 + gy * 0.5, 24, 25, 0.5, 0.5);
-          drawAngryEyeGlint(context, 0, -24, 4, "#fbbf24", 0.78);
+          drawCheekGlow(context, -8, -42, 26, 12, "#ef4444", 0.18 + Math.sin(s.phase * 2.5) * 0.06);
+          drawPart(context, img.eye, -2 + gx * 0.5, -28 + gy * 0.5, 24, 25, 0.5, 0.5);
+          drawAngryEyeGlint(context, -2, -28, 4, "#fbbf24", 0.78);
         } else if (curMood === "sleeping") {
-          drawClosedEyeArc(context, 0, -24, 9, "#1a4d42", false);
-          drawSleepBubble(context, -38, -10, sleepBubbleR);
+          drawClosedEyeArc(context, -2, -28, 9, "#1a4d42", false);
+          drawSleepBubble(context, -40, -14, sleepBubbleR);
         } else if (curMood === "dizzy") {
-          drawSpiralEye(context, 0, -24, 10, s.phase * 2.6, "#1a4d42");
+          drawSpiralEye(context, -2, -28, 10, s.phase * 2.6, "#1a4d42");
         } else if (isShocked) {
-          drawSurprisedEye(context, 0, -24, 10.5, "#1a4d42");
+          drawSurprisedEye(context, -2, -28, 10.5, "#1a4d42");
         } else if (curMood === "annoyed") {
-          drawHalfLidEye(context, img.eye, 0 + gx * 0.4, -24, 24, 25, "#37b585", "#1a4d42", 0.46);
+          drawHalfLidEye(context, img.eye, -2 + gx * 0.4, -28, 24, 25, "#37b585", "#1a4d42", 0.46);
         } else if (isWinking) {
-          drawClosedEyeArc(context, 0, -23, 9.5, "#1a4d42", true);
+          drawClosedEyeArc(context, -2, -27, 9.5, "#1a4d42", true);
         } else {
           const eyeSy = s.blinkAmount > 0.5 ? 0.14 : 1;
-          drawPart(context, img.eye, 0 + gx, -24 + gy, 24, 25, 0.5, 0.5, 0, 1, eyeSy);
+          drawPart(context, img.eye, -2 + gx, -28 + gy, 24, 25, 0.5, 0.5, 0, 1, eyeSy);
         }
 
         // Vibrant soft pink cheek glow (avoids muddy green+pink blend)
-        drawCheekGlow(context, 10, -10, 6.5, 3.6, "#ff85b3", curMood === "petting" || curMood === "love" ? 0.78 : 0.42);
+        drawCheekGlow(context, 8, -14, 6.5, 3.6, "#ff85b3", curMood === "petting" || curMood === "love" ? 0.78 : 0.42);
         // Playful idle nose puff!
         if (dinoSnortT > 0) {
-          drawPuff(context, -42, -16, dinoSnortT);
+          drawPuff(context, -44, -20, dinoSnortT);
         }
 
         const browDrop = isShocked
@@ -1474,7 +1474,7 @@ export default function RiggedMascotCanvas({
               : curMood === "annoyed"
                 ? -0.18
                 : 0;
-        drawPart(context, img.brow, 0 + gx * 0.4, -40 + browDrop, 16, 8, 0.5, 0.5, browTilt);
+        drawPart(context, img.brow, -2 + gx * 0.4, -44 + browDrop, 16, 8, 0.5, 0.5, browTilt);
         context.restore();
 
         // 6. Front tiny arm + spoon gripped facing FORWARD (left) in rage!
