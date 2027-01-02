@@ -334,13 +334,13 @@ export default function DualPaneLayout({
           }`}
         />
 
-        {/* Small geometric grip pill consistent with NEXIS sharp-edge language */}
+        {/* Sleek rounded grip pill */}
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute flex items-center justify-center rounded-[2px] border transition-colors ${
+          className={`pointer-events-none absolute flex items-center justify-center rounded-full border shadow-xs transition-colors ${
             isHorizontal
-              ? "h-10 w-2.5 flex-col gap-1"
-              : "h-2.5 w-12 flex-row gap-1"
+              ? "h-10 w-3 flex-col gap-1"
+              : "h-3 w-12 flex-row gap-1"
           } ${
             dragging
               ? "border-hub-accent bg-hub-accent/20"
@@ -348,19 +348,13 @@ export default function DualPaneLayout({
           }`}
         >
           <span
-            className={`block rounded-[1px] ${
-              isHorizontal ? "h-1 w-0.5" : "h-0.5 w-1"
-            } ${dragging ? "bg-hub-accent" : "bg-hub-muted group-hover:bg-hub-accent"}`}
+            className={`block h-1 w-1 rounded-full ${dragging ? "bg-hub-accent" : "bg-hub-muted group-hover:bg-hub-accent"}`}
           />
           <span
-            className={`block rounded-[1px] ${
-              isHorizontal ? "h-1 w-0.5" : "h-0.5 w-1"
-            } ${dragging ? "bg-hub-accent" : "bg-hub-muted group-hover:bg-hub-accent"}`}
+            className={`block h-1 w-1 rounded-full ${dragging ? "bg-hub-accent" : "bg-hub-muted group-hover:bg-hub-accent"}`}
           />
           <span
-            className={`block rounded-[1px] ${
-              isHorizontal ? "h-1 w-0.5" : "h-0.5 w-1"
-            } ${dragging ? "bg-hub-accent" : "bg-hub-muted group-hover:bg-hub-accent"}`}
+            className={`block h-1 w-1 rounded-full ${dragging ? "bg-hub-accent" : "bg-hub-muted group-hover:bg-hub-accent"}`}
           />
         </span>
       </div>

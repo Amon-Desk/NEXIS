@@ -67,7 +67,7 @@ export function PartInstructionBar({
 
   return (
     <div
-      className={`rounded-md border border-hub-border bg-hub-surface px-3 py-1.5 ${
+      className={`rounded-xl border border-hub-border/80 bg-hub-surface px-3.5 py-2 ${
         className ?? ""
       }`.trim()}
     >
@@ -164,7 +164,7 @@ function SplitMediaLayout({
 
         <DualPaneLayout
           isSpread={isTwoPageSpread}
-          initialHorizontalRatio={isTwoPageSpread ? 60 : 52}
+          initialHorizontalRatio={isTwoPageSpread ? 66 : 58}
           initialVerticalRatio={46}
           primary={
             <ReferenceSpread

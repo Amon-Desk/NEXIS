@@ -63,7 +63,7 @@ export default function SubmitCheckDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="submit-check-title"
-        className={`${swissPanelClass} w-full max-w-md space-y-4 p-5 sm:p-6`}
+        className={`${swissPanelClass} w-full max-w-md space-y-4 rounded-2xl p-5 shadow-2xl sm:p-6`}
       >
         <div className="space-y-1.5">
           <p
@@ -93,14 +93,12 @@ export default function SubmitCheckDialog({
                 <button
                   type="button"
                   onClick={() => onGoToPart(part.index)}
-                  className={`${swissFocusRing} flex w-full items-center justify-between gap-3 rounded-none border border-hub-border bg-hub-bg px-3 py-2.5 text-left transition-colors duration-150 hover:border-hub-accent/60 hover:bg-hub-surface-hover`}
+                  className={`${swissFocusRing} flex w-full items-center justify-between gap-3 rounded-xl border border-hub-border/80 bg-hub-bg px-3.5 py-2.5 text-left transition-colors duration-150 hover:border-hub-accent/60 hover:bg-hub-surface-hover`}
                 >
-                  <span
-                    className={`${swissMonoClass} text-xs font-medium tracking-[0.08em] text-hub-text`}
-                  >
+                  <span className="font-sans text-xs font-semibold text-hub-text">
                     {t.examChrome.partLabel(part.index)}
                   </span>
-                  <span className={swissTagWarnClass}>
+                  <span className={`${swissTagWarnClass} rounded-lg`}>
                     {t.examChrome.submitCheckLeft(part.missing, part.total)}
                   </span>
                 </button>
@@ -114,7 +112,7 @@ export default function SubmitCheckDialog({
             ref={continueRef}
             type="button"
             onClick={onClose}
-            className={`${swissFocusRing} inline-flex min-h-[44px] items-center justify-center rounded-none border border-hub-border bg-hub-bg px-3.5 font-mono text-[11px] font-medium tracking-[0.12em] text-hub-text uppercase transition-colors duration-150 hover:border-hub-accent hover:text-hub-accent sm:min-h-[36px]`}
+            className={`${swissFocusRing} inline-flex min-h-[44px] items-center justify-center rounded-xl border border-hub-border bg-hub-bg px-4 font-sans text-xs font-semibold text-hub-text transition-colors duration-150 hover:border-hub-accent hover:text-hub-accent active:translate-y-px sm:min-h-[40px]`}
           >
             {t.examChrome.submitCheckKeepWorking}
           </button>

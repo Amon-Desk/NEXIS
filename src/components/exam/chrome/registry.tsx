@@ -13,9 +13,11 @@ import AudioPlayer from "@/components/exam/AudioPlayer";
 import ExamTopBar from "@/components/exam/ExamTopBar";
 import { useExamSession } from "@/components/exam/ExamSessionContext";
 import { examBodyClass } from "@/components/exam/PartContent";
-import { PartPager, PartTabs } from "@/components/exam/PartNav";
+import { PartTabs } from "@/components/exam/PartNav";
 import QuestionNavigator from "@/components/exam/QuestionNavigator";
 import { useOverlayBackHandler } from "@/components/exam/useExamNavigationGuard";
+import { useLocale } from "@/components/shared/LocaleContext";
+import SlideButton from "@/components/ui/SlideButton";
 import { focusRingClass } from "@/components/ui/styles";
 import {
   formatPartTabLabel,
@@ -118,11 +120,25 @@ function DefaultExamChrome({ children, footer }: ExamChromeProps) {
     onJumpToQuestion,
     onRequestSubmit,
   } = useExamSession();
+  const { t } = useLocale();
   const [navOpen, setNavOpen] = useState(false);
-  const [overviewOpen, setOverviewOpen] = useState(true);
+  const [overviewOpen, setOverviewOpen] = useState(false);
   const bodyScrollRef = useRef<HTMLDivElement | null>(null);
   const closeNav = useCallback(() => setNavOpen(false), []);
+  const closeOverview = useCallback(() => setOverviewOpen(false), []);
   useOverlayBackHandler(navOpen, closeNav);
+  useOverlayBackHandler(overviewOpen, closeOverview);
+
+  useEffect(() => {
+    if (!overviewOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOverviewOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [overviewOpen]);
 
   // Reset scroll position when switching parts so the next part opens at the top.
   useEffect(() => {
@@ -203,9 +219,8 @@ function DefaultExamChrome({ children, footer }: ExamChromeProps) {
         )}
       </div>
 
-      {/* 3-column desktop workspace: [Col 1: Picture/Stimulus | Col 2: Answers] + [Col 3: Exam Overview Sidebar]. */}
+      {/* Full-width desktop workspace: 100% horizontal space for Exam Paper + OMR Answer Sheet */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        {/* Main exam area (Columns 1 & 2 owned by DualPaneLayout / PartContent) */}
         <div
           ref={bodyScrollRef}
           className={
@@ -217,10 +232,10 @@ function DefaultExamChrome({ children, footer }: ExamChromeProps) {
           <div
             className={
               dualPane || fittedVisual
-                ? "flex h-full min-h-0 w-full flex-col px-2.5 py-1.5 sm:px-4 sm:py-2"
+                ? "flex h-full min-h-0 w-full flex-col px-3 py-2 sm:px-5 sm:py-2.5"
                 : bookFirst
-                  ? "exam-container flex flex-col px-3 py-2.5 sm:px-4 sm:py-3 lg:h-full lg:min-h-0"
-                  : "exam-container px-3 py-2.5 sm:px-4 sm:py-3"
+                  ? "exam-container flex flex-col px-3 py-2.5 sm:px-5 sm:py-3 lg:h-full lg:min-h-0"
+                  : "exam-container px-3 py-2.5 sm:px-5 sm:py-3"
             }
           >
             {children}
@@ -231,160 +246,258 @@ function DefaultExamChrome({ children, footer }: ExamChromeProps) {
             ) : null}
           </div>
         </div>
+      </div>
 
-        {/* Column 3: Persistent Exam Overview Sidebar (desktop lg+) */}
-        <aside
-          aria-label="Exam overview"
-          className={`hidden shrink-0 flex-col border-l border-hub-border bg-hub-surface/95 lg:flex ${
-            overviewOpen ? "w-[228px] xl:w-[248px]" : "w-10"
-          }`}
-        >
-          {overviewOpen ? (
-            <>
-              <div className="shrink-0 border-b border-hub-border px-2.5 py-2">
-                <div className="flex items-center justify-between gap-1.5">
-                  <div className="flex min-w-0 items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setOverviewOpen(false)}
-                      aria-expanded={true}
-                      aria-label="Thu gọn tổng quan bài thi"
-                      title="Thu gọn tổng quan bài thi"
-                      className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-hub-border bg-hub-bg text-hub-muted transition-colors hover:border-hub-accent/60 hover:text-hub-accent ${focusRingClass}`}
-                    >
-                      <SidebarChevronIcon direction="right" />
-                    </button>
-                    <span className="truncate font-sans text-[11px] font-semibold tracking-[0.06em] text-hub-text uppercase">
-                      Tổng quan bài thi
-                    </span>
-                  </div>
-                  <span className="shrink-0 font-mono text-[11px] font-semibold text-hub-accent tabular-nums">
-                    {answeredCount}/{totalQuestions}
-                  </span>
-                </div>
-                {flaggedQuestionIds.length > 0 && (
-                  <p className="mt-1 pl-7.5 font-sans text-[10px] font-medium text-amber-300">
-                    {flaggedQuestionIds.length} câu đang gắn cờ
-                  </p>
-                )}
-              </div>
+      {/* Industry-standard Desktop Bottom Dock (Inspera / Bluebook / YouPass):
+          [Part Switcher] | [Current Part Questions] | [Overview + Prev / Next] */}
+      <footer
+        aria-label="Điều hướng bài thi"
+        className="hidden h-14 shrink-0 border-t border-hub-border bg-hub-bg/95 backdrop-blur-md lg:flex"
+      >
+        <div className="exam-container flex w-full items-center justify-between gap-3 px-5">
+          {/* Left: Current Part switcher button (opens full Overview Drawer) */}
+          <button
+            type="button"
+            aria-expanded={overviewOpen}
+            onClick={() => setOverviewOpen((prev) => !prev)}
+            title="Chuyển phần thi hoặc xem toàn bộ câu hỏi"
+            className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-xl border px-3 font-sans text-xs font-semibold transition-colors active:translate-y-px ${focusRingClass} ${
+              overviewOpen
+                ? "border-hub-accent bg-hub-accent/15 text-hub-accent"
+                : "border-hub-border bg-hub-surface text-hub-text hover:border-hub-accent/60 hover:bg-hub-surface-hover"
+            }`}
+          >
+            <GridMenuIcon />
+            <span className="max-w-[140px] truncate">
+              {part
+                ? formatPartTabLabel(part, t.examChrome.partLabel(currentPartIndex))
+                : t.examChrome.partLabel(currentPartIndex)}
+            </span>
+            <span className="rounded-md bg-hub-bg px-1.5 py-0.5 font-mono text-[11px] font-semibold text-hub-accent tabular-nums">
+              {(partProgress[currentPartIndex]?.answered ?? 0)}/
+              {(partProgress[currentPartIndex]?.total ?? 0)}
+            </span>
+            <ChevronUpIcon open={overviewOpen} />
+          </button>
 
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-                <div className="space-y-2 border-b border-hub-border p-2.5">
-                  <p className="font-sans text-[10px] font-semibold tracking-[0.06em] text-hub-muted uppercase">
-                    Parts
-                  </p>
-                  <div className="grid grid-cols-2 gap-1">
-                    {exam.parts.map((p, idx) => {
-                      const prog = partProgress[idx] ?? { answered: 0, total: 0 };
-                      const isActive = idx === currentPartIndex;
-                      const isComplete = prog.total > 0 && prog.answered >= prog.total;
-                      return (
-                        <button
-                          key={p.id}
-                          type="button"
-                          onClick={() => onGoToPart(idx)}
-                          aria-current={isActive ? "step" : undefined}
-                          className={`flex items-center justify-between gap-1 rounded-md border px-2 py-1.5 text-left font-sans text-[11px] transition-colors ${
-                            isActive
-                              ? "border-hub-accent bg-hub-accent font-semibold text-hub-accent-fg"
-                              : isComplete
-                                ? "border-hub-accent/45 bg-hub-accent/12 text-hub-accent hover:border-hub-accent"
-                                : "border-hub-border bg-hub-bg text-hub-muted hover:border-hub-muted/60 hover:text-hub-text"
-                          }`}
-                        >
-                          <span className="truncate">
-                            {formatPartTabLabel(p, `Part ${idx + 1}`)}
-                          </span>
-                          <span className="shrink-0 font-mono text-[10px] tabular-nums opacity-90">
-                            {prog.answered}/{prog.total}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+          {/* Center: Current part's question strip */}
+          <QuestionNavigator
+            exam={exam}
+            currentPartIndex={currentPartIndex}
+            answers={answers}
+            flaggedQuestionIds={flaggedQuestionIds}
+            activeQuestionId={activeQuestionId}
+            onJumpToQuestion={onJumpToQuestion}
+            dock
+          />
 
-                <div className="p-2.5">
-                  <QuestionNavigator
-                    exam={exam}
-                    currentPartIndex={currentPartIndex}
-                    answers={answers}
-                    flaggedQuestionIds={flaggedQuestionIds}
-                    activeQuestionId={activeQuestionId}
-                    onJumpToQuestion={onJumpToQuestion}
-                    embedded
-                  />
-                </div>
-              </div>
-
-              <div className="shrink-0 border-t border-hub-border p-2.5">
-                <PartPager
-                  parts={exam.parts}
-                  currentIndex={currentPartIndex}
-                  onSelect={onGoToPart}
-                />
-              </div>
-            </>
-          ) : (
+          {/* Right: Overview badge + symmetrical Prev / Next buttons */}
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
-              onClick={() => setOverviewOpen(true)}
-              aria-expanded={false}
-              aria-label="Mở tổng quan bài thi"
-              title="Mở tổng quan bài thi"
-              className={`flex h-full w-full flex-col items-center gap-3 px-1 py-2.5 text-hub-muted transition-colors hover:bg-hub-bg/60 hover:text-hub-accent ${focusRingClass}`}
+              aria-expanded={overviewOpen}
+              onClick={() => setOverviewOpen((prev) => !prev)}
+              title="Mở bảng tổng quan toàn bộ bài thi"
+              className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-xl border px-3 font-sans text-xs font-medium transition-colors active:translate-y-px ${focusRingClass} ${
+                overviewOpen
+                  ? "border-hub-accent bg-hub-accent/15 text-hub-accent"
+                  : "border-hub-border bg-hub-surface text-hub-muted hover:border-hub-accent/60 hover:text-hub-text"
+              }`}
             >
-              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-hub-border bg-hub-bg">
-                <SidebarChevronIcon direction="left" />
-              </span>
-              <span className="font-mono text-[10px] font-semibold text-hub-accent tabular-nums [writing-mode:vertical-rl]">
+              <span>Tổng quan</span>
+              <span className="font-mono text-[11px] font-semibold text-hub-text tabular-nums">
                 {answeredCount}/{totalQuestions}
               </span>
               {flaggedQuestionIds.length > 0 && (
-                <span
-                  aria-label={`${flaggedQuestionIds.length} câu đang gắn cờ`}
-                  className="inline-flex h-5 min-w-5 items-center justify-center rounded-sm bg-amber-400 px-1 font-mono text-[10px] font-bold text-zinc-950 tabular-nums"
-                >
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1.5 font-mono text-[10px] font-bold text-zinc-950 tabular-nums">
                   {flaggedQuestionIds.length}
                 </span>
               )}
-              <span className="mt-1 font-sans text-[10px] font-semibold tracking-[0.12em] uppercase [writing-mode:vertical-rl]">
-                Tổng quan
-              </span>
             </button>
-          )}
-        </aside>
-      </div>
+
+            <div className="mx-0.5 h-5 w-px bg-hub-border/80" aria-hidden="true" />
+
+            <SlideButton
+              type="button"
+              variant="secondary"
+              size="sm"
+              arrow="left"
+              disabled={currentPartIndex <= 0}
+              onClick={() => onGoToPart(currentPartIndex - 1)}
+              className="!min-h-0 h-9 rounded-xl px-3.5"
+            >
+              {t.examChrome.previousPart}
+            </SlideButton>
+
+            <SlideButton
+              type="button"
+              variant="secondary"
+              size="sm"
+              arrow="right"
+              disabled={currentPartIndex >= Math.max(0, exam.parts.length - 1)}
+              onClick={() => onGoToPart(currentPartIndex + 1)}
+              className="!min-h-0 h-9 rounded-xl px-3.5"
+            >
+              {t.examChrome.nextPart}
+            </SlideButton>
+          </div>
+        </div>
+      </footer>
+
+      {/* Slide-over Overview Drawer (desktop lg+): zero permanent width theft,
+          full 1-click access to all Parts + all Questions when needed */}
+      {overviewOpen && (
+        <div
+          className="fixed inset-0 z-40 hidden justify-end lg:flex"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Tổng quan bài thi"
+        >
+          <button
+            type="button"
+            aria-label="Đóng tổng quan bài thi"
+            onClick={closeOverview}
+            className="flex-1 cursor-default bg-black/35 backdrop-blur-[1px]"
+          />
+
+          <aside className="flex h-full w-[380px] max-w-[90vw] flex-col border-l border-hub-border bg-hub-surface shadow-2xl">
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hub-border px-4 py-3">
+              <div className="flex items-center gap-2.5">
+                <span className="font-sans text-xs font-bold tracking-[0.06em] text-hub-text uppercase">
+                  Tổng quan bài thi
+                </span>
+                <span className="rounded-lg bg-hub-accent/15 px-2 py-0.5 font-mono text-xs font-bold text-hub-accent tabular-nums">
+                  {answeredCount}/{totalQuestions}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={closeOverview}
+                aria-label="Đóng tổng quan"
+                className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border border-hub-border bg-hub-bg text-hub-muted transition-colors hover:border-hub-accent hover:text-hub-text ${focusRingClass}`}
+              >
+                <CloseIcon />
+              </button>
+            </div>
+
+            {flaggedQuestionIds.length > 0 && (
+              <div className="shrink-0 border-b border-hub-border/70 bg-amber-400/10 px-4 py-2 font-sans text-xs font-medium text-amber-400">
+                {flaggedQuestionIds.length} câu đang gắn cờ cần xem lại
+              </div>
+            )}
+
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+              <div className="space-y-2.5 border-b border-hub-border p-4">
+                <p className="font-sans text-[11px] font-semibold tracking-[0.06em] text-hub-muted uppercase">
+                  Phần thi
+                </p>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {exam.parts.map((p, idx) => {
+                    const prog = partProgress[idx] ?? { answered: 0, total: 0 };
+                    const isActive = idx === currentPartIndex;
+                    const isComplete = prog.total > 0 && prog.answered >= prog.total;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => {
+                          onGoToPart(idx);
+                          closeOverview();
+                        }}
+                        aria-current={isActive ? "step" : undefined}
+                        className={`flex items-center justify-between gap-1 rounded-lg border px-2.5 py-2 text-left font-sans text-xs transition-all active:translate-y-px ${focusRingClass} ${
+                          isActive
+                            ? "border-hub-accent bg-hub-accent font-semibold text-hub-accent-fg shadow-xs"
+                            : isComplete
+                              ? "border-hub-accent/50 bg-hub-accent/15 text-hub-accent hover:border-hub-accent"
+                              : "border-hub-border/90 bg-hub-bg text-hub-text/85 hover:border-hub-accent/60 hover:bg-hub-surface-hover hover:text-hub-text"
+                        }`}
+                      >
+                        <span className="truncate">
+                          {formatPartTabLabel(p, `Part ${idx + 1}`)}
+                        </span>
+                        <span className="shrink-0 font-mono text-[10px] tabular-nums opacity-85">
+                          {prog.answered}/{prog.total}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="p-4">
+                <QuestionNavigator
+                  exam={exam}
+                  currentPartIndex={currentPartIndex}
+                  answers={answers}
+                  flaggedQuestionIds={flaggedQuestionIds}
+                  activeQuestionId={activeQuestionId}
+                  onJumpToQuestion={(partIndex, questionId) => {
+                    onJumpToQuestion(partIndex, questionId);
+                    closeOverview();
+                  }}
+                  embedded
+                />
+              </div>
+            </div>
+          </aside>
+        </div>
+      )}
     </>
   );
 }
 
-function SidebarChevronIcon({ direction }: { direction: "left" | "right" }) {
+function GridMenuIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      className="h-3.5 w-3.5 shrink-0 opacity-85"
+    >
+      <rect x="2" y="2" width="4.5" height="4.5" rx="1" />
+      <rect x="9.5" y="2" width="4.5" height="4.5" rx="1" />
+      <rect x="2" y="9.5" width="4.5" height="4.5" rx="1" />
+      <rect x="9.5" y="9.5" width="4.5" height="4.5" rx="1" />
+    </svg>
+  );
+}
+
+function ChevronUpIcon({ open }: { open: boolean }) {
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 16 16"
       fill="none"
-      className="h-3.5 w-3.5"
+      className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 ${
+        open ? "rotate-180" : ""
+      }`}
     >
-      {direction === "right" ? (
-        <path
-          d="M6 3.5L10.5 8L6 12.5"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      ) : (
-        <path
-          d="M10 3.5L5.5 8L10 12.5"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      )}
+      <path
+        d="M4 10L8 6L12 10"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      fill="none"
+      className="h-4 w-4"
+    >
+      <path
+        d="M4 4L12 12M12 4L4 12"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

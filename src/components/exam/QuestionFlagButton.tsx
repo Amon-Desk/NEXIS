@@ -27,13 +27,13 @@ export default function QuestionFlagButton({
       }
       title={flagged ? t.examChrome.flagTitleRemove : t.examChrome.flagTitleAdd}
       onClick={onToggle}
-      className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-none border transition-colors duration-150 ${focusRingClass} ${
+      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 active:translate-y-px ${focusRingClass} ${
         flagged
-          ? "border-amber-400/70 bg-amber-400/15 text-amber-300"
-          : "border-hub-border bg-hub-bg text-hub-muted hover:border-hub-muted/60 hover:text-hub-text"
+          ? "border-amber-400/70 bg-amber-400/15 text-amber-400 shadow-xs"
+          : "border-transparent bg-transparent text-hub-muted/75 hover:border-hub-border hover:bg-hub-bg hover:text-hub-text"
       }`}
     >
-      <FlagIcon filled={flagged} />
+      <FlagIcon filled={flagged} className="h-3.5 w-3.5" />
     </button>
   );
 }

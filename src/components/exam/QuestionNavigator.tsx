@@ -23,7 +23,9 @@ interface QuestionNavigatorProps {
   onJumpToQuestion: (partIndex: number, questionId: string) => void;
   /** Compact single-row mode showing only the active part's questions. */
   compact?: boolean;
-  /** Embedded mode for the right-hand overview sidebar (no outer borders). */
+  /** Desktop bottom-dock mode: borderless single row of current part's questions. */
+  dock?: boolean;
+  /** Embedded mode for the overview drawer (no outer borders). */
   embedded?: boolean;
 }
 
@@ -55,6 +57,7 @@ export default function QuestionNavigator({
   activeQuestionId,
   onJumpToQuestion,
   compact = false,
+  dock = false,
   embedded = false,
 }: QuestionNavigatorProps) {
   const { t } = useLocale();
@@ -113,7 +116,7 @@ export default function QuestionNavigator({
   // numbers are continuous within a skill; otherwise (YLE where every part
   // restarts at 1) group by part so duplicate "1..5" cells are clearly labeled.
   const groups = useMemo<NavGroup[]>(() => {
-    if (compact) return [];
+    if (compact || dock) return [];
 
     // Check if any skill section contains duplicate display labels across parts.
     const seenBySkill = new Map<string, Set<string>>();
@@ -148,11 +151,12 @@ export default function QuestionNavigator({
     }
 
     return result;
-  }, [compact, items]);
+  }, [compact, dock, items]);
 
-  const visibleItems = compact
-    ? items.filter((item) => item.partIndex === currentPartIndex)
-    : items;
+  const visibleItems =
+    compact || dock
+      ? items.filter((item) => item.partIndex === currentPartIndex)
+      : items;
 
   function renderNavButton(item: NavItem) {
     const stateTags = [
@@ -169,8 +173,8 @@ export default function QuestionNavigator({
           item.answered ? "bg-hub-accent/20" : "bg-hub-surface"
         }`
       : item.answered
-        ? "border border-hub-accent/45 bg-hub-accent/15 text-hub-text hover:border-hub-accent"
-        : "border border-hub-border bg-hub-bg text-hub-muted hover:border-hub-muted/60 hover:text-hub-text";
+        ? "border border-hub-accent/55 bg-hub-accent/18 font-semibold text-hub-text hover:border-hub-accent"
+        : "border border-hub-border/90 bg-hub-surface/90 text-hub-text/80 hover:border-hub-accent/60 hover:bg-hub-surface-hover hover:text-hub-text";
 
     return (
       <button
@@ -180,21 +184,25 @@ export default function QuestionNavigator({
         aria-current={item.current ? "step" : undefined}
         aria-label={t.examChrome.navQuestionAria(item.label, stateTags)}
         title={t.examChrome.navQuestionAria(item.label, stateTags)}
-        className={`relative inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md px-1.5 font-mono text-[11px] tabular-nums transition-colors duration-150 sm:h-7 sm:min-h-0 sm:min-w-8 ${focusRingClass} ${cellTone}`}
+        className={`relative inline-flex items-center justify-center rounded-lg px-2 font-mono text-xs tabular-nums transition-all duration-150 active:translate-y-px ${
+          dock
+            ? "h-9 min-w-9"
+            : "min-h-[36px] min-w-[36px] sm:h-8 sm:min-h-0 sm:min-w-9"
+        } ${focusRingClass} ${cellTone}`}
       >
         <span>{item.label}</span>
 
         {item.answered && !item.current && (
           <span
             aria-hidden="true"
-            className="absolute right-1 bottom-0.5 left-1 h-0.5 bg-hub-accent/70"
+            className="absolute right-1.5 bottom-1 left-1.5 h-0.5 rounded-full bg-hub-accent"
           />
         )}
 
         {item.flagged && (
           <span
             aria-hidden="true"
-            className="absolute -top-px -right-px flex h-3 w-3 items-center justify-center bg-amber-400 text-zinc-950"
+            className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-amber-400 text-zinc-950 shadow-xs"
           >
             <FlagIcon filled className="h-2 w-2" />
           </span>
@@ -203,12 +211,25 @@ export default function QuestionNavigator({
     );
   }
 
+  if (dock) {
+    return (
+      <div
+        aria-label={t.examChrome.navAria}
+        className="flex min-w-0 flex-1 items-center justify-center overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        <div className="flex shrink-0 items-center gap-1.5 py-1">
+          {visibleItems.map(renderNavButton)}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       aria-label={t.examChrome.navAria}
       className={
         embedded
-          ? "space-y-2.5"
+          ? "space-y-3"
           : compact
             ? "shrink-0 border-b border-hub-border bg-hub-surface/90"
             : "shrink-0 border-b border-hub-border bg-hub-surface/95 shadow-lg"
@@ -217,7 +238,7 @@ export default function QuestionNavigator({
       <div
         className={
           embedded
-            ? "space-y-2.5"
+            ? "space-y-3"
             : `exam-container ${
                 compact
                   ? "flex items-center gap-2 overflow-x-auto px-2.5 py-1.5 sm:px-6"
@@ -226,8 +247,8 @@ export default function QuestionNavigator({
         }
       >
         {embedded && (
-          <p className="font-sans text-[10px] font-semibold tracking-[0.06em] text-hub-muted uppercase">
-            Questions
+          <p className="font-sans text-[11px] font-semibold tracking-[0.06em] text-hub-muted uppercase">
+            Câu hỏi
           </p>
         )}
         {compact && (

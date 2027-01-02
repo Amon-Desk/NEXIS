@@ -8,7 +8,11 @@ import {
   findMissingParts,
   getPartProgress,
 } from "@/lib/answers";
-import { isBookFirstLayout, resolvePartLayout } from "@/lib/partLayout";
+import {
+  isBookFirstLayout,
+  resolvePartLayout,
+  resolvePartSkillGroup,
+} from "@/lib/partLayout";
 import type {
   ExamData,
   ExamPart,
@@ -69,6 +73,9 @@ export default function ActiveExamView({
 }: ActiveExamViewProps) {
   const [submitOpen, setSubmitOpen] = useState(false);
   const [activeQuestionId, setActiveQuestionId] = useState<string | null>(null);
+  const [eliminatedByQuestion, setEliminatedByQuestion] = useState<
+    Record<string, string[]>
+  >({});
   const pendingScrollIdRef = useRef<string | null>(null);
   const isOnline = useOnlineStatus();
   const { conflictDetected, claimTab } = useConcurrentTabGuard(tabLockKey);
@@ -78,6 +85,38 @@ export default function ActiveExamView({
     setSubmitOpen(false);
     onSubmit();
   }, [onSubmit]);
+
+  const handleToggleEliminate = useCallback(
+    (questionId: string, optionId: string) => {
+      setEliminatedByQuestion((prev) => {
+        const current = prev[questionId] ?? [];
+        const exists = current.includes(optionId);
+        const nextList = exists
+          ? current.filter((id) => id !== optionId)
+          : [...current, optionId];
+        return { ...prev, [questionId]: nextList };
+      });
+    },
+    [],
+  );
+
+  const handleAnswerChange = useCallback(
+    (questionId: string, value: UserAnswer) => {
+      setActiveQuestionId(questionId);
+      if (typeof value === "string" && value) {
+        setEliminatedByQuestion((prev) => {
+          const current = prev[questionId];
+          if (!current || !current.includes(value)) return prev;
+          return {
+            ...prev,
+            [questionId]: current.filter((id) => id !== value),
+          };
+        });
+      }
+      onAnswerChange(questionId, value);
+    },
+    [onAnswerChange],
+  );
 
   const scrollToQuestionElement = useCallback((questionId: string) => {
     const escaped =
@@ -138,7 +177,14 @@ export default function ActiveExamView({
   const answeredCount = countAnswered(exam, answers);
   const partProgress = exam.parts.map((item) => getPartProgress(item, answers));
   const missingParts = findMissingParts(exam, answers);
-  const audioSrc = part.audioPath ?? exam.audioPath;
+  const skillId = resolvePartSkillGroup(part).id;
+  const isNonListeningSkill =
+    skillId === "rw" ||
+    skillId === "reading" ||
+    skillId === "writing" ||
+    skillId === "speaking";
+  const audioSrc =
+    part.audioPath ?? (isNonListeningSkill ? undefined : exam.audioPath);
   const examHasAudio =
     Boolean(exam.audioPath) ||
     exam.parts.some((item) => Boolean(item.audioPath));
@@ -168,13 +214,16 @@ export default function ActiveExamView({
     missingParts,
     flaggedQuestionIds,
     activeQuestionId,
+    eliminatedByQuestion,
     isPracticeMode,
     audioSrc,
     examHasAudio,
     bookFirst,
-    onAnswerChange,
+    onAnswerChange: handleAnswerChange,
     onGoToPart,
     onToggleFlag,
+    onFocusQuestion: setActiveQuestionId,
+    onToggleEliminate: handleToggleEliminate,
     onJumpToQuestion: handleJumpToQuestion,
     onRequestSubmit: requestSubmit,
   };
@@ -233,7 +282,7 @@ export default function ActiveExamView({
           <PartContent
             part={part}
             answers={answers}
-            onAnswerChange={onAnswerChange}
+            onAnswerChange={handleAnswerChange}
             footer={bookFirst ? <div className="lg:hidden">{pager}</div> : undefined}
           />
         </ExamChromeRenderer>

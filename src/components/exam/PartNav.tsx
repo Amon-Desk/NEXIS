@@ -23,7 +23,7 @@ interface PartTabsProps extends PartNavProps {
 }
 
 const tabBaseClass =
-  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-none border px-2 font-mono text-xs font-medium whitespace-nowrap transition-colors duration-150 active:translate-y-px sm:px-2.5";
+  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 font-sans text-xs font-medium whitespace-nowrap transition-colors duration-150 active:translate-y-px";
 
 function tabToneClass(active: boolean, complete: boolean): string {
   if (active) {

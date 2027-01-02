@@ -94,8 +94,16 @@ export default function SlideButton({
         />
       )}
       <span className="relative z-10 inline-flex items-center gap-2">
+        {glyph && arrow === "left" && (
+          <span
+            aria-hidden="true"
+            className={`inline-block transition-transform duration-150 ease-out motion-reduce:transform-none ${ARROW_SHIFT[arrow]}`}
+          >
+            {glyph}
+          </span>
+        )}
         <span>{children}</span>
-        {glyph && (
+        {glyph && arrow !== "left" && (
           <span
             aria-hidden="true"
             className={`inline-block transition-transform duration-150 ease-out motion-reduce:transform-none ${ARROW_SHIFT[arrow]}`}

@@ -113,7 +113,7 @@ export function ToggleRow({
           })}
         </div>
       ) : (
-        <div className="flex shrink-0 border border-hub-border">
+        <div className="flex shrink-0 overflow-hidden rounded-lg border border-hub-border">
           {options.map((option, index) => {
             const selected = value === option.id;
             return (
@@ -123,7 +123,7 @@ export function ToggleRow({
                 aria-pressed={selected}
                 aria-label={option.ariaLabel}
                 onClick={() => onChange(option.id)}
-                className={`relative min-h-[40px] min-w-[64px] rounded-none px-3 font-mono text-xs font-bold uppercase transition-colors duration-150 focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-hub-accent focus-visible:ring-inset focus-visible:outline-none active:translate-y-px ${
+                className={`relative min-h-[40px] min-w-[64px] px-3 font-mono text-xs font-bold uppercase transition-colors duration-150 focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-hub-accent focus-visible:ring-inset focus-visible:outline-none active:translate-y-px ${
                   index > 0 ? "border-l border-hub-border" : ""
                 } ${
                   selected
@@ -207,6 +207,8 @@ export function LetteredChoiceRow({
   value,
   onChange,
   media,
+  eliminatedOptions,
+  onToggleEliminate,
 }: ChoiceRowProps) {
   return (
     <li className="px-3 py-2.5 sm:px-4">
@@ -218,26 +220,47 @@ export function LetteredChoiceRow({
       <div className="mt-2 space-y-1.5 sm:pl-10">
         {question.options.map((option, index) => {
           const selected = value === option.id;
+          const eliminated = !selected && (eliminatedOptions?.has(option.id) ?? false);
           return (
             <button
               key={option.id}
               type="button"
               aria-pressed={selected}
+              title={
+                onToggleEliminate
+                  ? eliminated
+                    ? "Chuột phải để bỏ gạch loại trừ"
+                    : "Chuột phải để gạch loại trừ"
+                  : undefined
+              }
               onClick={() => onChange(option.id)}
-              className={`flex min-h-[44px] w-full items-center gap-2.5 rounded-none border px-3 py-2 text-left text-sm transition-colors duration-150 active:translate-y-px ${focusRingClass} ${
-                selected ? optionSelectedClass : optionIdleClass
+              onContextMenu={(event) => {
+                if (!onToggleEliminate) return;
+                event.preventDefault();
+                onToggleEliminate(option.id);
+              }}
+              className={`flex min-h-[44px] w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-sm transition-all duration-150 active:translate-y-px ${focusRingClass} ${
+                selected
+                  ? optionSelectedClass
+                  : eliminated
+                    ? "border-dashed border-hub-border/60 bg-hub-bg/40 text-hub-muted/50 opacity-55 hover:opacity-80"
+                    : optionIdleClass
               }`}
             >
               <span
-                className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-none border font-mono text-xs font-bold ${
+                className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border font-mono text-xs font-bold ${
                   selected
-                    ? "border-hub-accent bg-hub-accent/15 text-hub-accent"
-                    : "border-hub-border text-hub-muted"
+                    ? "border-hub-accent bg-hub-accent text-hub-accent-fg"
+                    : "border-hub-border bg-hub-surface text-hub-muted"
                 }`}
               >
                 {LETTERS[index] ?? index + 1}
               </span>
-              <span className="min-w-0 flex-1 whitespace-pre-line">
+              <span
+                className={`min-w-0 flex-1 whitespace-pre-line ${
+                  eliminated ? "line-through decoration-2" : ""
+                }`}
+              >
                 {option.text || option.id}
               </span>
             </button>
@@ -262,6 +285,8 @@ export function LetterStripRow({
   flagControl,
   usedOptionCounts,
   exampleUsed,
+  eliminatedOptions,
+  onToggleEliminate,
 }: ChoiceRowProps) {
   const stem = cleanStem(question.prompt);
   const showStem = !isRedundantPrompt(question.prompt) && stem.length > 0;
@@ -276,30 +301,35 @@ export function LetterStripRow({
         const letter = (option.text || LETTERS[index] || option.id).trim().toUpperCase();
         const optKey = option.id.toLowerCase();
         const selected = value === option.id;
+        const eliminated = !selected && (eliminatedOptions?.has(option.id) ?? false);
         const totalUses = usedOptionCounts?.get(optKey) ?? 0;
         const isExample = exampleUsed?.has(optKey) ?? false;
         const isDup = selected && (totalUses > 1 || isExample);
         const usedElsewhere = !selected && totalUses > 0;
 
         const buttonTone = isDup
-          ? "border-amber-400 bg-amber-400/20 text-amber-200 font-bold"
+          ? "border-amber-400 bg-amber-400/20 text-amber-400 font-bold shadow-xs"
           : selected
-            ? "border-hub-accent bg-hub-accent/20 text-hub-accent font-bold"
-            : isExample
-              ? "border-dashed border-hub-border bg-hub-bg/40 text-hub-muted/45 hover:border-hub-muted/60 hover:text-hub-muted"
-              : usedElsewhere
-                ? "border-hub-border/70 bg-hub-bg/50 text-hub-muted/65 hover:border-hub-muted/70 hover:text-hub-text"
-                : optionIdleClass;
+            ? "border-hub-accent bg-hub-accent text-hub-accent-fg font-bold shadow-xs"
+            : eliminated
+              ? "border-dashed border-hub-border/60 bg-hub-bg/30 text-hub-muted/45 opacity-55 hover:opacity-80"
+              : isExample
+                ? "border-dashed border-hub-border bg-hub-bg/40 text-hub-muted/45 hover:border-hub-muted/60 hover:text-hub-muted"
+                : usedElsewhere
+                  ? "border-hub-border/70 bg-hub-bg/50 text-hub-muted/70 hover:border-hub-accent/50 hover:text-hub-text"
+                  : optionIdleClass;
 
         const title = isDup
           ? isExample
             ? `${letter} là đáp án ví dụ`
             : `${letter} đang được chọn ở nhiều câu`
-          : isExample
-            ? `${letter} đã dùng cho ví dụ (Example)`
-            : usedElsewhere
-              ? `${letter} đã chọn ở câu khác`
-              : `Chọn ${letter}`;
+          : eliminated
+            ? `${letter} đã gạch loại trừ (chuột phải để bỏ)`
+            : isExample
+              ? `${letter} đã dùng cho ví dụ (Example)`
+              : usedElsewhere
+                ? `${letter} đã chọn ở câu khác`
+                : `Chọn ${letter} (chuột phải để gạch loại trừ)`;
 
         return (
           <button
@@ -309,15 +339,26 @@ export function LetterStripRow({
             aria-label={`Câu ${ordinal}: ${letter}`}
             title={title}
             onClick={() => onChange(option.id)}
-            className={`relative inline-flex h-9 min-w-[34px] items-center justify-center border px-2 font-mono text-xs font-semibold transition-colors duration-150 active:translate-y-px sm:h-8 sm:min-w-[32px] ${focusRingClass} ${buttonTone}`}
+            onContextMenu={(event) => {
+              if (!onToggleEliminate) return;
+              event.preventDefault();
+              onToggleEliminate(option.id);
+            }}
+            className={`relative inline-flex h-9 min-w-[36px] items-center justify-center rounded-lg border px-2 font-mono text-xs font-semibold transition-all duration-150 active:translate-y-px ${focusRingClass} ${buttonTone}`}
           >
-            <span className={isExample && !selected ? "line-through" : ""}>
+            <span
+              className={
+                (isExample && !selected) || eliminated
+                  ? "line-through decoration-2"
+                  : ""
+              }
+            >
               {letter}
             </span>
             {usedElsewhere && !isExample && (
               <span
                 aria-hidden="true"
-                className="absolute right-0.5 bottom-0.5 h-1 w-1 rounded-full bg-hub-accent/60"
+                className="absolute right-1 bottom-1 h-1 w-1 rounded-full bg-hub-accent/70"
               />
             )}
           </button>
@@ -328,7 +369,7 @@ export function LetterStripRow({
 
   if (!showStem && !media.path) {
     return (
-      <li className="flex items-center gap-2 bg-hub-surface px-3 py-2 sm:gap-2.5 sm:px-3.5">
+      <li className="flex items-center gap-2.5 px-3 py-2.5 sm:gap-3 sm:px-4">
         <span className={numberClass}>{ordinal}</span>
         {strip}
         {flagControl && <div className="shrink-0">{flagControl}</div>}
@@ -337,7 +378,7 @@ export function LetterStripRow({
   }
 
   return (
-    <li className="space-y-1.5 bg-hub-surface px-3 py-2 sm:px-3.5">
+    <li className="space-y-1.5 px-3 py-2.5 sm:px-4">
       <div className="flex items-center gap-2 sm:gap-2.5">
         {thumbFor(media, ordinal)}
         <span className={numberClass}>{ordinal}</span>
@@ -367,7 +408,7 @@ export function SelectChoiceRow({
   const redundant = isRedundantPrompt(question.prompt);
 
   return (
-    <li className="flex items-center gap-2 bg-hub-surface px-3 py-2 sm:gap-2.5 sm:px-3.5">
+    <li className="flex items-center gap-2.5 px-3 py-2.5 sm:px-4">
       {thumbFor(media, ordinal)}
       <span className={numberClass}>{ordinal}</span>
       {!redundant && stem && <p className={stemClass}>{stem}</p>}
@@ -420,7 +461,7 @@ export function FillBlankRow({
 
   if (redundant) {
     return (
-      <li className="flex items-center gap-2 bg-hub-surface px-3 py-2 sm:gap-2.5 sm:px-3.5">
+      <li className="flex items-center gap-2.5 px-3 py-2.5 sm:px-4">
         {thumbFor(media, ordinal)}
         <span className={numberClass}>{ordinal}</span>
         <ExamTextInput
@@ -437,7 +478,7 @@ export function FillBlankRow({
   }
 
   return (
-    <li className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 bg-hub-surface px-3 py-2 sm:flex-nowrap sm:px-3.5">
+    <li className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 px-3 py-2.5 sm:flex-nowrap sm:px-4">
       {thumbFor(media, ordinal)}
       <span className={numberClass}>{ordinal}</span>
       <label htmlFor={inputId} className={`${stemClass} cursor-text`}>
@@ -483,7 +524,7 @@ export function UnscrambleRow({
   const stem = scrambleStem(question.prompt);
   const used = usedTiles(tiles, value);
   return (
-    <li className="space-y-2.5 bg-hub-surface px-3 py-3 sm:px-4">
+    <li className="space-y-2.5 px-3 py-3 sm:px-4">
       <div className="flex items-start gap-2.5">
         {thumbFor(media, ordinal)}
         <span className={numberClass}>{ordinal}</span>
@@ -614,6 +655,8 @@ export function PictureMcqRow({
   onChange,
   media,
   flagControl,
+  eliminatedOptions,
+  onToggleEliminate,
 }: ChoiceRowProps) {
   // Text-only sections still use the A/B/C strip, so the option text stands in
   // for the missing picture. A shared page keeps the strip picture-only.
@@ -627,10 +670,29 @@ export function PictureMcqRow({
     );
   });
 
+  const hasOptionImages = question.options.some((opt) => Boolean(opt.imagePath));
+  const isCompactLetterGrid = !hasOptionImages && !hasTextOptions;
+  const optionCount = question.options.length;
+  const gridColsClass =
+    optionCount === 2
+      ? "grid-cols-2"
+      : optionCount === 4
+        ? "grid-cols-4"
+        : "grid-cols-3";
+
   const grid = (
-    <div className="grid min-w-0 flex-1 grid-cols-3 gap-2 sm:gap-3">
+    <div
+      className={`grid min-w-0 flex-1 gap-2 ${gridColsClass} ${
+        isCompactLetterGrid
+          ? optionCount === 4
+            ? "max-w-[340px]"
+            : "max-w-[270px]"
+          : "sm:gap-3"
+      }`}
+    >
       {question.options.map((option, index) => {
         const selected = value === option.id;
+        const eliminated = !selected && (eliminatedOptions?.has(option.id) ?? false);
         const letter = PICTURE_LETTERS[index] ?? `${index + 1}`;
         const optionImage = option.imagePath;
         const showText =
@@ -645,30 +707,58 @@ export function PictureMcqRow({
                 ? `Picture ${letter}`
                 : `${letter}: ${option.text || option.id}`
             }
+            title={
+              onToggleEliminate
+                ? eliminated
+                  ? `${letter} đã gạch loại trừ (chuột phải để bỏ)`
+                  : `Chọn ${letter} (chuột phải để gạch loại trừ)`
+                : undefined
+            }
             onClick={() => onChange(option.id)}
-            className={`group relative flex flex-col items-center justify-center gap-1 border p-2 font-mono text-lg font-bold transition active:translate-y-px ${
+            onContextMenu={(event) => {
+              if (!onToggleEliminate) return;
+              event.preventDefault();
+              onToggleEliminate(option.id);
+            }}
+            className={`group relative flex flex-col items-center justify-center gap-1 rounded-lg border font-mono font-bold transition-all duration-150 active:translate-y-px ${
               optionImage
-                ? "min-h-[120px] sm:min-h-[140px]"
-                : "min-h-[48px] sm:min-h-[54px]"
+                ? "min-h-[120px] p-2 text-base sm:min-h-[140px]"
+                : isCompactLetterGrid
+                  ? "h-11 px-2 text-sm"
+                  : "min-h-[44px] px-3 py-2 text-sm"
             } ${focusRingClass} ${
               selected
-                ? "border-hub-accent bg-hub-accent/15 text-hub-accent"
-                : "border-hub-border bg-hub-surface text-hub-text hover:border-hub-muted/60 hover:bg-hub-surface-hover"
+                ? isCompactLetterGrid
+                  ? "border-hub-accent bg-hub-accent text-hub-accent-fg shadow-xs"
+                  : "border-hub-accent bg-hub-accent/15 text-hub-accent shadow-xs"
+                : eliminated
+                  ? "border-dashed border-hub-border/60 bg-hub-bg/35 text-hub-muted/45 opacity-55 hover:opacity-80"
+                  : "border-hub-border/80 bg-hub-bg text-hub-text hover:border-hub-accent/60 hover:bg-hub-surface-hover"
             }`}
           >
             {optionImage && (
               <MediaImage
                 path={optionImage}
                 alt={`Option ${letter}`}
-                className="max-h-48 w-full object-contain sm:max-h-56"
+                className={`max-h-48 w-full object-contain sm:max-h-56 ${
+                  eliminated ? "grayscale opacity-50" : ""
+                }`}
               />
             )}
-            <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm">
+            <span
+              className={`inline-flex items-center gap-1 text-sm ${
+                eliminated ? "line-through decoration-2" : ""
+              }`}
+            >
               <span>{letter}</span>
               {selected && <CheckIcon />}
             </span>
             {showText && (
-              <span className="font-sans text-sm font-medium text-hub-text">
+              <span
+                className={`font-sans text-sm font-medium text-hub-text ${
+                  eliminated ? "line-through decoration-2" : ""
+                }`}
+              >
                 {option.text}
               </span>
             )}
@@ -680,10 +770,10 @@ export function PictureMcqRow({
 
   if (redundant && !media.path) {
     return (
-      <li className="flex items-center gap-2 px-3 py-2 sm:gap-2.5 sm:px-3.5">
+      <li className="flex items-center gap-3 px-3 py-2.5 sm:px-4">
         <span className={numberClass}>{ordinal}</span>
         {grid}
-        {flagControl && <div className="shrink-0">{flagControl}</div>}
+        {flagControl && <div className="ml-auto shrink-0">{flagControl}</div>}
       </li>
     );
   }

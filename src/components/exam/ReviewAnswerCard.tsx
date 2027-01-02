@@ -79,13 +79,13 @@ export default function ReviewAnswerCard({
   return (
     <li
       onClick={revealed ? undefined : handleReveal}
-      className={`${swissPanelClass} relative overflow-hidden p-4 pl-5 text-sm transition-colors duration-150 ${
+      className={`${swissPanelClass} relative overflow-hidden rounded-xl p-4 pl-5 text-sm transition-colors duration-150 ${
         revealed ? "" : "cursor-pointer select-none hover:bg-hub-surface-hover"
       }`}
     >
       <span
         aria-hidden="true"
-        className={`absolute inset-y-0 left-0 w-[2px] ${barClass}`}
+        className={`absolute inset-y-0 left-0 w-[3px] ${barClass}`}
       />
       <div className={hasThumb ? "flex items-start gap-3" : ""}>
         {hasThumb && item.imagePath && (
@@ -115,7 +115,7 @@ export default function ReviewAnswerCard({
                 {t.examChrome.reviewQuestionPrefix(item.number)}
               </span>
             </div>
-            <span className={badgeClass}>
+            <span className={`${badgeClass} rounded-lg`}>
               {t.examChrome.reviewStatusLabels[status]}
             </span>
           </div>
@@ -123,7 +123,7 @@ export default function ReviewAnswerCard({
           <div className="mt-3 text-xs text-hub-muted">
             <span>{t.examChrome.reviewYourAnswer}</span>
             {item.userAnswer.includes("\n") ? (
-              <div className="mt-1.5 border border-hub-border bg-hub-bg p-2.5 text-sm leading-6 font-normal whitespace-pre-wrap break-words text-hub-text">
+              <div className="mt-1.5 rounded-lg border border-hub-border/80 bg-hub-bg p-3 text-sm leading-6 font-normal whitespace-pre-wrap break-words text-hub-text">
                 {item.userAnswer}
               </div>
             ) : (
@@ -175,7 +175,7 @@ export default function ReviewAnswerCard({
             <button
               type="button"
               aria-live="polite"
-              className={`${swissFocusRing} mt-2.5 flex w-full items-center justify-between gap-2 rounded-[2px] border border-dashed border-hub-border bg-hub-bg px-2.5 py-1.5 text-left font-mono text-[11px] text-hub-muted transition-colors duration-150 hover:border-hub-accent/60 hover:text-hub-text`}
+              className={`${swissFocusRing} mt-2.5 flex w-full items-center justify-between gap-2 rounded-lg border border-dashed border-hub-border bg-hub-bg px-3 py-2 text-left font-sans text-xs font-medium text-hub-muted transition-colors duration-150 hover:border-hub-accent/60 hover:text-hub-text`}
             >
               <span>
                 {clicksLeft === REVEAL_CLICKS

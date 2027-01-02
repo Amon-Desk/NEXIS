@@ -9,6 +9,7 @@ import ImageZoomModal from "./ImageZoomModal";
 
 const MATTE_CLASS = "bg-[#f3f3ef]";
 const MATTE_BRIGHTNESS_CLASS = "brightness-[0.97]";
+const MATTE_DIM_CLASS = "brightness-[0.84] sepia-[0.09] contrast-[0.96]";
 
 interface CroppedImageProps {
   /** Storage key, root-relative `public/` path or absolute URL of the picture. */
@@ -36,6 +37,8 @@ interface CroppedImageProps {
   fit?: "width" | "height";
   /** Icon-only zoom badge for small thumbnails. */
   compact?: boolean;
+  /** Softens bright white paper glare (especially helpful in Dark Mode). */
+  dimPaper?: boolean;
 }
 
 function ZoomIcon() {
@@ -72,17 +75,24 @@ export default function CroppedImage({
   softMatte = true,
   fit = "width",
   compact = false,
+  dimPaper = false,
 }: CroppedImageProps) {
   const [open, setOpen] = useState(false);
 
-  const frameClass = `relative mx-auto overflow-hidden rounded-[2px] border border-hub-border select-none ${
+  const frameClass = `relative mx-auto overflow-hidden rounded-xl border border-hub-border/80 select-none ${
     fit === "height" ? "h-full w-auto max-w-full" : "w-full"
   } ${softMatte ? MATTE_CLASS : "bg-hub-bg"} ${className ?? ""}`.trim();
   const imageClass = `${
     fit === "height"
       ? "block h-full w-auto max-w-none select-none"
       : "block h-auto w-full select-none"
-  } ${softMatte ? MATTE_BRIGHTNESS_CLASS : ""}`.trim();
+  } transition-[filter] duration-200 ${
+    dimPaper
+      ? MATTE_DIM_CLASS
+      : softMatte
+        ? MATTE_BRIGHTNESS_CLASS
+        : ""
+  }`.trim();
 
   function openZoom() {
     setOpen(true);
@@ -93,13 +103,13 @@ export default function CroppedImage({
   );
 
   const badge = compact ? (
-    <span className="pointer-events-none absolute right-1.5 bottom-1.5 inline-flex h-6 w-6 items-center justify-center rounded-[2px] border border-hub-border bg-hub-bg/90 text-hub-text transition group-hover:border-hub-accent group-hover:text-hub-accent">
+    <span className="pointer-events-none absolute right-2 bottom-2 inline-flex h-7 w-7 items-center justify-center rounded-lg border border-hub-border bg-hub-bg/90 text-hub-text shadow-xs backdrop-blur-sm transition group-hover:border-hub-accent group-hover:text-hub-accent">
       <ZoomIcon />
     </span>
   ) : (
-    <span className="pointer-events-none absolute right-2 bottom-2 inline-flex items-center gap-1.5 rounded-[2px] border border-hub-border bg-hub-bg/85 px-2.5 py-1.5 font-mono text-[11px] font-medium tracking-[0.08em] text-hub-text uppercase opacity-95 backdrop-blur-sm transition group-hover:border-hub-accent group-hover:text-hub-accent">
+    <span className="pointer-events-none absolute right-2.5 bottom-2.5 inline-flex items-center gap-1.5 rounded-lg border border-hub-border/80 bg-hub-bg/90 px-3 py-1.5 font-sans text-xs font-semibold text-hub-text shadow-sm backdrop-blur-md transition group-hover:border-hub-accent group-hover:text-hub-accent">
       <ZoomIcon />
-      Zoom in
+      Phóng to
     </span>
   );
   const triggerClass =
@@ -129,10 +139,10 @@ export default function CroppedImage({
             type="button"
             aria-label={`Zoom in on the picture: ${alt}`}
             onClick={openZoom}
-            className={`absolute top-2 right-2 z-10 inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-[2px] border border-hub-border bg-hub-bg/85 px-3 font-mono text-[11px] font-medium tracking-[0.08em] text-hub-text uppercase backdrop-blur-sm transition hover:border-hub-accent hover:text-hub-accent active:translate-y-px ${focusRingClass}`}
+            className={`absolute top-2.5 right-2.5 z-10 inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-hub-border/80 bg-hub-bg/90 px-3 font-sans text-xs font-semibold text-hub-text shadow-sm backdrop-blur-md transition hover:border-hub-accent hover:text-hub-accent active:translate-y-px ${focusRingClass}`}
           >
             <ZoomIcon />
-            Zoom in
+            Phóng to
           </button>
         )}
       </div>

@@ -35,31 +35,31 @@ import { resolveRowWidget } from "./widgets/registry";
  * come from the exam tokens, with the dark defaults as inline fallbacks.
  */
 export const sheetClass =
-  "overflow-hidden border border-[color:var(--exam-border,#24272B)] bg-[color:var(--exam-surface,#121416)]";
+  "overflow-hidden rounded-xl border border-[color:var(--exam-border,#24272B)] bg-[color:var(--exam-surface,#121416)] shadow-xs";
 
 /** One compact answer row: badge, stem, then the answer control. */
 export const rowClass =
-  "flex flex-wrap items-center gap-x-2.5 gap-y-2 bg-hub-surface px-3 py-2.5 sm:flex-nowrap sm:gap-3 sm:px-4";
+  "flex flex-wrap items-center gap-x-2.5 gap-y-2 px-3 py-2.5 sm:flex-nowrap sm:gap-3 sm:px-4";
 
 /** Book-style question stem next to its number badge. */
 export const stemClass =
   "min-w-0 flex-1 text-[length:var(--exam-stem-size,15px)] leading-6 whitespace-pre-line text-[color:var(--exam-text,#EDEFF0)]";
 
-/** Sharp square question number badge. */
+/** Clean rounded question number badge (de-boxed for reduced visual clutter). */
 export const numberClass =
-  "inline-flex h-7 w-7 shrink-0 items-center justify-center whitespace-nowrap border border-hub-border bg-hub-bg font-mono text-xs font-bold text-hub-accent tabular-nums";
+  "inline-flex h-8 w-8 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-hub-bg font-mono text-xs font-bold text-hub-accent tabular-nums";
 
 /** Idle choice button. */
 export const optionIdleClass =
-  "border-hub-border bg-hub-bg text-hub-text hover:border-hub-muted/60 hover:bg-hub-surface-hover";
+  "rounded-lg border-hub-border/80 bg-hub-bg text-hub-text hover:border-hub-accent/60 hover:bg-hub-surface-hover";
 
 /** Chosen choice button. */
 export const optionSelectedClass =
-  "border-hub-accent bg-hub-accent/15 text-hub-accent";
+  "rounded-lg border-hub-accent bg-hub-accent/15 text-hub-accent font-semibold";
 
 /** Cloze gap box rendered inline in a passage. */
 export const gapInputClass =
-  "inline-block w-28 min-h-[38px] border border-hub-border bg-hub-bg px-2 py-1 align-baseline font-mono text-[14px] text-hub-text outline-none transition placeholder:text-hub-muted/50 focus:border-hub-accent focus:ring-1 focus:ring-hub-accent/40 sm:w-32";
+  "inline-block w-28 min-h-[38px] rounded-lg border border-hub-border bg-hub-bg px-2.5 py-1 align-baseline font-mono text-[14px] text-hub-text outline-none transition placeholder:text-hub-muted/50 focus:border-hub-accent focus:ring-2 focus:ring-hub-accent/25 sm:w-32";
 
 /* -------------------------------------------------------------------------
  * Row prop types
@@ -80,6 +80,10 @@ export interface ChoiceRowProps {
   usedOptionCounts?: ReadonlyMap<string, number>;
   /** Option ids already consumed by the printed Example (e.g. "e"). */
   exampleUsed?: ReadonlySet<string>;
+  /** Option ids crossed out via right-click Answer Eliminator. */
+  eliminatedOptions?: ReadonlySet<string>;
+  /** Toggles strikethrough elimination for one option id. */
+  onToggleEliminate?: (optionId: string) => void;
 }
 
 /** Props shared by every written row of the answer sheet. */
@@ -274,6 +278,15 @@ export default function AnswerSheet({
     // Part-level widget config is the default; question-level keys win.
     const ui = part.ui || question.ui ? { ...part.ui, ...question.ui } : undefined;
     const flagged = session ? session.flaggedQuestionIds.includes(question.id) : false;
+    const isActive = session?.activeQuestionId === question.id;
+    const eliminatedList = session?.eliminatedByQuestion?.[question.id];
+    const eliminatedOptions =
+      eliminatedList && eliminatedList.length > 0
+        ? new Set(eliminatedList)
+        : undefined;
+    const handleToggleEliminate = session?.onToggleEliminate
+      ? (optionId: string) => session.onToggleEliminate?.(question.id, optionId)
+      : undefined;
     // Compact single-row widgets embed their flag inline; multi-row widgets
     // and essays keep the footer bar.
     const inlineFlag =
@@ -297,7 +310,14 @@ export default function AnswerSheet({
         key={question.id}
         role="listitem"
         data-question-id={question.id}
-        className="bg-hub-surface"
+        data-active={isActive ? "true" : undefined}
+        onPointerDown={() => session?.onFocusQuestion?.(question.id)}
+        onFocusCapture={() => session?.onFocusQuestion?.(question.id)}
+        className={`relative transition-colors duration-150 ${
+          isActive
+            ? "bg-hub-accent/[0.08] before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-hub-accent"
+            : "bg-hub-surface"
+        }`}
       >
         <ul className="list-none">
           <Widget
@@ -310,6 +330,8 @@ export default function AnswerSheet({
             flagControl={inlineFlag ? flagButton : undefined}
             usedOptionCounts={matchingOptionCounts}
             exampleUsed={exampleUsedSet}
+            eliminatedOptions={eliminatedOptions}
+            onToggleEliminate={handleToggleEliminate}
           />
         </ul>
         {session && !inlineFlag && (
@@ -403,10 +425,10 @@ export default function AnswerSheet({
     }
 
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hub-border bg-hub-bg/60 px-3 py-2 sm:px-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hub-border/80 bg-hub-bg/70 px-3 py-2 sm:px-4">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 font-mono text-[10px] font-semibold tracking-[0.12em] text-hub-muted uppercase">
-            Đã chọn
+          <span className="mr-1 font-sans text-[10px] font-semibold tracking-[0.06em] text-hub-muted uppercase">
+            Đã dùng
           </span>
           {baseOptions.map((opt) => {
             const optKey = opt.id.toLowerCase();
@@ -429,14 +451,14 @@ export default function AnswerSheet({
               <span
                 key={opt.id}
                 title={title}
-                className={`inline-flex h-6 min-w-6 items-center justify-center gap-0.5 border px-1.5 font-mono text-[11px] font-bold tabular-nums transition-colors ${
+                className={`inline-flex h-5 min-w-5 items-center justify-center gap-0.5 rounded-full px-1.5 font-mono text-[10px] font-bold tabular-nums transition-colors select-none ${
                   dup
-                    ? "border-amber-400/70 bg-amber-400/15 text-amber-300"
+                    ? "bg-amber-400/20 text-amber-400 ring-1 ring-amber-400/50"
                     : used
-                      ? "border-hub-accent/60 bg-hub-accent/15 text-hub-accent"
+                      ? "bg-hub-accent/20 text-hub-accent ring-1 ring-hub-accent/40"
                       : isExample
-                        ? "border-dashed border-hub-border bg-hub-bg/60 text-hub-muted/50"
-                        : "border-hub-border bg-hub-surface text-hub-muted/70"
+                        ? "bg-hub-surface text-hub-muted/50 ring-1 ring-dashed ring-hub-border"
+                        : "bg-hub-surface/60 text-hub-muted/60"
                 }`}
               >
                 <span className={isExample && count === 0 ? "line-through" : ""}>
@@ -453,8 +475,8 @@ export default function AnswerSheet({
           })}
         </div>
         {exampleSummary && (
-          <span className="font-mono text-[10px] text-hub-muted">
-            Ví dụ: <span className="text-hub-text/80">{exampleSummary}</span>
+          <span className="font-sans text-[11px] text-hub-muted">
+            Ví dụ: <span className="font-medium text-hub-text/90">{exampleSummary}</span>
           </span>
         )}
       </div>

@@ -16,8 +16,8 @@ export { PartInstructionBar } from "./layouts/registry";
  * (48px top bar + 36px part bar = 84px); everything else belongs to the test.
  */
 
-/** Row 1 height class: title, mini audio player, progress, timer, submit. */
-export const examTopRowClass = "h-12";
+/** Row 1 height class: title, contextual audio player, progress, timer, submit. */
+export const examTopRowClass = "h-14";
 
 /** Row 2 height class: compact part tabs (36px). */
 export const examPartRowClass = "h-9";

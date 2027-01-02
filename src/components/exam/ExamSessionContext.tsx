@@ -33,6 +33,8 @@ export interface ExamSessionValue {
   missingParts: MissingPart[];
   flaggedQuestionIds: string[];
   activeQuestionId: string | null;
+  /** Option ids crossed out by the student via right-click (Answer Eliminator). */
+  eliminatedByQuestion?: Record<string, string[]>;
   /** Strictly true only for anonymous Practice Mode sessions. */
   isPracticeMode: boolean;
   /** Audio of the active part, falling back to the exam-level track. */
@@ -43,6 +45,8 @@ export interface ExamSessionValue {
   onAnswerChange: (questionId: string, value: UserAnswer) => void;
   onGoToPart: (index: number) => void;
   onToggleFlag: (questionId: string) => void;
+  onFocusQuestion?: (questionId: string) => void;
+  onToggleEliminate?: (questionId: string, optionId: string) => void;
   onJumpToQuestion: (partIndex: number, questionId: string) => void;
   /** Opens the submit check dialog, which owns the final confirmation. */
   onRequestSubmit: () => void;

@@ -69,6 +69,24 @@ function ZoomIcon() {
   );
 }
 
+function EyeComfortIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      className="h-3.5 w-3.5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="8" cy="8" r="3" />
+      <path d="M8 1.75v1.5M8 12.75v1.5M1.75 8h1.5M12.75 8h1.5M3.6 3.6l1.05 1.05M11.35 11.35l1.05 1.05M12.4 3.6l-1.05 1.05M4.65 11.35 3.6 12.4" />
+    </svg>
+  );
+}
+
 interface ReferenceSpreadProps {
   /** Single reference image (may be a 1-page scan or a stitched 2-page scan). */
   imagePath?: string;
@@ -105,6 +123,8 @@ export default function ReferenceSpread({
   onSpreadChange,
 }: ReferenceSpreadProps) {
   const [zoomOpen, setZoomOpen] = useState(false);
+  const [dimPaper, setDimPaper] = useState(false);
+  const [stackedView, setStackedView] = useState(false);
   const [measured, setMeasured] = useState<{
     path: string;
     size: ImageSize;
@@ -148,29 +168,55 @@ export default function ReferenceSpread({
 
   if (!explicitTwoPages && !imagePath) return null;
 
+  const paperFilterClass = dimPaper
+    ? "brightness-[0.84] sepia-[0.09] contrast-[0.96]"
+    : "brightness-[0.97]";
+
   if (!isTwoPage && imagePath) {
     return (
-      <div className="relative w-full">
-        {/* Lightweight invisible measurement hook so auto-detection triggers
-            even when `imageSize` is omitted from exam JSON. */}
-        {spreadMode === "auto" && !activeSize && (
-          <MediaImage
-            ref={handleProbeLoad}
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <span className="font-sans text-[11px] font-semibold tracking-wide text-hub-muted uppercase">
+            Đề thi
+          </span>
+          <button
+            type="button"
+            aria-pressed={dimPaper}
+            onClick={() => setDimPaper((prev) => !prev)}
+            title="Giảm độ chói của trang giấy trắng"
+            className={`inline-flex h-7 items-center gap-1.5 rounded-lg border px-2.5 font-sans text-[11px] font-medium transition-colors ${swissFocusRing} ${
+              dimPaper
+                ? "border-hub-accent/60 bg-hub-accent/15 text-hub-accent"
+                : "border-hub-border/70 bg-hub-surface/80 text-hub-muted hover:border-hub-border hover:text-hub-text"
+            }`}
+          >
+            <EyeComfortIcon />
+            <span>Dịu mắt</span>
+          </button>
+        </div>
+        <div className="relative w-full">
+          {/* Lightweight invisible measurement hook so auto-detection triggers
+              even when `imageSize` is omitted from exam JSON. */}
+          {spreadMode === "auto" && !activeSize && (
+            <MediaImage
+              ref={handleProbeLoad}
+              path={imagePath}
+              alt=""
+              aria-hidden="true"
+              onLoad={(event) => handleProbeLoad(event.currentTarget)}
+              className="pointer-events-none absolute h-0 w-0 opacity-0"
+            />
+          )}
+          <CroppedImage
             path={imagePath}
-            alt=""
-            aria-hidden="true"
-            onLoad={(event) => handleProbeLoad(event.currentTarget)}
-            className="pointer-events-none absolute h-0 w-0 opacity-0"
+            alt={alt}
+            naturalSize={activeSize}
+            zoomable={zoomable}
+            zoomTrigger="image"
+            dimPaper={dimPaper}
+            className="w-full"
           />
-        )}
-        <CroppedImage
-          path={imagePath}
-          alt={alt}
-          naturalSize={activeSize}
-          zoomable={zoomable}
-          zoomTrigger="image"
-          className="w-full"
-        />
+        </div>
       </div>
     );
   }
@@ -201,10 +247,76 @@ export default function ReferenceSpread({
 
   return (
     <>
-      <div className="space-y-2">
-        <div className="grid grid-cols-1 items-start gap-2.5 md:grid-cols-2">
+      <div className="space-y-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+          <span className="font-sans text-[11px] font-semibold tracking-wide text-hub-muted uppercase">
+            Đề thi · 2 trang
+          </span>
+          <div className="flex items-center gap-1.5">
+            <div
+              role="group"
+              aria-label="Chế độ xem trang"
+              className="hidden items-center gap-0.5 rounded-lg border border-hub-border/70 bg-hub-surface/80 p-0.5 md:flex"
+            >
+              <button
+                type="button"
+                aria-pressed={stackedView}
+                onClick={() => setStackedView(true)}
+                className={`inline-flex h-6 items-center rounded-md px-2 font-sans text-[11px] font-medium transition-colors ${swissFocusRing} ${
+                  stackedView
+                    ? "bg-hub-accent font-semibold text-hub-accent-fg shadow-xs"
+                    : "text-hub-muted hover:text-hub-text"
+                }`}
+              >
+                1 trang
+              </button>
+              <button
+                type="button"
+                aria-pressed={!stackedView}
+                onClick={() => setStackedView(false)}
+                className={`inline-flex h-6 items-center rounded-md px-2 font-sans text-[11px] font-medium transition-colors ${swissFocusRing} ${
+                  !stackedView
+                    ? "bg-hub-accent font-semibold text-hub-accent-fg shadow-xs"
+                    : "text-hub-muted hover:text-hub-text"
+                }`}
+              >
+                2 trang
+              </button>
+            </div>
+            <button
+              type="button"
+              aria-pressed={dimPaper}
+              onClick={() => setDimPaper((prev) => !prev)}
+              title="Giảm độ chói của trang giấy trắng"
+              className={`inline-flex h-7 items-center gap-1.5 rounded-lg border px-2.5 font-sans text-[11px] font-medium transition-colors ${swissFocusRing} ${
+                dimPaper
+                  ? "border-hub-accent/60 bg-hub-accent/15 text-hub-accent"
+                  : "border-hub-border/70 bg-hub-surface/80 text-hub-muted hover:border-hub-border hover:text-hub-text"
+              }`}
+            >
+              <EyeComfortIcon />
+              <span>Dịu mắt</span>
+            </button>
+            {zoomable && (
+              <button
+                type="button"
+                onClick={() => setZoomOpen(true)}
+                className={`inline-flex h-7 items-center gap-1.5 rounded-lg border border-hub-border/70 bg-hub-surface/80 px-2.5 font-sans text-[11px] font-semibold text-hub-text transition-colors hover:border-hub-accent hover:text-hub-accent ${swissFocusRing}`}
+              >
+                <ZoomIcon />
+                <span>Phóng to</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div
+          className={`grid grid-cols-1 items-start gap-2.5 ${
+            stackedView ? "" : "md:grid-cols-2"
+          }`}
+        >
           {spreadPages.map((page, index) => {
-            const pageLabel = `Page ${index + 1}`;
+            const pageLabel = `Trang ${index + 1}`;
             const frame = page.slice ? (
               <div
                 className="relative w-full overflow-hidden bg-[#f3f3ef]"
@@ -220,7 +332,7 @@ export default function ReferenceSpread({
                       ? (event) => handleProbeLoad(event.currentTarget)
                       : undefined
                   }
-                  className={`absolute left-0 block h-auto w-full max-w-none brightness-[0.97] select-none ${
+                  className={`absolute left-0 block h-auto w-full max-w-none transition-[filter] duration-200 select-none ${paperFilterClass} ${
                     page.slice === "top" ? "top-0" : "bottom-0"
                   }`}
                 />
@@ -231,7 +343,7 @@ export default function ReferenceSpread({
                   path={page.path}
                   alt={page.alt}
                   draggable={false}
-                  className="block h-auto w-full brightness-[0.97] select-none"
+                  className={`block h-auto w-full transition-[filter] duration-200 select-none ${paperFilterClass}`}
                 />
               </div>
             );
@@ -239,29 +351,23 @@ export default function ReferenceSpread({
             return (
               <div
                 key={`${page.path}-${page.slice ?? index}`}
-                className="relative overflow-hidden rounded-[2px] border border-hub-border bg-[#f3f3ef] select-none"
+                className="overflow-hidden rounded-xl border border-hub-border/80 bg-hub-surface select-none"
               >
+                <div className="flex items-center justify-between border-b border-hub-border/60 bg-hub-bg/70 px-2.5 py-1">
+                  <span
+                    className={`${swissMonoClass} text-[10px] font-semibold tracking-[0.08em] text-hub-muted uppercase`}
+                  >
+                    {pageLabel}
+                  </span>
+                </div>
                 {zoomable ? (
                   <button
                     type="button"
-                    aria-label={`Zoom in on ${page.alt}`}
+                    aria-label={`Phóng to ${page.alt}`}
                     onClick={() => setZoomOpen(true)}
                     className={`group relative block w-full cursor-zoom-in border-0 p-0 text-left ${swissFocusRing}`}
                   >
                     {frame}
-                    <span
-                      className={`${swissMonoClass} pointer-events-none absolute top-2 left-2 rounded-[2px] border border-hub-border bg-hub-bg/85 px-1.5 py-1 text-[10px] tracking-[0.1em] text-hub-muted backdrop-blur-sm`}
-                    >
-                      {pageLabel}
-                    </span>
-                    {index === 1 && (
-                      <span
-                        className={`${swissMonoClass} pointer-events-none absolute right-2 bottom-2 inline-flex items-center gap-1.5 rounded-[2px] border border-hub-border bg-hub-bg/85 px-2.5 py-1.5 text-[10px] font-medium tracking-[0.08em] text-hub-text backdrop-blur-sm transition group-hover:border-hub-accent group-hover:text-hub-accent`}
-                      >
-                        <ZoomIcon />
-                        Zoom spread
-                      </span>
-                    )}
                   </button>
                 ) : (
                   frame

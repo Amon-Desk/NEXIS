@@ -202,7 +202,7 @@ export default function AudioPlayer({
           type="button"
           onClick={retryLoad}
           aria-label="Retry loading audio"
-          className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-none border border-rose-500/60 bg-rose-500/10 px-2.5 font-mono text-[11px] font-medium text-rose-200 transition hover:border-rose-400 sm:h-8 ${focusRingClass}`}
+          className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-rose-500/60 bg-rose-500/10 px-3 font-mono text-[11px] font-medium text-rose-300 transition hover:border-rose-400 ${focusRingClass}`}
         >
           Lỗi âm thanh · Thử lại
         </button>
@@ -211,10 +211,12 @@ export default function AudioPlayer({
           type="button"
           onClick={togglePlayback}
           aria-label={playing ? "Pause listening audio" : "Play listening audio"}
-          title={stalled ? "Đang tải âm thanh..." : playing ? "Pause" : "Play"}
-          className={`${compactIconButtonClass} h-9 w-9 sm:h-8 sm:w-8 ${
-            stalled ? "animate-pulse border-amber-400/60 text-amber-300" : ""
-          }`}
+          title={stalled ? "Đang tải âm thanh..." : playing ? "Tạm dừng" : "Phát"}
+          className={`${compactIconButtonClass} h-9 w-9 rounded-lg ${
+            playing
+              ? "border-hub-accent/60 bg-hub-accent/15 text-hub-accent"
+              : ""
+          } ${stalled ? "animate-pulse border-amber-400/60 text-amber-300" : ""}`}
         >
           {playing ? <PauseIcon /> : <PlayIcon />}
         </button>
@@ -224,8 +226,8 @@ export default function AudioPlayer({
         type="button"
         onClick={rewind}
         aria-label="Rewind 5 seconds"
-        title="Rewind 5 seconds"
-        className={`${compactIconButtonClass} h-9 w-9 text-[10px] sm:h-8 sm:w-8`}
+        title="Tua lại 5 giây"
+        className={`${compactIconButtonClass} h-9 w-9 rounded-lg font-mono text-[11px]`}
       >
         -5s
       </button>
@@ -238,7 +240,7 @@ export default function AudioPlayer({
         value={Math.min(currentSec, maxSec)}
         onChange={(event) => seekTo(Number(event.target.value))}
         aria-label="Seek audio"
-        className={`h-1 min-w-4 flex-1 cursor-pointer accent-hub-accent ${focusRingClass}`}
+        className={`h-1.5 min-w-4 flex-1 cursor-pointer accent-hub-accent ${focusRingClass}`}
       />
 
       {/* The clock only fits once the top bar reaches its widest layout. */}
@@ -251,8 +253,8 @@ export default function AudioPlayer({
         type="button"
         onClick={cycleSpeed}
         aria-label={`Playback speed ${playbackRate}x. Tap to change`}
-        title="Change playback speed"
-        className={`inline-flex h-9 shrink-0 items-center justify-center rounded-none border border-hub-border bg-hub-surface px-1.5 font-mono text-[10px] font-semibold tabular-nums text-hub-text transition-colors hover:border-hub-accent hover:text-hub-accent sm:hidden ${focusRingClass}`}
+        title="Đổi tốc độ phát"
+        className={`inline-flex h-9 shrink-0 items-center justify-center rounded-lg border border-hub-border bg-hub-surface px-2 font-mono text-[11px] font-semibold tabular-nums text-hub-text transition-colors hover:border-hub-accent hover:text-hub-accent sm:hidden ${focusRingClass}`}
       >
         {playbackRate}×
       </button>
@@ -260,7 +262,7 @@ export default function AudioPlayer({
       <div
         role="group"
         aria-label="Audio playback speed"
-        className="hidden shrink-0 items-center border border-hub-border bg-hub-surface sm:flex"
+        className="hidden shrink-0 items-center gap-0.5 rounded-lg border border-hub-border/80 bg-hub-surface/90 p-0.5 sm:flex"
       >
         {SPEED_OPTIONS.map((option) => {
           const active = playbackRate === option.rate;
@@ -270,10 +272,10 @@ export default function AudioPlayer({
               type="button"
               aria-pressed={active}
               onClick={() => setPlaybackRate(option.rate)}
-              title={`Playback speed ${option.label}`}
-              className={`inline-flex h-8 items-center justify-center rounded-none px-1.5 font-mono text-[10px] font-medium tabular-nums transition-colors duration-150 sm:px-2 ${focusRingClass} ${
+              title={`Tốc độ ${option.label}`}
+              className={`inline-flex h-7 items-center justify-center rounded-md px-2 font-mono text-[11px] font-medium tabular-nums transition-all duration-150 ${focusRingClass} ${
                 active
-                  ? `bg-hub-accent font-semibold text-hub-accent-fg ${swissActiveGlowClass}`
+                  ? `bg-hub-accent font-semibold text-hub-accent-fg shadow-xs ${swissActiveGlowClass}`
                   : "text-hub-muted hover:bg-hub-surface-hover hover:text-hub-text"
               }`}
             >
@@ -288,11 +290,11 @@ export default function AudioPlayer({
           type="button"
           onClick={playPart}
           aria-label="Play this part"
-          title="Play this part"
-          className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-none border border-hub-accent/40 bg-hub-accent/10 px-1.5 font-mono text-[11px] font-medium whitespace-nowrap text-hub-accent transition-colors duration-150 hover:border-hub-accent hover:bg-hub-accent/20 active:translate-y-px sm:px-2 ${focusRingClass}`}
+          title="Nghe từ đầu phần này"
+          className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-hub-accent/40 bg-hub-accent/10 px-2.5 font-sans text-xs font-semibold whitespace-nowrap text-hub-accent transition-colors duration-150 hover:border-hub-accent hover:bg-hub-accent/20 active:translate-y-px ${focusRingClass}`}
         >
           <SkipBackIcon />
-          <span className="hidden lg:inline">Play this part</span>
+          <span className="hidden xl:inline">Nghe phần này</span>
         </button>
       )}
     </div>

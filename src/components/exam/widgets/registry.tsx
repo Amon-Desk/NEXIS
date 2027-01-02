@@ -48,6 +48,10 @@ export interface RowWidgetProps {
   usedOptionCounts?: ReadonlyMap<string, number>;
   /** Option ids consumed by the printed Example in the active part. */
   exampleUsed?: ReadonlySet<string>;
+  /** Option ids crossed out via right-click Answer Eliminator. */
+  eliminatedOptions?: ReadonlySet<string>;
+  /** Toggles strikethrough elimination for one option id. */
+  onToggleEliminate?: (optionId: string) => void;
 }
 
 export type RowWidgetComponent = ComponentType<RowWidgetProps>;
@@ -79,6 +83,8 @@ function PictureMcqWidget({
   onChange,
   media,
   flagControl,
+  eliminatedOptions,
+  onToggleEliminate,
 }: RowWidgetProps) {
   if (question.type !== "mcq") return null;
   return (
@@ -89,6 +95,8 @@ function PictureMcqWidget({
       onChange={onChange}
       media={media}
       flagControl={flagControl}
+      eliminatedOptions={eliminatedOptions}
+      onToggleEliminate={onToggleEliminate}
     />
   );
 }
@@ -156,6 +164,8 @@ function McqChoiceWidget({
   flagControl,
   usedOptionCounts,
   exampleUsed,
+  eliminatedOptions,
+  onToggleEliminate,
 }: RowWidgetProps) {
   if (question.type !== "mcq") return null;
   const props = {
@@ -167,6 +177,8 @@ function McqChoiceWidget({
     flagControl,
     usedOptionCounts,
     exampleUsed,
+    eliminatedOptions,
+    onToggleEliminate,
   };
   if (isShortLetterMatching(question)) return <LetterStripRow {...props} />;
   if (question.options.length > 4) return <SelectChoiceRow {...props} />;
