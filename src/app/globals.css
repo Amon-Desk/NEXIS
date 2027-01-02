@@ -265,15 +265,33 @@ body {
   transition: background-color 280ms ease, color 280ms ease;
 }
 
-/* Shells stay transparent so the non-repeating full-viewport ThemeBackdrop
-   corner scenes shine through uniformly across Hub, Exam, Review, and Studio. */
+/* Hub & Studio shells stay transparent so ThemeBackdrop artwork shines through. */
 .studio-shell,
-.exam-shell,
 .hub-shell {
   position: relative;
   isolation: isolate;
   background-color: transparent;
   color: var(--hub-text);
+}
+
+/* Exam shell always renders on a flat, solid monochrome surface — zero ambient
+   scenes or animations — so buttons and exam controls feel serious and focused. */
+.exam-shell {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--exam-bg);
+  color: var(--exam-text);
+}
+
+/* Keep buttons & controls inside the exam room crisp and flat (no neon glows or
+   playful gradients) on top of the solid monochrome background. */
+.exam-shell .swiss-active-glow {
+  box-shadow: none;
+}
+
+.exam-shell .hub-accent-grad {
+  background-image: none;
+  background-color: var(--exam-accent);
 }
 
 [data-color-mode="light"] :is(.hub-shell, .studio-shell, .exam-shell) {

@@ -580,6 +580,7 @@ export default function MascotFidget() {
   }, []);
 
   const spawnParticles = useCallback((glyphs: readonly string[], count = 5) => {
+    window.dispatchEvent(new CustomEvent("nexis:bg-impulse"));
     const burst: Particle[] = Array.from({ length: count }, (_, idx) => {
       particleIdRef.current += 1;
       const angle = -Math.PI / 2 + (idx - (count - 1) / 2) * 0.45 + (Math.random() - 0.5) * 0.25;

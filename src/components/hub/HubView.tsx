@@ -24,6 +24,7 @@ import LeaderboardPanel from "./LeaderboardPanel";
 import LevelTabs from "./LevelTabs";
 import MascotFidget from "./MascotFidget";
 import RankedTestPanel from "./RankedTestPanel";
+import ScenicModeOverlay from "./ScenicModeOverlay";
 import { hubMonoClass, hubPanelClass } from "./hubStyles";
 import HubVocabularyView from "./vocab/HubVocabularyView";
 import { useHubNavigationState } from "./useHubNavigationState";
@@ -50,7 +51,7 @@ export default function HubView({
   defaultLevel = "movers",
 }: HubViewProps) {
   const { locale, t } = useLocale();
-  const { theme } = useHubTheme();
+  const { theme, scenicMode } = useHubTheme();
   const {
     mode,
     certificateLevel: storedCertLevel,
@@ -201,6 +202,14 @@ export default function HubView({
       data-mode={mode}
       data-hub-theme={theme}
     >
+      <div
+        aria-hidden={scenicMode || undefined}
+        className={`flex flex-1 flex-col transition-all duration-500 ease-out ${
+          scenicMode
+            ? "pointer-events-none scale-[0.985] opacity-0"
+            : "scale-100 opacity-100"
+        }`}
+      >
       <HubTopBar
         catalogs={catalogs}
         onSelectLevel={setCertificateLevel}
@@ -491,7 +500,9 @@ export default function HubView({
           </div>
         )}
       </main>
-      {!isFocusedStudy && <MascotFidget />}
+      </div>
+      {!isFocusedStudy && !scenicMode && <MascotFidget />}
+      {scenicMode && <ScenicModeOverlay />}
     </div>
   );
 }

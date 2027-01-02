@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
@@ -128,6 +129,9 @@ export interface HubThemeContextValue {
   colorMode: HubColorMode;
   setColorMode: (mode: HubColorMode) => void;
   toggleColorMode: () => void;
+  scenicMode: boolean;
+  setScenicMode: (next: boolean) => void;
+  toggleScenicMode: () => void;
 }
 
 const HubThemeContext = createContext<HubThemeContextValue | null>(null);
@@ -139,6 +143,7 @@ export function HubThemeProvider({ children }: { children: ReactNode }) {
     getServerSnapshot,
   );
   const colorMode = getThemeColorMode(theme);
+  const [scenicMode, setScenicMode] = useState(false);
 
   // Sync active theme & its authentic light/dark mode onto <html> so Hub,
   // Exam, Review, and Studio shells all share the theme seamlessly.
@@ -165,9 +170,30 @@ export function HubThemeProvider({ children }: { children: ReactNode }) {
     persistTheme(readStoredModeTheme(nextMode));
   }, []);
 
+  const toggleScenicMode = useCallback(() => {
+    setScenicMode((prev) => !prev);
+  }, []);
+
   const value = useMemo<HubThemeContextValue>(
-    () => ({ theme, setTheme, colorMode, setColorMode, toggleColorMode }),
-    [theme, setTheme, colorMode, setColorMode, toggleColorMode],
+    () => ({
+      theme,
+      setTheme,
+      colorMode,
+      setColorMode,
+      toggleColorMode,
+      scenicMode,
+      setScenicMode,
+      toggleScenicMode,
+    }),
+    [
+      theme,
+      setTheme,
+      colorMode,
+      setColorMode,
+      toggleColorMode,
+      scenicMode,
+      toggleScenicMode,
+    ],
   );
 
   return (
