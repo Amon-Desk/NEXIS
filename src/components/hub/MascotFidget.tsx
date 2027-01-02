@@ -41,7 +41,12 @@ interface MascotConfig {
   rageGlow: string;
 }
 
-const THEME_ORDER: readonly HubThemeId[] = ["nordic", "vice", "cloud9"];
+const THEME_ORDER: readonly HubThemeId[] = [
+  "nordic",
+  "vice",
+  "cloud9",
+  "kitsune",
+];
 
 const MASCOTS: Record<HubThemeId, MascotConfig> = {
   nordic: {
@@ -139,6 +144,38 @@ const MASCOTS: Record<HubThemeId, MascotConfig> = {
     glow: "drop-shadow(0 6px 14px rgba(14,165,233,0.34)) drop-shadow(0 0 14px rgba(245,158,11,0.22))",
     rageGlow:
       "drop-shadow(0 4px 14px rgba(99,102,241,0.75)) drop-shadow(0 0 16px rgba(250,204,21,0.55))",
+  },
+  kitsune: {
+    src: "/mascots/kitsune.png",
+    name: "Kitsune",
+    emoji: "🦊",
+    alt: "Kitsune mascot",
+    defaultFacingLeft: false,
+    phrases: {
+      vi: [
+        "Kon kon! Hôm nay học siêu đỉnh!",
+        "Bình tĩnh và tự tin nha!",
+        "May mắn ở đền hoa anh đào!",
+        "Từng câu một, làm chắc nhé!",
+        "Tinh thần cáo trắng tỉnh táo!",
+      ],
+      en: [
+        "Kon kon! You got this!",
+        "Stay calm & shine bright!",
+        "Shrine luck is with you!",
+        "One question at a time!",
+        "Sharp fox focus!",
+      ],
+    },
+    ragePhrases: {
+      vi: ["Tui múc á!!"],
+      en: ["I'm gonna scoop you!!"],
+    },
+    rageParticles: ["🔥", "⛩️", "💢", "💥"],
+    particles: ["🌸", "✦", "✿", "⋆"],
+    glow: "drop-shadow(0 6px 14px rgba(234,88,12,0.34)) drop-shadow(0 0 14px rgba(245,158,11,0.28))",
+    rageGlow:
+      "drop-shadow(0 4px 14px rgba(220,38,38,0.78)) drop-shadow(0 0 18px rgba(249,115,22,0.52))",
   },
 };
 
@@ -1249,7 +1286,7 @@ export default function MascotFidget() {
   const shouldFlipX = facingLeft !== mascot.defaultFacingLeft;
   const moodFilter =
     mood === "rage"
-      ? theme === "cloud9"
+      ? theme === "cloud9" || theme === "kitsune"
         ? `brightness(0.68) contrast(1.25) ${mascot.rageGlow}`
         : `saturate(1.35) hue-rotate(-14deg) ${mascot.rageGlow}`
       : mood === "furious"
@@ -1299,7 +1336,7 @@ export default function MascotFidget() {
               className="mascot-crack-fade h-full w-full object-contain"
               style={{
                 filter:
-                  theme === "cloud9"
+                  theme === "cloud9" || theme === "kitsune"
                     ? "brightness(0.16) drop-shadow(0 0 2px rgba(255,255,255,0.9))"
                     : "drop-shadow(0 0 4px rgba(186,230,253,0.65)) drop-shadow(0 1px 2px rgba(0,0,0,0.75))",
               }}

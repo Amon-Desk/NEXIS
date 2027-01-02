@@ -42,9 +42,10 @@ const LEVEL_LABELS: Record<CertificateLevelId, string> = {
 };
 
 const THEME_ITEMS: readonly { id: HubThemeId; label: string; emoji: string }[] = [
-  { id: "nordic", label: "Dino Aurora", emoji: "🦕" },
-  { id: "vice", label: "Peppy Pink", emoji: "🐷" },
+  { id: "nordic", label: "Dino Forest", emoji: "🦕" },
+  { id: "vice", label: "Peppy Vice", emoji: "🐷" },
   { id: "cloud9", label: "Cloudy Sky", emoji: "☁️" },
+  { id: "kitsune", label: "Kitsune Shrine", emoji: "🦊" },
 ];
 
 export default function HubQuickSearch({

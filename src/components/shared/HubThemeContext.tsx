@@ -10,39 +10,41 @@ import {
   type ReactNode,
 } from "react";
 
-export type HubThemeId = "nordic" | "vice" | "cloud9";
+export type HubThemeId = "nordic" | "vice" | "cloud9" | "kitsune";
 export type HubColorMode = "light" | "dark";
 
 export const DEFAULT_HUB_THEME: HubThemeId = "nordic";
+export const DEFAULT_DARK_THEME: HubThemeId = "nordic";
+export const DEFAULT_LIGHT_THEME: HubThemeId = "cloud9";
+
 export const HUB_THEME_STORAGE_KEY = "nexis.hub.theme";
-export const HUB_COLOR_MODE_STORAGE_KEY = "nexis.hub.colorMode";
+export const HUB_LAST_DARK_KEY = "nexis.hub.lastDarkTheme";
+export const HUB_LAST_LIGHT_KEY = "nexis.hub.lastLightTheme";
 
-const VALID_THEMES: readonly HubThemeId[] = ["nordic", "vice", "cloud9"];
-const VALID_COLOR_MODES: readonly HubColorMode[] = ["light", "dark"];
+export const DARK_THEMES: readonly HubThemeId[] = ["nordic", "vice"];
+export const LIGHT_THEMES: readonly HubThemeId[] = ["cloud9", "kitsune"];
+const VALID_THEMES: readonly HubThemeId[] = [
+  ...DARK_THEMES,
+  ...LIGHT_THEMES,
+];
 
-export function isHubTheme(value: string | null | undefined): value is HubThemeId {
-  return value !== null && value !== undefined && (VALID_THEMES as readonly string[]).includes(value);
-}
-
-export function isHubColorMode(
+export function isHubTheme(
   value: string | null | undefined,
-): value is HubColorMode {
+): value is HubThemeId {
   return (
     value !== null &&
     value !== undefined &&
-    (VALID_COLOR_MODES as readonly string[]).includes(value)
+    (VALID_THEMES as readonly string[]).includes(value)
   );
 }
 
-function defaultColorModeForTheme(theme: HubThemeId): HubColorMode {
-  return theme === "cloud9" ? "light" : "dark";
+export function getThemeColorMode(theme: HubThemeId): HubColorMode {
+  return (LIGHT_THEMES as readonly string[]).includes(theme) ? "light" : "dark";
 }
 
 const listeners = new Set<() => void>();
 let cachedRaw: string | null | undefined = undefined;
 let cachedTheme: HubThemeId = DEFAULT_HUB_THEME;
-let cachedModeRaw: string | null | undefined = undefined;
-let cachedMode: HubColorMode = "dark";
 
 function emitChange() {
   for (const listener of listeners) listener();
@@ -50,10 +52,6 @@ function emitChange() {
 
 function getServerSnapshot(): HubThemeId {
   return DEFAULT_HUB_THEME;
-}
-
-function getServerColorModeSnapshot(): HubColorMode {
-  return "dark";
 }
 
 function getClientSnapshot(): HubThemeId {
@@ -70,30 +68,11 @@ function getClientSnapshot(): HubThemeId {
   return cachedTheme;
 }
 
-function getClientColorModeSnapshot(): HubColorMode {
-  if (typeof window === "undefined") return "dark";
-  let raw: string | null = null;
-  try {
-    raw = window.localStorage.getItem(HUB_COLOR_MODE_STORAGE_KEY);
-  } catch {
-    return defaultColorModeForTheme(getClientSnapshot());
-  }
-  if (raw === cachedModeRaw && isHubColorMode(raw)) return cachedMode;
-  cachedModeRaw = raw;
-  cachedMode = isHubColorMode(raw)
-    ? raw
-    : defaultColorModeForTheme(getClientSnapshot());
-  return cachedMode;
-}
-
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   function onStorage(event: StorageEvent) {
     if (event.key === HUB_THEME_STORAGE_KEY) {
       cachedRaw = undefined;
-      listener();
-    } else if (event.key === HUB_COLOR_MODE_STORAGE_KEY) {
-      cachedModeRaw = undefined;
       listener();
     }
   }
@@ -108,27 +87,33 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
+function readStoredModeTheme(mode: HubColorMode): HubThemeId {
+  if (typeof window === "undefined") {
+    return mode === "light" ? DEFAULT_LIGHT_THEME : DEFAULT_DARK_THEME;
+  }
+  const key = mode === "light" ? HUB_LAST_LIGHT_KEY : HUB_LAST_DARK_KEY;
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (isHubTheme(raw) && getThemeColorMode(raw) === mode) return raw;
+  } catch {
+    // Ignore storage read errors.
+  }
+  return mode === "light" ? DEFAULT_LIGHT_THEME : DEFAULT_DARK_THEME;
+}
+
 function persistTheme(next: HubThemeId): void {
   cachedRaw = next;
   cachedTheme = next;
+  const mode = getThemeColorMode(next);
   if (typeof window !== "undefined") {
     document.documentElement.dataset.hubTheme = next;
+    document.documentElement.dataset.colorMode = mode;
     try {
       window.localStorage.setItem(HUB_THEME_STORAGE_KEY, next);
-    } catch {
-      // Ignore blocked storage / quota errors.
-    }
-  }
-  emitChange();
-}
-
-function persistColorMode(next: HubColorMode): void {
-  cachedModeRaw = next;
-  cachedMode = next;
-  if (typeof window !== "undefined") {
-    document.documentElement.dataset.colorMode = next;
-    try {
-      window.localStorage.setItem(HUB_COLOR_MODE_STORAGE_KEY, next);
+      window.localStorage.setItem(
+        mode === "light" ? HUB_LAST_LIGHT_KEY : HUB_LAST_DARK_KEY,
+        next,
+      );
     } catch {
       // Ignore blocked storage / quota errors.
     }
@@ -152,14 +137,10 @@ export function HubThemeProvider({ children }: { children: ReactNode }) {
     getClientSnapshot,
     getServerSnapshot,
   );
-  const colorMode = useSyncExternalStore(
-    subscribe,
-    getClientColorModeSnapshot,
-    getServerColorModeSnapshot,
-  );
+  const colorMode = getThemeColorMode(theme);
 
-  // Sync active theme & light/dark mode onto <html> so Hub, Exam, Review, and
-  // Studio shells all inherit the theme palette and background texture.
+  // Sync active theme & its authentic light/dark mode onto <html> so Hub,
+  // Exam, Review, and Studio shells all share the theme seamlessly.
   useEffect(() => {
     document.documentElement.dataset.hubTheme = theme;
     document.documentElement.dataset.colorMode = colorMode;
@@ -171,15 +152,16 @@ export function HubThemeProvider({ children }: { children: ReactNode }) {
     persistTheme(next);
   }, []);
 
-  const setColorMode = useCallback((next: HubColorMode) => {
-    if (!isHubColorMode(next)) return;
-    if (getClientColorModeSnapshot() === next && cachedModeRaw === next) return;
-    persistColorMode(next);
+  const setColorMode = useCallback((nextMode: HubColorMode) => {
+    const current = getClientSnapshot();
+    if (getThemeColorMode(current) === nextMode) return;
+    persistTheme(readStoredModeTheme(nextMode));
   }, []);
 
   const toggleColorMode = useCallback(() => {
-    const current = getClientColorModeSnapshot();
-    persistColorMode(current === "dark" ? "light" : "dark");
+    const currentMode = getThemeColorMode(getClientSnapshot());
+    const nextMode: HubColorMode = currentMode === "dark" ? "light" : "dark";
+    persistTheme(readStoredModeTheme(nextMode));
   }, []);
 
   const value = useMemo<HubThemeContextValue>(
