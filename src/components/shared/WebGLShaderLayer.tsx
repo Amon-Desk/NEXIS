@@ -172,9 +172,11 @@ void main() {
   float aspect = u_resolution.x / max(1.0, u_resolution.y);
   float horizon = 0.34;
 
-  // Off-center right in Hub mode; centered gracefully in Scenic Mode
-  float sunScreenX = mix(0.76, 0.50, u_scenic) - u_mouse.x * 0.012;
-  vec2 sunPos = vec2(sunScreenX * aspect, horizon + 0.145);
+  // Hub mode: hang the sun in the upper-right negative-space pocket (matching Dino's moon)
+  // Scenic mode: smoothly descend & center onto the twilight horizon
+  float sunScreenX = mix(0.80, 0.50, u_scenic);
+  float sunScreenY = mix(0.77, horizon + 0.145, u_scenic);
+  vec2 sunPos = vec2(sunScreenX * aspect, sunScreenY);
   vec2 p = vec2(uv.x * aspect, uv.y);
 
   // 1. Editorial twilight sky gradient (deep plum -> muted rose -> warm peach)
@@ -187,11 +189,11 @@ void main() {
 
   // Soft atmospheric sunset bloom behind the sun
   float sunDist = length(p - sunPos);
-  col += vec3(0.98, 0.32, 0.52) * exp(-sunDist * 2.6) * 0.22;
-  col += vec3(1.0, 0.58, 0.30) * exp(-sunDist * 5.4) * 0.18;
+  col += vec3(0.98, 0.32, 0.52) * exp(-sunDist * 3.0) * 0.22;
+  col += vec3(1.0, 0.58, 0.30) * exp(-sunDist * 6.0) * 0.20;
 
-  // 2. Clean segmented sunset sun (static slices — poised & timeless)
-  float sunR = mix(0.165, 0.21, u_scenic);
+  // 2. Clean segmented sunset sun (aligned in Hub pocket, classic hero size in Scenic)
+  float sunR = mix(0.095, 0.205, u_scenic);
   if (uv.y >= horizon) {
     // Very sparse, quiet evening stars
     vec2 starUv = uv * vec2(aspect * 38.0, 38.0);

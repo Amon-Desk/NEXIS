@@ -1107,6 +1107,8 @@ function CloudySkyScene({
         <ellipse cx="760" cy="80" rx="380" ry="200" fill="#FDE68A" fillOpacity="0.24" />
         <ellipse cx="1060" cy="780" rx="440" ry="220" fill="#FBCFE8" fillOpacity="0.28" />
 
+        {/* Soft pastel sun & rainbow arch framed in the Hub upper-right negative space */}
+        <circle cx="1152" cy="206" r="148" fill="#FDE68A" fillOpacity="0.24" />
         <g
           className="nexis-bg-anim"
           style={
@@ -1116,20 +1118,23 @@ function CloudySkyScene({
           }
         >
           <path
-            d="M880 390 A310 310 0 0 1 1500 390"
+            d="M1012 270 A142 142 0 0 1 1292 270"
             stroke="url(#c9-rainbow)"
-            strokeWidth="26"
+            strokeWidth="22"
             strokeLinecap="round"
-            opacity="0.62"
+            opacity="0.72"
           />
           <path
-            d="M915 390 A275 275 0 0 1 1465 390"
+            d="M1038 270 A116 116 0 0 1 1266 270"
             stroke="#FFFFFF"
-            strokeWidth="8"
+            strokeWidth="7"
             strokeLinecap="round"
-            opacity="0.48"
+            opacity="0.58"
           />
         </g>
+        {/* Crisp sunlit cream orb nestled in the rainbow pocket */}
+        <circle cx="1152" cy="222" r="38" fill="#FFFBEB" fillOpacity="0.88" />
+        <circle cx="1152" cy="222" r="56" fill="#FDE68A" fillOpacity="0.26" />
 
         <path
           d="M174 224l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"
@@ -1395,22 +1400,24 @@ function KitsuneShrineScene({
           </linearGradient>
         </defs>
 
+        {/* Rising apricot-vermilion sun framed cleanly in the Hub upper-right negative space */}
         <circle
-          cx="1180"
-          cy="240"
-          r="260"
+          cx="1152"
+          cy="206"
+          r="210"
           fill="url(#kt-sun)"
           className="nexis-bg-anim"
           style={
             animate
               ? {
                   animation: "nexisSunPulse 8s ease-in-out infinite",
-                  transformOrigin: "1180px 240px",
+                  transformOrigin: "1152px 206px",
                 }
               : undefined
           }
         />
-        <circle cx="1180" cy="240" r="108" fill="#FB923C" fillOpacity="0.24" />
+        <circle cx="1152" cy="206" r="82" fill="#FB923C" fillOpacity="0.34" />
+        <circle cx="1152" cy="206" r="64" fill="#FDBA74" fillOpacity="0.42" />
 
         <path
           d="M-40 900 L-40 770 Q280 685 590 775 T1220 735 T1480 760 L1480 900 Z"
