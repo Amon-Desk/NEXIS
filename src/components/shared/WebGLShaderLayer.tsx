@@ -395,22 +395,14 @@ export default function WebGLShaderLayer({
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
     let rafId = 0;
-    let lastDraw = 0;
     let lastFrameTime = performance.now();
     let elapsed = 0;
     let impulse = 0;
     let scenicCurrent = scenicTargetRef.current;
-    let mouseTargetX = 0;
-    let mouseTargetY = 0;
-    let mouseX = 0;
-    let mouseY = 0;
-
-    // 36fps ambient budget keeps GPU cool while looking silky smooth
-    const frameIntervalMs = 1000 / 36;
 
     function resize() {
       if (!canvas || !gl) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const w = Math.max(1, Math.round(window.innerWidth * dpr));
       const h = Math.max(1, Math.round(window.innerHeight * dpr));
       if (canvas.width !== w || canvas.height !== h) {
@@ -418,12 +410,6 @@ export default function WebGLShaderLayer({
         canvas.height = h;
       }
       gl.viewport(0, 0, w, h);
-    }
-
-    function onPointerMove(e: PointerEvent) {
-      if (window.innerWidth <= 0 || window.innerHeight <= 0) return;
-      mouseTargetX = (e.clientX / window.innerWidth) * 2 - 1;
-      mouseTargetY = (e.clientY / window.innerHeight) * 2 - 1;
     }
 
     function onImpulse() {
@@ -434,27 +420,19 @@ export default function WebGLShaderLayer({
       if (!gl || !canvas) return;
       const shouldLoop = animate && !prefersReduced;
 
-      if (shouldLoop && now - lastDraw < frameIntervalMs) {
-        rafId = window.requestAnimationFrame(render);
-        return;
-      }
-
-      const dt = Math.min(0.08, Math.max(0.001, (now - lastFrameTime) / 1000));
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
       lastFrameTime = now;
-      lastDraw = now;
 
       if (shouldLoop) {
         elapsed += dt;
       }
       impulse = Math.max(0, impulse - dt * 0.65);
-      mouseX += (mouseTargetX - mouseX) * Math.min(1, dt * 4.5);
-      mouseY += (mouseTargetY - mouseY) * Math.min(1, dt * 4.5);
       scenicCurrent +=
         (scenicTargetRef.current - scenicCurrent) * Math.min(1, dt * 4.0);
 
       gl.uniform2f(uResolution, canvas.width, canvas.height);
       gl.uniform1f(uTime, elapsed);
-      gl.uniform2f(uMouse, mouseX, mouseY);
+      gl.uniform2f(uMouse, 0, 0);
       gl.uniform1f(uImpulse, impulse);
       gl.uniform1f(uScenic, scenicCurrent);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
@@ -477,14 +455,12 @@ export default function WebGLShaderLayer({
     rafId = window.requestAnimationFrame(render);
 
     window.addEventListener("resize", resize);
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("nexis:bg-impulse", onImpulse);
     document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
-      window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("nexis:bg-impulse", onImpulse);
       document.removeEventListener("visibilitychange", onVisibility);
       gl.deleteBuffer(buffer);

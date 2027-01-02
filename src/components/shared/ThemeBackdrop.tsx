@@ -209,16 +209,10 @@ function useBackdropCanvas(
     let width = window.innerWidth;
     let height = window.innerHeight;
     let rafId = 0;
-    let lastDraw = 0;
     let lastTime = performance.now();
     let elapsed = 0;
     let impulse = 0;
     let scenic = scenicTargetRef.current;
-    let mouseTargetX = 0;
-    let mouseTargetY = 0;
-    let mouseX = 0;
-    let mouseY = 0;
-    const frameIntervalMs = 1000 / 40;
 
     let scene = initRef.current(width, height);
 
@@ -235,12 +229,6 @@ function useBackdropCanvas(
       scene = initRef.current(width, height);
     }
 
-    function onPointerMove(e: PointerEvent) {
-      if (width <= 0 || height <= 0) return;
-      mouseTargetX = (e.clientX / width) * 2 - 1;
-      mouseTargetY = (e.clientY / height) * 2 - 1;
-    }
-
     function onImpulseEvent() {
       impulse = 1.0;
       scene.onImpulse?.(width, height);
@@ -250,22 +238,15 @@ function useBackdropCanvas(
 
     function frame(now: number) {
       if (!ctx) return;
-      if (!prefersReduced && now - lastDraw < frameIntervalMs) {
-        rafId = window.requestAnimationFrame(frame);
-        return;
-      }
 
-      const dt = Math.min(0.06, Math.max(0.001, (now - lastTime) / 1000));
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
-      lastDraw = now;
 
       if (!prefersReduced) {
         elapsed += dt;
       }
       impulse = Math.max(0, impulse - dt * 0.55);
       scenic += (scenicTargetRef.current - scenic) * Math.min(1, dt * 4.5);
-      mouseX += (mouseTargetX - mouseX) * Math.min(1, dt * 4.5);
-      mouseY += (mouseTargetY - mouseY) * Math.min(1, dt * 4.5);
 
       scene.draw(ctx, width, height, {
         dt,
@@ -273,8 +254,8 @@ function useBackdropCanvas(
         reduced: prefersReduced,
         impulse,
         scenic,
-        mouseX,
-        mouseY,
+        mouseX: 0,
+        mouseY: 0,
       });
 
       if (!prefersReduced) {
@@ -293,14 +274,12 @@ function useBackdropCanvas(
 
     rafId = window.requestAnimationFrame(frame);
     window.addEventListener("resize", resize);
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("nexis:bg-impulse", onImpulseEvent);
     document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
-      window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("nexis:bg-impulse", onImpulseEvent);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
