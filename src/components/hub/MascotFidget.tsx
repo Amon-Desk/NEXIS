@@ -204,6 +204,8 @@ interface WallCrack {
   x: number;
   y: number;
   rotate: number;
+  variant: 1 | 2;
+  scale: number;
 }
 
 const MINIMIZED_KEY = "nexis.hub.mascot.minimized";
@@ -258,6 +260,31 @@ function playThud(intensity: number) {
     gain.connect(ctx.destination);
     osc.start();
     osc.stop(ctx.currentTime + 0.13);
+  });
+}
+
+function playGlassCrack() {
+  withAudioCtx((ctx) => {
+    const duration = 0.16;
+    const bufferSize = Math.floor(ctx.sampleRate * duration);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      const env = Math.pow(1 - i / bufferSize, 2.4);
+      data[i] = (Math.random() * 2 - 1) * env;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "highpass";
+    filter.frequency.setValueAtTime(2400, ctx.currentTime);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.13, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start();
   });
 }
 
@@ -462,14 +489,17 @@ export default function MascotFidget() {
     }, 760);
   }, []);
 
-  const spawnCrack = useCallback((x: number, y: number) => {
+  const spawnCrack = useCallback((x: number, y: number, intensity = 1) => {
     crackIdRef.current += 1;
     const id = crackIdRef.current;
     const rotate = Math.round(Math.random() * 360);
-    setCracks((prev) => [...prev.slice(-3), { id, x, y, rotate }]);
+    const variant: 1 | 2 = Math.random() < 0.5 ? 1 : 2;
+    const scale = Math.max(0.85, Math.min(1.35, 0.8 + intensity * 0.45));
+    setCracks((prev) => [...prev.slice(-3), { id, x, y, rotate, variant, scale }]);
+    if (soundOnRef.current) playGlassCrack();
     window.setTimeout(() => {
       setCracks((prev) => prev.filter((c) => c.id !== id));
-    }, 1850);
+    }, 2850);
   }, []);
 
   const persistPosition = useCallback((x: number, y: number) => {
@@ -748,8 +778,12 @@ export default function MascotFidget() {
             if (impactSpeed > 180 && soundOnRef.current) {
               playThud(Math.min(1, impactSpeed / 900));
             }
-            if (impactSpeed > 520) {
-              spawnCrack(hitLeft ? 14 : window.innerWidth - 14, p.y + size / 2);
+            if (impactSpeed > 440) {
+              spawnCrack(
+                hitLeft ? 20 : window.innerWidth - 20,
+                p.y + size / 2,
+                impactSpeed / 900,
+              );
               spawnParticles(["💥", "✦", "⋆"], 5);
               showSpeech(
                 pickRandom(isViRef.current ? SHARED_PHRASES.wallBonk.vi : SHARED_PHRASES.wallBonk.en),
@@ -768,8 +802,8 @@ export default function MascotFidget() {
             if (impactSpeed > 180 && soundOnRef.current) {
               playThud(Math.min(1, impactSpeed / 900));
             }
-            if (impactSpeed > 520) {
-              spawnCrack(p.x + size / 2, 14);
+            if (impactSpeed > 440) {
+              spawnCrack(p.x + size / 2, 20, impactSpeed / 900);
               spawnParticles(["💥", "✦", "⋆"], 5);
               showSpeech(
                 pickRandom(isViRef.current ? SHARED_PHRASES.wallBonk.vi : SHARED_PHRASES.wallBonk.en),
@@ -791,8 +825,8 @@ export default function MascotFidget() {
               if (soundOnRef.current) {
                 playThud(Math.min(1, impactSpeed / 950));
               }
-              if (impactSpeed > 650) {
-                spawnCrack(p.x + size / 2, window.innerHeight - 14);
+              if (impactSpeed > 560) {
+                spawnCrack(p.x + size / 2, window.innerHeight - 20, impactSpeed / 950);
                 spawnParticles(["💥", "✦", "⋆"], 5);
               }
             } else {
@@ -1240,29 +1274,39 @@ export default function MascotFidget() {
 
   return (
     <>
-      {/* Translucent glass cracks on hard wall impacts */}
-      {cracks.map((c) => (
-        <svg
-          key={c.id}
-          viewBox="0 0 64 64"
-          aria-hidden="true"
-          className="mascot-crack-fade pointer-events-none fixed z-30 h-14 w-14 text-hub-text/50"
-          style={{
-            left: c.x - 28,
-            top: c.y - 28,
-            transform: `rotate(${c.rotate}deg)`,
-          }}
-        >
-          <path
-            d="M32 32 L12 10 M32 32 L54 14 M32 32 L58 40 M32 32 L26 58 M32 32 L8 38 M22 21 L14 26 M43 23 L48 31 M29 45 L38 48"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            fill="none"
-          />
-          <circle cx="32" cy="32" r="2.5" fill="currentColor" />
-        </svg>
-      ))}
+      {/* Realistic shattered-glass VFX overlay on hard wall impacts */}
+      {cracks.map((c) => {
+        const w = Math.round(280 * c.scale);
+        const h = Math.round(180 * c.scale);
+        return (
+          <div
+            key={c.id}
+            aria-hidden="true"
+            className="pointer-events-none fixed z-30 select-none"
+            style={{
+              left: c.x - w / 2,
+              top: c.y - h / 2,
+              width: w,
+              height: h,
+              transform: `rotate(${c.rotate}deg)`,
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`/vfx/crack-${c.variant}.png`}
+              alt=""
+              draggable={false}
+              className="mascot-crack-fade h-full w-full object-contain"
+              style={{
+                filter:
+                  theme === "cloud9"
+                    ? "brightness(0.16) drop-shadow(0 0 2px rgba(255,255,255,0.9))"
+                    : "drop-shadow(0 0 4px rgba(186,230,253,0.65)) drop-shadow(0 1px 2px rgba(0,0,0,0.75))",
+              }}
+            />
+          </div>
+        );
+      })}
 
       {/* Floating Physics Mascot Wrapper */}
       <div

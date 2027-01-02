@@ -534,15 +534,15 @@ body {
 
 @keyframes mascot-crack-fade {
   0% {
-    opacity: 0.9;
-    transform: scale(0.75);
+    opacity: 0;
+    transform: scale(0.86);
   }
-  12% {
-    opacity: 0.95;
-    transform: scale(1.04);
+  4% {
+    opacity: 0.96;
+    transform: scale(1.02);
   }
-  70% {
-    opacity: 0.55;
+  72% {
+    opacity: 0.82;
     transform: scale(1);
   }
   100% {
@@ -616,7 +616,7 @@ body {
 }
 
 .mascot-crack-fade {
-  animation: mascot-crack-fade 1.8s ease-out forwards;
+  animation: mascot-crack-fade 2.8s ease-out forwards;
 }
 
 .mascot-waddle {
