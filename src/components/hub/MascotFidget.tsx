@@ -12,6 +12,7 @@ import {
   type HubThemeId,
 } from "@/components/shared/HubThemeContext";
 import { useLocale } from "@/components/shared/LocaleContext";
+import RiggedMascotCanvas, { type RigMotionRef } from "@/components/hub/RiggedMascotCanvas";
 
 type MascotMood =
   | "happy"
@@ -19,8 +20,11 @@ type MascotMood =
   | "furious"
   | "rage"
   | "dizzy"
+  | "yawning"
   | "sleeping"
-  | "petting";
+  | "petting"
+  | "star"
+  | "love";
 
 interface LocalizedPhrases {
   vi: readonly string[];
@@ -378,6 +382,29 @@ function playGrowl() {
   });
 }
 
+function playBellChime() {
+  withAudioCtx((ctx) => {
+    const t = ctx.currentTime;
+    // Two gentle high metallic harmonics for a cute shrine bell "keng!"
+    for (const [freq, vol] of [
+      [1560, 0.055],
+      [2340, 0.03],
+    ] as const) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.992, t + 0.34);
+      gain.gain.setValueAtTime(vol, t);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.36);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.38);
+    }
+  });
+}
+
 function playPurr() {
   withAudioCtx((ctx) => {
     const osc = ctx.createOscillator();
@@ -431,6 +458,7 @@ export default function MascotFidget() {
   // DOM refs for 60fps transform updates without React re-renders
   const containerRef = useRef<HTMLDivElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
+  const shadowRef = useRef<HTMLDivElement | null>(null);
 
   // Physics & interaction refs
   const physRef = useRef({
@@ -447,6 +475,18 @@ export default function MascotFidget() {
     grounded: true,
     initialized: false,
     waddleTargetX: null as number | null,
+  });
+
+  const rigMotionRef = useRef<RigMotionRef>({
+    vx: 0,
+    vy: 0,
+    rot: 0,
+    grounded: true,
+    lookX: 0,
+    lookY: 0,
+    tapPulse: 0,
+    shockPulse: 0,
+    curious: 0,
   });
 
   const soundOnRef = useRef(soundOn);
@@ -629,24 +669,71 @@ export default function MascotFidget() {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  // Cursor tracking: face towards nearby cursor when idle
+  // Cursor tracking: face, gaze & curious ear-perk towards nearby cursor
   useEffect(() => {
     if (minimized) return;
     function onMouseMove(e: MouseEvent) {
-      if (dragRef.current?.active || moodRef.current === "sleeping" || moodRef.current === "dizzy") return;
+      if (dragRef.current?.active || moodRef.current === "sleeping" || moodRef.current === "dizzy") {
+        rigMotionRef.current.lookX = 0;
+        rigMotionRef.current.lookY = 0;
+        rigMotionRef.current.curious = 0;
+        return;
+      }
       const p = physRef.current;
       const size = getMascotSize();
       const cx = p.x + size / 2;
       const cy = p.y + size / 2;
       const dx = e.clientX - cx;
       const dy = e.clientY - cy;
-      if (Math.hypot(dx, dy) < 280 && Math.abs(dx) > 16) {
+      const dist = Math.hypot(dx, dy);
+      if (dist < 380) {
+        const clampedX = Math.max(-1, Math.min(1, dx / 180));
+        const clampedY = Math.max(-1, Math.min(1, dy / 180));
+        const facingLeftNow = dx < 0;
+        const shouldFlip = facingLeftNow !== mascotRef.current.defaultFacingLeft;
+        rigMotionRef.current.lookX = shouldFlip ? -clampedX : clampedX;
+        rigMotionRef.current.lookY = clampedY;
+        rigMotionRef.current.curious = dist < 145 ? Math.max(0, 1 - dist / 145) : 0;
+      } else {
+        rigMotionRef.current.lookX = 0;
+        rigMotionRef.current.lookY = 0;
+        rigMotionRef.current.curious = 0;
+      }
+      if (dist < 280 && Math.abs(dx) > 16) {
         setFacingLeft(dx < 0);
       }
     }
     window.addEventListener("mousemove", onMouseMove, { passive: true });
     return () => window.removeEventListener("mousemove", onMouseMove);
   }, [minimized]);
+
+  // Listen for site-wide exam/quiz celebration events
+  useEffect(() => {
+    if (minimized) return;
+    function onCelebrate(e: Event) {
+      const custom = e as CustomEvent<{ message?: string }>;
+      lastActivityRef.current = Date.now();
+      const p = physRef.current;
+      p.vy = -460;
+      p.grounded = false;
+      setMood("star");
+      rigMotionRef.current.tapPulse = 1;
+      if (soundOnRef.current) {
+        if (themeRef.current === "kitsune") playBellChime();
+        else playSpring();
+      }
+      spawnParticles(["⭐", "🎉", "✦", "💖", "⋆"], 9);
+      showSpeech(
+        custom.detail?.message ??
+          (isViRef.current ? "Xuất sắc quá trời luôn! 🎉" : "Amazing job!! 🎉"),
+        3000,
+      );
+      if (moodTimerRef.current) window.clearTimeout(moodTimerRef.current);
+      moodTimerRef.current = window.setTimeout(() => setMood("happy"), 2800);
+    }
+    window.addEventListener("nexis:mascot-celebrate", onCelebrate);
+    return () => window.removeEventListener("nexis:mascot-celebrate", onCelebrate);
+  }, [minimized, showSpeech, spawnParticles]);
 
   // Rage decay + idle sleep + autonomous stroll timer
   useEffect(() => {
@@ -663,10 +750,24 @@ export default function MascotFidget() {
       const idleMs = Date.now() - lastActivityRef.current;
       const p = physRef.current;
 
+      // Cute yawn warning ~4s before falling asleep!
+      if (
+        idleMs > 20500 &&
+        idleMs <= 25000 &&
+        moodRef.current === "happy" &&
+        !dragRef.current?.active &&
+        p.grounded
+      ) {
+        setMood("yawning");
+        p.waddleTargetX = null;
+        setWaddling(false);
+        return;
+      }
+
       // Fall asleep after 25s of inactivity
       if (
         idleMs > 25000 &&
-        moodRef.current === "happy" &&
+        (moodRef.current === "happy" || moodRef.current === "yawning") &&
         !dragRef.current?.active &&
         p.grounded
       ) {
@@ -778,13 +879,25 @@ export default function MascotFidget() {
             persistPosition(p.x, p.y);
           }
         } else if (!p.grounded) {
-          // Gravity & kinematics
+          // Personality-tuned gravity & kinematics (Cloudy floats light, Dino stomps heavy!)
           const prevY = p.y;
-          p.vy += 1850 * dt;
+          const gravity =
+            themeRef.current === "cloud9"
+              ? 1380
+              : themeRef.current === "nordic"
+                ? 2050
+                : 1850;
+          p.vy += gravity * dt;
           p.x += p.vx * dt;
           p.y += p.vy * dt;
-          p.rot += p.vRot * dt;
-          p.vRot *= Math.pow(0.96, dt * 60);
+          const targetLean = Math.max(-18, Math.min(18, p.vx * 0.028));
+          p.rot += (targetLean - p.rot) * Math.min(1, dt * 8);
+          p.vRot = 0;
+
+          // High-drop panic expression!
+          if (p.vy > 480 && p.y < window.innerHeight * 0.62) {
+            rigMotionRef.current.shockPulse = Math.max(rigMotionRef.current.shockPulse, 0.55);
+          }
 
           // Check soft ledge perch when falling gently
           if (p.vy > 0 && p.vy < 460 && Math.abs(p.vx) < 260) {
@@ -802,13 +915,15 @@ export default function MascotFidget() {
             }
           }
 
-          // Left / Right wall bounce
+          // Left / Right wall bounce — flip direction instead of spinning!
           if (p.x <= minX || p.x >= maxX) {
             const hitLeft = p.x <= minX;
             p.x = hitLeft ? minX : maxX;
             const impactSpeed = Math.abs(p.vx);
             p.vx = -p.vx * 0.6;
-            p.vRot += (hitLeft ? 1 : -1) * impactSpeed * 0.25;
+            setFacingLeft(p.vx < 0);
+            p.rot = Math.max(-18, Math.min(18, p.vx * 0.025));
+            p.vRot = 0;
             p.sx = 0.72;
             p.sy = 1.28;
 
@@ -816,6 +931,7 @@ export default function MascotFidget() {
               playThud(Math.min(1, impactSpeed / 900));
             }
             if (impactSpeed > 440) {
+              rigMotionRef.current.shockPulse = 1;
               spawnCrack(
                 hitLeft ? 20 : window.innerWidth - 20,
                 p.y + size / 2,
@@ -840,6 +956,7 @@ export default function MascotFidget() {
               playThud(Math.min(1, impactSpeed / 900));
             }
             if (impactSpeed > 440) {
+              rigMotionRef.current.shockPulse = 1;
               spawnCrack(p.x + size / 2, 20, impactSpeed / 900);
               spawnParticles(["💥", "✦", "⋆"], 5);
               showSpeech(
@@ -849,20 +966,29 @@ export default function MascotFidget() {
             }
           }
 
-          // Floor bounce & settle
+          // Floor bounce & settle (with personality stomp & dust puff!)
           if (p.y >= floorY) {
             p.y = floorY;
             const impactSpeed = Math.abs(p.vy);
             if (impactSpeed > 140) {
-              p.vy = -p.vy * 0.52;
+              const bounciness = themeRef.current === "cloud9" ? 0.6 : themeRef.current === "nordic" ? 0.44 : 0.52;
+              const squashFactor = themeRef.current === "nordic" ? 1.25 : 1;
+              p.vy = -p.vy * bounciness;
               p.vx *= 0.78;
               p.vRot *= 0.65;
-              p.sx = 1 + Math.min(0.32, impactSpeed / 1800);
-              p.sy = 1 - Math.min(0.28, impactSpeed / 2000);
+              p.sx = 1 + Math.min(0.36, (impactSpeed / 1800) * squashFactor);
+              p.sy = 1 - Math.min(0.32, (impactSpeed / 2000) * squashFactor);
               if (soundOnRef.current) {
                 playThud(Math.min(1, impactSpeed / 950));
               }
+              if (impactSpeed > 260) {
+                spawnParticles(
+                  themeRef.current === "kitsune" ? ["🌸", "💨"] : ["💨", "⋆"],
+                  themeRef.current === "nordic" ? 4 : 2,
+                );
+              }
               if (impactSpeed > 560) {
+                rigMotionRef.current.shockPulse = 1;
                 spawnCrack(p.x + size / 2, window.innerHeight - 20, impactSpeed / 950);
                 spawnParticles(["💥", "✦", "⋆"], 5);
               }
@@ -887,6 +1013,22 @@ export default function MascotFidget() {
           p.rot += (0 - p.rot) * Math.min(1, dt * 12);
           if (Math.abs(p.rot) < 0.2) p.rot = 0;
         }
+      }
+
+      // Sync live physics motion to the soft-spring Canvas rig
+      rigMotionRef.current.vx = p.vx;
+      rigMotionRef.current.vy = p.vy;
+      rigMotionRef.current.rot = p.rot;
+      rigMotionRef.current.grounded = p.grounded;
+
+      // Dynamic soft ground shadow stays anchored on the floor beneath the mascot
+      if (shadowRef.current) {
+        const heightAboveFloor = Math.max(0, floorY - p.y);
+        const factor = Math.max(0.22, 1 - heightAboveFloor / 340);
+        const shadowX = p.x + size / 2;
+        const shadowY = floorY + size - 6;
+        shadowRef.current.style.transform = `translate3d(${(shadowX - 24).toFixed(1)}px, ${shadowY.toFixed(1)}px, 0) scaleX(${(factor * p.sx).toFixed(3)})`;
+        shadowRef.current.style.opacity = `${(factor * 0.42).toFixed(3)}`;
       }
 
       // Apply GPU transforms directly
@@ -966,6 +1108,7 @@ export default function MascotFidget() {
     if (moodRef.current === "sleeping") {
       setMood("happy");
       setStartledBadge(true);
+      rigMotionRef.current.shockPulse = 1;
       window.setTimeout(() => setStartledBadge(false), 1100);
       p.vy = -440;
       p.vx = (Math.random() - 0.5) * 120;
@@ -982,6 +1125,7 @@ export default function MascotFidget() {
     // Increment combo & rage meter
     comboRef.current += 1;
     rageScoreRef.current += 1;
+    rigMotionRef.current.tapPulse = 1;
 
     setSquishing(false);
     requestAnimationFrame(() => setSquishing(true));
@@ -1037,8 +1181,11 @@ export default function MascotFidget() {
       return;
     }
 
-    // Normal happy tap
-    if (soundOnRef.current) playBoop(comboRef.current);
+    // Normal happy tap (Kitsune chimes her golden bell!)
+    if (soundOnRef.current) {
+      if (themeRef.current === "kitsune") playBellChime();
+      else playBoop(comboRef.current);
+    }
     spawnParticles(mascot.particles, 5);
 
     if (!greetedRef.current) {
@@ -1050,22 +1197,61 @@ export default function MascotFidget() {
     }
   }
 
+  // Double-click Easter egg: joyful star-eyes / heart-eyes hop!
+  function handleDoubleClick() {
+    lastActivityRef.current = Date.now();
+    const p = physRef.current;
+    p.vy = -420;
+    p.grounded = false;
+    rageScoreRef.current = 0;
+    dodgesLeftRef.current = 0;
+    const isLove = Math.random() < 0.5;
+    setMood(isLove ? "love" : "star");
+    rigMotionRef.current.tapPulse = 1;
+    if (soundOnRef.current) {
+      if (themeRef.current === "kitsune") playBellChime();
+      else playSpring();
+    }
+    spawnParticles(isLove ? ["💖", "♥", "♡", "✦"] : ["⭐", "✦", "✧", "🎉"], 8);
+    showSpeech(
+      isLove
+        ? isVi
+          ? "Yêu bạn nhiều lắm luôn ♥"
+          : "Love you lots ♥"
+        : isVi
+          ? "Bạn đỉnh của chóp!! ⭐"
+          : "You're a superstar!! ⭐",
+      2400,
+    );
+    if (moodTimerRef.current) window.clearTimeout(moodTimerRef.current);
+    moodTimerRef.current = window.setTimeout(() => setMood("happy"), 2400);
+  }
+
   // Hover handler: either dodge (when furious/rage) or gentle petting (calm down!)
   function handleMascotPointerMoveHover(event: ReactPointerEvent<HTMLButtonElement>) {
     if (dragRef.current?.active) return;
 
-    // Dodge away when furious or in rage!
+    // Dodge away when furious or in rage! (Kitsune vanishes in cherry blossoms!)
     if ((moodRef.current === "rage" || moodRef.current === "furious") && dodgesLeftRef.current > 0) {
       dodgesLeftRef.current -= 1;
       const p = physRef.current;
       const size = getMascotSize();
       const margin = getMargin();
-      const goLeft = p.x > window.innerWidth / 2;
-      p.vx = (goLeft ? -1 : 1) * (340 + Math.random() * 140);
-      p.vy = -320;
-      p.grounded = false;
-      p.x = Math.max(margin, Math.min(window.innerWidth - size - margin, p.x));
-      if (soundOnRef.current) playSpring();
+      if (themeRef.current === "kitsune") {
+        spawnParticles(["🌸", "🌸", "✨", "✿"], 8);
+        const targetX = p.x > window.innerWidth / 2 ? margin + 24 : window.innerWidth - size - margin - 24;
+        p.x = targetX;
+        p.vy = -220;
+        p.grounded = false;
+        if (soundOnRef.current) playBellChime();
+      } else {
+        const goLeft = p.x > window.innerWidth / 2;
+        p.vx = (goLeft ? -1 : 1) * (340 + Math.random() * 140);
+        p.vy = -320;
+        p.grounded = false;
+        p.x = Math.max(margin, Math.min(window.innerWidth - size - margin, p.x));
+        if (soundOnRef.current) playSpring();
+      }
       showSpeech(
         pickRandom(isVi ? SHARED_PHRASES.dodge.vi : SHARED_PHRASES.dodge.en),
         1600,
@@ -1156,7 +1342,7 @@ export default function MascotFidget() {
       drag.moved = true;
       pancakeStartRef.current = null;
       isPancakeRef.current = false;
-      if (moodRef.current === "sleeping") setMood("happy");
+      if (moodRef.current === "sleeping" || moodRef.current === "yawning") setMood("happy");
     }
 
     if (!drag.moved) return;
@@ -1259,10 +1445,11 @@ export default function MascotFidget() {
     p.vx = Math.max(-1600, Math.min(1600, rawVx * 0.92));
     p.vy = Math.max(-1600, Math.min(1600, rawVy * 0.92));
 
-    // Flick spin if thrown briskly
-    const speed = Math.hypot(p.vx, p.vy);
-    if (speed > 450) {
-      p.vRot = Math.sign(p.vx || 1) * Math.min(900, speed * 0.65);
+    // Gentle lean + flip direction on throw (no dizzy helicopter spin!)
+    p.vRot = 0;
+    p.rot = Math.max(-20, Math.min(20, p.vx * 0.025));
+    if (Math.abs(p.vx) > 40) {
+      setFacingLeft(p.vx < 0);
     }
     p.grounded = false;
   }
@@ -1344,6 +1531,14 @@ export default function MascotFidget() {
           </div>
         );
       })}
+
+      {/* Dynamic soft ground shadow anchored on the floor beneath the mascot */}
+      <div
+        ref={shadowRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed top-0 left-0 z-30 h-2.5 w-12 rounded-full bg-black/45 blur-[3px] will-change-transform"
+        style={{ opacity: 0.38 }}
+      />
 
       {/* Floating Physics Mascot Wrapper */}
       <div
@@ -1435,20 +1630,6 @@ export default function MascotFidget() {
             </span>
           )}
 
-          {/* Angry spoon prop ("tui múc á") */}
-          {mood === "rage" && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src="/vfx/spoon.png"
-              alt=""
-              aria-hidden="true"
-              draggable={false}
-              className={`mascot-spoon-swing pointer-events-none absolute top-1 z-10 h-11 w-11 object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)] ${
-                facingLeft ? "-left-7 -scale-x-100" : "-right-7"
-              }`}
-            />
-          )}
-
           {/* Sleeping Zzz floating overlay */}
           {mood === "sleeping" && (
             <div aria-hidden="true" className="pointer-events-none absolute -top-2 right-0">
@@ -1473,6 +1654,7 @@ export default function MascotFidget() {
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
+            onDoubleClick={handleDoubleClick}
             aria-label={`Interact with ${mascot.name}`}
             title={
               isVi
@@ -1483,17 +1665,17 @@ export default function MascotFidget() {
               dragging ? "cursor-grabbing" : "cursor-grab"
             } ${animClass}`}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              key={theme}
-              src={mascot.src}
+            <RiggedMascotCanvas
+              theme={theme}
+              mood={mood}
+              waddling={waddling}
+              dragging={dragging}
+              flipX={shouldFlipX}
+              fallbackSrc={mascot.src}
               alt={mascot.alt}
-              draggable={false}
-              className="mascot-swap h-full w-full object-contain transition-transform duration-150"
-              style={{
-                filter: moodFilter,
-                transform: shouldFlipX ? "scaleX(-1)" : undefined,
-              }}
+              glowFilter={moodFilter}
+              motionRef={rigMotionRef}
+              className="mascot-swap"
             />
           </button>
         </div>
