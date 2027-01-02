@@ -374,51 +374,19 @@ function createCloudSprite(fill: string, stroke: string): HTMLCanvasElement {
 
 /* ============================================================================
  * 1. DINO — NORDIC FOREST
- * WebGL Volumetric Aurora + Hero Full Moon + Swaying Pines + Sprite-Cached Wind
+ * WebGL Volumetric Aurora + Hero Full Moon + Swaying Pines + 2 Calm Fireflies
  * ========================================================================== */
-
-interface ForestLeaf {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  len: number;
-  angle: number;
-  spin: number;
-  opacity: number;
-  color: string;
-}
 
 interface ForestFirefly {
   x: number;
   y: number;
   baseX: number;
+  baseY: number;
   size: number;
   phase: number;
-  speedY: number;
-  swayAmp: number;
+  swayAmpX: number;
+  swayAmpY: number;
   spriteIdx: number;
-}
-
-interface WindStreak {
-  x: number;
-  y: number;
-  length: number;
-  speed: number;
-  amp: number;
-  freq: number;
-  phase: number;
-  alpha: number;
-  width: number;
-}
-
-interface SmokePuff {
-  x: number;
-  y: number;
-  r: number;
-  age: number;
-  maxAge: number;
-  drift: number;
 }
 
 function NordicForestScene({
@@ -433,179 +401,55 @@ function NordicForestScene({
   const handleFallback = useCallback(() => setShaderOk(false), []);
 
   useBackdropCanvas(canvasRef, animate, scenicMode, (width, height) => {
-    const leafColors = ["#34D399", "#6EE7B7", "#10B981", "#A7F3D0"];
-    const fireflySprites = ["#6EE7B7", "#A7F3D0", "#FDE68A", "#38BDF8"].map(
-      (hex) => createGlowDotSprite(hex, 28),
-    );
+    const fireflySprites = [
+      createGlowDotSprite("#FDE68A", 28),
+      createGlowDotSprite("#6EE7B7", 28),
+    ];
 
-    const leaves: ForestLeaf[] = Array.from({ length: 26 }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: 38 + Math.random() * 54,
-      vy: 14 + Math.random() * 22,
-      len: 5 + Math.random() * 5.5,
-      angle: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 3.2,
-      opacity: 0.28 + Math.random() * 0.45,
-      color: leafColors[Math.floor(Math.random() * leafColors.length)],
-    }));
-
-    const fireflies: ForestFirefly[] = Array.from({ length: 24 }, (_, i) => {
-      const leftSide = i % 2 === 0;
-      const baseX = leftSide
-        ? Math.random() * width * 0.3
-        : width * 0.7 + Math.random() * width * 0.3;
-      return {
-        x: baseX,
-        y: height * (0.36 + Math.random() * 0.58),
-        baseX,
-        size: 14 + Math.random() * 14,
-        phase: Math.random() * Math.PI * 2,
-        speedY: 8 + Math.random() * 14,
-        swayAmp: 12 + Math.random() * 22,
-        spriteIdx: i % fireflySprites.length,
-      };
-    });
-
-    const streaks: WindStreak[] = Array.from({ length: 7 }, (_, i) => ({
-      x: (i / 7) * width - 200,
-      y: height * (0.18 + Math.random() * 0.62),
-      length: 145 + Math.random() * 180,
-      speed: 140 + Math.random() * 110,
-      amp: 8 + Math.random() * 14,
-      freq: 0.015 + Math.random() * 0.01,
-      phase: Math.random() * Math.PI * 2,
-      alpha: 0.07 + Math.random() * 0.09,
-      width: 1.2 + Math.random() * 1.1,
-    }));
-
-    const smoke: SmokePuff[] = [];
-    let smokeTimer = 0;
+    // Exactly 2 serene fireflies drifting lazily near the left and right pine clusters
+    const fireflies: ForestFirefly[] = [
+      {
+        x: width * 0.14,
+        y: height * 0.76,
+        baseX: width * 0.14,
+        baseY: height * 0.76,
+        size: 20,
+        phase: 0.4,
+        swayAmpX: 28,
+        swayAmpY: 16,
+        spriteIdx: 0,
+      },
+      {
+        x: width * 0.86,
+        y: height * 0.72,
+        baseX: width * 0.86,
+        baseY: height * 0.72,
+        size: 18,
+        phase: 3.1,
+        swayAmpX: 26,
+        swayAmpY: 18,
+        spriteIdx: 1,
+      },
+    ];
 
     return {
-      draw(ctx, w, h, { dt, elapsed, reduced, impulse, scenic }) {
+      draw(ctx, w, h, { elapsed, reduced, impulse }) {
         ctx.clearRect(0, 0, w, h);
 
-        // Ambient wind + periodic gust + interactive mascot/click impulse
-        const gustWave =
-          0.55 +
-          0.45 * Math.sin(elapsed * 0.65) +
-          0.65 * Math.pow(Math.max(0, Math.sin(elapsed * 0.38 - 0.8)), 4) +
-          impulse * 1.75;
-
-        // 1. Translucent wind ribbons (solid alpha stroke — zero per-frame gradients!)
-        ctx.lineCap = "round";
-        for (const s of streaks) {
-          if (!reduced) {
-            s.x += s.speed * (0.65 + gustWave * 0.72) * dt;
-            s.phase += dt * 2.1;
-            if (s.x - s.length > w + 80) {
-              s.x = -s.length - Math.random() * 240;
-              s.y = h * (0.16 + Math.random() * 0.66);
-            }
-          }
-          const dynamicAlpha =
-            s.alpha * Math.min(2.1, 0.5 + gustWave * 0.7) * (0.85 + scenic * 0.35);
-          ctx.strokeStyle = `rgba(110, 231, 183, ${dynamicAlpha})`;
-          ctx.lineWidth = s.width;
-          ctx.beginPath();
-          const steps = 14;
-          for (let j = 0; j <= steps; j++) {
-            const t = j / steps;
-            const px = s.x - s.length * (1 - t);
-            const py =
-              s.y +
-              Math.sin(px * s.freq + s.phase) * s.amp * Math.sin(t * Math.PI);
-            if (j === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          }
-          ctx.stroke();
-        }
-
-        // 2. Cabin chimney smoke (bottom-left cabin)
-        const cabinX = w * 0.193;
-        const cabinY = h * 0.895;
-        if (!reduced) {
-          smokeTimer -= dt;
-          if (smokeTimer <= 0) {
-            smokeTimer = 0.52 + Math.random() * 0.34;
-            smoke.push({
-              x: cabinX,
-              y: cabinY,
-              r: 4 + Math.random() * 3,
-              age: 0,
-              maxAge: 4.5 + Math.random() * 2,
-              drift: 16 + Math.random() * 14,
-            });
-          }
-        }
-        for (let i = smoke.length - 1; i >= 0; i--) {
-          const p = smoke[i];
-          if (!reduced) {
-            p.age += dt;
-            p.y -= 18 * dt;
-            p.x += (p.drift * gustWave + Math.sin(elapsed * 2 + i) * 6) * dt;
-            p.r += 4.5 * dt;
-          }
-          if (p.age >= p.maxAge) {
-            smoke.splice(i, 1);
-            continue;
-          }
-          const life = p.age / p.maxAge;
-          const alpha = Math.sin(life * Math.PI) * 0.14;
-          ctx.fillStyle = `rgba(209, 250, 229, ${alpha})`;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // 3. Pine needles & forest leaves blown diagonally by gusts
-        for (const leaf of leaves) {
-          if (!reduced) {
-            leaf.x += leaf.vx * (0.55 + gustWave * 0.95) * dt;
-            leaf.y +=
-              (leaf.vy + Math.sin(elapsed * 2.4 + leaf.angle) * 14) * dt;
-            leaf.angle += leaf.spin * (0.6 + gustWave * 0.6) * dt;
-            if (leaf.x > w + 24 || leaf.y > h + 24) {
-              if (Math.random() < 0.65) {
-                leaf.x = -20 - Math.random() * 60;
-                leaf.y = Math.random() * h * 0.85;
-              } else {
-                leaf.x = Math.random() * w * 0.7;
-                leaf.y = -20;
-              }
-            }
-          }
-          const ratio = leaf.x / w;
-          const centerFade =
-            ratio > 0.25 && ratio < 0.75 ? 0.35 + scenic * 0.65 : 1;
-
-          ctx.save();
-          ctx.translate(leaf.x, leaf.y);
-          ctx.rotate(leaf.angle);
-          ctx.globalAlpha = leaf.opacity * centerFade;
-          ctx.fillStyle = leaf.color;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, leaf.len, leaf.len * 0.32, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-
-        // 4. Pre-rendered glowing firefly sprites (zero shadowBlur!)
         for (const f of fireflies) {
           if (!reduced) {
-            f.y -= f.speedY * dt;
             f.x =
               f.baseX +
-              Math.sin(elapsed * 1.1 + f.phase) * f.swayAmp +
-              (gustWave - 0.8) * 14;
-            if (f.y < h * 0.24) {
-              f.y = h * (0.86 + Math.random() * 0.14);
-            }
+              Math.sin(elapsed * 0.45 + f.phase) * f.swayAmpX +
+              impulse * 22;
+            f.y =
+              f.baseY +
+              Math.cos(elapsed * 0.36 + f.phase * 1.3) * f.swayAmpY -
+              impulse * 10;
           }
           const pulse =
-            0.28 + 0.72 * (0.5 + 0.5 * Math.sin(elapsed * 2.6 + f.phase));
-          ctx.globalAlpha = pulse * 0.85;
+            0.35 + 0.65 * (0.5 + 0.5 * Math.sin(elapsed * 1.5 + f.phase));
+          ctx.globalAlpha = pulse * 0.88;
           const half = f.size * 0.5;
           ctx.drawImage(
             fireflySprites[f.spriteIdx],
