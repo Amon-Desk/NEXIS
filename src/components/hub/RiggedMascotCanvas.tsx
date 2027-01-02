@@ -992,8 +992,12 @@ export default function RiggedMascotCanvas({
       const legStrideL = isWad ? Math.sin(s.phase) * 0.24 : isDrag ? Math.sin(s.phase * 1.4) * 0.22 : 0;
       const legStrideR = isWad ? -Math.sin(s.phase) * 0.24 : isDrag ? -Math.sin(s.phase * 1.4) * 0.22 : 0;
 
-      // Render mascot-specific soft rig
-      const img = images!;
+      // Always read the image map matching the current theme (prevents 1-frame mismatch on theme swap!)
+      const img = imageCache.get(FOLDER_BY_THEME[curTheme]);
+      if (!img) {
+        rafId = window.requestAnimationFrame(render);
+        return;
+      }
       if (curTheme === "vice") {
         // ---- PEPPY (Pig in coral dress) ----
         // 1. Curly tail (behind torso, spring-bent!)
@@ -1045,7 +1049,7 @@ export default function RiggedMascotCanvas({
           // Draw spoon anchored at hoof tip BEFORE drawing top edge? Actually draw right at hoof (28, 28) pointing outward-up!
           drawSpoonInHand(context, img.__spoon, 28, 27, -1.05 + Math.sin(s.phase * 2.4) * 0.18, 62, false);
         }
-        context.drawImage(img.arm_r, -12, -10, 46, 44);
+        if (img.arm_r) context.drawImage(img.arm_r, -12, -10, 46, 44);
         context.restore();
 
         // 6. Head group (tilts smoothly + carries ears + animated face)
